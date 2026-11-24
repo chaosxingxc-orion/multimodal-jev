@@ -40,5 +40,18 @@ def compare_block(scorer, model, device, provider, policy, block, encode_one,
                               for a,b in zip(x['prob'],y['prob'],strict=True))
             trial[arm] = dict(**times, differences=differences)
         trials.append(trial)
-    return dict(block=block['key'], reference=reference, reference_sha256=reference_sha, mode=aligned,
+    profile = {}
+    if aligned == 'reuse_audio_dense':
+        from multimodal_jev.card_language_projection import profile_group
+        local = copy.copy(scorer)
+        with OrderedPrefetch(encode_one, block['ids'], workers=workers, ahead=prefetch) as stream:
+            group = next(local.groups(policy, stream, {}))
+        timings, logits = {}, {}
+        for mode in ('reuse_audio_sorted', aligned):
+            local.mode = mode
+            timings[mode], logits[mode] = profile_group(model, group,
+                    local.evaluation_forward(model, device, provider, policy), device)
+        profile['projection_probe'] = dict(pairs=len(group), modes=timings,
+                different_logits=int((logits['reuse_audio_sorted'] != logits[aligned]).sum()))
+    return dict(**profile, block=block['key'], reference=reference, reference_sha256=reference_sha, mode=aligned,
                 recordings=len(block['ids']), pairs=sum(block['widths']), trials=trials)
