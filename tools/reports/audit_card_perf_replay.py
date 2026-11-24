@@ -8,6 +8,7 @@ from pathlib import Path
 from multimodal_jev.baseline import file_hash
 from multimodal_jev.context_execution import content_key
 from multimodal_jev.local_checkpoint import commit_json
+from tools.reports.audit_card_latency import percentile
 
 
 def audit(root, manifest_path, refpin, methods, dataset, limit):
@@ -31,6 +32,7 @@ def audit(root, manifest_path, refpin, methods, dataset, limit):
         raise ValueError('incomplete frozen block population')
     sums = defaultdict(lambda:dict(pairs=0, checked_scores=0, batches=0, differences=0,
                                   standard_seconds=0., candidate_seconds=0.))
+    timings = defaultdict(list)
     receipts = {}
     for f in sorted(ops.glob('block-worker-*-collected.json')):
         d = read(f)
@@ -54,6 +56,7 @@ def audit(root, manifest_path, refpin, methods, dataset, limit):
                     if not all(math.isfinite(t) and t > 0 for t in (timing,b['batch_seconds'])):
                         raise ValueError('invalid forward timing')
                     s=sums[rec['arm'],mode]
+                    timings[rec['arm'], mode].append((b['batch_seconds'], timing))
                     s['batches']+=1
                     s['pairs']+=b['pairs']
                     s['candidate_seconds']+=timing
@@ -68,6 +71,12 @@ def audit(root, manifest_path, refpin, methods, dataset, limit):
         raise ValueError('missing blocks or policies')
     result = {}
     for (arm,mode),s in sums.items():
+        # Count each physical batch once, even when multiple members were checked.
+        standard, candidate = zip(*timings[arm, mode])
+        s['batch_forward_ms'] = {
+            name: {key: 1000 * percentile(values, q) for key, q in [('p50', .50), ('p95', .95)]}
+            for name, values in [('standard', standard), ('candidate', candidate)]
+        }
         s['ratio']=s['candidate_seconds']/s['standard_seconds']
         s['finite_pass']=s['differences']==0 and s['ratio'] <= limit
         result.setdefault(arm,{})[mode]=s

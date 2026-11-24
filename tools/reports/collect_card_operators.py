@@ -64,5 +64,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('root',type=Path)
     p.add_argument('output',type=Path)
+    p.add_argument('--wait-for-driver', action='store_true')
     args=p.parse_args()
+    if args.wait_for_driver:
+        from tools.reports.finalize_context_infonce import wait_exact
+        wait_exact(blocks.read(args.root/'ops.started.json'), args.root/'ops/terminal.json')
     commit_json(args.output,summarize(args.root))
