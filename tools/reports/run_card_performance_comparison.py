@@ -29,7 +29,8 @@ def run(settings):
         resolved, _ = load_config(template, local)
         if (list(resolved['sample_blocks']['devices']) != cfg['devices']
                 or resolved['performance_comparison']['role'] != role
-                or len(set(cfg['devices'])) != len(cfg['devices']) or len(cfg['devices']) != 2):
+                or not cfg['devices'] or any(type(i) is not int or i < 0 for i in cfg['devices'])
+                or len(set(cfg['devices'])) != len(cfg['devices'])):
             raise ValueError('unexpected devices or role')
         start = time.monotonic()
         subprocess.run([sys.executable, '-B', '-m', 'tools.reports.prepare_paired_card_evaluation',
