@@ -105,3 +105,25 @@ def test_indexed_packing_preserves_each_valid_value_and_zero_padding_across_laye
         for n in (1, 2):
             new = packed_causal_attention(q,k,v*n,lengths,scaling=.25,kernel=fake_varlen)
             assert torch.equal(new, old*n)
+
+
+@pytest.mark.parametrize('indexed', [False, True])
+def test_grouped_actor_preserves_gradients_for_repeated_lengths_and_padding(indexed):
+    from multimodal_jev.card_attention_groups import by_length, causal_mask
+    lengths = [3, 6, 3, 2]
+    torch.manual_seed(32)
+    q = torch.randn(4, 4, 6, 3, dtype=torch.float64, requires_grad=True)
+    k, v = (torch.randn(4, 2, 6, 3, dtype=q.dtype, requires_grad=True) for _ in range(2))
+    upstream = torch.randn(4, 6, 4, 3, dtype=q.dtype)
+    with torch.inference_mode():
+        mask = causal_mask(q.device)
+    assert not mask.is_inference()
+    with by_length(indexed=indexed):
+        grouped = packed_causal_attention(q,k,v,lengths,scaling=.5,kernel=fake_varlen)
+    single = torch.stack([torch.nn.functional.pad(dense(q[i,:,:n],k[i,:,:n],v[i,:,:n],.5),
+                         (0,0,0,0,0,q.shape[2]-n)) for i,n in enumerate(lengths)])
+    torch.testing.assert_close(grouped, single, rtol=0, atol=0)
+    for actual,ref in zip(torch.autograd.grad(grouped,(q,k,v),upstream),
+                          torch.autograd.grad(single,(q,k,v),upstream), strict=True):
+        torch.testing.assert_close(actual,ref,rtol=0,atol=0)
+        assert torch.isfinite(actual).all() and actual.count_nonzero()

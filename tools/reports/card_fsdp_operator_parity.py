@@ -23,6 +23,11 @@ def launch(spec, bindings):
     result['passed'] = all(all(s[k] == 0 for k in ('candidate_logit_differences','candidate_probability_differences',
                                                        'actor_mixed_logit_differences','actor_mixed_probability_differences'))
                            for r in ranks[0] for s in r['parity'].values())
+    if spec['actor_probe'].get('aligned_actor'):
+        result['aligned_actor_passed'] = all(
+            all(row[field] == 0 for field in ('logit_differences', 'probability_differences',
+                                              'singleton_logit_differences', 'singleton_probability_differences'))
+            for observation in ranks[0] for row in observation['aligned_actor'].values())
     commit_json(Path(spec['result_path']), result)
     return result
 
@@ -110,7 +115,38 @@ def rank_main(spec):
                         max_abs_logit=float((other-z).abs().max()),
                         actor_mixed_logit_differences=int((other!=mixed.float().cpu()).sum()),
                         actor_mixed_probability_differences=int((prob!=mixed.sigmoid().float().cpu()).sum()))
-                observations.append(dict(policy=pid,arm=arm,block=block['key'],ids=[i['request_id'] for i in group],
+                extra = {}
+                if spec['actor_probe'].get('aligned_actor'):
+                    from multimodal_jev.card_attention_groups import by_length
+                    from multimodal_jev.context_audio_collate import collate_context_audio
+                    inputs, markers = collate_context_audio(group, policy_id=pid, **collate)
+                    inputs = {k:v.to(device=device, dtype=torch.bfloat16 if v.is_floating_point() else v.dtype)
+                              for k,v in inputs.items()}
+                    markers = markers.to(device)
+                    corrected = {}
+                    # Execute the actor itself with its original audio path and
+                    # all FSDP hooks. Change only the text attention batching.
+                    for mode,(other,prob) in pred.items():
+                        if mode not in ('reuse_audio_attention', 'reuse_audio_indexed'):
+                            raise ValueError('aligned actor grouping unknown')
+                        with by_length(indexed=mode == 'reuse_audio_indexed'):
+                            result = wrapped(inputs, markers, return_logits=True, return_marker=arm=='stage1')
+                        if arm=='stage1':
+                            result, representation = result
+                            if (representation.shape[:2] != markers.shape
+                                    or not torch.isfinite(representation).all()):
+                                raise ValueError('invalid actor marker output')
+                        aligned_z = result.float().cpu()
+                        aligned_p = result.sigmoid().float().cpu()
+                        if aligned_z.shape != other.shape or not torch.isfinite(aligned_z).all():
+                            raise ValueError('aligned actor returned invalid logits')
+                        corrected[mode] = dict(logit_differences=int((other != aligned_z).sum()),
+                            probability_differences=int((prob != aligned_p).sum()),
+                            singleton_logit_differences=int((aligned_z != z).sum()),
+                            singleton_probability_differences=int((aligned_p != p).sum()),
+                            max_abs_logit=float((other-aligned_z).abs().max()))
+                    extra = dict(aligned_actor=corrected)
+                observations.append(dict(**extra,policy=pid,arm=arm,block=block['key'],ids=[i['request_id'] for i in group],
                     execution_dtype=sorted(set(types.values())),parity=parity))
         if not types or set(types.values())!={'bfloat16'}:
             raise ValueError('missing BF16 actor execution evidence')

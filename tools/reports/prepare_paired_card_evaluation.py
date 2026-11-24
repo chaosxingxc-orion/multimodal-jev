@@ -337,7 +337,8 @@ def run(c):
     score_jobs = [] if probe else [[cpu('score','metrics.json')]]
     if 'actor_operator_parity' in c:
         parity = c['actor_operator_parity']
-        if not probe or len(workers) != 2 or set(parity) != {'modes','batches','timeout_seconds'}:
+        if not probe or len(workers) != 2 or (set(parity) - {'aligned_actor'} != {'modes','batches','timeout_seconds'}
+                or type(parity.get('aligned_actor', False)) is not bool):
             raise ValueError('two-rank finite actor comparison required')
         base_job = settings(dict(path=entry/'block-plan.json', sha256=file_hash(entry/'block-plan.json')))
         groups=[]

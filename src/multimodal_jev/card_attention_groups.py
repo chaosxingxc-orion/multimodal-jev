@@ -41,7 +41,10 @@ def active():
 
 @lru_cache(maxsize=16)
 def causal_mask(device):
-    return torch.ones((2048, 2048), device=device, dtype=torch.bool).triu(1)
+    # An inference call may populate the cache before an autograd-enabled actor
+    # sees it. Backward kernels are allowed to save this non-trainable mask.
+    with torch.inference_mode(False):
+        return torch.ones((2048, 2048), device=device, dtype=torch.bool).triu(1)
 
 
 def grouped(q, k, v, lengths, scaling, kernel):
