@@ -164,7 +164,7 @@ def run(c):
     if 'max_batch_audio_chunks' in c:
         single.update(max_batch_audio_chunks=c['max_batch_audio_chunks'], parity_pairs=c['parity_pairs'])
     modes = c.get('single_card_modes', {})
-    if any(mode not in {'bounded_batch', 'matched_shape', 'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention', 'hf_singleton'} for mode in modes.values()):
+    if any(mode not in {'bounded_batch', 'matched_shape', 'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention', 'reuse_audio_sorted', 'hf_singleton'} for mode in modes.values()):
         raise ValueError('unsupported single-card benchmark mode')
     commit_json(entry/'parent.json', parent)
     repo = Path(__file__).resolve().parents[2]
