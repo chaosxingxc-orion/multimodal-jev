@@ -1,6 +1,7 @@
 """Reconcile full-evaluation worker timings with both arms' sealed probability population."""
 import argparse
 from collections import defaultdict
+from datetime import datetime
 import math
 from pathlib import Path
 
@@ -71,6 +72,32 @@ def collect(root, role, registration, wall):
                 receipts=sources)
 
 
+def execution_lower_bound(root):
+    """Exclude all inter-group waiting and setup; never add overlapping workers."""
+    dep = blocks.read(root/'package/operations-local.json')['macros']['NATIVE_SEAL_OPERATIONS_CONFIG']
+    chain, = dep['chains']
+    groups = []
+    last_finish = None
+    for group in chain:
+        intervals = []
+        for job in group:
+            name = job['name']
+            run = blocks.read(root/'ops'/(name+'-inspect.json'))
+            launch = blocks.read(root/'ops'/(name+'-launch.json'))
+            state = run['State']
+            if (run['Id'] != launch['container_id'] or run['Name'] != '/'+dep['tag']+'-'+name
+                    or state['ExitCode'] != 0 or state['Status'] != 'exited'):
+                raise ValueError('missing successful timed container: '+name)
+            start, end = [datetime.fromisoformat(state[k].replace('Z','+00:00'))
+                          for k in ('StartedAt','FinishedAt')]
+            if start >= end or (last_finish is not None and start < last_finish):
+                raise ValueError('invalid serial group boundaries: '+name)
+            intervals.append((start,end))
+        last_finish = max(end for _,end in intervals)
+        groups.append(max((end-start).total_seconds() for start,end in intervals))
+    return sum(groups)
+
+
 def audit(settings, archive):
     root = settings.parent
     cfg = blocks.read(settings)
@@ -86,8 +113,13 @@ def audit(settings, archive):
     ratios = {a:{key:v[key]/output['standard']['endpoints'][a][key] for key in
                  ('first_decision_p50','first_decision_p95','claim_commit_span_seconds')}
               for a,v in output['candidate']['endpoints'].items()}
+    lower = execution_lower_bound(Path(cfg['standard']))
+    if not 0 < lower <= ab['runs']['standard']['seconds']:
+        raise ValueError('container lower bound exceeds total native wall')
+    upper_ratio = ab['runs']['candidate']['seconds'] / lower
     return dict(arms=output, endpoint_ratios=ratios, full_wall_ratio=ab['wall_ratio'],
-                passed=ab['passed'] and all(max(v.values()) <= cfg['limit'] for v in ratios.values()),
+                standard_execution_lower_bound_seconds=lower, conservative_wall_ratio_upper_bound=upper_ratio,
+                passed=ab['passed'] and upper_ratio <= cfg['limit'] and all(max(v.values()) <= cfg['limit'] for v in ratios.values()),
                 scope='host-visible complete candidate row; per-endpoint overlapping claim-to-commit span; full wall includes preparation and audit')
 
 
