@@ -23,7 +23,13 @@ def compare(scorer, model, device, provider, policy, rows, spec):
 
     candidate = scorer.evaluation_forward(model, device, provider, policy) if scorer.mode != 'bounded_batch' else None
 
-    for group in islice(scorer.groups(policy, rows, {}), spec['batches_per_block']):
+    stream = iter(scorer.groups(policy, rows, {}))
+    for _ in range(spec['batches_per_block']):
+        start_ready = time.monotonic()
+        group = next(stream, None)
+        if group is None:
+            break
+        ready_seconds = time.monotonic()-start_ready
         if not spec['edge_and_middle']:
             indices = [0]
         else:
@@ -74,6 +80,10 @@ def compare(scorer, model, device, provider, policy, rows, spec):
                 singleton_probability=p.item(), singleton_seconds=seconds, batch_logit=batch_z[i].item(),
                 batch_probability=batch_p[i].item(), variants=variants))
         trace_data = {}
+        if 'operator_probe' in spec:
+            from tools.reports.profile_card_operators import profile
+            trace_data['operators'] = profile(scorer, model, device, provider, policy, group, spec['operator_probe'])
+            trace_data['input_ready_seconds'] = ready_seconds
         if spec.get('trace_padding') and not sliced_trace and candidate is not None:
             for example in examples:
                 if example['variants'][scorer.mode]['logit'] == example['singleton_logit']:

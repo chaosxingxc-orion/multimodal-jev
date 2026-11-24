@@ -20,6 +20,27 @@ def run(settings):
     wait_exact(json.loads((finite/'ops.started.json').read_bytes()), finite/'ops/terminal.json')
     gate = audit(finite, finite/'aligned-sample', cfg['archive_plan_digest'], cfg['limit'])
     commit_json(output/'finite-latency-audit.json', gate)
+    if 'actor_gate' in cfg:
+        proof_root = Path(cfg['actor_gate'])
+        wait_exact(json.loads((proof_root/'ops.started.json').read_bytes()), proof_root/'ops/terminal.json')
+        terminal = json.loads((proof_root/'ops/terminal.json').read_bytes())
+        if terminal != dict(exit_code=0,status='declared_stages_finished'):
+            raise ValueError('distributed actor comparison did not finish')
+        receipts = {}
+        for arm in ('stage1','tpo'):
+            proof_path = proof_root/f'ops/fsdp-compare-{arm}-collected.json'
+            proof = json.loads(proof_path.read_bytes())
+            expected = json.loads((proof_root/f'package/entry/fsdp-compare-{arm}.json').read_bytes())['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
+            mode = cfg['actor_gate_mode']
+            fields = ('candidate_logit_differences','candidate_probability_differences',
+                      'actor_mixed_logit_differences','actor_mixed_probability_differences')
+            if (expected['devices'] != cfg['devices'] or proof['world_size']!=len(cfg['devices'])
+                    or proof['optimizer_steps'] != 0 or len(proof['observations'])!=expected['actor_probe']['batches']
+                    or any(r['arm']!=arm or not r['ids'] or r['execution_dtype']!=['bfloat16']
+                           or any(r['parity'][mode][k]!=0 for k in fields) for r in proof['observations'])):
+                raise ValueError('candidate differs from the registered training forward: '+arm)
+            receipts[arm] = file_hash(proof_path)
+        commit_json(output/'actor-parity-admission.json',dict(mode=mode,receipts=receipts))
     if not gate['passed']:
         raise ValueError('finite latency or probability gate failed; full jobs not dispatched')
     results = {}

@@ -66,7 +66,7 @@ class SingleCardScorer:
         self.max_chunks = spec.get('max_batch_audio_chunks')
         self.parity_pairs = spec.get('parity_pairs', 1)
         self.mode = spec.get('mode', 'bounded_batch')
-        if self.mode not in {'bounded_batch', 'hf_singleton', 'matched_shape', 'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention'}:
+        if self.mode not in {'bounded_batch', 'hf_singleton', 'matched_shape', 'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention', 'reuse_audio_indexed'}:
             raise ValueError('unknown single-card evaluation mode')
         if (self.max_chunks is not None and (type(self.max_chunks) is not int or self.max_chunks < 1)
                 or type(self.parity_pairs) is not int or self.parity_pairs < 1):
@@ -140,14 +140,14 @@ class SingleCardScorer:
             return self.forward(model, device, provider, policy, items)
 
         def forward(group):
-            if self.mode in {'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention'}:
+            if self.mode in {'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention', 'reuse_audio_indexed'}:
                 from multimodal_jev.qwen3_asr_provider import Qwen3ASR
                 from multimodal_jev.card_acoustic_reuse import score
                 if not isinstance(provider, Qwen3ASR):
                     raise ValueError('acoustic reuse requires Qwen3-ASR')
-                if self.mode == 'reuse_audio_attention':
+                if self.mode in {'reuse_audio_attention', 'reuse_audio_indexed'}:
                     from multimodal_jev.card_attention_groups import by_length
-                    with by_length():
+                    with by_length(indexed=self.mode == 'reuse_audio_indexed'):
                         return score(model, group, device, policy, self.collate, split_lengths=False)
                 return score(model, group, device, policy, self.collate,
                              split_lengths=self.mode == 'reuse_audio_length')

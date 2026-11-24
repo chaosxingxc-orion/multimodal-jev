@@ -164,7 +164,7 @@ def run(c):
     if 'max_batch_audio_chunks' in c:
         single.update(max_batch_audio_chunks=c['max_batch_audio_chunks'], parity_pairs=c['parity_pairs'])
     modes = c.get('single_card_modes', {})
-    if any(mode not in {'bounded_batch', 'matched_shape', 'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention', 'hf_singleton'} for mode in modes.values()):
+    if any(mode not in {'bounded_batch', 'matched_shape', 'reuse_audio_length', 'reuse_audio_batch', 'reuse_audio_attention', 'reuse_audio_indexed', 'hf_singleton'} for mode in modes.values()):
         raise ValueError('unsupported single-card benchmark mode')
     commit_json(entry/'parent.json', parent)
     repo = Path(__file__).resolve().parents[2]
@@ -248,7 +248,7 @@ def run(c):
         inputs.add(str(Path(benchmark['archive_plan']['path']).parent))
     probe = c.get('single_card_probe')
     if probe:
-        if (set(probe) - {'compare_reuse', 'trace_padding', 'trace_blocks', 'latency_rounds', 'latency_reference'} != {'plan', 'first_blocks', 'batches_per_block', 'edge_and_middle'}
+        if (set(probe) - {'compare_reuse', 'trace_padding', 'operator_probe', 'trace_blocks', 'latency_rounds', 'latency_reference'} != {'plan', 'first_blocks', 'batches_per_block', 'edge_and_middle'}
                 or any(type(probe[k]) is not int or probe[k] < 1
                        for k in ('first_blocks', 'batches_per_block'))
                 or type(probe['edge_and_middle']) is not bool
@@ -335,6 +335,20 @@ def run(c):
     if probe and cal_groups:
         raise ValueError('numerical-only replay requires reusable calibration')
     score_jobs = [] if probe else [[cpu('score','metrics.json')]]
+    if 'actor_operator_parity' in c:
+        parity = c['actor_operator_parity']
+        if not probe or len(workers) != 2 or set(parity) != {'modes','batches','timeout_seconds'}:
+            raise ValueError('two-rank finite actor comparison required')
+        base_job = settings(dict(path=entry/'block-plan.json', sha256=file_hash(entry/'block-plan.json')))
+        groups=[]
+        for arm in arms:
+            name='fsdp-compare-'+arm
+            write(name,dict(base_job,phase='card_fsdp_operator_parity',devices=c['sample_blocks']['devices'],
+                            actor_probe=dict(parity,arm=arm),output='/jev-work/'+name,
+                            result_path='/jev-work/'+name+'.json'))
+            groups.append([dict(name=name,devices=c['sample_blocks']['devices'],collect=name+'.json',**c['eval_container'])])
+        workers=groups[-1]
+        cal_groups.extend(groups[:-1])
     if checks:
         cal_groups = [checks, *cal_groups] if finite else [*cal_groups, checks]
     with tarfile.open(root/'entry.tar', 'x') as archive:

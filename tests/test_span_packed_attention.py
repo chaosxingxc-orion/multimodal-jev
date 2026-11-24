@@ -92,3 +92,16 @@ def test_attention_length_grouping_restores_rows_and_resets_after_scope():
     reference = packed_causal_attention(q, q, q, lengths, scaling=.25, kernel=observe)
     torch.testing.assert_close(candidate, reference)
     assert groups == [(5,5), (7,), (3,), tuple(lengths)]
+
+
+def test_indexed_packing_preserves_each_valid_value_and_zero_padding_across_layers():
+    from multimodal_jev.card_attention_groups import by_length
+    lengths = [5, 7, 2, 5, 7]
+    q = torch.randn(5, 4, 7, 3)
+    k, v = torch.randn(2, 5, 2, 7, 3)
+    with by_length():
+        old = packed_causal_attention(q,k,v,lengths,scaling=.25,kernel=fake_varlen)
+    with by_length(indexed=True):
+        for n in (1, 2):
+            new = packed_causal_attention(q,k,v*n,lengths,scaling=.25,kernel=fake_varlen)
+            assert torch.equal(new, old*n)

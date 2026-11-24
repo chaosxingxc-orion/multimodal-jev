@@ -67,6 +67,9 @@ def main():
     if c['phase'] == 'card_scoring_benchmark':
         from tools.reports.card_scoring_benchmark import run
         result = run(c)
+    elif c['phase'] == 'card_fsdp_operator_parity':
+        from tools.reports.card_fsdp_operator_parity import launch
+        result = launch(c, a.local)
     elif c['phase'] == 'model_provider_probe':
         from tools.reports.probe_audio_model_provider import run
         result = run(c['probe'])
