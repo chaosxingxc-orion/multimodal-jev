@@ -51,6 +51,8 @@ def review(pool,root,out):
             raise ValueError('window did not exit cleanly')
     for f in ('rows.json','targets.pt','reference.pt'):checked(data/f,m['files'][f])
     r=readout(data,out,plan,m); old=receipt['membership_readout']
+    if r.get('readiness') != old.get('readiness'):
+        raise ValueError('independent research decision does not match the finite receipt')
     if any(r[k]!=old[k] for k in ('rows','strata','groups')) or any(
         not math.isclose(v,old[s][k],abs_tol=1e-6,rel_tol=1e-5) for s in ('parent','endpoint') for k,v in r[s].items()):
         raise ValueError('readout does not reproduce')
@@ -117,7 +119,46 @@ def review(pool,root,out):
     control=dict(fitted_rows=len(ids),raw_bias_from_first_batch=delta,first_batch_before=row_average(0.),
                  first_batch_after=row_average(delta),readout_before=loss_at(z0),readout_after=loss_at(z0+delta),
                  changed_rankings=0,observed_readout_mean_shift=float(shift))
-    return dict(first_batch_bias_control=control,output_offset_control=remove_common,binding=bind,endpoint=receipt['endpoint'],receipt_sha256=file_hash(ops/'finite-collected.json'),
+    # An affine change with positive slope can make negative gaps less negative
+    # without changing one ranking. Keep this diagnostic separate from the frozen gate.
+    hard=torch.tensor([vr[v['id']]['stratum']=='rank_error' for v in rec])
+    def margin(p):
+        return p[ys,g]-p.scatter(1,g[:,None],-torch.inf).amax(1)
+    centered0=z0-z0.mean(1,keepdim=True); centered1=z1-z1.mean(1,keepdim=True)
+    var0=centered0.square().sum(1)
+    if (var0<=0).any():raise ValueError('unidentifiable per-row affine control')
+    slopes=(centered0*centered1).sum(1)/var0
+    affine=z1.mean(1,keepdim=True)+centered0*slopes[:,None]
+    def rank(p):
+        gold_log=p[ys,g,None];cols=torch.arange(p.shape[1])
+        return 1+(p>gold_log).sum(1)+((p==gold_log)&(cols[None,:]<g[:,None])).sum(1)
+    rr0,rr1=rank(z0),rank(z1)
+    relative=dict(hard_rows=int(hard.sum()),all_slopes_positive=bool((slopes>0).all()),
+                  mean_row_slope=float(slopes.mean()),hard_raw_gap_change=float((margin(z1)-margin(z0))[hard].mean()),
+                  hard_gap_beyond_affine=float((margin(z1)-margin(affine))[hard].mean()),
+                  hard_better_rank=int((rr1[hard]<rr0[hard]).sum()),hard_worse_rank=int((rr1[hard]>rr0[hard]).sum()),
+                  hard_equal_rank=int((rr1[hard]==rr0[hard]).sum()))
+    # Exact directional derivative at the frozen logits on this fixed panel.
+    # Endpoints supply an output chord, not an extrapolation of Adam's parameter path.
+    hz=transform(z0,spec['scale']);q=hz.sigmoid();uu=u[idx].double()
+    gm=sa*(q-uu)/uu.shape[-1]
+    gc=sa*(F.logsigmoid(hz).softmax(-1)*uu.sum(-1,keepdim=True)-uu)*(1-q)
+    def derivative_part(grad,delta):
+        return float((area*(grad*delta).sum(1)).sum()/area.sum())
+    direction=z1-z0;grad=gm+lam*gc
+    # Weighted across recording×cards for this population's affine decomposition.
+    scalar=(area*direction.mean(1)).sum()/area.sum()
+    affine_delta=affine-z0
+    direct=derivative_part(grad,direction)
+    common=derivative_part(grad,scalar)
+    row_affine=derivative_part(grad,affine_delta)
+    ray=dict(directional_derivative=direct,member=derivative_part(gm,direction),
+             weighted_competition=derivative_part(lam*gc,direction),common_offset=common,
+             row_affine_minus_common=row_affine-common,residual_after_row_affine=direct-row_affine,
+             total_observed_change=loss_at(z1)-loss_at(z0),
+             higher_order_remainder=loss_at(z1)-loss_at(z0)-direct,
+             interpretation='positive derivative rules out improvement for sufficiently small positive moves on this output chord only')
+    return dict(output_chord=ray,relative_readout=relative,first_batch_bias_control=control,output_offset_control=remove_common,binding=bind,endpoint=receipt['endpoint'],receipt_sha256=file_hash(ops/'finite-collected.json'),
                 training_population=strata,finite_updates=batch,readout=r,unweighted=dict(before=raw(z0),after=raw(z1),
                 all_logits_decreased=int((dz<0).sum()),total_pairs=dz.numel(),
                 mean_raw_shift=float(shift),mean_calibrated_shift=float(spec['scale']['a']*shift),

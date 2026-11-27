@@ -22,6 +22,23 @@
 
 **下一次准入要区分两个问题。** 保持数据、标尺、reward 和目标不变，在源 TRAIN 上先验证为什么实际共享更新的输出位移远超只需的量。比较真实参数方向在不同受控步幅下的损失、总体偏移及真卡与竞争卡的相对变化，不从留出面板拟合发布参数；使用未参与选择的来源组作验证。不能把修改 loss 的显示单位当增益，亦不以零误伤作为门槛。仅有修正公共偏置的收益仍不足以证明语义区分能力；若保住概率标尺后仍有稳定的同卡正负不可分，再检验知识卡的信息和模型容量。[全量信号、有限端点及常数偏置对照](JEV-210-B-membership-signal.json) · [复算程序](../../tools/reports/review_membership_signal.py)。
 
+**小步长有限验收结果。** 用同一冻结目标和两批共 201 条训练曝光，完整父配置只有 AdamW 学习率从 1e-4 改为 5e-6；正式批表 217 批逐项相同。新面板 192 条、189 个来源组，有效加权样本量 118.45；与训练批和旧面板在 ID、来源组和音频哈希均无交集。两路独立推理各四次，原始/校准概率最大误差分别为 0 / 5.96e-8。两次真实六卡更新及末点由分片独立复算。三个容器现场核验退出 0，未派发整轮。
+
+| 人口加权，除最后一项 | 冻结 Stage1 | 小步长两步端点 |
+| --- | ---: | ---: |
+| 总目标 | 0.003377 | 0.003701 |
+| 成员 KL | 0.002328 | 0.002685 |
+| 竞争 KL（未乘权重） | 0.07130 | 0.06908 |
+| 正卡 / 负卡 Brier | 0.08958 / 0.000965 | 0.11353 / 0.000638 |
+| Top-1 命中率 | 91.66% | 91.66% |
+| 48 条错排的真卡减最强错卡平均原始 logit 差 | −0.32194 | −0.31836 |
+
+按预登记，Top-1 稳定、难例间隔改善通过，总目标改善、正负概率双侧稳定未通过。**工程验收成功，当前正式训练不放行。** 192 条中修好 2、新错 2，48 条错排中仅 1 条名次前移、2 条后移。每条录音独立拟合对全部卡的仿射变化，192 个斜率均为正，平均 0.977；减去仿射变化后难例间隔平均变化 −0.00319。故仅报告负间隔向零靠近不能证明学会区分。以上全为 source TRAIN 的有限结果，不外推正式或跨域结论。
+
+两步输出原始 logit 平均下降 0.0595；在这个面板上单一常数占位移平方和 93.7%。第一更新批上学得的常数偏置 −0.0474 到新面板反而让目标从 0.003377 升至 0.003475；旧 36 条上的改善没有推广。若用同面板均值事后抵消共同位移，目标降为 0.003306，这只能定位问题。沿实际两个端点的**输出连线**，在起点的方向导数为 −0.000213，两项均向下；有限位移的高阶余项为 +0.000537，实际总变化 +0.000324。第一更新后第二个真实批的损失也从相同样本起点的 0.000449 降至 0.000426。小 loss 下存在学习信号，但追踪到的可用方向没有自动保证当前 Adam 两步幅度合适。输出连线不是参数训练轨迹，不用新面板选下一档学习率。
+
+下一步应使用来源隔离的源 TRAIN 更新控制样本，仅在训练侧约束参数更新引起的**校准概率变化**；同时验证相对卡间区分，防止把整体平移或收缩当纠错。在独立的新来源组做同样的预登记验收，再判断是否值得投入整轮。不改变已停止的数值或使用 TEST 挑参数。[独立分片复算、分项方向导数与成对案例计数](JEV-210-B-small-step.json)。
+
 ## 评测效率基线
 
 181 同一镜像、同一检查点、同一批 3,000 条音频，两组各四张卡。样本覆盖 SLURP clean TEST
@@ -70,15 +87,15 @@ CAL 正式八卡 AI Core 平均 **89.70%**，HBM 平均 **86.40%**，评分吞�
 <!-- experiment-package:begin -->
 ## 实验入口执行记录
 
-队列状态 **in_progress**。领取提交 `f4331b200a0b042f3fd3f28687af10a173b8bce4`，台账行 SHA-256 `1b9d5b93165b6b42f5cb22a114904076b3cb64b18283877e68a0d5c2836c6fb3`，协议 SHA-256 `d815259df458a675b8988139b57920d8f92f9e02d62646eb8b49e5996ce93432`。
-本次配置 SHA-256 `9528363f81d3d287a2c3d102c73be0d7b538ced413a5c68465dc12fba722b74b`。
+队列状态 **in_progress**。领取提交 `1616ffb9ebcf9ed2269abc6a4033598786c809b4`，台账行 SHA-256 `fb981b6c8f51682ecfd56ad937015b7e92dd0050bfc2e063d983393fe7146062`，协议 SHA-256 `c9575f7a94315cb623d0093dd501a50f1263fb79104a1f3ff14cd4d538fbe031`。
+本次配置 SHA-256 `a1df37af4178a9c1d8a626c337bd036e7860003a35b3569ae1a4a6cdf4986789`。
 
 | 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
 | --- | --- | --- | --- | --- |
 | data | compile-membership-target | audited | reused | `MANIFEST.json` SHA-256 `813c24e64a682939fbcc416c4c2fff88686f598977712122be6b3887308ffa34` |
-| train | bind-fused-stage2-parent | audited | reused | `parent.json` SHA-256 `b1ff96e75e8be42c3b4844f74640c738029146ac0f5cb8bfd95c93000a127dc7` |
-| train | freeze-fused-stage2 | audited | executed | `operations-local.json` SHA-256 `492532dd8f824f63e5ccef28d136b3debf70758e229a76a0cc635fa5080c0337` |
-| train | finite-membership-admission | audited | executed | `infer-0-collected.json` SHA-256 `835d903815c33eb39fcc4c140d86b5f37ed52f9da847b57f62f15b1020f4fcf1`；`infer-1-collected.json` SHA-256 `4550cf187596036633f2e35481a4d66aae8fd5d61389610ca8fc37a316582ceb`；`finite-collected.json` SHA-256 `8b587b99959567925fadef2d00b1a8b9c1a3d721fbe1201bb31fe3069bb97150`；`terminal.json` SHA-256 `5d7e7862ce75250b6f2c13901d5bdacc7352a92c4db3868670a02c9afd78c5e5` |
+| train | bind-fused-stage2-parent | audited | executed | `parent.json` SHA-256 `70c8d33a98cdb752b9027696a526fb29e82a952e8b40cd1a1ddac274b5abac5c` |
+| train | freeze-fused-stage2 | audited | executed | `operations-local.json` SHA-256 `ae3e99ee7d890814c093422c33b1fb3c5e8d70539067e8c0e793318f6f8027c0` |
+| train | finite-membership-admission | audited | executed | `infer-0-collected.json` SHA-256 `d45ff13b6049225ba2be72193b27528f8288496ba723391dac8e59cbefc0d15c`；`infer-1-collected.json` SHA-256 `d9da95ee112383eb22da887c13bdac10fd6a7d9915008f18cc780ae82e4b1741`；`finite-collected.json` SHA-256 `539b5af81e3a066b7bf626ef67cea444583ebcf5c04213e01b0c8cf8286e5f32`；`terminal.json` SHA-256 `5d7e7862ce75250b6f2c13901d5bdacc7352a92c4db3868670a02c9afd78c5e5` |
 | train | train-fused-tpo | outside_requested_scope | — |  |
 | evaluate | evaluate-stage1-and-fused-stage2 | outside_requested_scope | — |  |
 
