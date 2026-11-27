@@ -1,8 +1,25 @@
 """Independent, source-disjoint pre/post readout; no per-step monotonicity rule."""
 import json
+import math
 import torch
 from multimodal_jev.context_tpo_membership import losses
 from multimodal_jev.frozen_probability import reference_logits, transform
+
+
+def validate_assessment(c):
+    if (set(c) != {'positive_brier_tolerance','negative_brier_tolerance','top1_tolerance'}
+            or not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<1 for v in c.values())):
+        raise ValueError('invalid membership readiness tolerances')
+
+
+def decide(before, after, c):
+    validate_assessment(c)
+    checks=dict(objective_improves=after['loss']<before['loss'],
+                both_sides_stable=(after['positive_brier']<=before['positive_brier']+c['positive_brier_tolerance']
+                    and after['negative_brier']<=before['negative_brier']+c['negative_brier_tolerance']),
+                top1_stable=after['top1']>=before['top1']-c['top1_tolerance'],
+                hard_relative_gap_improves=after['hard_logit_gap']>before['hard_logit_gap'])
+    return dict(checks=checks, passed=all(checks.values()))
 
 
 def audit(data, root, plan, m):
@@ -34,10 +51,19 @@ def audit(data, root, plan, m):
     def stats(z):
         a,b=losses(z,sub,spec);q=transform(z,spec['scale']).sigmoid()
         avg=lambda v:float((v*w).sum()/w.sum())
-        return dict(loss=avg(a+spec['competition_weight']*b),member=avg(a),competition=avg(b),
+        stats = dict(loss=avg(a+spec['competition_weight']*b),member=avg(a),competition=avg(b),
                     positive_brier=avg((1-q[mask])**2),negative_brier=avg(q.masked_select(~mask).reshape(len(y),-1).square().mean(-1)),
                     top1=avg((z.argmax(-1)==y).double()))
-    return dict(rows=len(ix),strata={b['stratum']:b['real'] for b in panel},groups=len({rows[k]['group'] for k in ids}),
+        if 'membership_assessment' in plan:
+            hard=torch.tensor([rows[k]['stratum']=='rank_error' for k in ids])
+            if not hard.any(): raise ValueError('missing errors in fixed panel')
+            gap=z[mask]-z.masked_fill(mask, -torch.inf).amax(-1)
+            stats['hard_logit_gap']=float(gap[hard].mean())
+        return stats
+    result = dict(rows=len(ix),strata={b['stratum']:b['real'] for b in panel},groups=len({rows[k]['group'] for k in ids}),
                 parent=stats(reference_logits(ref[ix],spec['scale']).float()),
                 endpoint=stats(reference_logits(live,spec['scale']).float()),
                 population='source-disjoint subset of this TRAIN view; estimated remaining natural source mixture')
+    if 'membership_assessment' in plan:
+        result['readiness']=decide(result['parent'],result['endpoint'],plan['membership_assessment'])
+    return result

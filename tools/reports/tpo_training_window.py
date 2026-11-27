@@ -50,7 +50,8 @@ def run(c):
             raise ValueError('inference receipt does not bind this card TPO window')
     if t['window']=='formal':
         receipt=read(Path(t['finite_receipt']))
-        if receipt['passed'] is not True or receipt['binding']!=bound:
+        if (receipt['passed'] is not True or receipt['binding']!=bound or
+                receipt.get('membership_readout',{}).get('readiness',{}).get('passed',True) is not True):
             raise ValueError('matching independent finite receipt required')
     env=dict(os.environ,ASCEND_RT_VISIBLE_DEVICES=','.join(str(i) for i in range(world)),
              HCCL_DETERMINISTIC='true',LCCL_DETERMINISTIC='1')
@@ -70,6 +71,9 @@ def run(c):
         data = Path(t['targets'])
         m = read(data/'MANIFEST.json')
         plan = load(data.parent, t['optimizer_sha'], t['target_sha'], world, m['schedule']['epochs'])
+        if (t['window']=='formal' and 'membership_assessment' in plan and
+                receipt.get('membership_readout',{}).get('readiness',{}).get('passed') is not True):
+            raise ValueError('formal membership training requires a positive frozen readout decision')
         command.extend(('--optimizer-sha',t['optimizer_sha']))
     subprocess.run(command,env=env,check=True)
     if t['window']=='reference':

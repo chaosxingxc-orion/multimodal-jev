@@ -1,5 +1,6 @@
 """Bind the card TPO runtime to the audited endpoint and its own frozen targets."""
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -25,6 +26,11 @@ def bind(c):
             or manifest['contract'] != training['source_contract']):
         raise ValueError('TPO requires the audited endpoint and its matching fixed reference')
     parent = pinned(c['runtime'])
+    if 'learning_rate' in c:
+        rate = c['learning_rate']
+        if not targets.get('membership_objective') or type(rate) not in (float, int) or not math.isfinite(rate) or rate <= 0:
+            raise ValueError('explicit positive learning rate requires a membership view')
+        parent['view_execution']['optimizer']['lr'] = rate
     if 'training_layout' in c:
         layout = c['training_layout']
         schedule = tpo_schedule(layout, targets['schedule'])

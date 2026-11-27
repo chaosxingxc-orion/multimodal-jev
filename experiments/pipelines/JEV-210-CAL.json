@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage2-membership-objective.md",
-  "revision": "shared-membership-v2",
+  "revision": "shared-membership-small-step",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "stages": {
@@ -60,12 +60,12 @@
     "train": [
       {
         "id": "bind-fused-stage2-parent",
-        "config": "configs/portable/operations/card-tpo-parent-calibrated-parity.json",
+        "config": "configs/portable/operations/card-tpo-parent-membership-small-step.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.bind_card_tpo_parent",
-            "configs/portable/operations/card-tpo-parent-calibrated-parity.json",
+            "configs/portable/operations/card-tpo-parent-membership-small-step.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
@@ -102,6 +102,14 @@
                   "source_policy"
                 ],
                 "/jev-endpoint"
+              ],
+              [
+                [
+                  "view_execution",
+                  "optimizer",
+                  "lr"
+                ],
+                5e-06
               ]
             ]
           }
@@ -161,12 +169,12 @@
       },
       {
         "id": "freeze-fused-stage2",
-        "config": "configs/portable/operations/card-tpo-package-membership.json",
+        "config": "configs/portable/operations/card-tpo-package-membership-small-step.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_tpo_windows",
-            "configs/portable/operations/card-tpo-package-membership.json",
+            "configs/portable/operations/card-tpo-package-membership-small-step.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
@@ -300,7 +308,7 @@
                   "membership_readout",
                   "rows"
                 ],
-                36
+                192
               ]
             ]
           },
@@ -344,7 +352,15 @@
                   "membership_readout",
                   "rows"
                 ],
-                36
+                192
+              ],
+              [
+                [
+                  "membership_readout",
+                  "readiness",
+                  "passed"
+                ],
+                true
               ]
             ]
           }
@@ -422,7 +438,15 @@
                   "membership_readout",
                   "rows"
                 ],
-                36
+                192
+              ],
+              [
+                [
+                  "membership_readout",
+                  "readiness",
+                  "passed"
+                ],
+                true
               ]
             ]
           },

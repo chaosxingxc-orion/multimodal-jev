@@ -106,21 +106,41 @@ def prepare(config, stage1, data, entry, manifest, world):
     if manifest.get('membership_objective'):
         # Disjoint from the updates by source and audio; not filtered by model behaviour.
         readout = config['membership_readout']
-        if set(readout) != {'seed','per_stratum_per_rank'} or min(world,readout['per_stratum_per_rank']) < 1:
+        optional = {'exclude_plan','exclude_sha256','per_stratum','assessment'}
+        if set(readout)-optional != {'seed','per_stratum_per_rank'} or min(world,readout['per_stratum_per_rank']) < 1:
             raise ValueError('invalid membership readout')
         import hashlib
         from collections import defaultdict
         train = [rows[s['id']] for i in (first, second) for s in updates[i]['slots'] if not s['padding']]
         groups, audios = {v['group'] for v in train}, {v['audio_sha256'] for v in train}
+        if 'exclude_plan' in readout or 'exclude_sha256' in readout:
+            old=Path(readout['exclude_plan'])
+            if file_hash(old)!=readout['exclude_sha256']: raise ValueError('previous readout changed')
+            prev=json.loads(old.read_bytes())
+            if (prev['target_sha']!=file_hash(data/'MANIFEST.json') or
+                    [prev['updates'][i] for i in prev['finite']] != [updates[i] for i in (first,second)]):
+                raise ValueError('step-size check must retain both original training batches')
+            excluded={s['id'] for b in prev['membership_readout'] for s in b['slots'] if not s['padding']}
+            groups.update(rows[k]['group'] for k in excluded)
+            audios.update(rows[k]['audio_sha256'] for k in excluded)
+            extra['excluded_readout_sha256']=readout['exclude_sha256']
+        if 'assessment' in readout:
+            from tools.reports.membership_readout import validate_assessment
+            validate_assessment(readout['assessment'])
+            extra['membership_assessment']=readout['assessment']
+        if set(readout.get('per_stratum',{}))-manifest['strata'].keys():
+            raise ValueError('unknown holdout stratum')
         strata = defaultdict(list)
         for k,r in rows.items():
             if r['group'] not in groups and r['audio_sha256'] not in audios:
                 strata[r['stratum']].append(k)
         if strata.keys() != manifest['strata'].keys():
             raise ValueError('holdout lost a source stratum')
-        count = readout['per_stratum_per_rank']*world
         extra['membership_readout'] = []
         for kind, ids in sorted(strata.items()):
+            per_rank = readout.get('per_stratum',{}).get(kind,readout['per_stratum_per_rank'])
+            if type(per_rank)!=int or per_rank<1: raise ValueError('invalid readout width')
+            count=per_rank*world
             if len(ids)<count:
                 raise ValueError('insufficient source-disjoint holdout')
             ids.sort(key=lambda uid: hashlib.sha256(f"{readout['seed']}:{uid}".encode()).digest())
