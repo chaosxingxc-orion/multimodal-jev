@@ -1,6 +1,6 @@
 # JEV-210-CAL
 
-[实验台账](../experiment-ledger.md)
+[实验台账](../experiment-ledger.md) · [B 的全量错例与端点转移、目标缺陷及修复率证明](JEV-210-B-gap-review.md)
 
 新候选：复用旧 B 起点和完整挖掘表，使用[共享成员概率目标](../../experiments/stage2-membership-objective.md)。[CPU 目标审核](JEV-210-B-membership-targets.json)与历史正式评测分开，旧 B 成绩不计入此候选。 旧包台账、运行收据及留出评测保存在提交 `636ced1` 的同名报告。
 

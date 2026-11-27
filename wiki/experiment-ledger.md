@@ -37,7 +37,7 @@ JEV-201 已审核 **34/34 步**训练、全部登记的末点评测及变长 Cho
 | JEV-209 | 44 | complete | [0.6B r128 知识卡与融合 TPO](../experiments/stage1-cards-tpo-209.md) | 模型实验已审核。MINDS 推理锁定 `.25` 为 `v0.0.rc25`：20 块/端点、两轮各端点 17,920 个概率零差异；Stage1/Stage2 评分吞吐为原生的 1.825 / 1.805 倍，以各轮原生归一化后较上一版提高 49.6% / 48.2%。181 八卡已释放。[执行报告](reports/JEV-209.md) · [推理报告](reports/JEV-209-inference-latency.md) |
 | JEV-210 | 45 | in_progress | [0.6B r128 双向 InfoNCE Stage1](../experiments/stage1-cards-tpo-210.md) | Stage2 已在 181 正式训练，六卡两步验收及前三个正式 loss 已核验；等待完整训练与配对评测。[执行报告](reports/JEV-210.md) |
 | JEV-210-DECISION | 47 | stopped | [210 决策效用](../experiments/stage2-decision-policy.md) | v4 独立来源修 7/66，新增 2，深错未翻正；不投整轮，已释放。[审核](reports/JEV-210-decision-adversarial-review.md)；[两步诊断与总体口径](reports/JEV-210-stage2-update-mechanism.md) |
-| JEV-210-CAL | 46 | stopped | [210 B 共享成员概率目标](../experiments/stage2-membership-objective.md) | 已完成 96 条控制及 192 条新盲审。冻结修正使总目标比 Stage1 低 2.95%，错排间隔和名次未通过，当前候选停止。[报告](reports/JEV-210-CAL.md) |
+| JEV-210-CAL | 46 | stopped | [210 B 共享成员概率目标](../experiments/stage2-membership-objective.md) | 已完成 96 条控制及 192 条新盲审。冻结修正使总目标比 Stage1 低 2.95%，错排间隔和名次未通过，当前候选停止。[报告](reports/JEV-210-CAL.md) [5,674 个全量原错、正式端点逐条对账及九成条件（设计，尚未实测）](reports/JEV-210-B-gap-review.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
 | JEV-R64-S2 | 25 | complete | [Stage2 selection 补评](../experiments/r64-stage2-selection.md) | 全部登记步骤已审核。[执行报告](reports/JEV-R64-S2.md) |

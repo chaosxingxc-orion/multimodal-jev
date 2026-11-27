@@ -1,0 +1,67 @@
+{
+  "source_policy": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+  "pool_sha": "206eb23c2cf09dc0f7e94a77fe228f2382767be6ff294df505a8b78fa7711111",
+  "view_sha": "813c24e64a682939fbcc416c4c2fff88686f598977712122be6b3887308ffa34",
+  "pairs_sha": "7c9fc1011209abcc1b472204ff5af27bf567203b547f980f40540056dc900ae9",
+  "rows": 68303,
+  "view": 23165,
+  "strict_errors": 5674,
+  "strict_correct": 62429,
+  "ties": 200,
+  "strata": {
+    "replay": 4633,
+    "rank_error": 5674,
+    "low_positive": 11828,
+    "near_rival": 188,
+    "high_negative": 642,
+    "top_tie": 200
+  },
+  "sampled_pair_graph": {
+    "anchors": 4896,
+    "in_view_partners": 3969,
+    "unique_partners": 2050,
+    "breakdown": {
+      "mutual_negative": 3245,
+      "rank4plus": 608,
+      "rank2": 2680,
+      "negative": 724,
+      "rank3": 681
+    }
+  },
+  "score_space": {
+    "previous": {
+      "rho": 0.5,
+      "strict_errors_with_target_gap_below_floor": 535,
+      "target_gap_error_min": 0.0008321404457092285,
+      "target_gap_error_median": 0.3741215616464615,
+      "errors_receiving_gradient": 5674,
+      "strict_errors_gap_derivative_nearest_zero": -0.25041590613944453,
+      "boundary_derivative_nearest_zero": -0.00041607022285461426,
+      "min_penalty_on_strict_errors": 0.24830541981404924,
+      "max_common_shift_error": 0.0
+    },
+    "candidate": {
+      "rho": 0.55,
+      "strict_errors_with_target_gap_below_floor": 0,
+      "target_gap_error_min": 0.10074898600578308,
+      "target_gap_error_median": 0.4367094486951828,
+      "errors_receiving_gradient": 5674,
+      "strict_errors_gap_derivative_nearest_zero": -0.2879365211090144,
+      "boundary_derivative_nearest_zero": -0.05037449300289154,
+      "min_penalty_on_strict_errors": 0.2955605715627718,
+      "max_common_shift_error": 0.0
+    }
+  },
+  "free_output_witness": {
+    "uses_gold": true,
+    "source_rows": 68303,
+    "target_strict_correct": 68303,
+    "reference_certificate_mean_on_original_errors": 1.0,
+    "target_brier_div_reference_brier": {
+      "positive": 0.20249999999999996,
+      "negative": 0.20249999999999993
+    }
+  },
+  "model_calls": 0,
+  "measured_full_menu_repairs": null
+}
