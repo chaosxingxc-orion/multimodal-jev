@@ -1,0 +1,108 @@
+{
+  "verified": true,
+  "binding": {
+    "target_sha": "6e78fda9d92bdd45c11d1a8b314b85a1f759f852fa4bf7b4d2b4dd7bac2b90a0",
+    "parent_sha": "60d89a98ebed85efe77dd6cec94dcd5e2f0fb2fe0303ae578c3b0bd64a0c2b8a",
+    "world_size": 6,
+    "source": "eb1504ce9815eb7ecef8807253d9953e0fc045d1c1deba690db14cec6a9ab695",
+    "optimizer_sha": "fe180fa83a4f24ebba7acfcf7c9a9bfeb6891cb7e063cdffd4d7a7f53dbf3af8"
+  },
+  "endpoint": "9e0e05b5a6b941e72f5e8f8b25d7a9b756cd3677b4ab67ce8ad68104cd924550",
+  "coverage": {
+    "passed": false,
+    "cohorts": {
+      "error_active": {
+        "n": 28,
+        "net_rank_places": 1,
+        "fixed": 2,
+        "gap_change": -0.057087325624057224,
+        "passed": false
+      },
+      "error_other": {
+        "n": 8,
+        "net_rank_places": -2,
+        "fixed": 0,
+        "gap_change": -0.034473903477191925,
+        "passed": false
+      },
+      "rank4plus": {
+        "n": 8,
+        "net_rank_places": -1,
+        "fixed": 0,
+        "gap_change": -0.09403800964355469,
+        "passed": false
+      },
+      "tie": {
+        "n": 2,
+        "net_rank_places": 0,
+        "fixed": 0,
+        "gap_change": -0.00011780858039855957,
+        "passed": false
+      }
+    },
+    "aggregate": {
+      "rows": 199,
+      "replay": 44,
+      "initial_errors": 36,
+      "fixed": 2,
+      "lost": 1,
+      "replay_lost": 0,
+      "improvement": 23.16020143032074,
+      "error_improvement": -1.8742363452911377
+    }
+  },
+  "strata": {
+    "replay": {
+      "rows": 44,
+      "replay": 44,
+      "initial_errors": 0,
+      "fixed": 0,
+      "lost": 0,
+      "replay_lost": 0,
+      "improvement": 9.91261887550354,
+      "error_improvement": 0.0
+    },
+    "coverage_added": {
+      "rows": 7,
+      "replay": 0,
+      "initial_errors": 0,
+      "fixed": 0,
+      "lost": 1,
+      "replay_lost": 0,
+      "improvement": 0.20962536334991455,
+      "error_improvement": 0.0
+    },
+    "active": {
+      "rows": 43,
+      "replay": 0,
+      "initial_errors": 28,
+      "fixed": 2,
+      "lost": 1,
+      "replay_lost": 0,
+      "improvement": -1.1085801720619202,
+      "error_improvement": -1.5984451174736023
+    },
+    "inactive": {
+      "rows": 156,
+      "replay": 44,
+      "initial_errors": 8,
+      "fixed": 0,
+      "lost": 0,
+      "replay_lost": 0,
+      "improvement": 24.26878160238266,
+      "error_improvement": -0.2757912278175354
+    }
+  },
+  "gold_change": -0.07999090962673551,
+  "strongest_wrong_change": -0.19637383138714123,
+  "steps": [
+    {
+      "jev/tpo_loss": 0.11141883581876755,
+      "actor/grad_norm": 7.139976501464844
+    },
+    {
+      "jev/tpo_loss": 0.021146392139295738,
+      "actor/grad_norm": 2.8788414001464844
+    }
+  ]
+}

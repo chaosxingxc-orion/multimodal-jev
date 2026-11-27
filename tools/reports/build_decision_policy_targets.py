@@ -42,10 +42,26 @@ def build(c):
     if not (0 < tol < margin):
         raise ValueError("invalid serialization tolerance")
     target, changed = compile_target(old[0],gold,margin)
-    base_prob, new = old[0].sigmoid().double(),target.sigmoid().double()
+    # Cohort labels remain the original preregistered A-target definitions.
+    cohort_active=changed.any(1)
+    local_policy = c['reward']['kind']=='reference_minimal_margin_v1'
+    if local_policy:
+        from multimodal_jev.decision_policy_reward import reference_margin_target
+        target=reference_margin_target(ref,gold,margin,c['reward']['interior_epsilon'])
+        base_prob=ref.double()
+        new=target.sigmoid().double()
+        changed=(new-base_prob).abs()>tol
+    else:
+        base_prob, new = old[0].sigmoid().double(),target.sigmoid().double()
     old_gap, new_gap = gap(base_prob,gold), gap(new,gold)
     active=changed.any(1)
-    if (not (new_gap>=margin-tol).all() or not (new<=base_prob).all()
+    if local_policy:
+        positive=new.gather(1,gold[:,None])-base_prob.gather(1,gold[:,None])
+        neg=(new-base_prob).scatter(1,gold[:,None],0.)
+        if (not (new_gap>=margin-tol).all() or positive.min() < -tol or neg.max()>tol
+                or not (new_gap>=old_gap-tol).all() or not (new_gap[old_gap<0]>0).all()):
+            raise ValueError('target weakens reference ranking')
+    elif (not (new_gap>=margin-tol).all() or not (new<=base_prob).all()
             or (new.gather(1,gold[:,None])!=base_prob.gather(1,gold[:,None])).any()
             or not torch.equal(changed, new<base_prob) or not torch.equal(active,old_gap<margin)
             or not active.any() or (new_gap[active]<=old_gap[active]).any()):
@@ -54,7 +70,12 @@ def build(c):
     from multimodal_jev.context_tpo_rewards import projection
     kl_at_target = projection(target,target).abs().max().item()
     base_loss = projection(torch.logit(ref),target)
-    if kl_at_target!=0 or not torch.isfinite(base_loss).all() or not (base_loss>=0).all():
+    # FP32 log-sigmoid subtraction can err by a few ulps near equality.
+    # Cross-check every row against the FP64 Bernoulli KL; do not clamp the actor loss.
+    import torch.nn.functional as F
+    x=torch.logit(ref).double(); v=target.double()
+    exact=(v.sigmoid()*(F.logsigmoid(v)-F.logsigmoid(x))+(-v).sigmoid()*(F.logsigmoid(-v)-F.logsigmoid(-x))).mean(1)
+    if kl_at_target!=0 or not torch.isfinite(base_loss).all() or exact.min() < -1e-14 or (base_loss.double()-exact).abs().max()>tol:
         raise ValueError("actor reward projection mismatch")
     evidence=observed(ref,new,gold,replay,tol)
     verify_observations([evidence],len(rows),tol)
@@ -70,13 +91,13 @@ def build(c):
     report=dict(rows=len(rows),cards=new.shape[1],active=int(active.sum()),active_pairs=int(changed.sum()),
                 gain_sum=float((new_gap-old_gap).sum()),gain_mean=float((new_gap-old_gap).mean()),
                 active_gain_median=float((new_gap-old_gap)[active].median()),minimum_gap=float(new_gap.min()),
-                strongest_wrong_lowered=int((new_gap>old_gap).sum()),positive_changed=0,
+                strongest_wrong_lowered=int((new_gap>old_gap).sum()),positive_changed=int(((new.gather(1,gold[:,None])-base_prob.gather(1,gold[:,None])).abs()>tol).sum()),
                 base_kl_at_target=kl_at_target,wrong_kl_bound=floor,min_tie_kl=float(boundary.min()),
                 initial_to_target=evidence, active_by_stratum={s:sum(bool(on) and r['stratum']==s for r,on in zip(rows,active.tolist())) for s in strata})
     stage=dest.with_name(dest.name+'.building')
     stage.mkdir(parents=True,exist_ok=False)
     try:
-        for row, flag in zip(rows,active.tolist(),strict=True):
+        for row, flag in zip(rows,cohort_active.tolist(),strict=True):
             row['decision_active'] = flag
         for name in m['files']:
             if name not in ('rows.json','targets.pt'):

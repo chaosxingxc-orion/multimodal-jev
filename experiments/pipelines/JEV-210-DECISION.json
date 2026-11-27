@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage2-decision-policy.md",
-  "revision": "decision-coverage-v2",
+  "revision": "decision-reference-v3",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "stages": {
@@ -26,7 +26,7 @@
       },
       {
         "id": "compile-decision-target",
-        "config": "configs/portable/operations/card-tpo-decision-coverage.json",
+        "config": "configs/portable/operations/card-tpo-reference-margin.json",
         "python": "${CARD_PYTHON}",
         "inputs": [
           {
@@ -37,14 +37,14 @@
         "run": [
           [
             "tools.reports.build_decision_policy_targets",
-            "configs/portable/operations/card-tpo-decision-coverage.json",
+            "configs/portable/operations/card-tpo-reference-margin.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
         "checks": [
           {
             "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json",
-            "sha256": "6e78fda9d92bdd45c11d1a8b314b85a1f759f852fa4bf7b4d2b4dd7bac2b90a0"
+            "sha256": "b722155198cfe37dff65b0100ca5c0e22409f2b3b0cf5ff4f0461be502e5ea1b"
           },
           {
             "path": "${CARD_STRATIFIED_TARGETS}/decision-audit.json",
@@ -54,15 +54,9 @@
                   "rows"
                 ],
                 32768
-              ],
-              [
-                [
-                  "positive_changed"
-                ],
-                0
               ]
             ],
-            "sha256": "647756a4f6bc8b5972475dbca2769b74c8949f3cadb9bd78f3945871f37f370b"
+            "sha256": "91a49feb0c2c58caa77b5141fe4dc8370c86b07cb320676e7976e6a7dbef04eb"
           }
         ]
       }

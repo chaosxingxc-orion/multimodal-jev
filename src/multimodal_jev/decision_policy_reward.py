@@ -54,3 +54,26 @@ def verify_observations(observations, expected_rows, epsilon):
             or totals['improvement']<=epsilon*expected_rows):
         raise ValueError(f"finite actor did not demonstrate protected empirical improvement: {totals}")
     return totals
+
+
+def reference_margin_target(reference, gold, margin, epsilon):
+    """Euclidean projection of reference probabilities onto the supervised margin.
+
+    Holding the final positive q fixed caps each rival at q-margin. Sorting the
+    rivals solves the one-dimensional convex problem via its active sets.
+    A finite upper bound on q keeps the policy interior.
+    """
+    p = reference.double()
+    if not ((p>0)&(p<1)).all() or not 0 < margin < 1-2*epsilon:
+        raise ValueError("infeasible probability margin")
+    positive = p.gather(1,gold[:,None])
+    wrong = p.scatter(1,gold[:,None],-torch.inf).sort(1,descending=True).values[:,:-1]
+    k = torch.arange(1,p.size(1),dtype=p.dtype)
+    levels = (positive+wrong.cumsum(1)+k*margin)/(k+1)
+    upper = torch.maximum(positive, torch.full_like(positive,1-epsilon))
+    q = torch.minimum(upper,torch.maximum(positive,levels.amax(1,keepdim=True)))
+    if not (q>margin).all():raise ValueError("infeasible rival cap")
+    projected=torch.minimum(p,q-margin).scatter(1,gold[:,None],q)
+    z=projected.logit().float()
+    z,_=compile_target(z,gold,margin)
+    return z

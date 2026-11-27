@@ -107,7 +107,7 @@ def main(args):
             if probability_targets.shape != targets.shape or not torch.isfinite(probability_targets).all():
                 raise ValueError('calibrated target geometry or values changed')
         decision = m.get('decision_reward')
-        if decision and (decision['kind'] != 'binary_pair_coverage_v2' or m.get('probability_gap',{}).get('margin')!=decision['margin'] or not args.optimizer_sha
+        if decision and (decision['kind'] not in ('binary_pair_coverage_v2','reference_minimal_margin_v1') or m.get('probability_gap',{}).get('margin')!=decision['margin'] or not args.optimizer_sha
                          or not reward_only or any(v in m for v in ('choice','frozen_probability','actor_pair_margin'))):
             raise ValueError('decision utility requires only fixed Bernoulli KL')
         card_binding = m.get('card_input')
