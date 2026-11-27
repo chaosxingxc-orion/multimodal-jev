@@ -57,3 +57,18 @@ def test_probability_ray_accounts_for_swapping_competitor_and_probability_suppor
     assert ray_class([.5, .625, 0], [.5, .25, .75], 0) == 'feasible_only_before_endpoint'
     assert ray_class([.5, .625], [.25, .625], 0) == 'no_gain_against_an_initial_leader_or_tie'
     assert ray_class([.5, .5], [.75, .25], 0) is None
+
+def test_endpoint_gate_does_not_trade_false_acceptance_for_repair_or_count_ties():
+    from tools.reports.verify_stage2_endpoint_population import measure
+    gold = torch.tensor([0,0,0,0])
+    def scored(rows):
+        return torch.tensor(rows,dtype=torch.float).sigmoid().double()
+    source = scored([[-1,1],[-1,1],[1,-1],[0,0]])
+    candidate = scored([[1,-1],[1,1],[-1,1],[1,-1]])
+    cfg = dict(strict_repair_goal=.5, minimum_target_probability_gap=.1,
+               positive_brier_tolerance=1.,negative_brier_tolerance=1.,probability_bin_edges=[0.,.5,1.])
+    report = measure(source,candidate,gold,dict(a=1.,b=0.),cfg)
+    assert report['transition_counts']['wrong'] == {'wrong':0,'tie':1,'correct':1}
+    assert report['transition_counts']['tie']['correct'] == 1
+    assert report['gates']['strict_repairs'] and not report['gates']['previously_correct_protection']
+    assert not report['all_source_gates_pass'] and report['failure_rate_bound_with_rounding'] >= .5

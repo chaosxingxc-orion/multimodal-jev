@@ -52,4 +52,13 @@ $$
 
 **末点验收。** 冻结一个策略，对完整 TRAIN 源池一次输出全部有效卡，可复用完全相同身份的缓存。报告原错 5,674 上的严格修复、并列、仍错、证书均值；对原正确 62,429 和原并列 200 分别做转移表，报告正负 Brier、NLL、可靠性及自然人口 Top-1/macro-F1。细分每个原错名次层、复录证据、有无边和真实/合成类型；组间有重叠，不合并计算收益。有限精度下以冻结推理器实际返回的逐卡概率严格比较为准；截断、量化或浮点饱和引入的新并列不得算修复，对任意概率舍入误差上限 $\epsilon$，若以理想概率差证明线上严格修复，须另外留出大于 $2\epsilon$ 的概率间隔；若无此误差界，直接以实际返回的概率数严格修复。独立评测冻结后同时报告各域 Stage1、正式 A、正式 B 和真实候选端点的配对结果。跨域以原生 Top‑1 macro-F1、准确率及最高卡概率为主，再报原错修复、新增错误和正负概率质量。获得新端点前，不更新正式运行配方或宣称实现九成。
 
+**执行已冻结的源端点审核。** 先用现有 census 的 `--cohorts-out` 在本地持久盘生成完整原错分组清单；配置固定了内容哈希。对已有正式评分收据执行下列命令，`BINDING` 指向冻结的 JSON，字段为 audit、audit_sha256、policy、checkpoint、full_roster；路径由本地宏绑定。Score audit 必须来自完成了独立审核的真实推理，不能把目标矩阵或训练沿途各批读数转成预测来审核。
+
+```bash
+python -m tools.reports.verify_stage2_endpoint_population \
+  configs/reviews/stage2-b-decision-gap.json "$MACROS" "$BINDING" --cohorts "$COHORTS"
+```
+
+[起点绑定](../configs/reviews/stage2-b-endpoint-control.json)已在同一程序全量复核。先绑定待验 checkpoint 身份，再绑定对应已审核收据；程序以相同音频、卡片顺序和输入定义为条件，输出严格九格转移表、全量错误分层、正负 Brier/NLL 与概率分箱。输出的 `all_source_gates_pass` 只判定登记的源侧四个约束，不能替代跨域报告或证明新端点来自某个未经审核的训练包。只读 score archive 没有末层特征不是额外采集它们的理由：有真实端点后直接验预测即可。
+
 [配置](../configs/reviews/stage2-b-decision-gap.json) · [损失与证书实现](../src/multimodal_jev/tpo_decision_gap.py) · [全量证据与复算](../wiki/reports/JEV-210-B-gap-review.md)

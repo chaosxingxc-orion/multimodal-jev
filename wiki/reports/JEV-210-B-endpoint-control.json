@@ -1,0 +1,316 @@
+{
+  "role": "stage1_identity_control",
+  "policy_id": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+  "checkpoint_sha256": "23d36e03166140a34fcf1c417094a44890686bffa921b02f06a0abe6221c71f6",
+  "score_audit_sha256": "308df1295a6e789f9fb92534521309d04ebaea21503548371623ff8031918312",
+  "scoring_full_roster_sha256": "abe2af3e47605087ee38dfc7ed5209cdb113394adf20d67d1cf86856b39a6f4f",
+  "pool_sha256": "206eb23c2cf09dc0f7e94a77fe228f2382767be6ff294df505a8b78fa7711111",
+  "view_sha256": "813c24e64a682939fbcc416c4c2fff88686f598977712122be6b3887308ffa34",
+  "archive_blocks": 1720,
+  "archive_rows": 109610,
+  "cohorts": {
+    "rank": {
+      "one_above": {
+        "wrong": 3776,
+        "tie": 0,
+        "correct": 0
+      },
+      "three_or_more_above": {
+        "wrong": 910,
+        "tie": 0,
+        "correct": 0
+      },
+      "two_above": {
+        "wrong": 988,
+        "tie": 0,
+        "correct": 0
+      }
+    },
+    "replica": {
+      "mixed_component": {
+        "wrong": 30,
+        "tie": 0,
+        "correct": 0
+      },
+      "no_replica": {
+        "wrong": 122,
+        "tie": 0,
+        "correct": 0
+      },
+      "replica_correct": {
+        "wrong": 2422,
+        "tie": 0,
+        "correct": 0
+      },
+      "replicas_never_strict_correct": {
+        "wrong": 3100,
+        "tie": 0,
+        "correct": 0
+      }
+    },
+    "partner": {
+      "mixed_component": {
+        "wrong": 30,
+        "tie": 0,
+        "correct": 0
+      },
+      "no_in_view_rival": {
+        "wrong": 59,
+        "tie": 0,
+        "correct": 0
+      },
+      "other_rival": {
+        "wrong": 1813,
+        "tie": 0,
+        "correct": 0
+      },
+      "reciprocal": {
+        "wrong": 3772,
+        "tie": 0,
+        "correct": 0
+      }
+    },
+    "recording_type": {
+      "real": {
+        "wrong": 2907,
+        "tie": 0,
+        "correct": 0
+      },
+      "synthetic": {
+        "wrong": 2767,
+        "tie": 0,
+        "correct": 0
+      }
+    }
+  },
+  "rows": 68303,
+  "cards": 68,
+  "original_strict_errors": 5674,
+  "required_fixes": 5107,
+  "transition_counts": {
+    "wrong": {
+      "wrong": 5674,
+      "tie": 0,
+      "correct": 0
+    },
+    "tie": {
+      "wrong": 0,
+      "tie": 200,
+      "correct": 0
+    },
+    "correct": {
+      "wrong": 0,
+      "tie": 0,
+      "correct": 62429
+    }
+  },
+  "raw_transition_counts": {
+    "wrong": {
+      "wrong": 5674,
+      "tie": 0,
+      "correct": 0
+    },
+    "tie": {
+      "wrong": 0,
+      "tie": 200,
+      "correct": 0
+    },
+    "correct": {
+      "wrong": 0,
+      "tie": 0,
+      "correct": 62429
+    }
+  },
+  "repaired": 0,
+  "lost": 0,
+  "reference_metrics": {
+    "positive_nll": 0.3488207610533875,
+    "negative_nll": 0.004714101003725572,
+    "calibrated_member_reliability": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "count": 4555505,
+        "positives": 3359,
+        "mean_reported": 0.000407420158313191,
+        "empirical_rate": 0.0007373496461972931
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "count": 9430,
+        "positives": 1576,
+        "mean_reported": 0.1430911921549387,
+        "empirical_rate": 0.16712619300106044
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "count": 4553,
+        "positives": 1144,
+        "mean_reported": 0.24822636179391983,
+        "empirical_rate": 0.2512629035800571
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "count": 4147,
+        "positives": 1242,
+        "mean_reported": 0.35223873885591434,
+        "empirical_rate": 0.2994936098384374
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 2746,
+        "positives": 1034,
+        "mean_reported": 0.45513796606640355,
+        "empirical_rate": 0.37654770575382374
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "count": 2610,
+        "positives": 1137,
+        "mean_reported": 0.5475166314178043,
+        "empirical_rate": 0.435632183908046
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "count": 3564,
+        "positives": 1875,
+        "mean_reported": 0.6513348930378421,
+        "empirical_rate": 0.5260942760942761
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "count": 3387,
+        "positives": 1982,
+        "mean_reported": 0.7525215403393796,
+        "empirical_rate": 0.5851786241511662
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 5835,
+        "positives": 4126,
+        "mean_reported": 0.8556676626818346,
+        "empirical_rate": 0.7071122536418166
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 52827,
+        "positives": 50828,
+        "mean_reported": 0.9858000030529223,
+        "empirical_rate": 0.9621595017699283
+      }
+    ],
+    "positive_brier": 0.0945507617755941,
+    "negative_brier": 0.0013517426082068414,
+    "raw_top1_accuracy": 0.9155088356294745,
+    "raw_top1_macro_f1": 0.8671585288624092,
+    "mean_raw_top1_probability": 0.9708895586974142
+  },
+  "endpoint_metrics": {
+    "positive_nll": 0.3488207610533875,
+    "negative_nll": 0.004714101003725572,
+    "calibrated_member_reliability": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "count": 4555505,
+        "positives": 3359,
+        "mean_reported": 0.000407420158313191,
+        "empirical_rate": 0.0007373496461972931
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "count": 9430,
+        "positives": 1576,
+        "mean_reported": 0.1430911921549387,
+        "empirical_rate": 0.16712619300106044
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "count": 4553,
+        "positives": 1144,
+        "mean_reported": 0.24822636179391983,
+        "empirical_rate": 0.2512629035800571
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "count": 4147,
+        "positives": 1242,
+        "mean_reported": 0.35223873885591434,
+        "empirical_rate": 0.2994936098384374
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 2746,
+        "positives": 1034,
+        "mean_reported": 0.45513796606640355,
+        "empirical_rate": 0.37654770575382374
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "count": 2610,
+        "positives": 1137,
+        "mean_reported": 0.5475166314178043,
+        "empirical_rate": 0.435632183908046
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "count": 3564,
+        "positives": 1875,
+        "mean_reported": 0.6513348930378421,
+        "empirical_rate": 0.5260942760942761
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "count": 3387,
+        "positives": 1982,
+        "mean_reported": 0.7525215403393796,
+        "empirical_rate": 0.5851786241511662
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 5835,
+        "positives": 4126,
+        "mean_reported": 0.8556676626818346,
+        "empirical_rate": 0.7071122536418166
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 52827,
+        "positives": 50828,
+        "mean_reported": 0.9858000030529223,
+        "empirical_rate": 0.9621595017699283
+      }
+    ],
+    "positive_brier": 0.0945507617755941,
+    "negative_brier": 0.0013517426082068414,
+    "raw_top1_accuracy": 0.9155088356294745,
+    "raw_top1_macro_f1": 0.8671585288624092,
+    "mean_raw_top1_probability": 0.9708895586974142
+  },
+  "failure_rate_bound_with_rounding": 1.0,
+  "gates": {
+    "strict_repairs": false,
+    "previously_correct_protection": false,
+    "positive_brier": true,
+    "negative_brier": true
+  },
+  "all_source_gates_pass": false
+}

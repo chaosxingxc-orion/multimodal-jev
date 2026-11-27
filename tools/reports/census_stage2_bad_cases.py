@@ -119,7 +119,7 @@ def monotone_calibration_bound(rows, errors, scores, components, component_label
                 matched_pair_sha256=signature.hexdigest())
 
 
-def census(c, source, graph_path=None):
+def census(c, source, graph_path=None, cohort_path=None):
     torch.set_num_threads(c['cpu_threads'])
     root,man,rows=roster(c,'pool')
     _,vm,view=roster(c,'view')
@@ -182,6 +182,7 @@ def census(c, source, graph_path=None):
     label_errors=Counter()
     cross=Counter()
     graph_lines = []
+    cohort_lines = []
     paired_signs = defaultdict(Counter)
     for k in errors:
         r=rows[k]
@@ -230,6 +231,7 @@ def census(c, source, graph_path=None):
         row[edge+'_edge']+=1
         edges[edge]+=1
         cross[evidence+'/'+edge]+=1
+        cohort_lines.append(('\t'.join([k,level,evidence,edge,'synthetic' if r['synthetic'] else 'real'])+'\n').encode())
     errors_total=len(errors)
     if sum(profiles.values())!=errors_total or sum(edges.values())!=errors_total:
         raise ValueError('incomplete census')
@@ -248,9 +250,11 @@ def census(c, source, graph_path=None):
     graph_sha = hashlib.sha256(b''.join(graph_lines)).hexdigest()
     if graph_sha != c['graph_sha256']:
         raise ValueError('partner graph differs from the reviewed design')
+    if cohort_path is not None:
+        publish_graph(cohort_lines, cohort_path)
     if graph_path is not None:
         publish_graph(graph_lines, graph_path)
-    return dict(monotone_calibration_bound=monotone_calibration_bound(rows,errors,scores,comp,intents),
+    return dict(cohort_sha256=hashlib.sha256(b''.join(cohort_lines)).hexdigest(),monotone_calibration_bound=monotone_calibration_bound(rows,errors,scores,comp,intents),
                 original_error_input_collisions=hard_keys,pool=c['pool_sha256'],view=c['view_sha256'],annotation_shas=[a['sha256'] for a in source['annotations']],
                 rows=len(rows), strict_errors=errors_total,ties=status.count(0),strict_correct=status.count(1),
                 ranks=by_rank,replica_evidence=profiles,graph=edges,source_components_per_rank={k:len(v) for k,v in distinct_components.items()},
@@ -266,6 +270,7 @@ if __name__=='__main__':
     for name in ('config','source','local'):
         p.add_argument(name)
     p.add_argument('--edges-out', type=Path, help='private anchor/partner TSV on local storage')
+    p.add_argument('--cohorts-out', type=Path, help='private strict-error cohorts on local storage')
     a=p.parse_args()
     get=lambda f:load_config(f,a.local)[0]
-    print(json.dumps(census(get(a.config),get(a.source),a.edges_out),indent=2,allow_nan=False))
+    print(json.dumps(census(get(a.config),get(a.source),a.edges_out,a.cohorts_out),indent=2,allow_nan=False))
