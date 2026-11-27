@@ -106,6 +106,10 @@ def main(args):
             probability_targets = torch.load(path, map_location='cpu', weights_only=True)
             if probability_targets.shape != targets.shape or not torch.isfinite(probability_targets).all():
                 raise ValueError('calibrated target geometry or values changed')
+        decision = m.get('decision_reward')
+        if decision and (decision['kind'] != 'binary_pair_worst_rival_v1' or not args.optimizer_sha
+                         or not reward_only or any(v in m for v in ('probability_gap','choice','frozen_probability','actor_pair_margin'))):
+            raise ValueError('decision utility requires only fixed Bernoulli KL')
         card_binding = m.get('card_input')
         if card_binding:
             if (args.window == 'reference' or not reward_only or choice or
@@ -458,6 +462,25 @@ def main(args):
                                   contract=contract),{},dist)
                     from multimodal_jev.baseline import atomic_json
                     atomic_json(out/f'recovery-timing-{step+1:04d}.json',dict(seconds=time.monotonic()-checkpoint_begin))
+        if decision and args.window == 'finite':
+            # Read exactly the two registered batches at the final (same) weights.
+            # All ranks run all forwards, including padding, before removing pad rows.
+            wrapped.eval()
+            with CardTPOBatches(batches, rows, cards, card_binding, c['card_caches'],
+                                e['prefetch'], collate, end, packed=packed, optimizer=bucket_plan) as probe:
+                records = []
+                with torch.no_grad():
+                    for i, batch in enumerate(batches):
+                        items, metas = probe.consume(i, policy)
+                        width = batch['microbatch']
+                        for start in range(0, len(items), width):
+                            group = items[start:start+width]
+                            values = probe.forward(wrapped,group,device=torch.device('npu',local),
+                                                   dtype=torch.bfloat16,policy_id=policy,**collate)
+                            probs = values.float().sigmoid().cpu().tolist()
+                            records.extend(dict(id=meta['id'],prob=p) for x,meta,p in
+                                           zip(group,metas[start:start+width],probs,strict=True) if x['real_request'])
+                commit_json(out/'decision-finite.json', records)
         if args.window=='reference':
             commit_file(ref_file,lambda f:torch.save(reference_rows,f))
             dist.barrier()

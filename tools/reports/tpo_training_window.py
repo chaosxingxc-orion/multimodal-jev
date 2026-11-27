@@ -139,6 +139,27 @@ def run(c):
             summary['recordings_per_train_second'] = summary['recordings']/summary['train_seconds']
             summary['pairs_per_train_second'] = summary['recordings_per_train_second']*len(m['candidate_ids'])
         receipt.update(real_exposures=sum(counts), bucket_timing=bucket_timing)
+    if m.get('decision_reward') and t['window']=='finite':
+        import torch
+        from multimodal_jev.decision_policy_reward import observed, verify_observations
+        rows = read(data/'rows.json')
+        ref = torch.load(data/'reference.pt',map_location='cpu',weights_only=True)
+        eps = m['decision_reward']['roundoff']
+        observations = []
+        for rank in range(world):
+            expected = [s['id'] for b in batches for s in b['slots'][rank::world] if not s['padding']]
+            records = read(root/f'rank-{rank}'/'decision-finite.json')
+            if [r['id'] for r in records]!=expected:
+                raise ValueError('finite post-update population mismatch')
+            if not expected:
+                continue
+            if any(len(r['prob']) != len(m['candidate_ids']) for r in records):
+                raise ValueError('finite actor candidate geometry mismatch')
+            subset = [rows[k] for k in expected]
+            observations.append(observed(ref[[r['index'] for r in subset]],
+                torch.tensor([r['prob'] for r in records],dtype=torch.double),
+                torch.tensor([r['gold'] for r in subset]),torch.tensor([r['stratum']=='replay' for r in subset]),eps))
+        receipt['decision_gain'] = verify_observations(observations,sum(counts),eps)
     if pair_spec is not None:
         receipt['pair_margin_by_epoch'] = pair_by_epoch
     commit_json(root/'receipt.json',receipt)

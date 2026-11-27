@@ -131,7 +131,14 @@ def collect(package, controller_terminal=None):
                         counts = [b['real'] for b in bucket_plan['updates']]
                     verify_gap_update(row, i, counts)
                 elif pair_spec is None:
-                    check_fixed_update(row, i, fixed_view['batch_real'])
+                    counts = fixed_view['batch_real']
+                    if bucket_plan:
+                        batch = bucket_plan['updates'][i-1]
+                        if row['optimizer_sha'] != expected['optimizer_sha'] or any(
+                                row['bucket'][k]!=batch[k] for k in ('bucket','local_batch','microbatch','max_tokens','epoch_end')):
+                            raise ValueError('formal reward-only bucket differs')
+                        counts = [b['real'] for b in bucket_plan['updates']]
+                    check_fixed_update(row, i, counts)
                 else:
                     from multimodal_jev.context_tpo_pair_margin import verify_update
                     if (receipt['updates'] != 2 or row['step'] != i or 'reference' in row
