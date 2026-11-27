@@ -1,0 +1,51 @@
+{
+  "prior": "${CARD_STAGE2_RUN_ROOT}",
+  "prior_readout": "${MEMBERSHIP_FINITE_READOUT}",
+  "prior_report": "wiki/reports/JEV-210-B-small-step.json",
+  "prior_report_sha": "8b3cce05077c2d649a61cec845fb0b1edc2cb3be087d32282027e8bfd8b3a7c2",
+  "older_plan": "${MEMBERSHIP_PREVIOUS_PLAN}",
+  "older_sha": "a06eb984f80227fdb3ddf6317111b1da0c4e488072379d9866c17e33bd1b76f0",
+  "receipt_sha": "539b5af81e3a066b7bf626ef67cea444583ebcf5c04213e01b0c8cf8286e5f32",
+  "annotation": "${CARD_TPO_TRAIN_ANNOTATION}",
+  "synthetic": "${CARD_TPO_SYNTHETIC}",
+  "output": "${MEMBERSHIP_CONTROL_ROOT}",
+  "tag": "${MEMBERSHIP_CONTROL_TAG}",
+  "devices": "${MEMBERSHIP_CONTROL_DEVICES}",
+  "resources": {
+    "cpus": 8,
+    "memory": "1024g",
+    "shm": "8g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py"
+  ],
+  "io_workers": 8,
+  "cpu_threads": 4,
+  "max_error": 1e-06,
+  "seed": 20261127,
+  "sizes": {
+    "control": {
+      "replay": 36,
+      "rank_error": 24,
+      "low_positive": 18,
+      "high_negative": 6,
+      "near_rival": 6,
+      "top_tie": 6
+    },
+    "blind": {
+      "replay": 72,
+      "rank_error": 48,
+      "low_positive": 36,
+      "high_negative": 12,
+      "near_rival": 12,
+      "top_tie": 12
+    }
+  },
+  "tolerance": {
+    "positive_brier_tolerance": 0.01,
+    "negative_brier_tolerance": 0.0002,
+    "top1_tolerance": 0.01
+  }
+}

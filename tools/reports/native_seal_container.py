@@ -91,6 +91,9 @@ def main():
     elif c['phase'] == 'joint_tpo':
         from tools.reports.joint_tpo_window import run
         result = run(c)
+    elif c['phase'] == 'membership_control':
+        from tools.reports.membership_control import predict
+        result = predict(c)
     elif c['phase'] == 'card_tpo_parity':
         from tools.reports.card_tpo_batches import check_inference
         result = check_inference(c)
