@@ -1,6 +1,7 @@
 """Recount every archived endpoint decision; run from the immutable evaluation root."""
 import argparse
 from collections import Counter, defaultdict
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -21,6 +22,38 @@ def key(value):
 
 def local_path(s):
     return Path('entry', s[len('/jev-entry/'):]) if s.startswith('/jev-entry/') else Path(s)
+
+
+def ray_class(before, after, gold):
+    """Strict wins along the observed probability displacement, using exact binary ratios.
+
+    No extrapolated prediction is produced. A ray outside [0,1] even on one
+    card cannot represent a probability vector, so constrain all coordinates.
+    """
+    left, right = (list(map(Fraction, values)) for values in (before, after))
+    initial = [left[gold] - s for j, s in enumerate(left) if j != gold]
+    if min(initial) >= 0:
+        return None  # reference top tie and reference strict correct are separate populations
+    final = [right[gold] - s for j, s in enumerate(right) if j != gold]
+    if min(final) > 0:
+        return 'strictly_fixed'
+    lower, upper = Fraction(0), None
+    for start, end in zip(initial, final, strict=True):
+        slope = end - start
+        if start <= 0 and slope <= 0:
+            return 'no_gain_against_an_initial_leader_or_tie'
+        if slope > 0:
+            lower = max(lower, -start / slope)
+        elif slope < 0:
+            hi = -start / slope
+            upper = hi if upper is None else min(upper, hi)
+    if upper is not None and lower >= upper:
+        return 'incompatible_rivals'
+    limit = min(((1-a)/(b-a) if b>a else a/(a-b)
+                 for a,b in zip(left,right,strict=True) if a!=b), default=None)
+    if limit is not None and lower >= limit:
+        return 'outside_probability_range'
+    return 'feasible_only_before_endpoint' if lower < 1 else 'feasible_only_after_endpoint'
 
 
 def audit(score_sha, plan_sha):
@@ -48,6 +81,7 @@ def audit(score_sha, plan_sha):
     population = {}
     counts = {}
     progress = {}
+    rays = {}
     for ds, arms in outputs.items():
         cache = config['endpoints'][ds]['cache']
         root = local_path(cache['seal']['root'])
@@ -67,6 +101,7 @@ def audit(score_sha, plan_sha):
         panels = {} if shared else part(f'inference/{ds}/panels.json')
         groups = defaultdict(Counter)
         movements = defaultdict(Counter)
+        directions = Counter()
         for row in targets:
             uid = row['id']
             if row['audio_sha256'] != rows[uid]['audio_sha256']:
@@ -83,11 +118,14 @@ def audit(score_sha, plan_sha):
             kind = ('retained' if right else 'new') if left else ('fixed' if right else 'persistent')
             sign = lambda x: 'up' if x > 0 else 'down' if x < 0 else 'flat'
             groups[kind][sign(b[g]-a[g])+'/'+sign(rival(b)-rival(a))] += 1
+            if a[g] < rival(a):
+                directions[ray_class(a, b, g)] += 1
             rank = lambda x: sum(p > x[g] for p in x)
             change = (b[g]-rival(b)) - (a[g]-rival(a))
             movements[kind][sign(rank(a)-rank(b))+'/'+sign(change)] += 1
         counts[ds] = groups
         progress[ds] = movements
+        rays[ds] = directions
     comb = config['official_combination']
     if population[comb['clean']] & population[comb['extra']]:
         raise ValueError('official aggregation overlaps')
@@ -95,6 +133,7 @@ def audit(score_sha, plan_sha):
                                 for k in ('fixed','persistent','new','retained')}
     progress[comb['dataset']] = {k: progress[comb['clean']][k]+progress[comb['extra']][k]
                                  for k in counts[comb['dataset']]}
+    rays[comb['dataset']] = rays[comb['clean']] + rays[comb['extra']]
     out = {}
     for ds, groups in counts.items():
         total = {k:sum(groups.get(k,{}).values()) for k in ('fixed','persistent','new','retained')}
@@ -107,7 +146,8 @@ def audit(score_sha, plan_sha):
         original = panel.get('paired',{}).get('stage1')
         if original and (total['fixed'],total['new']) != (original['fixed'],original['regressed']):
             raise ValueError('paired transition mismatch')
-        out[ds] = dict(population=n,counts=total,gold_and_max_rival_direction=groups,rank_and_margin_progress=progress[ds])
+        out[ds] = dict(population=n,counts=total,gold_and_max_rival_direction=groups,rank_and_margin_progress=progress[ds],
+                       strict_error_probability_ray=rays[ds])
     return dict(score_sha=score_sha,plan_sha=plan_sha,blocks=len(plan['blocks']),datasets=out)
 
 

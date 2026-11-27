@@ -48,3 +48,12 @@ def test_normalized_risk_bounds_full_menu_failure_without_killing_training_signa
     assert cost[0] > cost[1] and torch.isclose(cost[1], torch.tensor(1., dtype=torch.double))
     assert 1 > cert[2] > cert[3] == 0
     assert torch.autograd.grad(cost.sum(), h)[0][0,0] < 0
+
+def test_probability_ray_accounts_for_swapping_competitor_and_probability_support():
+    from tools.reports.census_stage2_endpoint_errors import ray_class
+    assert ray_class([.25, .75], [.5, .5], 0) == 'feasible_only_after_endpoint'
+    assert ray_class([.25, .75], [.5, .875], 0) == 'outside_probability_range'
+    assert ray_class([.25, .75, 0], [.5, .625, .625], 0) == 'incompatible_rivals'
+    assert ray_class([.5, .625, 0], [.5, .25, .75], 0) == 'feasible_only_before_endpoint'
+    assert ray_class([.5, .625], [.25, .625], 0) == 'no_gain_against_an_initial_leader_or_tie'
+    assert ray_class([.5, .5], [.75, .25], 0) is None

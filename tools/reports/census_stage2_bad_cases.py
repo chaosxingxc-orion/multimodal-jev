@@ -80,6 +80,45 @@ def publish_graph(lines, path):
             temporary.unlink(missing_ok=True)
 
 
+def monotone_calibration_bound(rows, errors, scores, components, component_labels):
+    """Disjoint impossibility witnesses for arbitrary nondecreasing per-card readouts."""
+    import numpy as np
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import maximum_bipartite_matching
+
+    groups = defaultdict(list)
+    for key in errors:
+        row = rows[key]
+        if len(component_labels[components[key]]) == 1:
+            groups[row['gold'],row['competitor'],row['synthetic']].append(key)
+    # One designated rival per strict error: disjoint label-pair and source-type buckets.
+    table = scores.numpy()
+    matched, pair_count, used = 0, 0, set()
+    signature = hashlib.sha256()
+    for (a,b,synth), left in sorted(groups.items()):
+        if a >= b or (b,a,synth) not in groups:
+            continue
+        right = groups[b,a,synth]
+        x = np.array([rows[k]['index'] for k in left])
+        y = np.array([rows[k]['index'] for k in right])
+        # On card a, wrong audio y is at least as high as x, and conversely on b.
+        bad = ((table[x,a,None] <= table[y,a]) & (table[x,b,None] >= table[y,b]))
+        pair_count += int(bad.sum())
+        assignment = maximum_bipartite_matching(csr_matrix(bad),perm_type='column')
+        for ix, j in enumerate(assignment):
+            if j < 0:
+                continue
+            l,r = left[ix],right[j]
+            if (not bad[ix,j] or l in used or r in used or components[l]==components[r]):
+                raise ValueError('invalid disjoint obstruction')
+            used.update((l,r))
+            signature.update((l+'\t'+r+'\n').encode())
+            matched += 1
+    return dict(disjoint_pairs=matched, eligible_contradictory_pairs=pair_count,
+                strict_errors=len(errors), per_card_monotone_max_strict_repairs=len(errors)-matched,
+                matched_pair_sha256=signature.hexdigest())
+
+
 def census(c, source, graph_path=None):
     torch.set_num_threads(c['cpu_threads'])
     root,man,rows=roster(c,'pool')
@@ -211,7 +250,8 @@ def census(c, source, graph_path=None):
         raise ValueError('partner graph differs from the reviewed design')
     if graph_path is not None:
         publish_graph(graph_lines, graph_path)
-    return dict(original_error_input_collisions=hard_keys,pool=c['pool_sha256'],view=c['view_sha256'],annotation_shas=[a['sha256'] for a in source['annotations']],
+    return dict(monotone_calibration_bound=monotone_calibration_bound(rows,errors,scores,comp,intents),
+                original_error_input_collisions=hard_keys,pool=c['pool_sha256'],view=c['view_sha256'],annotation_shas=[a['sha256'] for a in source['annotations']],
                 rows=len(rows), strict_errors=errors_total,ties=status.count(0),strict_correct=status.count(1),
                 ranks=by_rank,replica_evidence=profiles,graph=edges,source_components_per_rank={k:len(v) for k,v in distinct_components.items()},
                 distinct_error_sources=len({comp[k] for k in errors}),labels_with_errors=len(label_errors),

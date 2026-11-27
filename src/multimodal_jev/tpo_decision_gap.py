@@ -42,3 +42,13 @@ def normalized_menu_regret(log_odds, target, gold):
 def repair_certificate(log_odds, target, gold):
     """Tighter reporting bound. Keep the unclipped loss for optimization."""
     return normalized_menu_regret(log_odds, target, gold).clamp(max=1)
+
+
+def graph_regret(log_odds, target, gold, anchors, partners):
+    """Both same-card audio comparisons for each indexed edge; no extra member exposure."""
+    a, b = gold[anchors], gold[partners]
+    pos = torch.stack((log_odds[anchors, a], log_odds[partners, b]), 1)
+    neg = torch.stack((log_odds[partners, a], log_odds[anchors, b]), 1)
+    p = torch.stack((target[anchors, a], target[partners, b]), 1)
+    n = torch.stack((target[partners, a], target[anchors, b]), 1)
+    return comparison_regret(pos - neg, p, n)

@@ -52,6 +52,68 @@
       "max_common_shift_error": 0.0
     }
   },
+  "strict_repair_budget": {
+    "coordinates": {
+      "raw_head_logit": {
+        "required": 5107,
+        "radius_infimum": 0.375,
+        "attainable_at_infimum": 5080,
+        "rows_at_boundary": 43,
+        "attainable_just_above": 5123,
+        "all_errors_radius_infimum": 1.15625
+      },
+      "calibrated_probability": {
+        "required": 5107,
+        "radius_infimum": 0.39294675049068634,
+        "attainable_at_infimum": 5106,
+        "rows_at_boundary": 1,
+        "attainable_just_above": 5107,
+        "all_errors_radius_infimum": 0.4991678234274243
+      },
+      "calibrated_logit": {
+        "required": 5107,
+        "radius_infimum": 2.971482986335645,
+        "attainable_at_infimum": 5080,
+        "rows_at_boundary": 43,
+        "attainable_just_above": 5123,
+        "all_errors_radius_infimum": 9.162072541201573
+      }
+    },
+    "old_target_shift_cap": 1.0,
+    "old_cap_max_strict_repairs": 2831,
+    "new_gold_target_with_old_cap_strict_repairs": 2756
+  },
+  "graph_objective": {
+    "graph_sha256": "fcdfd3499e2a50bef0d45fd4e255e4f50f51f441345df2100bf3a7c02fe09bba",
+    "edges": 5585,
+    "directed_comparisons": 11170,
+    "view_rows": 23165,
+    "hard_rows": 5674,
+    "nonhard_view_rows": 17491,
+    "reference_terms": {
+      "member": {
+        "risk": 0.0030871896087953624,
+        "opposite_gradient_cells": 0,
+        "original_errors_with_strict_gold_signal": 5674
+      },
+      "original_error": {
+        "risk": 18.331288201434077,
+        "opposite_gradient_cells": 0,
+        "original_errors_with_strict_gold_signal": 5674
+      },
+      "other_menu": {
+        "risk": 0.039314028127570795,
+        "opposite_gradient_cells": 0,
+        "original_errors_with_strict_gold_signal": 0
+      },
+      "audio": {
+        "risk": 0.7303966681019575,
+        "opposite_gradient_cells": 0,
+        "original_errors_with_strict_gold_signal": 5587
+      }
+    },
+    "coordinate": "calibrated logits, before parameter Jacobian"
+  },
   "free_output_witness": {
     "uses_gold": true,
     "source_rows": 68303,
