@@ -98,6 +98,14 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
         value=choice_projection(logits,targets,torch.tensor([x['choice_gold'] for x in items],device=device),
                                 mode,config.jev_choice)
         terms={mode+'_projection_kl':value}
+    elif config.get('jev_membership') is not None:
+        from .context_tpo_membership import losses
+        spec = config.jev_membership
+        member, contest = losses(logits, targets, spec)
+        correction = logits.new_tensor([x['population_weight'] for x in items], dtype=torch.float32)
+        member, contest = member*correction, contest*correction
+        terms = dict(membership_kl=member, competition_kl=contest)
+        value = member + spec['competition_weight']*contest
     elif config.get('jev_reward_projection', False):
         from .context_tpo_rewards import projection
         value = projection(logits, targets)

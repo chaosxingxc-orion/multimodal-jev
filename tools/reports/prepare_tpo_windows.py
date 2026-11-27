@@ -203,7 +203,7 @@ def prepare(c):
     mounts = ctl['read_only_mounts'] if cards else [str(remote_parent)+':'+str(remote_parent),remote_ref+':'+remote_ref]
     ctl.update(archive=str(archive),chains=[groups],read_only_mounts=mounts,
                device_group_lease=True,wait_for_lease=True)
-    if 'ranking_repair' in m or 'bidirectional_contrast' in m:
+    if any(k in m for k in ('ranking_repair','bidirectional_contrast','membership_objective')):
         ctl['entry_archive_sha256'] = file_hash(archive)
         names = ['source/FILES.json', 'finite.json', 'tpo.json', 'targets/MANIFEST.json',
                  *(f'targets/{name}' for name in m['files'])]

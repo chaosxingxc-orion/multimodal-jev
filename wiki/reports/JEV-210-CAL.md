@@ -2,6 +2,9 @@
 
 [实验台账](../experiment-ledger.md)
 
+新候选：复用旧 B 起点和完整挖掘表，使用[共享成员概率目标](../../experiments/stage2-membership-objective.md)。[CPU 目标审核](JEV-210-B-membership-targets.json)与历史正式评测分开，旧 B 成绩不计入此候选。 旧包台账、运行收据及留出评测保存在提交 `636ced1` 的同名报告。
+
+
 ## 评测效率基线
 
 181 同一镜像、同一检查点、同一批 3,000 条音频，两组各四张卡。样本覆盖 SLURP clean TEST

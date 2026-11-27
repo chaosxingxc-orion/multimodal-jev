@@ -105,6 +105,9 @@ def run(c):
         if pair_spec is not None:
             verify_update(metric, m['batch_real'], pair_spec['epochs'], pair_spec['batch_eligible'])
             pair_by_epoch.setdefault(str(metric['epoch']), Counter()).update(metric['pair_margin'])
+        elif 'membership_objective' in m:
+            from multimodal_jev.context_tpo_membership import verify_update as verify_membership
+            verify_membership(metric, step, counts, m['membership_objective'])
         elif 'probability_gap' in m:
             from multimodal_jev.context_tpo_probability_gap import verify_gap_update
             verify_gap_update(metric, step, counts)
@@ -139,6 +142,9 @@ def run(c):
             summary['recordings_per_train_second'] = summary['recordings']/summary['train_seconds']
             summary['pairs_per_train_second'] = summary['recordings_per_train_second']*len(m['candidate_ids'])
         receipt.update(real_exposures=sum(counts), bucket_timing=bucket_timing)
+    if m.get('membership_objective') and t['window']=='finite':
+        from tools.reports.membership_readout import audit
+        receipt['membership_readout'] = audit(data, root, plan, m)
     if m.get('decision_reward') and t['window']=='finite':
         import torch
         from multimodal_jev.decision_coverage_gate import assess

@@ -93,7 +93,7 @@ def main(args):
             entropy_coeff=0.,loss_agg_mode='token-mean',use_rollout_log_probs=True,policy_loss={'loss_mode':MODE},
             global_batch_info={},grad_clip=e['grad_clip'],jev_policy_id=c['source_policy_id'],
             jev_context_parity=c['behavior_bounds'],jev_context_objective=opts,jev_reward_projection=reward_only,
-            jev_frozen_probability=m.get('frozen_probability'),jev_choice=m.get('choice'),jev_probability_gap=m.get('probability_gap'),jev_actor_pair_margin=pair_spec['loss'] if pair_spec is not None else None))
+            jev_membership=m.get('membership_objective'),jev_frozen_probability=m.get('frozen_probability'),jev_choice=m.get('choice'),jev_probability_gap=m.get('probability_gap'),jev_actor_pair_margin=pair_spec['loss'] if pair_spec is not None else None))
         rows = read(data/'rows.json')
         targets = torch.load(data/'targets.pt',map_location='cpu',weights_only=True)
         scale = m.get('frozen_probability')
@@ -106,6 +106,18 @@ def main(args):
             probability_targets = torch.load(path, map_location='cpu', weights_only=True)
             if probability_targets.shape != targets.shape or not torch.isfinite(probability_targets).all():
                 raise ValueError('calibrated target geometry or values changed')
+        membership = m.get('membership_objective')
+        parity_scale = scale
+        if membership is not None:
+            from multimodal_jev.context_tpo_membership import validate
+            from multimodal_jev.frozen_probability import parity as calibrated_parity, reference_logits
+            validate(membership)
+            forbidden = ('choice','frozen_probability','actor_pair_margin','decision_reward','probability_gap','bidirectional_contrast')
+            if (not reward_only or not m.get('card_input') or not args.optimizer_sha or any(k in m for k in forbidden)
+                    or not torch.isfinite(targets).all() or not ((targets>=0)&(targets<=1)).all()
+                    or not (targets.sum(-1)>0).all() or 'probability-targets.pt' in m['files']):
+                raise ValueError('shared membership needs a single probability target and a closed recording-wise view')
+            parity_scale = membership['scale']
         decision = m.get('decision_reward')
         if decision and (decision['kind'] not in ('binary_pair_coverage_v2','reference_minimal_margin_v1') or m.get('probability_gap',{}).get('margin')!=decision['margin'] or not args.optimizer_sha
                          or not reward_only or any(v in m for v in ('choice','frozen_probability','actor_pair_margin'))):
@@ -271,6 +283,10 @@ def main(args):
                     x.update(request_id=f"{rank}:{x['request_id']}",stage='tpo', gold=row['gold'],
                              paired=slot['paired'],confusion=slot['confusion'],group=row['group'],audio_sha256=row['audio_sha256'],
                              global_real=denominators[step],log_target=(targets[batches[step]['epoch'],row['index']] if reward_only else targets[row['index']]))
+                    if membership is not None:
+                        # Finite windows use the formal population and formal step count too.
+                        x['population_weight'] = (row['population_weight'] * denominators[step]
+                                                  * len(bucket_plan['updates']) / m['real_exposures'])
                     if scale is not None:
                         x['probability_target'] = probability_targets[batches[step]['epoch'],row['index']]
                     if 'probability_gap' in m:
@@ -357,9 +373,9 @@ def main(args):
                             flips=int(((actual>=.5)!=(prob>=.5)).sum())
                             reports.append(dict(rows=len(prob),max_abs=error,threshold_flips=flips,
                                 passed=error<=c['behavior_bounds']['probability_max_abs'] and flips==0))
-                            if scale is not None:
-                                ref_logits = prior.float().cpu() if bucket_probe and step != 0 else reference_logits(prob, scale)
-                                calibrated_parity(reports[-1], z.float(), ref_logits, scale,
+                            if parity_scale is not None:
+                                ref_logits = prior.float().cpu() if bucket_probe and step != 0 else reference_logits(prob, parity_scale)
+                                calibrated_parity(reports[-1], z.float(), ref_logits, parity_scale,
                                                   c['behavior_bounds']['probability_max_abs'])
                     if bucket_probe:
                         reports = [dict(r, step=step+1, comparison='frozen_stage1' if step == 0
@@ -446,6 +462,9 @@ def main(args):
                         update['gap_counts'] = {k.split('/')[-1]: int(sum(sum(r[k]) for r in gathered))
                                                 for k in metrics if k.startswith('jev/gap_count/')}
                         verify_gap_update(update, step+1, denominators)
+                    if membership is not None:
+                        from multimodal_jev.context_tpo_membership import verify_update
+                        verify_update(update, step+1, denominators, membership)
                     commit_json(root/f'update-{step+1:04d}.json', update)
                 if args.window == 'formal' and step+1 in m.get('intermediate_steps', []):
                     with FSDP.summon_full_params(wrapped,writeback=False,rank0_only=False):
@@ -462,7 +481,7 @@ def main(args):
                                   contract=contract),{},dist)
                     from multimodal_jev.baseline import atomic_json
                     atomic_json(out/f'recovery-timing-{step+1:04d}.json',dict(seconds=time.monotonic()-checkpoint_begin))
-        if decision and args.window == 'finite':
+        if (decision or membership is not None) and args.window == 'finite':
             # Read exactly the two registered batches at the final (same) weights.
             # All ranks run all forwards, including padding, before removing pad rows.
             wrapped.eval()
@@ -471,9 +490,12 @@ def main(args):
                 panels.append(('decision-independent.json',[
                     dict(bucket_plan['updates'][i],index=j,slots=bucket_plan['updates'][i]['slots'][rank::world])
                     for j,i in enumerate(bucket_plan['independent'])]))
+            if membership is not None:
+                panels=[('membership-readout.json', [
+                    dict(b,slots=b['slots'][rank::world]) for b in bucket_plan['membership_readout']])]
             for filename,panel in panels:
                 with CardTPOBatches(panel, rows, cards, card_binding, c['card_caches'],
-                                    e['prefetch'], collate, end, packed=packed, optimizer=bucket_plan) as probe:
+                                    e['prefetch'], collate, len(panel), packed=packed, optimizer=bucket_plan) as probe:
                     records = []
                     with torch.no_grad():
                         for i, batch in enumerate(panel):

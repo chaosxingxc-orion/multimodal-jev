@@ -1,0 +1,17 @@
+{
+  "pool": "${CARD_TPO_ROOT}/targets",
+  "pool_sha256": "206eb23c2cf09dc0f7e94a77fe228f2382767be6ff294df505a8b78fa7711111",
+  "mined_manifest": "${DECISION_MINED_MANIFEST}",
+  "mined_sha256": "47cf7e956cd923d01f55fd660b837b01ada6bdec23ebe643fd927514a98dcc87",
+  "output": "${MEMBERSHIP_TARGETS}",
+  "cpu_threads": 4,
+  "replay_fraction": 0.2,
+  "seed": 317,
+  "membership_objective": {
+    "kind": "shared_membership",
+    "scope": "complete_single_gold",
+    "rho": 0.5,
+    "competition_weight": 0.014705882352941176,
+    "scale": {"a": 7.923954630228387, "b": -24.07403783306528, "reference_logit_dtype": "bfloat16"}
+  }
+}

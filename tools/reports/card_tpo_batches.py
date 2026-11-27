@@ -166,10 +166,11 @@ def check_inference(config):
                 flips = int(((p>=.5)!=(q>=.5)).sum())
                 reports.append(dict(rows=len(sample), max_abs=error, threshold_flips=flips,
                     passed=error<=parent['behavior_bounds']['probability_max_abs'] and flips==0))
-                if 'frozen_probability' in m:
+                scale = m.get('frozen_probability') or m.get('membership_objective', {}).get('scale')
+                if scale is not None:
                     from multimodal_jev.frozen_probability import parity, reference_logits
-                    parity(reports[-1], logits.float().reshape_as(q), reference_logits(q, m['frozen_probability']),
-                           m['frozen_probability'], parent['behavior_bounds']['probability_max_abs'])
+                    parity(reports[-1], logits.float().reshape_as(q), reference_logits(q, scale),
+                           scale, parent['behavior_bounds']['probability_max_abs'])
     if len(reports) != 4 or not all(r['passed'] and r['rows'] == micro for r in reports):
         commit_json(root/'parity-failure.json', reports)
         raise ValueError('independent single-card probability parity failed')

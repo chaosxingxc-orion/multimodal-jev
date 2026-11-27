@@ -101,6 +101,31 @@ def prepare(config, stage1, data, entry, manifest, world):
             allowed=[i for i in pressure if i!=first and ((start_counts+totals(i))>0).all()]
             if not allowed: raise ValueError('finite panel does not cover all registered mechanisms')
             second=max(allowed,key=lambda i:(updates[i]['max_tokens'],updates[i]['bucket']!=updates[first]['bucket'],-i))
+    if manifest.get('membership_objective'):
+        # Disjoint from the updates by source and audio; not filtered by model behaviour.
+        readout = config['membership_readout']
+        if set(readout) != {'seed','per_stratum_per_rank'} or min(world,readout['per_stratum_per_rank']) < 1:
+            raise ValueError('invalid membership readout')
+        import hashlib
+        from collections import defaultdict
+        train = [rows[s['id']] for i in (first, second) for s in updates[i]['slots'] if not s['padding']]
+        groups, audios = {v['group'] for v in train}, {v['audio_sha256'] for v in train}
+        strata = defaultdict(list)
+        for k,r in rows.items():
+            if r['group'] not in groups and r['audio_sha256'] not in audios:
+                strata[r['stratum']].append(k)
+        if strata.keys() != manifest['strata'].keys():
+            raise ValueError('holdout lost a source stratum')
+        count = readout['per_stratum_per_rank']*world
+        extra['membership_readout'] = []
+        for kind, ids in sorted(strata.items()):
+            if len(ids)<count:
+                raise ValueError('insufficient source-disjoint holdout')
+            ids.sort(key=lambda uid: hashlib.sha256(f"{readout['seed']}:{uid}".encode()).digest())
+            block=ids[:count]
+            extra['membership_readout'].append(dict(index=len(extra['membership_readout']),stratum=kind,
+                eligible=len(ids),real=len(block),microbatch=1,max_tokens=max(lengths[u] for u in block),
+                slots=[dict(id=u,weight=1,padding=False,paired=False,confusion=False) for u in block]))
     payload = dict(target_sha=file_hash(data/'MANIFEST.json'), world=world, epochs=epochs,
                    lengths=lengths, design=design, counts=counts, updates=updates, finite=[first, second],
                    acoustic_engine=ENGINE, cache=dict(pin, path='/jev-stage2-acoustics/index.json'),**extra)
