@@ -56,8 +56,23 @@ def build(c):
         raise ValueError('directed competitors differ from fixed scores')
     high = (rivals > policy['high_probability']).sum(1).tolist()
     ix = sample(ordered, high, policy)
+    coverage_audit = {}
+    if 'coverage' in c:
+        from multimodal_jev.card_decision_coverage import covering_indices
+        spec = c['coverage']
+        source = Path(spec['previous'])
+        checked_file(source/'MANIFEST.json',spec['previous_sha256'])
+        original = read(source/'MANIFEST.json')
+        checked_file(source/'rows.json',original['files']['rows.json'])
+        if {ordered[i]['id'] for i in ix} != set(read(source/'rows.json')):
+            raise ValueError('failed to reproduce frozen A recording roster')
+        frozen_indices=set(ix)
+        ix,coverage_audit=covering_indices(ordered,ix,spec)
     selected = [ordered[i] for i in ix]
     rows = {r['id']: dict(r, index=j) for j,r in enumerate(selected)}
+    if coverage_audit:
+        for i in ix:
+            rows[ordered[i]['id']]['coverage_added'] = i not in frozen_indices
     calibration = read(src/'calibration.json')
     if ({r['group'] for r in selected} & {r['source_group'] for r in calibration} or
             {r['audio_sha256'] for r in selected} & {r['audio_sha256'] for r in calibration}):
@@ -75,6 +90,8 @@ def build(c):
         many_high_rivals=sum(high[i]>=policy['many_rivals'] for i in ix),
         source_types=dict(Counter('synthetic' if r['synthetic'] else 'real' for r in selected)),
         target_rank=target_rank_counts(targets, gold[ix]))
+    if coverage_audit:
+        evidence['coverage'] = coverage_audit
     dst.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='.stratified-',dir=dst.parent) as tmp:
         stage = Path(tmp)/'targets'

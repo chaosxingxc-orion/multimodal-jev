@@ -141,11 +141,11 @@ def run(c):
         receipt.update(real_exposures=sum(counts), bucket_timing=bucket_timing)
     if m.get('decision_reward') and t['window']=='finite':
         import torch
-        from multimodal_jev.decision_policy_reward import observed, verify_observations
+        from multimodal_jev.decision_coverage_gate import assess
         rows = read(data/'rows.json')
         ref = torch.load(data/'reference.pt',map_location='cpu',weights_only=True)
         eps = m['decision_reward']['roundoff']
-        observations = []
+        collected, indices = [], []
         for rank in range(world):
             expected = [s['id'] for b in batches for s in b['slots'][rank::world] if not s['padding']]
             records = read(root/f'rank-{rank}'/'decision-finite.json')
@@ -156,10 +156,19 @@ def run(c):
             if any(len(r['prob']) != len(m['candidate_ids']) for r in records):
                 raise ValueError('finite actor candidate geometry mismatch')
             subset = [rows[k] for k in expected]
-            observations.append(observed(ref[[r['index'] for r in subset]],
-                torch.tensor([r['prob'] for r in records],dtype=torch.double),
-                torch.tensor([r['gold'] for r in subset]),torch.tensor([r['stratum']=='replay' for r in subset]),eps))
-        receipt['decision_gain'] = verify_observations(observations,sum(counts),eps)
+            collected.extend(records)
+            indices.extend(subset)
+        if len(collected)!=sum(counts) or len({r['id'] for r in collected})!=len(collected):
+            raise ValueError('duplicated or incomplete coverage panel')
+        decision = assess(ref[[r['index'] for r in indices]],
+            torch.tensor([r['prob'] for r in collected],dtype=torch.double),
+            torch.tensor([r['gold'] for r in indices]),torch.tensor([r['decision_active'] for r in indices]),
+            torch.tensor([r['stratum']=='replay' for r in indices]),eps)
+        commit_json(root/'decision-coverage.json',dict(binding=bound,policy=result['policy'],**decision))
+        receipt.update(decision_gain=decision)
+        if not decision['passed']:
+            receipt.update(passed=False)
+
     if pair_spec is not None:
         receipt['pair_margin_by_epoch'] = pair_by_epoch
     commit_json(root/'receipt.json',receipt)

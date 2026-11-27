@@ -15,7 +15,7 @@ def build(c):
     torch.set_num_threads(c['cpu_threads'])
     base, dest = Path(c['input']), Path(c['output'])
     spec_path = base/'MANIFEST.json'
-    if file_hash(spec_path) != c['input_manifest_sha256']:
+    if c.get('input_manifest_sha256') and file_hash(spec_path) != c['input_manifest_sha256']:
         raise ValueError("source identity mismatch")
     m = json.loads(spec_path.read_bytes())
     if (m['schema']!='jev-tpo-reward-view-v1' or m['schedule']['epochs']!=1
@@ -27,7 +27,7 @@ def build(c):
             raise ValueError(f"input file differs: {name}")
     if dest.exists():
         out = json.loads((dest/'MANIFEST.json').read_bytes())
-        if (out.get('decision_reward')!=c['reward'] or out.get('parent_target_manifest')!=c['input_manifest_sha256']
+        if (out.get('decision_reward')!=c['reward'] or out.get('parent_target_manifest')!=file_hash(spec_path)
                 or any(file_hash(dest/k)!=v for k,v in out['files'].items())):
             raise ValueError("existing candidate differs")
         return
@@ -76,14 +76,21 @@ def build(c):
     stage=dest.with_name(dest.name+'.building')
     stage.mkdir(parents=True,exist_ok=False)
     try:
+        for row, flag in zip(rows,active.tolist(),strict=True):
+            row['decision_active'] = flag
         for name in m['files']:
-            if name!='targets.pt':
+            if name not in ('rows.json','targets.pt'):
                 shutil.copyfile(base/name,stage/name)
-        torch.save(target.unsqueeze(0),stage/'targets.pt')
+        commit_json(stage/'rows.json',{r['id']:r for r in rows})
+        from multimodal_jev.local_checkpoint import commit_file
+        commit_file(stage/'targets.pt',lambda f:torch.save(target.unsqueeze(0),f))
         commit_json(stage/'decision-audit.json',report)
-        m.pop('probability_gap')
-        m.update(parent_target_manifest=c['input_manifest_sha256'],decision_reward=c['reward'])
-        m['files'].update({name:file_hash(stage/name) for name in ('targets.pt','decision-audit.json')})
+        if not (m['probability_gap']['margin']==margin and m['probability_gap']['gate']=='strict_target_top1'
+                and (gap(target.sigmoid(),gold)>=margin).all()):
+            raise ValueError('target incompatible with the actor margin')
+        m['view_sha256']=file_hash(stage/'rows.json')
+        m.update(parent_target_manifest=file_hash(spec_path),decision_reward=c['reward'])
+        m['files'].update({name:file_hash(stage/name) for name in ('rows.json','targets.pt','decision-audit.json')})
         commit_json(stage/'MANIFEST.json',m)
         stage.rename(dest)
     finally:

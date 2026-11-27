@@ -1,32 +1,50 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage2-decision-policy.md",
-  "revision": "decision-utility-v1",
+  "revision": "decision-coverage-v2",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "stages": {
     "data": [
       {
+        "id": "build-coverage-view",
+        "python": "${CARD_PYTHON}",
+        "config": "configs/portable/operations/card-tpo-risk-coverage.json",
+        "run": [
+          [
+            "tools.reports.build_stratified_card_tpo",
+            "configs/portable/operations/card-tpo-risk-coverage.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${DECISION_BASE_TARGETS}/MANIFEST.json",
+            "sha256": "c8248e410929651b5a1f2ed6fdbc7e64fb48c77383b23a9fbbacd3f283cbcc4e"
+          }
+        ]
+      },
+      {
         "id": "compile-decision-target",
-        "config": "configs/portable/operations/card-tpo-decision-utility.json",
+        "config": "configs/portable/operations/card-tpo-decision-coverage.json",
         "python": "${CARD_PYTHON}",
         "inputs": [
           {
-            "path": "${DECISION_SOURCE_TARGETS}/MANIFEST.json",
-            "sha256": "cd9c257f8f8110d314c352931b4ae4d6b9181dcc4740a5d4b067c82ca2a3c2f4"
+            "path": "${DECISION_BASE_TARGETS}/MANIFEST.json",
+            "sha256": "c8248e410929651b5a1f2ed6fdbc7e64fb48c77383b23a9fbbacd3f283cbcc4e"
           }
         ],
         "run": [
           [
             "tools.reports.build_decision_policy_targets",
-            "configs/portable/operations/card-tpo-decision-utility.json",
+            "configs/portable/operations/card-tpo-decision-coverage.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
         "checks": [
           {
             "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json",
-            "sha256": "07fc7496fae56054c3090d5c924d9b14b2125ac8b056d6b98f2d133abb8c8765"
+            "sha256": "6e78fda9d92bdd45c11d1a8b314b85a1f759f852fa4bf7b4d2b4dd7bac2b90a0"
           },
           {
             "path": "${CARD_STRATIFIED_TARGETS}/decision-audit.json",
@@ -44,7 +62,7 @@
                 0
               ]
             ],
-            "sha256": "ebc20fc79329a26fd19f52d363e8cb9632bdf357c72f31b57d74f6f10b5df220"
+            "sha256": "647756a4f6bc8b5972475dbca2769b74c8949f3cadb9bd78f3945871f37f370b"
           }
         ]
       }
@@ -153,12 +171,12 @@
       },
       {
         "id": "freeze-fused-stage2",
-        "config": "configs/portable/operations/card-tpo-package-endpoint-buckets-v1-stratified.json",
+        "config": "configs/portable/operations/card-tpo-package-decision-coverage.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_tpo_windows",
-            "configs/portable/operations/card-tpo-package-endpoint-buckets-v1-stratified.json",
+            "configs/portable/operations/card-tpo-package-decision-coverage.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
@@ -196,11 +214,142 @@
         ]
       },
       {
+        "id": "finite-coverage-admission",
+        "python": "${CARD_PYTHON}",
+        "inputs": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-local-macros-v1"
+              ],
+              [
+                [
+                  "macros",
+                  "NATIVE_SEAL_OPERATIONS_CONFIG",
+                  "device_group_lease"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "dispatch_guards": [
+          "${CARD_STAGE2_RUN_ROOT}/ops"
+        ],
+        "run": [
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${CARD_STAGE2_RUN_ROOT}/package/admission-local.json"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-0-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "physical_device"
+                ],
+                6
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-1-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "physical_device"
+                ],
+                7
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/finite-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "window"
+                ],
+                "finite"
+              ],
+              [
+                [
+                  "updates"
+                ],
+                2
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ],
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      {
         "id": "train-fused-tpo",
         "python": "${CARD_PYTHON}",
         "inputs": [
           {
             "path": "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json"
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/finite-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "decision_gain",
+                  "passed"
+                ],
+                true
+              ]
+            ]
           }
         ],
         "dispatch_guards": [

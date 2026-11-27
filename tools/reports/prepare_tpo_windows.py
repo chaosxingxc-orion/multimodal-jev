@@ -217,6 +217,13 @@ def prepare(c):
         ctl['entry_pins'] = {name: file_hash(entry/name) for name in names}
     if dynamic:
         ctl['read_only_mounts'].append(dynamic['control_root']+':/jev-control')
+    if c.get('separate_finite_admission'):
+        if not cards or not bucket or [j['name'] for group in groups for j in group][-2:]!=['finite','tpo']:
+            raise ValueError('expected independent card/bucket training windows')
+        # Both use the same sealed archive. Formal uses the separate admitted root
+        # mounted read-only and must verify its role receipts before claiming cards.
+        finite_ctl=dict(ctl, chains=[[group for group in groups if group[0]['name']!='tpo']])
+        commit_json(pkg/'admission-local.json',macros('NATIVE_SEAL_OPERATIONS_CONFIG',finite_ctl))
     commit_json(pkg/'operations-local.json',macros('NATIVE_SEAL_OPERATIONS_CONFIG',ctl))
 
 

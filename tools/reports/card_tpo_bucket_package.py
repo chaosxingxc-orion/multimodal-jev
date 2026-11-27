@@ -44,6 +44,25 @@ def prepare(config, stage1, data, entry, manifest, world):
     first = pressure[0]
     second = max((i for i in pressure if i != first), key=lambda i: (
         updates[i]['max_tokens'], updates[i]['bucket'] != updates[first]['bucket'], -i))
+    if manifest.get('decision_reward'):
+        # No actor feedback: keep the pressure test and deterministically require
+        # that the two batches can actually test every preregistered cohort.
+        import torch
+        ref=torch.load(data/'reference.pt',map_location='cpu',weights_only=True)
+        ordered=sorted(rows.values(),key=lambda r:r['index'])
+        gold=torch.tensor([r['gold'] for r in ordered])
+        pos=ref.gather(1,gold[:,None])
+        dif=pos[:,0]-ref.scatter(1,gold[:,None],-torch.inf).amax(1)
+        rank=1+(ref>pos).sum(1)+((ref==pos)&(torch.arange(ref.shape[1])<gold[:,None])).sum(1)
+        active=torch.tensor([r['decision_active'] for r in ordered])
+        cohort=torch.stack(((dif<0)&active,(dif<0)&~active,(dif<0)&(rank>=4),dif==0,
+            torch.tensor([r['coverage_added'] for r in ordered]),torch.tensor([r['stratum']=='replay' for r in ordered])),1)
+        def totals(i):
+            return cohort[[rows[s['id']]['index'] for s in updates[i]['slots'] if not s['padding']]].sum(0)
+        start_counts=totals(first)
+        allowed=[i for i in pressure if i!=first and ((start_counts+totals(i))>0).all()]
+        if not allowed: raise ValueError('finite panel does not cover all registered mechanisms')
+        second=max(allowed,key=lambda i:(updates[i]['max_tokens'],updates[i]['bucket']!=updates[first]['bucket'],-i))
     payload = dict(target_sha=file_hash(data/'MANIFEST.json'), world=world, epochs=epochs,
                    lengths=lengths, design=design, counts=counts, updates=updates, finite=[first, second],
                    acoustic_engine=ENGINE, cache=dict(pin, path='/jev-stage2-acoustics/index.json'))

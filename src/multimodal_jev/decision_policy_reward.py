@@ -19,7 +19,15 @@ def compile_target(base_logits, gold, margin):
     changed = base > cap
     changed.scatter_(1, gold[:, None], False)
     target = torch.where(changed, cap.logit().expand_as(base).float(), base_logits.float())
-    return target, changed
+    # Enforce the margin in the same FP32 subtraction as the deployed hinge.
+    while (gap(target.sigmoid(), gold) < margin).any():
+        prob = target.sigmoid()
+        violating = prob.gather(1,gold[:,None])-prob < margin
+        violating.scatter_(1,gold[:,None],False)
+        if not violating.any():
+            raise ValueError("margin cannot be represented")
+        target = torch.where(violating,torch.nextafter(target,torch.full_like(target,-torch.inf)),target)
+    return target, target!=base_logits.float()
 
 
 def observed(before, after, gold, replay, epsilon):
