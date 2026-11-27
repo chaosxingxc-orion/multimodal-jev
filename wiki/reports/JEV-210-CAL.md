@@ -39,6 +39,22 @@
 
 下一步应使用来源隔离的源 TRAIN 更新控制样本，仅在训练侧约束参数更新引起的**校准概率变化**；同时验证相对卡间区分，防止把整体平移或收缩当纠错。在独立的新来源组做同样的预登记验收，再判断是否值得投入整轮。不改变已停止的数值或使用 TEST 挑参数。[独立分片复算、分项方向导数与成对案例计数](JEV-210-B-small-step.json)。
 
+**低 loss、可学方向与模型容量。** 在全部 68,303 条合格源 TRAIN 上，冻结起点总 loss 为 0.003750。5,674 条严格错排占 8.31%，贡献总 loss 的 66.8%。在这些错排上，真卡成员 KL 均值为 0.839，校准真卡概率均值为 0.245，软目标均值为 0.623。损失按每条录音的 68 个独立卡分数平均，并扣除了软目标自身的熵。成员项对真卡原始 logit 的偏导是 $a(q_g-u_g)/68$。每张卡是一次独立的语音与卡片判决。68 只是本批实验训练风险的分母。
+
+逐条取真卡方向 +1、冻结起点最强错卡方向 −1，其余卡方向 0。两项联合目标在全部 5,674 条错排上的方向导数均为负，平均 −0.1291。与之对照，在 217 个正式批次的同一冻结起点上，给全部卡共同加偏置的批梯度有 150 批为正、67 批为负。整个人口加权视图沿共同偏置的梯度是 +0.00293，严格错排子集是 −0.01098。因此仅整体降分可以符合多数批的局部下降要求，同时违背错排子集对共同分数的平均需求。这里仅测输出坐标。共享参数的批更新还取决于各卡 logit 的参数梯度、该批中的其他录音及 Adam 预条件。上述批次均在同一权重上计算。[冻结批次导数](JEV-210-B-batch-gradients.json) · [复算](../../tools/reports/audit_membership_batch_pressure.py)
+
+在 181 只读加载已有两步端点，于 96 条控制录音估计共同原始 logit 漂移 −0.057702，独立 192 条盲审录音实际为 −0.058125。两组与两批训练曝光及旧面板在来源组、规范化官方标注文本和音频哈希上隔离。四个实例均在 6 条旧端点锚样本的所有卡通过数值核验，原始 / 校准概率最大误差分别为 1.20e−7 / 0，容器均退出 0。下表按剩余可抽源人口和既有回放概率加权，盲审的有效样本量为 117.4。
+
+| 新盲审，192 条源 TRAIN | 冻结 Stage1 | 真实两步端点 | 两步端点扣除控制组漂移 |
+| --- | ---: | ---: | ---: |
+| 总目标 | 0.003611 | 0.003810 | 0.003505 |
+| 正卡 Brier | 0.09304 | 0.11808 | 0.10069 |
+| 负卡 Brier | 0.001253 | 0.000776 | 0.001036 |
+| Top-1 | 91.90% | 92.08% | 92.08% |
+| 原先错排的 48 条，真卡减最强错卡平均 logit 差 | −0.30404 | −0.30436 | −0.30436 |
+
+整组盲审有 2 条新判对、0 条新判错。48 条严格错排中真卡名次 3 条前移、4 条后移、41 条持平，扣除逐录音正仿射变化后间隔平均退化 0.00756。估自控制组的修正使盲审总目标比 Stage1 低 2.95%，正卡 Brier 仍比 Stage1 高 0.00764，在已登记容差内。共同偏置对任何录音的卡间名次都无作用。概率部分有可复现的改善空间，错排的聚合改善未通过预登记。现有证据足以停止这个包的整轮派发，对模型容量上限仍无判定。下一项设计应检验在保护已有分数的同时，共享参数能否扩大同一录音真卡相对竞争卡的间隔。升尺度对照只有在能够界定当前表示的限制之后才有解释力。[盲审与分片收据](JEV-210-B-blind-drift.json)
+
 ## 评测效率基线
 
 181 同一镜像、同一检查点、同一批 3,000 条音频，两组各四张卡。样本覆盖 SLURP clean TEST
@@ -87,17 +103,16 @@ CAL 正式八卡 AI Core 平均 **89.70%**，HBM 平均 **86.40%**，评分吞�
 <!-- experiment-package:begin -->
 ## 实验入口执行记录
 
-队列状态 **in_progress**。领取提交 `1616ffb9ebcf9ed2269abc6a4033598786c809b4`，台账行 SHA-256 `fb981b6c8f51682ecfd56ad937015b7e92dd0050bfc2e063d983393fe7146062`，协议 SHA-256 `c9575f7a94315cb623d0093dd501a50f1263fb79104a1f3ff14cd4d538fbe031`。
-本次配置 SHA-256 `a1df37af4178a9c1d8a626c337bd036e7860003a35b3569ae1a4a6cdf4986789`。
+队列状态 **in_progress**。领取提交 `04cc7f877f510c47586a1e20049dc9d65ed8d1df`，台账行 SHA-256 `3840f9c3c4e7452e12927d940423220a9d1a078169e657efe9bbe42192505e9f`，协议 SHA-256 `a6c6bcb807d3725b5e11df89b9907e4e4231d35829ba5a68f21bf98722466198`。
+本次配置 SHA-256 `3867adc4b4c5f057ca44af56f52c47babe1bac596d6cabd9c96e028f533718a8`。
 
 | 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
 | --- | --- | --- | --- | --- |
-| data | compile-membership-target | audited | reused | `MANIFEST.json` SHA-256 `813c24e64a682939fbcc416c4c2fff88686f598977712122be6b3887308ffa34` |
-| train | bind-fused-stage2-parent | audited | executed | `parent.json` SHA-256 `70c8d33a98cdb752b9027696a526fb29e82a952e8b40cd1a1ddac274b5abac5c` |
-| train | freeze-fused-stage2 | audited | executed | `operations-local.json` SHA-256 `ae3e99ee7d890814c093422c33b1fb3c5e8d70539067e8c0e793318f6f8027c0` |
-| train | finite-membership-admission | audited | executed | `infer-0-collected.json` SHA-256 `d45ff13b6049225ba2be72193b27528f8288496ba723391dac8e59cbefc0d15c`；`infer-1-collected.json` SHA-256 `d9da95ee112383eb22da887c13bdac10fd6a7d9915008f18cc780ae82e4b1741`；`finite-collected.json` SHA-256 `539b5af81e3a066b7bf626ef67cea444583ebcf5c04213e01b0c8cf8286e5f32`；`terminal.json` SHA-256 `5d7e7862ce75250b6f2c13901d5bdacc7352a92c4db3868670a02c9afd78c5e5` |
-| train | train-fused-tpo | outside_requested_scope | — |  |
-| evaluate | evaluate-stage1-and-fused-stage2 | outside_requested_scope | — |  |
+| data | freeze-source-control-readout | audited | executed | `plan.json` SHA-256 `8edfad32ffcd4953ef7db54d78e1a4798c02c86f34819f3f0766d81bc19ba011` |
+| train | reuse-existing-two-step-policy | audited | reused | `finite-collected.json` SHA-256 `539b5af81e3a066b7bf626ef67cea444583ebcf5c04213e01b0c8cf8286e5f32` |
+| evaluate | score-frozen-policy | audited | executed | `terminal.json` SHA-256 `5d7e7862ce75250b6f2c13901d5bdacc7352a92c4db3868670a02c9afd78c5e5` |
+| evaluate | audit-blind-shift | audited | executed | `review.json` SHA-256 `27608de87eb2996cd4a4b14c2387ae17d802abb420fdd53ddb7e93fbb524f5ed` |
+| evaluate | formal-transfer | outside_requested_scope | — |  |
 
 尚有预登记项目待审核，研究结论待完整证据。
 <!-- experiment-package:end -->

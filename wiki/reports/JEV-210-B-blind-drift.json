@@ -1,0 +1,86 @@
+{
+  "scope": "source TRAIN; read-only endpoint, one fixed offset applied offline",
+  "audited": true,
+  "endpoint": "f8e3c77481832db45b27f64b568fe0c528b6b2816836e42c2722b08d2b660a40",
+  "parent": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+  "trainable_updates": 0,
+  "shards": {
+    "read-0": "58d010260d8badc2547dd0c8900a0fd64b1e7cc065fbf3918ee4fe9e339ab590",
+    "read-1": "882a6e33d470683a1f79cb91b2aa4b10e3fd17c86a3ba9872198e5796a33671f",
+    "read-2": "ab72ba589d193cf19210ae32eab5a21dd5ba11316075352fa8916ccc11eb2a00",
+    "read-3": "fb08b4a484d2a1db3bf3bfdf6063af72f97b5c3074343b4cd3d3bf209f37fcb1"
+  },
+  "numerical_parity": [
+    [
+      1.1920928955078125e-07,
+      0.0
+    ],
+    [
+      1.1920928955078125e-07,
+      0.0
+    ],
+    [
+      1.1920928955078125e-07,
+      0.0
+    ],
+    [
+      1.1920928955078125e-07,
+      0.0
+    ]
+  ],
+  "panels_sha": "9e0c136b9076194ffcc88b4252444e04192ca388cc8e9891fb2353f05a2a5128",
+  "raw_logit_drift_estimated_on_control": -0.0577022808206311,
+  "control_rows": 96,
+  "blind": {
+    "parent": {
+      "loss": 0.0036112422195300363,
+      "member": 0.0024639840639302663,
+      "competition": 0.07801355427255817,
+      "positive_brier": 0.09304396972113778,
+      "negative_brier": 0.0012532572345742743,
+      "top1": 0.9189814232591417,
+      "hard_logit_gap": -0.3040364583333333
+    },
+    "endpoint": {
+      "loss": 0.0038095209116182716,
+      "member": 0.0027036343142811444,
+      "competition": 0.07520028906702085,
+      "positive_brier": 0.11808473065591867,
+      "negative_brier": 0.0007758993762458687,
+      "top1": 0.9208446238029266,
+      "hard_logit_gap": -0.3043619791666667
+    },
+    "corrected": {
+      "loss": 0.003504690861228822,
+      "member": 0.0023969024440988135,
+      "competition": 0.0753296117378615,
+      "positive_brier": 0.1006884096003339,
+      "negative_brier": 0.0010357452448995876,
+      "top1": 0.9208446238029266,
+      "hard_logit_gap": -0.3043619791666667
+    },
+    "rows": 192,
+    "hard_rows": 48,
+    "hard_ranks_better": 3,
+    "hard_ranks_worse": 4,
+    "hard_ranks_equal": 41,
+    "ess": 117.43232299669165,
+    "hard_gap_beyond_positive_affine": -0.007555510284365852,
+    "fixes": 2,
+    "regressions": 0,
+    "all_logits_moved_down": 13056,
+    "pairs": 13056,
+    "common_shift": -0.058124984485540765
+  },
+  "assessment": {
+    "checks": {
+      "objective_improves": true,
+      "both_sides_stable": true,
+      "top1_stable": true,
+      "hard_relative_gap_improves": false,
+      "hard_gap_beyond_affine_improves": false,
+      "more_hard_ranks_gain_than_lose": false
+    },
+    "passed": false
+  }
+}
