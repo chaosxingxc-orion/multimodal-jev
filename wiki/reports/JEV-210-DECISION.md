@@ -4,7 +4,7 @@
 
 **最终审核：停止，不派发整轮。** 来源隔离的 334 条中修复 7/66 个原错排，新增 2 个错误，原第三及以后 0/25 翻正；更新人口也没有通过。181 已释放。[多轮对抗分析、原因与下一步](JEV-210-decision-adversarial-review.md) · [不可变分片独立复算](JEV-210-independent-NPU.json)。下面的 in_progress 为驱动器在获取负收据时的历史状态。
 
-追加 CPU 分析：[按官方标注文本隔离的 330 条、双向错排和同卡目标](JEV-210-source-evidence.md)。不重启已停窗口。 [同一目标的真实更新为何失败](JEV-210-stage2-update-mechanism.md)。
+追加 CPU 分析：[按官方标注文本隔离的 330 条、双向错排和同卡目标](JEV-210-source-evidence.md)。不重启已停窗口。 [两步现象、整个人口与证据边界](JEV-210-stage2-update-mechanism.md)。
 
 <!-- experiment-package:begin -->
 ## 实验入口执行记录

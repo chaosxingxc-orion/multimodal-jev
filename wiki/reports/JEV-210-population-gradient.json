@@ -1,0 +1,149 @@
+{
+  "plan_sha256": "2db077cb10acef1de88455de0f82ed152c6f7b5845ea37f5694229111f0249db",
+  "target_sha256": "b722155198cfe37dff65b0100ca5c0e22409f2b3b0cf5ff4f0461be502e5ea1b",
+  "recordings": 32768,
+  "batches": 190,
+  "rows_equal": {
+    "common_bias_grad": 0.0009147846574565003,
+    "scale_grad": 0.0020389426881868766,
+    "proportions": {
+      "strict_wrong": 0.17315673828125,
+      "tie": 0.006103515625,
+      "strict_right": 0.82073974609375,
+      "rank4plus_wrong": 0.02886962890625,
+      "replay": 0.20001220703125
+    }
+  },
+  "step_means_at_fixed_policy": {
+    "common_bias_grad": 0.0009434636275188263,
+    "scale_grad": 0.002114362830038804,
+    "proportions": {
+      "strict_wrong": 0.17765827993916566,
+      "tie": 0.006218285431585667,
+      "strict_right": 0.8161234346291548,
+      "rank4plus_wrong": 0.02917428073253541,
+      "replay": 0.19017130976367203
+    }
+  },
+  "increasing_bias_lowers_loss_in_batches": 0,
+  "decreasing_bias_lowers_loss_in_batches": 190,
+  "bucket_mass": {
+    "0": {
+      "rows": 26272,
+      "updates": 137,
+      "row_share": 0.8017578125,
+      "step_share": 0.7210526315789472
+    },
+    "1": {
+      "rows": 5232,
+      "updates": 37,
+      "row_share": 0.15966796875,
+      "step_share": 0.19473684210526315
+    },
+    "2": {
+      "rows": 1118,
+      "updates": 12,
+      "row_share": 0.03411865234375,
+      "step_share": 0.06315789473684211
+    },
+    "3": {
+      "rows": 146,
+      "updates": 4,
+      "row_share": 0.00445556640625,
+      "step_share": 0.021052631578947364
+    }
+  },
+  "strata": {
+    "strict_wrong": {
+      "n": 5674,
+      "total_exposure": 0.17765827993916844,
+      "mean_bias_grad": 0.0012956417733329389,
+      "mean_scale_grad": 0.003982505427180984
+    },
+    "tie": {
+      "n": 200,
+      "total_exposure": 0.006218285431585659,
+      "mean_bias_grad": 0.001493283497021161,
+      "mean_scale_grad": 0.004021487143980021
+    },
+    "strict_right": {
+      "n": 26894,
+      "total_exposure": 0.8161234346292459,
+      "mean_bias_grad": 0.0008301307181616456,
+      "mean_scale_grad": 0.0016141533719002945
+    },
+    "rank4plus_wrong": {
+      "n": 946,
+      "total_exposure": 0.029174280732535324,
+      "mean_bias_grad": 0.002504470582160068,
+      "mean_scale_grad": 0.007663515281556392
+    },
+    "replay": {
+      "n": 6554,
+      "total_exposure": 0.1901713097636759,
+      "mean_bias_grad": -5.369862295209691e-10,
+      "mean_scale_grad": -6.313177507801878e-10
+    }
+  },
+  "windows": {
+    "finite": {
+      "rows": 285,
+      "bucket_ids": [
+        0,
+        2
+      ],
+      "plan_positions_zero_based": [
+        19,
+        72
+      ],
+      "common_bias_grad": 0.0008856018774627284,
+      "scale_grad": 0.001876803571663087,
+      "proportions": {
+        "strict_wrong": 0.13684210526315782,
+        "tie": 0.007017543859649123,
+        "strict_right": 0.8561403508771946,
+        "rank4plus_wrong": 0.021052631578947368,
+        "replay": 0.1649122807017543
+      }
+    },
+    "independent": {
+      "rows": 334,
+      "bucket_ids": [
+        0,
+        1
+      ],
+      "plan_positions_zero_based": [
+        71,
+        55
+      ],
+      "common_bias_grad": 0.0008194546594484541,
+      "scale_grad": 0.0018426226050103247,
+      "proportions": {
+        "strict_wrong": 0.19760479041916162,
+        "tie": 0.005988023952095809,
+        "strict_right": 0.7964071856287444,
+        "rank4plus_wrong": 0.044910179640718556,
+        "replay": 0.20658682634730532
+      }
+    }
+  },
+  "bias_only_control": {
+    "fit": "minimize only frozen KL over a single bias",
+    "logit_offset": -0.003977028748400954,
+    "before": {
+      "kl": 0.000653760395171289,
+      "hinge": 0.000804083681623242,
+      "total": 0.001457844076794531
+    },
+    "after": {
+      "kl": 0.0006525043677285117,
+      "hinge": 0.0008028428852320964,
+      "total": 0.0014553472529606083
+    },
+    "relative_total_drop": 0.001712682359976892,
+    "strict_repairs": 0,
+    "rankings_changed": 0,
+    "probability_is_calibrated": false
+  },
+  "interpretation": "at the frozen reference, not gradients at later parameters or AdamW displacements"
+}

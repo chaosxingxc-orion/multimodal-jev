@@ -54,4 +54,4 @@ v3 的 10 条原来全部排第二（10/24）；原第三 0/4，原第四及以�
 
 [独立复核全量分组计数和原始分片指纹](JEV-210-independent-NPU.json) · [逐条复算程序](../../tools/reports/review_independent_decision.py) · [对照批表与协议](../../experiments/stage2-decision-policy.md)。
 
-[后续：同一目标的真实更新为何失败](JEV-210-stage2-update-mechanism.md)。
+[后续：两步更新的证据边界及总体复算](JEV-210-stage2-update-mechanism.md)。
