@@ -5,6 +5,23 @@
 新候选：复用旧 B 起点和完整挖掘表，使用[共享成员概率目标](../../experiments/stage2-membership-objective.md)。[CPU 目标审核](JEV-210-B-membership-targets.json)与历史正式评测分开，旧 B 成绩不计入此候选。 旧包台账、运行收据及留出评测保存在提交 `636ced1` 的同名报告。
 
 
+**本轮有限验收（共享目标 B）。** 181 两个独立推理实例通过对齐；六卡 actor 两次更新，201 条曝光。已核对三个容器均退出且退出码为零，独立按分片重算收据；未启动整轮。工程验收通过；当前步长与优化配置不晋级。以下证据回答的是在当下目标和尺度下有没有信号，而非估计模型容量。
+
+| 冻结 Stage1 源 TRAIN | 录音 | 平均总 loss | 真卡平均 KL（未除卡数） | 真卡平均校准概率 → 本轮目标 |
+| --- | ---: | ---: | ---: | ---: |
+| 全部 | 68,303 | 0.003750 | 0.10084 | 0.858 → 0.929 |
+| 严格错排 | 5,674 | 0.030159 | 0.83875 | 0.245 → 0.623 |
+| 并列 | 200 | 0.013560 | 0.36987 | 0.467 → 0.733 |
+| 严格正确 | 62,429 | 0.001318 | 0.03291 | 0.915 → 0.957 |
+
+每条录音仅一张真卡，成员 KL 取 68 张卡的均值，竞争项还乘 1/68。降低平均值的是分母和已经做对的人口；错排占 8.3% 却贡献 66.8% 的总 loss。包括两项在内，错排真卡在起点对单卡原始 logit 的平均梯度为 −0.0810，正向修正仍有信号。这个输出导数不等同于 LoRA 空间的参数梯度。自由输出可取目标；共享模型能达到多少、能否泛化需另外验证。该损失量级不能直接与文本交叉熵等其他口径相比。
+
+从 36 个独立来源各取一条、六层各六条的预定读数，按源人口加权的目标 loss 从 0.002826 到 0.161056（约 57 倍），正/负 Brier 从 0.06347 / 0.001926 到 0.99984 / 约 0；在未加权的 36 条上，Top-1 命中仍为 26，修 3 条、新错 3 条。所有 2,448 个原始 logit 均下降，平均 −0.967，冻结校准斜率将其变为平均 −7.66 的校准 logit 位移。常数位移占 logit 位移平方和的 95.0%；这描述输出变化，不是参数归因，也不是说 95% 的概率退化都能靠校准补救。若只从同一面板扣除平均位移，总 loss 仍是 0.04363，高于起点。不把这个使用留出输出的反事实当部署方案。压力检验用的正式批序位置是第 1、70 批，不是连续前两批；36 条有效样本量约 10.45，两步不能预言整轮曲线。
+
+不占卡的独立对照：只用第一更新批的 192 条，在冻结起点上拟合单一共享原始 logit 偏置，驻点为 −0.0474。在未参与拟合的 36 条上，该偏置把加权总 loss 从 0.002826 降到 0.002641（6.5%），完全不改变名次；真实两步的平均位移绝对值约为其 20 倍。这不是模型的最佳步长，亦不证明加偏置能修难例。它证明小 loss 下仍有可利用的概率空间，而完全共享的尺度修正解释不了所需的排序改进。两步正式梯度范数 0.453 和 0.154，均未触发 1.0 的裁剪。
+
+**下一次准入要区分两个问题。** 保持数据、标尺、reward 和目标不变，在源 TRAIN 上先验证为什么实际共享更新的输出位移远超只需的量。比较真实参数方向在不同受控步幅下的损失、总体偏移及真卡与竞争卡的相对变化，不从留出面板拟合发布参数；使用未参与选择的来源组作验证。不能把修改 loss 的显示单位当增益，亦不以零误伤作为门槛。仅有修正公共偏置的收益仍不足以证明语义区分能力；若保住概率标尺后仍有稳定的同卡正负不可分，再检验知识卡的信息和模型容量。[全量信号、有限端点及常数偏置对照](JEV-210-B-membership-signal.json) · [复算程序](../../tools/reports/review_membership_signal.py)。
+
 ## 评测效率基线
 
 181 同一镜像、同一检查点、同一批 3,000 条音频，两组各四张卡。样本覆盖 SLURP clean TEST
@@ -53,15 +70,15 @@ CAL 正式八卡 AI Core 平均 **89.70%**，HBM 平均 **86.40%**，评分吞�
 <!-- experiment-package:begin -->
 ## 实验入口执行记录
 
-队列状态 **in_progress**。领取提交 `47ab00b7a5c5e720e01a4efeecb70c887d0d23fb`，台账行 SHA-256 `0004fa31a7aa63f6c492142757c9b6b4a686bb9bfffc7ff8f8a9291faa474df8`，协议 SHA-256 `d815259df458a675b8988139b57920d8f92f9e02d62646eb8b49e5996ce93432`。
-本次配置 SHA-256 `8400726bdee15335077ec9ce7ee988025e8fdef97d6e4b0e9a2720830741693d`。
+队列状态 **in_progress**。领取提交 `f4331b200a0b042f3fd3f28687af10a173b8bce4`，台账行 SHA-256 `1b9d5b93165b6b42f5cb22a114904076b3cb64b18283877e68a0d5c2836c6fb3`，协议 SHA-256 `d815259df458a675b8988139b57920d8f92f9e02d62646eb8b49e5996ce93432`。
+本次配置 SHA-256 `9528363f81d3d287a2c3d102c73be0d7b538ced413a5c68465dc12fba722b74b`。
 
 | 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
 | --- | --- | --- | --- | --- |
 | data | compile-membership-target | audited | reused | `MANIFEST.json` SHA-256 `813c24e64a682939fbcc416c4c2fff88686f598977712122be6b3887308ffa34` |
-| train | bind-fused-stage2-parent | audited | executed | `parent.json` SHA-256 `b1ff96e75e8be42c3b4844f74640c738029146ac0f5cb8bfd95c93000a127dc7` |
-| train | freeze-fused-stage2 | failed | — | See freeze-fused-stage2.log |
-| train | finite-membership-admission | waiting_for_dependency | — |  |
+| train | bind-fused-stage2-parent | audited | reused | `parent.json` SHA-256 `b1ff96e75e8be42c3b4844f74640c738029146ac0f5cb8bfd95c93000a127dc7` |
+| train | freeze-fused-stage2 | audited | executed | `operations-local.json` SHA-256 `492532dd8f824f63e5ccef28d136b3debf70758e229a76a0cc635fa5080c0337` |
+| train | finite-membership-admission | audited | executed | `infer-0-collected.json` SHA-256 `835d903815c33eb39fcc4c140d86b5f37ed52f9da847b57f62f15b1020f4fcf1`；`infer-1-collected.json` SHA-256 `4550cf187596036633f2e35481a4d66aae8fd5d61389610ca8fc37a316582ceb`；`finite-collected.json` SHA-256 `8b587b99959567925fadef2d00b1a8b9c1a3d721fbe1201bb31fe3069bb97150`；`terminal.json` SHA-256 `5d7e7862ce75250b6f2c13901d5bdacc7352a92c4db3868670a02c9afd78c5e5` |
 | train | train-fused-tpo | outside_requested_scope | — |  |
 | evaluate | evaluate-stage1-and-fused-stage2 | outside_requested_scope | — |  |
 
