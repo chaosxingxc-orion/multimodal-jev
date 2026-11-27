@@ -9,7 +9,9 @@ from multimodal_jev.local_checkpoint import commit_json
 
 
 def prepare(config, stage1, data, entry, manifest, world):
-    if set(config) - {'independent_window'} != {'buckets', 'lookahead_batches', 'acoustic_mount', 'acoustic_index',
+    if ('membership_readout' in config) != ('membership_objective' in manifest):
+        raise ValueError('membership objective and held-out readout must be bound together')
+    if set(config) - {'independent_window','membership_readout'} != {'buckets', 'lookahead_batches', 'acoustic_mount', 'acoustic_index',
                        'acoustic_engine'} or manifest.get('actor_pair_margin') or manifest['schema'] != 'jev-tpo-reward-view-v1':
         raise ValueError('bucketed Stage2 requires the fixed, recording-wise objective')
     from multimodal_jev.card_training_acoustics import ENGINE

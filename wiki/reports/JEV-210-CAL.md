@@ -53,92 +53,17 @@ CAL 正式八卡 AI Core 平均 **89.70%**，HBM 平均 **86.40%**，评分吞�
 <!-- experiment-package:begin -->
 ## 实验入口执行记录
 
-队列状态 **complete**。领取提交 `07865ef2df70ecca1a5f341cbb94dfac0811f4ac`，台账行 SHA-256 `f881d8a0aa25f5dc04b26170407efe2fa4313a7756c43a0b860c1f24f59cec1d`，协议 SHA-256 `f74220269763240aba7471a58a694c81b27439f2db156f9ad3121f8cca0fc8ed`。
-本次配置 SHA-256 `1a586e815de14b806a3fc95200153a6f2e468b3fc3cb825c82ba819db68d158a`。
+队列状态 **in_progress**。领取提交 `47ab00b7a5c5e720e01a4efeecb70c887d0d23fb`，台账行 SHA-256 `0004fa31a7aa63f6c492142757c9b6b4a686bb9bfffc7ff8f8a9291faa474df8`，协议 SHA-256 `d815259df458a675b8988139b57920d8f92f9e02d62646eb8b49e5996ce93432`。
+本次配置 SHA-256 `8400726bdee15335077ec9ce7ee988025e8fdef97d6e4b0e9a2720830741693d`。
 
 | 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
 | --- | --- | --- | --- | --- |
-| data | build-calibrated-view | audited | reused | `MANIFEST.json` SHA-256 `93d986c5a5e4f9b5cf7879bc21b00c72f5aeb3478ef2ec07da342aa3c7192b51` |
-| train | bind-fused-stage2-parent | audited | reused | `parent.json` SHA-256 `f7786ce899efabe1c02b08e1e11d18a8a64f4631805cf6cbdfa1dad5e96e5d7a` |
-| train | freeze-fused-stage2 | audited | reused | `operations-local.json` SHA-256 `65d93175101364a2b0f1d8b491bb30fcbd3e96e4083b6bc07222b6de7738d95e` |
-| train | train-fused-tpo | audited | reused | `infer-0-collected.json` SHA-256 `c45a9fd4271a9d25c731de8ce5700135f18c32b815c4b53f0b4b9dde0be3b801`；`infer-1-collected.json` SHA-256 `3fec99c791e1c2999683c6c2200cdc6aab0595783062146aa58aa87901edc422`；`finite-collected.json` SHA-256 `7bdd96d885129a8fc496fe0f6a785271b29f5722268eb3bb5f92c7b6d1cf005e`；`tpo-collected.json` SHA-256 `5b9e36dc5aafd1cf225e45a757d0846623a173729a4d712ffd9e8ad8b4d3d166` updates=217、endpoint=d1aeb45dfd39cd4b50b4f5f10f2a2db3df0b626259acbb36a6b5b62551079b5e；`terminal.json` SHA-256 `5d7e7862ce75250b6f2c13901d5bdacc7352a92c4db3868670a02c9afd78c5e5` |
-| evaluate | evaluate-stage1-and-fused-stage2 | audited | executed | `score-collected.json` SHA-256 `f1e742c874186d9518b83a4894dfdcba1eeca050d78f36ea94a5460353272b0b` SLURP_clean_TEST60 stage1 vs 209 ΔF1=0.06386122269102745、SLURP_clean_TEST60 stage1 95% CI=[0.04506317166588324, 0.07597817552952221]、SLURP_clean_TEST60 stage1 结论=改善、SLURP_clean_TEST60 tpo vs 209 ΔF1=0.01988023875644196、SLURP_clean_TEST60 tpo 95% CI=[-0.001095364657565373, 0.03206554825027925]、SLURP_clean_TEST60 tpo 结论=不确定、MINDS_native14 stage1 vs 209 ΔF1=0.2334545614279977、MINDS_native14 stage1 95% CI=[0.2106278377698914, 0.2547287211490495]、MINDS_native14 stage1 结论=改善、MINDS_native14 tpo vs 209 ΔF1=-0.013640594100520154、MINDS_native14 tpo 95% CI=[-0.03131395557576655, 0.0037077022027189083]、MINDS_native14 tpo 结论=不确定；`tpo-collected.json` SHA-256 `5b9e36dc5aafd1cf225e45a757d0846623a173729a4d712ffd9e8ad8b4d3d166`；`receipt.json` SHA-256 `872258d6471788aef39d66532e8b261e773597fee1f4050e3831b257b4a3d742`；`terminal.json` SHA-256 `5d7e7862ce75250b6f2c13901d5bdacc7352a92c4db3868670a02c9afd78c5e5`；`formal-throughput-audit.json` SHA-256 `ff35097745763d521c4579a75ef56c87b74fb63671e8880b803c3bf4dc3f21e1` 八卡 AI Core 平均占用 (%)=89.70317388283068、八卡 HBM 平均占用 (%)=86.40358395380261、固定样本评分吞吐倍数=3.7254365474431967、固定样本容器耗时倍数=3.3520879657213083、正式评分吞吐（候选/秒）=1017.3059048590338、正式评测墙钟（秒）=1884.3899492695928、CAL 逐项比对候选数=141760 |
+| data | compile-membership-target | audited | reused | `MANIFEST.json` SHA-256 `813c24e64a682939fbcc416c4c2fff88686f598977712122be6b3887308ffa34` |
+| train | bind-fused-stage2-parent | audited | executed | `parent.json` SHA-256 `b1ff96e75e8be42c3b4844f74640c738029146ac0f5cb8bfd95c93000a127dc7` |
+| train | freeze-fused-stage2 | failed | — | See freeze-fused-stage2.log |
+| train | finite-membership-admission | waiting_for_dependency | — |  |
+| train | train-fused-tpo | outside_requested_scope | — |  |
+| evaluate | evaluate-stage1-and-fused-stage2 | outside_requested_scope | — |  |
 
-### SLURP_clean_TEST60
-
-SLURP clean TEST。配对人口 12,991。
-
-| 策略 | 指标 |
-| --- | --- |
-| Stage2 末点 | Top-1 准确率 85.90%、平均最高概率 96.82%、Top-1 macro-F1 82.30% |
-| Stage1 full epoch endpoint | Top-1 准确率 85.53%、平均最高概率 96.69%、Top-1 macro-F1 81.04% |
-
-相对 Stage1 full epoch endpoint，Top-1 准确率 +0.37 个百分点、平均最高概率 +0.13 个百分点、Top-1 macro-F1 +1.25 个百分点。
-
-相对主对照，SLURP clean TEST的 Top-1 macro-F1 上升。
-
-### SLURP_clean_SELECTION60
-
-SLURP clean selection。配对人口 9,226。
-
-| 策略 | 指标 |
-| --- | --- |
-| Stage2 末点 | Top-1 准确率 86.62%、平均最高概率 96.82%、Top-1 macro-F1 83.47% |
-| Stage1 full epoch endpoint | Top-1 准确率 86.84%、平均最高概率 96.67%、Top-1 macro-F1 83.77% |
-
-相对 Stage1 full epoch endpoint，Top-1 准确率 -0.22 个百分点、平均最高概率 +0.15 个百分点、Top-1 macro-F1 -0.30 个百分点。
-
-相对主对照，SLURP clean selection的 Top-1 macro-F1 下降。
-
-### MINDS_native14
-
-MINDS native14。配对人口 8,168。
-
-| 策略 | 指标 |
-| --- | --- |
-| Stage2 末点 | Top-1 准确率 55.30%、平均最高概率 95.59%、Top-1 macro-F1 49.80% |
-| Stage1 full epoch endpoint | Top-1 准确率 57.82%、平均最高概率 95.13%、Top-1 macro-F1 54.96% |
-
-相对 Stage1 full epoch endpoint，Top-1 准确率 -2.52 个百分点、平均最高概率 +0.46 个百分点、Top-1 macro-F1 -5.16 个百分点。
-
-相对主对照，MINDS native14的 Top-1 macro-F1 下降。
-
-### SIB_FLEURS_eng_topic7
-
-SIB-FLEURS 英语话题。配对人口 320。
-
-| 策略 | 指标 |
-| --- | --- |
-| Stage2 末点 | Top-1 准确率 79.06%、平均最高概率 95.85%、Top-1 macro-F1 76.42% |
-| Stage1 full epoch endpoint | Top-1 准确率 77.19%、平均最高概率 95.22%、Top-1 macro-F1 73.79% |
-
-相对 Stage1 full epoch endpoint，Top-1 准确率 +1.88 个百分点、平均最高概率 +0.63 个百分点、Top-1 macro-F1 +2.63 个百分点。
-
-相对主对照，SIB-FLEURS 英语话题的 Top-1 macro-F1 上升。
-
-### MMSU_polysemy
-
-MMSU 多义词。配对人口 98。
-
-| 策略 | 指标 |
-| --- | --- |
-| Stage2 末点 | Top-1 准确率 92.86%、平均最高概率 96.56% |
-| Stage1 full epoch endpoint | Top-1 准确率 91.84%、平均最高概率 96.55% |
-
-相对 Stage1 full epoch endpoint，Top-1 准确率 +1.02 个百分点、平均最高概率 +0.01 个百分点。
-
-相对主对照，MMSU 多义词的 Top-1 准确率 上升。
-
-### SLURP_official_TEST60
-
-SLURP 完整官方 TEST（历史口径诊断）。配对人口 13,078。
-
-| 策略 | 指标 |
-| --- | --- |
-| Stage2 末点 | Top-1 准确率 85.55% |
-| Stage1 full epoch endpoint | Top-1 准确率 85.18% |
-
-相对 Stage1 full epoch endpoint，Top-1 准确率 +0.37 个百分点。
-
-相对主对照，SLURP 完整官方 TEST（历史口径诊断）的 Top-1 准确率 上升。
+尚有预登记项目待审核，研究结论待完整证据。
 <!-- experiment-package:end -->
