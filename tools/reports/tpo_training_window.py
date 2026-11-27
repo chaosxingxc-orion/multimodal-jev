@@ -145,31 +145,32 @@ def run(c):
         rows = read(data/'rows.json')
         ref = torch.load(data/'reference.pt',map_location='cpu',weights_only=True)
         eps = m['decision_reward']['roundoff']
-        collected, indices = [], []
-        for rank in range(world):
-            expected = [s['id'] for b in batches for s in b['slots'][rank::world] if not s['padding']]
-            records = read(root/f'rank-{rank}'/'decision-finite.json')
-            if [r['id'] for r in records]!=expected:
-                raise ValueError('finite post-update population mismatch')
-            if not expected:
-                continue
-            if any(len(r['prob']) != len(m['candidate_ids']) for r in records):
-                raise ValueError('finite actor candidate geometry mismatch')
-            subset = [rows[k] for k in expected]
-            collected.extend(records)
-            indices.extend(subset)
-        if len(collected)!=sum(counts) or len({r['id'] for r in collected})!=len(collected):
-            raise ValueError('duplicated or incomplete coverage panel')
-        decision = assess(ref[[r['index'] for r in indices]],
-            torch.tensor([r['prob'] for r in collected],dtype=torch.double),
-            torch.tensor([r['gold'] for r in indices]),torch.tensor([r['decision_active'] for r in indices]),
-            torch.tensor([r['stratum']=='replay' for r in indices]),eps)
-        commit_json(root/'decision-coverage.json',dict(binding=bound,policy=result['policy'],**decision))
-        receipt.update(decision_gain=decision)
-        if not decision['passed']:
-            receipt.update(passed=False)
-
-    if pair_spec is not None:
-        receipt['pair_margin_by_epoch'] = pair_by_epoch
+        panels=[('decision_gain','decision-finite.json',batches)]
+        if 'independent' in plan:
+            panels.append(('independent_gain','decision-independent.json',[plan['updates'][i] for i in plan['independent']]))
+        for field,filename,panel in panels:
+            collected, indices = [], []
+            for rank in range(world):
+                expected = [s['id'] for b in panel for s in b['slots'][rank::world] if not s['padding']]
+                records = read(root/f'rank-{rank}'/filename)
+                if [r['id'] for r in records]!=expected:
+                    raise ValueError('finite post-update population mismatch')
+                if not expected:
+                    continue
+                if any(len(r['prob']) != len(m['candidate_ids']) for r in records):
+                    raise ValueError('finite actor candidate geometry mismatch')
+                subset = [rows[k] for k in expected]
+                collected.extend(records)
+                indices.extend(subset)
+            if len(collected)!=sum(b['real'] for b in panel) or len({r['id'] for r in collected})!=len(collected):
+                raise ValueError('duplicated or incomplete coverage panel')
+            decision = assess(ref[[r['index'] for r in indices]],
+                torch.tensor([r['prob'] for r in collected],dtype=torch.double),
+                torch.tensor([r['gold'] for r in indices]),torch.tensor([r['decision_active'] for r in indices]),
+                torch.tensor([r['stratum']=='replay' for r in indices]),eps)
+            if field=='decision_gain':
+                commit_json(root/'decision-coverage.json',dict(binding=bound,policy=result['policy'],**decision))
+            receipt[field]=decision
+            receipt['passed']=receipt['passed'] and decision['passed']
     commit_json(root/'receipt.json',receipt)
     return receipt

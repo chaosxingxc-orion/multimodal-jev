@@ -9,7 +9,7 @@ from multimodal_jev.local_checkpoint import commit_json
 
 
 def prepare(config, stage1, data, entry, manifest, world):
-    if set(config) != {'buckets', 'lookahead_batches', 'acoustic_mount', 'acoustic_index',
+    if set(config) - {'independent_window'} != {'buckets', 'lookahead_batches', 'acoustic_mount', 'acoustic_index',
                        'acoustic_engine'} or manifest.get('actor_pair_margin') or manifest['schema'] != 'jev-tpo-reward-view-v1':
         raise ValueError('bucketed Stage2 requires the fixed, recording-wise objective')
     from multimodal_jev.card_training_acoustics import ENGINE
@@ -33,7 +33,14 @@ def prepare(config, stage1, data, entry, manifest, world):
     lengths = {uid: packing.entries[uid][4]+prompt for uid in rows}
     design = {k: config[k] for k in ('buckets', 'lookahead_batches')}
     epochs = manifest['schedule']['epochs']
-    updates = make_batches(batches, lengths, design, world, epochs)
+    independent=config.get('independent_window')
+    if independent:
+        from multimodal_jev.card_tpo_schedule import balanced_batches
+        if independent['kind']!='epoch_balanced' or not manifest.get('decision_reward'):
+            raise ValueError('independent decision window requires balanced, recording-wise targets')
+        updates = balanced_batches(batches, lengths, design, world, epochs)
+    else:
+        updates = make_batches(batches, lengths, design, world, epochs)
     counts = check_batches(updates, lengths, design, world, epochs)
     if len(updates) < 2:
         raise ValueError('bucketed Stage2 requires two finite updates')
@@ -44,6 +51,7 @@ def prepare(config, stage1, data, entry, manifest, world):
     first = pressure[0]
     second = max((i for i in pressure if i != first), key=lambda i: (
         updates[i]['max_tokens'], updates[i]['bucket'] != updates[first]['bucket'], -i))
+    extra={}
     if manifest.get('decision_reward'):
         # No actor feedback: keep the pressure test and deterministically require
         # that the two batches can actually test every preregistered cohort.
@@ -59,13 +67,43 @@ def prepare(config, stage1, data, entry, manifest, world):
             torch.tensor([r['coverage_added'] for r in ordered]),torch.tensor([r['stratum']=='replay' for r in ordered])),1)
         def totals(i):
             return cohort[[rows[s['id']]['index'] for s in updates[i]['slots'] if not s['padding']]].sum(0)
-        start_counts=totals(first)
-        allowed=[i for i in pressure if i!=first and ((start_counts+totals(i))>0).all()]
-        if not allowed: raise ValueError('finite panel does not cover all registered mechanisms')
-        second=max(allowed,key=lambda i:(updates[i]['max_tokens'],updates[i]['bucket']!=updates[first]['bucket'],-i))
+        if independent:
+            oldpath=Path(independent['exclude_plan'])
+            if file_hash(oldpath)!=independent['exclude_sha256']:
+                raise ValueError('development window identity differs')
+            old=json.loads(oldpath.read_bytes())
+            if old['target_sha']!=file_hash(data/'MANIFEST.json'):
+                raise ValueError('independent cohort labels differ')
+            def keys(b):
+                return {(k,rows[s['id']][k]) for s in b['slots'] if not s['padding']
+                        for k in ('group','audio_sha256')}
+            banned=set().union(*(keys(old['updates'][i]) for i in old['finite']))
+            known={i:keys(updates[i]) for i in pressure}
+            # Remove entire old sources from the prospective two-step population.
+            # With hundreds of rows per batch, overlap is common. Keeping full
+            # independent old-group-free *batches* is stricter than filtering rows.
+            pool=[i for i in pressure if not known[i]&banned]
+            def pair(exclude):
+                eligible=[i for i in pool if not known[i]&exclude]
+                for a in eligible:
+                    ta=totals(a)
+                    candidates=[i for i in eligible if i!=a and not known[i]&known[a]
+                                and updates[i]['bucket']!=updates[a]['bucket'] and ((ta+totals(i))>0).all()]
+                    if candidates:
+                        return a,max(candidates,key=lambda i:(updates[i]['max_tokens'],-i))
+                raise ValueError('no disjoint finite pair with all required cohorts')
+            first,second=pair(set())
+            probe=pair(known[first]|known[second])
+            extra=dict(independent=list(probe),excluded_plan=independent['exclude_sha256'],
+                       bucket_policy=independent['kind'])
+        else:
+            start_counts=totals(first)
+            allowed=[i for i in pressure if i!=first and ((start_counts+totals(i))>0).all()]
+            if not allowed: raise ValueError('finite panel does not cover all registered mechanisms')
+            second=max(allowed,key=lambda i:(updates[i]['max_tokens'],updates[i]['bucket']!=updates[first]['bucket'],-i))
     payload = dict(target_sha=file_hash(data/'MANIFEST.json'), world=world, epochs=epochs,
                    lengths=lengths, design=design, counts=counts, updates=updates, finite=[first, second],
-                   acoustic_engine=ENGINE, cache=dict(pin, path='/jev-stage2-acoustics/index.json'))
+                   acoustic_engine=ENGINE, cache=dict(pin, path='/jev-stage2-acoustics/index.json'),**extra)
     commit_json(entry/'optimizer-buckets.json', payload)
     return f'{source}:/jev-stage2-acoustics'
 

@@ -8,7 +8,7 @@ from multimodal_jev.decision_coverage_gate import assess
 from multimodal_jev.decision_policy_reward import observed
 
 
-def review(entry, out, receipt):
+def review(entry, out, receipt, *, independent=False):
     read=lambda path: json.loads(path.read_bytes())
     cfg=read(entry/'finite.json')['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
     t=cfg['training']; root=entry/'targets'; m=read(root/'MANIFEST.json')
@@ -20,11 +20,11 @@ def review(entry, out, receipt):
         if file_hash(root/name)!=m['files'][name]:raise ValueError(name)
     ref=torch.load(root/'reference.pt',weights_only=True,map_location='cpu')
     rows=read(root/'rows.json');plan=read(entry/'optimizer-buckets.json')
-    batches=[plan['updates'][i] for i in plan['finite']]
+    batches=[plan['updates'][i] for i in plan['independent' if independent else 'finite']]
     rec=[];meta=[];world=t['world_size']
     for rank in range(world):
         ids=[s['id'] for b in batches for s in b['slots'][rank::world] if not s['padding']]
-        records=read(out/f'rank-{rank}'/'decision-finite.json')
+        records=read(out/f'rank-{rank}'/('decision-independent.json' if independent else 'decision-finite.json'))
         if [r['id'] for r in records]!=ids:raise ValueError('rank roster mismatch')
         meta.extend(rows[k] for k in ids);rec.extend(records)
     if len({s['id'] for s in rec})!=len(rec) or len(rec)!=sum(b['real'] for b in batches):raise ValueError('population')
@@ -32,7 +32,7 @@ def review(entry, out, receipt):
     gold=torch.tensor([r['gold'] for r in meta]);replay=torch.tensor([r['stratum']=='replay' for r in meta])
     active=torch.tensor([r['decision_active'] for r in meta]);eps=m['decision_reward']['roundoff']
     result=assess(before,after,gold,active,replay,eps)
-    if result!=receipt['decision_gain'] or result['passed']!=receipt['passed']:raise ValueError('independent gate differs from receipt')
+    if result!=receipt['independent_gain' if independent else 'decision_gain'] or receipt['passed']!=(receipt['decision_gain']['passed'] and receipt.get('independent_gain',{'passed':True})['passed']):raise ValueError('independent gate differs from receipt')
     pos=lambda p:p.gather(1,gold[:,None])[:,0]
     wrong=lambda p:p.scatter(1,gold[:,None],-torch.inf).amax(1)
     sources={k:observed(before[s],after[s],gold[s],replay[s],eps) for k,s in

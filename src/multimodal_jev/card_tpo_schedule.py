@@ -23,6 +23,51 @@ def geometry(config):
     return spec, micros
 
 
+def balanced_batches(projected, lengths, config, world, epochs):
+    """For frozen recording-wise targets only; balance each bucket's final partial batch.
+
+    Emit batches by their last source position so the existing shuffled order
+    interleaves buckets. Only recording IDs and lengths are materialized.
+    """
+    spec, micros = geometry(config)
+    if world < 1 or epochs < 1 or not lengths:
+        raise ValueError('nonempty bucket population and positive geometry required')
+    bins = [[[] for _ in micros] for _ in range(epochs)]
+    for i, batch in enumerate(projected):
+        e=batch['epoch']
+        if batch['index'] != i or not 0 <= e < epochs:
+            raise ValueError('invalid reward order')
+        for j,slot in enumerate(batch['slots']):
+            if slot['paired'] or slot['confusion']:
+                raise ValueError('cannot regroup a batch-coupled actor objective')
+            if not slot['padding']:
+                uid=slot['id']
+                bins[e][bisect_left(spec['max_tokens'], lengths[uid])].append(((i,j),uid))
+    updates=[]
+    for e, parts in enumerate(bins):
+        ordered=[]
+        for k,items in enumerate(parts):
+            if not items:
+                continue
+            cap=world*spec['max_anchors'][k]
+            batches=(len(items)+cap-1)//cap
+            width,extra=divmod(len(items),batches)
+            cursor=0
+            for b in range(batches):
+                block=items[cursor:cursor+width+(b<extra)]
+                cursor+=len(block)
+                ids=[uid for _,uid in block]
+                slots=[dict(id=uid,weight=1,padding=False,paired=False,confusion=False) for uid in ids]
+                slots.extend(dict(slots[0],weight=0,padding=True) for _ in range((-len(ids))%world))
+                local=len(slots)//world
+                ordered.append((block[-1][0], dict(epoch=e,bucket=k,max_tokens=max(lengths[uid] for uid in ids),
+                    local_batch=local,microbatch=gcd(local,micros[k]),real=len(ids),slots=slots)))
+        for i,(_,b) in enumerate(sorted(ordered,key=lambda item:item[0])):
+            updates.append(dict(b,index=len(updates),epoch_end=i==len(ordered)-1))
+    check_batches(updates,lengths,config,world,epochs)
+    return updates
+
+
 def make_batches(projected, lengths, config, world, epochs):
     """Preserve each (epoch, input) coordinate, independent of the frozen reward group."""
     spec, micros = geometry(config)

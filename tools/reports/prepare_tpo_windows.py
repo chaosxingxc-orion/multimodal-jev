@@ -223,6 +223,12 @@ def prepare(c):
         # Both use the same sealed archive. Formal uses the separate admitted root
         # mounted read-only and must verify its role receipts before claiming cards.
         finite_ctl=dict(ctl, chains=[[group for group in groups if group[0]['name']!='tpo']])
+        if c.get('isolate_admission_root'):
+            finite_ctl.update(operations=ctl['operations']+'-admission',remote_root=ctl['remote_root']+'-admission',
+                              tag=ctl['tag']+'-admission')
+            ctl=dict(ctl,chains=[[groups[-1]]],read_only_mounts=[*ctl['read_only_mounts'],*[
+                finite_ctl['remote_root']+'/'+role+':/jev-work/'+role
+                for group in finite_ctl['chains'][0] for role in (j['name'] for j in group)]])
         commit_json(pkg/'admission-local.json',macros('NATIVE_SEAL_OPERATIONS_CONFIG',finite_ctl))
     commit_json(pkg/'operations-local.json',macros('NATIVE_SEAL_OPERATIONS_CONFIG',ctl))
 

@@ -145,3 +145,17 @@ def test_collect_each_finite_actor_step_without_overwriting_evidence(tmp_path):
     path.write_bytes((tmp_path/'parity-step-0001.json').read_bytes())
     with pytest.raises(ValueError, match='wrong actor batch'):
         verify_actor_parity(tmp_path, batches, 1)
+
+
+def test_sparse_long_bucket_keeps_all_rows_and_only_one_partial_population():
+    from multimodal_jev.card_tpo_schedule import balanced_batches, make_batches
+    lengths={str(i): (30 if i%13==0 else 5) for i in range(160)}
+    slots=[dict(id=k,paired=False,confusion=False,padding=False) for k in lengths]
+    b=[dict(index=0,epoch=0,slots=slots)]
+    spec=dict(lookahead_batches=1,buckets=[
+        dict(max_tokens=10,batch_size_per_rank=4,microbatch_per_rank=2),
+        dict(max_tokens=None,batch_size_per_rank=2,microbatch_per_rank=1)])
+    old=make_batches(b,lengths,spec,2,1);new=balanced_batches(b,lengths,spec,2,1)
+    assert check_batches(new,lengths,spec,2,1)=={0:147,1:13}
+    long=[s['real'] for s in new if s['bucket']==1]
+    assert sorted(long)==[3,3,3,4] and len(long)<sum(s['bucket']==1 for s in old)

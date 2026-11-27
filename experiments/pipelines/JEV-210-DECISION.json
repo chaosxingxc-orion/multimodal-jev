@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage2-decision-policy.md",
-  "revision": "decision-reference-v3",
+  "revision": "decision-independent-balanced-v4",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "stages": {
@@ -165,12 +165,12 @@
       },
       {
         "id": "freeze-fused-stage2",
-        "config": "configs/portable/operations/card-tpo-package-decision-coverage.json",
+        "config": "configs/portable/operations/card-tpo-package-decision-balanced.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_tpo_windows",
-            "configs/portable/operations/card-tpo-package-decision-coverage.json",
+            "configs/portable/operations/card-tpo-package-decision-balanced.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
@@ -232,7 +232,7 @@
           }
         ],
         "dispatch_guards": [
-          "${CARD_STAGE2_RUN_ROOT}/ops"
+          "${CARD_STAGE2_RUN_ROOT}/ops-admission"
         ],
         "run": [
           [
@@ -245,7 +245,7 @@
         ],
         "checks": [
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-0-collected.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/infer-0-collected.json",
             "equals": [
               [
                 [
@@ -262,7 +262,7 @@
             ]
           },
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-1-collected.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/infer-1-collected.json",
             "equals": [
               [
                 [
@@ -279,7 +279,7 @@
             ]
           },
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/finite-collected.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/finite-collected.json",
             "equals": [
               [
                 [
@@ -298,11 +298,18 @@
                   "updates"
                 ],
                 2
+              ],
+              [
+                [
+                  "independent_gain",
+                  "passed"
+                ],
+                true
               ]
             ]
           },
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/terminal.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/terminal.json",
             "equals": [
               [
                 [
@@ -328,7 +335,7 @@
             "path": "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json"
           },
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/finite-collected.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/finite-collected.json",
             "equals": [
               [
                 [
@@ -339,6 +346,13 @@
               [
                 [
                   "decision_gain",
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "independent_gain",
                   "passed"
                 ],
                 true
@@ -360,7 +374,7 @@
         ],
         "checks": [
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-0-collected.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/infer-0-collected.json",
             "equals": [
               [
                 [
@@ -377,7 +391,7 @@
             ]
           },
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-1-collected.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/infer-1-collected.json",
             "equals": [
               [
                 [
@@ -394,7 +408,7 @@
             ]
           },
           {
-            "path": "${CARD_STAGE2_RUN_ROOT}/ops/finite-collected.json",
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops-admission/finite-collected.json",
             "equals": [
               [
                 [
@@ -413,6 +427,13 @@
                   "updates"
                 ],
                 2
+              ],
+              [
+                [
+                  "independent_gain",
+                  "passed"
+                ],
+                true
               ]
             ]
           },

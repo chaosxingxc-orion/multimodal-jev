@@ -466,21 +466,27 @@ def main(args):
             # Read exactly the two registered batches at the final (same) weights.
             # All ranks run all forwards, including padding, before removing pad rows.
             wrapped.eval()
-            with CardTPOBatches(batches, rows, cards, card_binding, c['card_caches'],
-                                e['prefetch'], collate, end, packed=packed, optimizer=bucket_plan) as probe:
-                records = []
-                with torch.no_grad():
-                    for i, batch in enumerate(batches):
-                        items, metas = probe.consume(i, policy)
-                        width = batch['microbatch']
-                        for start in range(0, len(items), width):
-                            group = items[start:start+width]
-                            values = probe.forward(wrapped,group,device=torch.device('npu',local),
-                                                   dtype=torch.bfloat16,policy_id=policy,**collate)
-                            probs = values.float().sigmoid().cpu().tolist()
-                            records.extend(dict(id=meta['id'],prob=p) for x,meta,p in
-                                           zip(group,metas[start:start+width],probs,strict=True) if x['real_request'])
-                commit_json(out/'decision-finite.json', records)
+            panels=[('decision-finite.json',batches)]
+            if 'independent' in bucket_plan:
+                panels.append(('decision-independent.json',[
+                    dict(bucket_plan['updates'][i],index=j,slots=bucket_plan['updates'][i]['slots'][rank::world])
+                    for j,i in enumerate(bucket_plan['independent'])]))
+            for filename,panel in panels:
+                with CardTPOBatches(panel, rows, cards, card_binding, c['card_caches'],
+                                    e['prefetch'], collate, end, packed=packed, optimizer=bucket_plan) as probe:
+                    records = []
+                    with torch.no_grad():
+                        for i, batch in enumerate(panel):
+                            items, metas = probe.consume(i, policy)
+                            width = batch['microbatch']
+                            for start in range(0, len(items), width):
+                                group = items[start:start+width]
+                                values = probe.forward(wrapped,group,device=torch.device('npu',local),
+                                                       dtype=torch.bfloat16,policy_id=policy,**collate)
+                                probs = values.float().sigmoid().cpu().tolist()
+                                records.extend(dict(id=meta['id'],prob=p) for x,meta,p in
+                                               zip(group,metas[start:start+width],probs,strict=True) if x['real_request'])
+                    commit_json(out/filename, records)
         if args.window=='reference':
             commit_file(ref_file,lambda f:torch.save(reference_rows,f))
             dist.barrier()
