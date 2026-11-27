@@ -1,0 +1,226 @@
+{
+  "panel_sha": "6d68f582b0160bc60247ff5b0be1ea9c43240627d23f5f27fa4ea6b135b21ce7",
+  "runtime": {
+    "panel": "6d68f582b0160bc60247ff5b0be1ea9c43240627d23f5f27fa4ea6b135b21ce7",
+    "policy": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+    "rows": 24,
+    "pairs": 96,
+    "cpu": true,
+    "arithmetic": "float32",
+    "formal_parity": false,
+    "npu_max_abs": 0.002421736717224121,
+    "prob_bound": 1e-06,
+    "head_rounding": 0.0,
+    "file": "18307b73dd5c74acdd4aa796dbd4b4817ced29b639fefef7a4d4e948f498739d",
+    "seconds": 395.97859259997495
+  },
+  "fit_constraint_rank": 48,
+  "fit_scalar_outputs": 48,
+  "fit_max_abs_logit_residual": 8.526512829121202e-14,
+  "weight_delta_l2": 12.76405256262152,
+  "actual_pair_targets_only": true,
+  "linearized_cpu_head": true,
+  "full_menu_evaluated": false,
+  "panels": {
+    "fit": {
+      "fitted_direction": {
+        "increases": 12,
+        "decreases": 0,
+        "mean": 4.242527743609535,
+        "common_logit_drift": -5.35682609381638e-14
+      },
+      "interaction_first_order": {
+        "positive": 12,
+        "negative": 0,
+        "mean": 3.1560441120740403
+      },
+      "kl_first_order": {
+        "positive_interaction": 12,
+        "negative_interaction": 0,
+        "correct_signed_corners": 24,
+        "shared_shift": -31.885286015276847,
+        "mean_interaction": 0.3147120155990123
+      },
+      "npu_reference": {
+        "quartets": 12,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.018676919241746266,
+        "positive_brier": 0.005519066523908507,
+        "negative_brier": 0.8953711480177539
+      },
+      "cpu_reference": {
+        "quartets": 12,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.0188247878643174,
+        "positive_brier": 0.005564170650918604,
+        "negative_brier": 0.8951619151328812
+      },
+      "cpu_direction": {
+        "quartets": 12,
+        "strict_correct_recordings": 24,
+        "both_strict": 12,
+        "both_prob_margin": 12,
+        "both_same_card_strict": 12,
+        "mean_pair_gap": 0.11264024146682373,
+        "positive_brier": 0.0008237349724765792,
+        "negative_brier": 0.7403367247333738
+      }
+    },
+    "holdout": {
+      "fitted_direction": {
+        "increases": 12,
+        "decreases": 0,
+        "mean": 5.9941021919857045,
+        "common_logit_drift": -0.06794548990452091
+      },
+      "interaction_first_order": {
+        "positive": 12,
+        "negative": 0,
+        "mean": 5.0202137543727945
+      },
+      "kl_first_order": {
+        "positive_interaction": 12,
+        "negative_interaction": 0,
+        "correct_signed_corners": 24,
+        "shared_shift": -31.888574665668898,
+        "mean_interaction": 0.47561778573663677
+      },
+      "npu_reference": {
+        "quartets": 12,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.028889839847882588,
+        "positive_brier": 0.0062786005776892155,
+        "negative_brier": 0.9088762901582882
+      },
+      "cpu_reference": {
+        "quartets": 12,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.028970676733309882,
+        "positive_brier": 0.006314485367969326,
+        "negative_brier": 0.9086584154250074
+      },
+      "cpu_direction": {
+        "quartets": 12,
+        "strict_correct_recordings": 23,
+        "both_strict": 11,
+        "both_prob_margin": 6,
+        "both_same_card_strict": 8,
+        "mean_pair_gap": 0.1821864639638484,
+        "positive_brier": 0.009095424751406657,
+        "negative_brier": 0.6175671802874648
+      }
+    },
+    "holdout_seen_class_pair": {
+      "fitted_direction": {
+        "increases": 4,
+        "decreases": 0,
+        "mean": 5.804522603012603,
+        "common_logit_drift": -0.3723585622152669
+      },
+      "interaction_first_order": {
+        "positive": 4,
+        "negative": 0,
+        "mean": 4.362320625932608
+      },
+      "kl_first_order": {
+        "positive_interaction": 4,
+        "negative_interaction": 0,
+        "correct_signed_corners": 8,
+        "shared_shift": -31.944370565186418,
+        "mean_interaction": 0.37293534351447033
+      },
+      "npu_reference": {
+        "quartets": 4,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.023122377693653107,
+        "positive_brier": 0.004774017307094258,
+        "negative_brier": 0.9157426168542093
+      },
+      "cpu_reference": {
+        "quartets": 4,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.023233125620905293,
+        "positive_brier": 0.004810418090357434,
+        "negative_brier": 0.9157109834036687
+      },
+      "cpu_direction": {
+        "quartets": 4,
+        "strict_correct_recordings": 8,
+        "both_strict": 4,
+        "both_prob_margin": 2,
+        "both_same_card_strict": 2,
+        "mean_pair_gap": 0.18544507922957126,
+        "positive_brier": 0.012129849158738623,
+        "negative_brier": 0.5896141762905895
+      }
+    },
+    "holdout_new_class_pair": {
+      "fitted_direction": {
+        "increases": 8,
+        "decreases": 0,
+        "mean": 6.088891986472255,
+        "common_logit_drift": 0.08426104625085212
+      },
+      "interaction_first_order": {
+        "positive": 8,
+        "negative": 0,
+        "mean": 5.349160318592887
+      },
+      "kl_first_order": {
+        "positive_interaction": 8,
+        "negative_interaction": 0,
+        "correct_signed_corners": 16,
+        "shared_shift": -31.86067671591013,
+        "mean_interaction": 0.5269590068477199
+      },
+      "npu_reference": {
+        "quartets": 8,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.03177357092499733,
+        "positive_brier": 0.007030892212986695,
+        "negative_brier": 0.9054431268103276
+      },
+      "cpu_reference": {
+        "quartets": 8,
+        "strict_correct_recordings": 0,
+        "both_strict": 0,
+        "both_prob_margin": 0,
+        "both_same_card_strict": 0,
+        "mean_pair_gap": -0.031839452289512175,
+        "positive_brier": 0.007066519006775273,
+        "negative_brier": 0.9051321314356768
+      },
+      "cpu_direction": {
+        "quartets": 8,
+        "strict_correct_recordings": 15,
+        "both_strict": 7,
+        "both_prob_margin": 4,
+        "both_same_card_strict": 6,
+        "mean_pair_gap": 0.180557156330987,
+        "positive_brier": 0.007578212547740672,
+        "negative_brier": 0.6315436822859024
+      }
+    }
+  }
+}

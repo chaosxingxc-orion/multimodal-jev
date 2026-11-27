@@ -1,0 +1,157 @@
+{
+  "pool_manifest": "206eb23c2cf09dc0f7e94a77fe228f2382767be6ff294df505a8b78fa7711111",
+  "score_audit": "308df1295a6e789f9fb92534521309d04ebaea21503548371623ff8031918312",
+  "panels": [
+    "f9ede93d6138e7882ca5095265216215d6b834b9074c15269bbe4b12db38147f",
+    "2db077cb10acef1de88455de0f82ed152c6f7b5845ea37f5694229111f0249db"
+  ],
+  "scoring_labels": 68,
+  "pool": 68303,
+  "annotations": [
+    "4a05a3de6c7f028aff298c4a90196e6a3fecd1938d96fb1c125d6fd10d5e301e",
+    "8394ac2573e1d72b3b736ceff8b342e7a6569243db84295aa568766aef0035db"
+  ],
+  "component_overlap": {
+    "development": 1,
+    "two_updates": 3,
+    "calibration": 0
+  },
+  "removed_combined": 4,
+  "recording_n_calibration_related": 0,
+  "original_receipt": "d9bf3f4ccdae62e065cd68303b6512bbd6c51c2fbb3100d2e2e99b03952478d7",
+  "clean_finite": {
+    "passed": false,
+    "cohorts": {
+      "error_active": {
+        "n": 44,
+        "net_rank_places": 20,
+        "fixed": 3,
+        "gap_change": -0.016706988215446472,
+        "passed": false
+      },
+      "error_other": {
+        "n": 21,
+        "net_rank_places": 6,
+        "fixed": 4,
+        "gap_change": -0.0010400244167872838,
+        "passed": false
+      },
+      "rank4plus": {
+        "n": 15,
+        "net_rank_places": 19,
+        "fixed": 0,
+        "gap_change": -0.020793489615122476,
+        "passed": false
+      },
+      "tie": {
+        "n": 2,
+        "net_rank_places": 0,
+        "fixed": 0,
+        "gap_change": 0.004339635372161865,
+        "passed": true
+      }
+    },
+    "aggregate": {
+      "rows": 330,
+      "replay": 69,
+      "initial_errors": 65,
+      "fixed": 7,
+      "lost": 2,
+      "replay_lost": 0,
+      "improvement": 6.104031980037689,
+      "error_improvement": -0.7569479942321777
+    }
+  },
+  "unexposed_population": 63037,
+  "unexposed_components": 12424,
+  "bias_only_bound": {
+    "strict_errors": 4951,
+    "mutual_label_pairs": 162,
+    "recordings_in_mutual_directions": 3640,
+    "errors_impossible_to_fix_simultaneously_at_least": 931
+  },
+  "counts": {
+    "rank4plus:included": 821,
+    "rank4plus:reverse_both_wrong": 256,
+    "rank2:included": 3200,
+    "rank2:reverse_only_rival_card_wrong": 665,
+    "rank4plus:reverse_only_gold_card_wrong": 91,
+    "rank3:included": 875,
+    "rank2:reverse_both_wrong": 1279,
+    "rank3:reverse_only_rival_card_wrong": 72,
+    "rank3:reverse_both_wrong": 345,
+    "rank2:reverse_only_gold_card_wrong": 404,
+    "rank3:reverse_only_gold_card_wrong": 116,
+    "rank3:no_negative": 10,
+    "rank4plus:reverse_only_rival_card_wrong": 17,
+    "rank2:no_negative": 30,
+    "rank4plus:no_negative": 15,
+    "rank2:mixed_supervision": 20,
+    "rank3:mixed_supervision": 5
+  },
+  "mechanisms": {
+    "rank4plus": {
+      "n": 821,
+      "replicas": {
+        "none_strict": 453,
+        "strict_winner": 340,
+        "none": 28
+      },
+      "gold_card_beats_majority": 799,
+      "gold_card_at_or_below_majority": 22,
+      "mean_gold_card_percentile": 0.9103186239614396,
+      "mean_rectangle_win_probability": 0.9074214224759493,
+      "mean_both_cards_strictly_discriminate": 0.6973844436499429,
+      "replica_x_gold_card": {
+        "none_strict/true": 442,
+        "strict_winner/true": 331,
+        "strict_winner/false": 9,
+        "none_strict/false": 11,
+        "none/true": 26,
+        "none/false": 2
+      }
+    },
+    "rank2": {
+      "n": 3200,
+      "replicas": {
+        "none_strict": 1729,
+        "strict_winner": 1405,
+        "none": 66
+      },
+      "gold_card_beats_majority": 3161,
+      "gold_card_at_or_below_majority": 39,
+      "mean_gold_card_percentile": 0.937761428354496,
+      "mean_rectangle_win_probability": 0.9258652617295036,
+      "mean_both_cards_strictly_discriminate": 0.6661967298106358,
+      "replica_x_gold_card": {
+        "none_strict/true": 1702,
+        "strict_winner/true": 1394,
+        "strict_winner/false": 11,
+        "none_strict/false": 27,
+        "none/true": 65,
+        "none/false": 1
+      }
+    },
+    "rank3": {
+      "n": 875,
+      "replicas": {
+        "strict_winner": 285,
+        "none_strict": 564,
+        "none": 26
+      },
+      "gold_card_beats_majority": 866,
+      "gold_card_at_or_below_majority": 9,
+      "mean_gold_card_percentile": 0.9286412313730444,
+      "mean_rectangle_win_probability": 0.917275816569435,
+      "mean_both_cards_strictly_discriminate": 0.6766853141211294,
+      "replica_x_gold_card": {
+        "strict_winner/true": 283,
+        "none_strict/true": 557,
+        "none_strict/false": 7,
+        "strict_winner/false": 2,
+        "none/true": 26
+      }
+    }
+  },
+  "source_pairs_sha256": "7c9fc1011209abcc1b472204ff5af27bf567203b547f980f40540056dc900ae9"
+}

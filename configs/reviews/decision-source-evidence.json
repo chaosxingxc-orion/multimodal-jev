@@ -1,0 +1,20 @@
+{
+  "schema": "jev-source-counterevidence-v1",
+  "pool": "${CARD_TPO_ROOT}/targets",
+  "pool_sha256": "206eb23c2cf09dc0f7e94a77fe228f2382767be6ff294df505a8b78fa7711111",
+  "score_audit": "${CARD_ENDPOINT_SCORE}/audit.json",
+  "development_plan": "${DECISION_EXCLUDE_PLAN}",
+  "development_sha256": "f9ede93d6138e7882ca5095265216215d6b834b9074c15269bbe4b12db38147f",
+  "independent_root": "${CARD_STAGE2_RUN_ROOT}",
+  "independent_sha256": "2db077cb10acef1de88455de0f82ed152c6f7b5845ea37f5694229111f0249db",
+  "receipt_sha256": "d9bf3f4ccdae62e065cd68303b6512bbd6c51c2fbb3100d2e2e99b03952478d7",
+  "finite_scores": "${DECISION_INDEPENDENT_SCORES}",
+  "annotations": [
+    {"path": "${DECISION_ANNOTATION_ROOT}/train.jsonl","sha256":"4a05a3de6c7f028aff298c4a90196e6a3fecd1938d96fb1c125d6fd10d5e301e"},
+    {"path": "${DECISION_ANNOTATION_ROOT}/train_synthetic.jsonl","sha256":"8394ac2573e1d72b3b736ceff8b342e7a6569243db84295aa568766aef0035db"}
+  ],
+  "seed": 317,
+  "cpu_threads": 4,
+  "io_workers": 4,
+  "output": "${DECISION_SOURCE_EVIDENCE}"
+}
