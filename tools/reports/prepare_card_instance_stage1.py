@@ -91,6 +91,11 @@ def package(c):
     for role in roles:
         name = role+'.json'
         ops = pinned(dict(path=old/name,sha256=prior['entry_pins'][name]))['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
+        if 'objective_study' in c:
+            study = pinned(c['objective_study'])
+            if 'negative_ceiling' in ops['triplet_objective']:
+                raise ValueError('base layout already defines a negative ceiling')
+            ops['triplet_objective'] = dict(ops['triplet_objective'], negative_ceiling=study['negative_ceiling'])
         objective = Directions.from_objective(ops['triplet_objective'])
         if (objective.positives, objective.cards, objective.recordings) != tuple(c['negative_manifest_slots']):
             raise ValueError('sampling manifest slot geometry differs from the admitted training objective')

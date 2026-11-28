@@ -106,3 +106,24 @@ def test_joint_forward_full_context_card_invariance_audio_swap_and_real_gradient
     aux_grad = torch.autograd.grad(terms[0,3],shared,retain_graph=True)
     member_grad = torch.autograd.grad(terms[0,1],shared)
     assert all(g.isfinite().all() and g.abs().max()>0 for g in (*aux_grad,*member_grad))
+
+
+def test_negative_ceiling_remains_active_after_margin_is_satisfied():
+    study = json.loads(Path('configs/experiments/stage1-negative-ceiling-213.json').read_bytes())
+    base = objective()
+    ceiling = study['negative_ceiling']
+    d = Directions.from_objective(dict(base, negative_ceiling=ceiling))
+    # Includes a very high wrong recording: the added term is restricted to wrong cards.
+    p = torch.tensor([[.99,.60,.30,.10,.98,.20,.10,.99], [.9,.2,.3,.1,.7,.2,.1,.8]])
+    z = torch.logit(p).requires_grad_()
+    e = torch.randn(2,8,4)
+    old = components(z, Directions.from_objective(base), e)
+    new = components(z, d, e)
+    expected = (z[:,1:4].max(1).values-torch.logit(torch.tensor(ceiling['probability']))).relu()
+    torch.testing.assert_close(new[:,-1], expected)
+    torch.testing.assert_close(new[:,0]-old[:,0], ceiling['weight']*expected)
+    grad, = torch.autograd.grad(new[:,-1].sum(),z)
+    answer = torch.zeros_like(z); answer[0,1]=1
+    torch.testing.assert_close(grad,answer)
+    with pytest.raises(ValueError):
+        Directions.from_objective(dict(base,negative_ceiling=dict(ceiling,probability=1)))

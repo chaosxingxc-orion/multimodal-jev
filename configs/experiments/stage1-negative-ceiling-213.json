@@ -1,0 +1,16 @@
+{
+  "experiment": "JEV-213",
+  "parent_stage1_protocol": "experiments/stage1-instance-negatives-212.md",
+  "negative_ceiling": {
+    "probability": 0.45,
+    "weight": 0.125
+  },
+  "epoch_one_pool": "reuse_frozen_212_epoch_one",
+  "epoch_two_pool": "own_audited_epoch_one_endpoint",
+  "selection_noninferiority_pp": -1,
+  "bootstrap": {
+    "samples": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  }
+}

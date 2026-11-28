@@ -71,6 +71,8 @@ def summarize(rows, step, config):
             if directions.speech:
                 rebuilt += (directions.speech.speech_weight * metrics['jev/speech_nce']
                             + directions.speech.margin_weight * metrics['jev/probability_margin'])
+            if directions.ceiling:
+                rebuilt += directions.ceiling.weight * metrics['jev/negative_ceiling']
         else:
             rebuilt = (metrics['jev/infonce'] + margin['gap_weight'] * metrics['jev/gap']
                        + margin['anchor_weight'] * metrics['jev/anchor'])

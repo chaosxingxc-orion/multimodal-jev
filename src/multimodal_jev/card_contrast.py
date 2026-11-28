@@ -9,6 +9,20 @@ TRIPLET_KINDS = ('intent_triplet_infonce_v1', *CARD_KINDS)
 
 
 @dataclass(frozen=True)
+class NegativeCeiling:
+    probability: float
+    weight: float
+
+    @classmethod
+    def parse(cls, cfg):
+        if (not isinstance(cfg, dict) or cfg.keys() != {'probability', 'weight'}
+                or any(type(x) not in (int, float) or not math.isfinite(x) for x in cfg.values())
+                or not 0 < cfg['probability'] < 1 or cfg['weight'] <= 0):
+            raise ValueError('negative ceiling requires interior probability and positive finite weight')
+        return cls(**cfg)
+
+
+@dataclass(frozen=True)
 class SpeechObjective:
     fixed_card_temperature: float
     speech_temperature: float
@@ -38,14 +52,19 @@ class Directions:
     card_weight: float    # fixed card, vary audio
 
     speech: SpeechObjective | None = None
+    ceiling: NegativeCeiling | None = None
 
     @classmethod
     def from_objective(cls, objective):
         keys = {'kind', 'temperature', 'negative_cards_per_anchor', 'fixed_audio_weight',
                 'fixed_card_weight', 'probability_coefficient', 'positive_recordings_per_anchor',
                 'negative_recordings_per_anchor', 'sample_with_replacement'}
+        ceiling = None
         speech = None
         if objective.get('kind') == SPEECH_KIND:
+            if 'negative_ceiling' in objective:
+                keys.add('negative_ceiling')
+                ceiling = NegativeCeiling.parse(objective['negative_ceiling'])
             keys.add('speech')
             speech = SpeechObjective.parse(objective.get('speech'))
         if (set(objective) != keys or objective['kind'] not in CARD_KINDS or
@@ -61,7 +80,7 @@ class Directions:
             raise ValueError('positive K and temperature; nonnegative direction weights must sum to one')
         if speech and min(a, c) <= 0:
             raise ValueError('speech objective needs both membership directions')
-        return cls(*counts, replacement, t, a, c, speech)
+        return cls(*counts, replacement, t, a, c, speech, ceiling)
 
     @property
     def anchor_end(self):
@@ -80,7 +99,8 @@ class Directions:
     def metrics(self):
         return ('actor/pg_loss', *(('jev/fixed_audio_nce',) if self.audio_weight else ()),
                 *(('jev/fixed_card_nce',) if self.card_weight else ()),
-                *(('jev/speech_nce', 'jev/probability_margin') if self.speech else ()))
+                *(('jev/speech_nce', 'jev/probability_margin') if self.speech else ()),
+                *(('jev/negative_ceiling',) if self.ceiling else ()))
 
     def pairs(self, anchor, gold, positives, wrong, negatives):
         # One template assignment for the entire group, including its few-shot panel.
@@ -133,6 +153,13 @@ def components(logits, directions, speech_vectors=None):
                    + directions.card_weight * (cfg.probability_margin - recording_gap).relu().mean(1))
         terms.extend((speech_nce, penalty))
         weights.extend((cfg.speech_weight, cfg.margin_weight))
+        if directions.ceiling:
+            # Same audio, different cards: the deployed Top-1 comparison.
+            # A logit-space hinge avoids sigmoid saturation above the probability ceiling.
+            ceiling = directions.ceiling
+            limit = math.log(ceiling.probability) - math.log1p(-ceiling.probability)
+            terms.append((logits.float()[:, 1:split].amax(1) - limit).relu())
+            weights.append(ceiling.weight)
     elif speech_vectors is not None:
         raise ValueError('unexpected speech features for membership-only objective')
     return torch.stack([sum(w*term for w, term in zip(weights, terms, strict=True)), *terms], dim=1)

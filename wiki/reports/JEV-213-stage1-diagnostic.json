@@ -1,0 +1,887 @@
+{
+  "panel": "MINDS_native14",
+  "seal_sha256": "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea",
+  "plan_sha256": "65f866bd6a1a61794b8b305ed5598eb5f591c4cc288f5630c176678d3aebc7d9",
+  "history_predictions_sha256": "6807374000debda4cecc8c2362cdba04bc6a05643d6eebf78c74b17cfb566ee5",
+  "population": 8168,
+  "arms": {
+    "historical": {
+      "policy_id": "0d62139bbc2dc5ee064b9f7e18af944bb31aba105844bd4f247a731a024ff03b",
+      "accuracy": 0.7200048971596474,
+      "macro_f1": 0.7164271427907009,
+      "gold_mean": 0.30092381847722594,
+      "strongest_wrong_mean": 0.05264420341900564,
+      "margin_mean": 0.2482796150582203,
+      "top1_mean": 0.3258354202758117,
+      "missed_gold_best_rank": {
+        "1": 4,
+        "2": 791,
+        "3": 364,
+        "4": 271,
+        "5": 198,
+        "6": 141,
+        "7": 116,
+        "8": 99,
+        "9": 90,
+        "10": 60,
+        "11": 63,
+        "12": 52,
+        "13": 25,
+        "14": 13
+      },
+      "per_class_f1": {
+        "abroad": 0.7582515611061552,
+        "address": 0.9569455727051178,
+        "app_error": 0.8624052004333694,
+        "atm_limit": 0.8880597014925373,
+        "balance": 0.6544535691724573,
+        "business_loan": 0.8105906313645621,
+        "card_issues": 0.6270912034538586,
+        "cash_deposit": 0.6716306775874907,
+        "direct_debit": 0.4680105170902717,
+        "freeze": 0.384180790960452,
+        "high_value_payment": 0.6176836861768369,
+        "joint_account": 0.9255774165953806,
+        "latest_transactions": 0.7350069735006973,
+        "pay_bill": 0.6700924974306269
+      }
+    },
+    "current": {
+      "policy_id": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+      "accuracy": 0.5560724779627816,
+      "macro_f1": 0.5227014006619065,
+      "gold_mean": 0.5473486009226286,
+      "strongest_wrong_mean": 0.5111484077178037,
+      "margin_mean": 0.036200193204824885,
+      "top1_mean": 0.5944784251110123,
+      "missed_gold_best_rank": {
+        "1": 13,
+        "2": 893,
+        "3": 487,
+        "4": 374,
+        "5": 300,
+        "6": 273,
+        "7": 224,
+        "8": 193,
+        "9": 246,
+        "10": 202,
+        "11": 161,
+        "12": 92,
+        "13": 83,
+        "14": 85
+      },
+      "per_class_f1": {
+        "abroad": 0.35429769392033544,
+        "address": 0.8548672566371681,
+        "app_error": 0.6402640264026402,
+        "atm_limit": 0.7628716461203771,
+        "balance": 0.1111111111111111,
+        "business_loan": 0.7243150684931506,
+        "card_issues": 0.5036531904529956,
+        "cash_deposit": 0.6761363636363636,
+        "direct_debit": 0.28793774319066145,
+        "freeze": 0.1523545706371191,
+        "high_value_payment": 0.3306878306878307,
+        "joint_account": 0.7356507679870655,
+        "latest_transactions": 0.6070133010882709,
+        "pay_bill": 0.5766590389016019
+      }
+    }
+  },
+  "paired": {
+    "both_correct": 4065,
+    "both_wrong": 1810,
+    "lost": 1816,
+    "fixed": 477,
+    "lost_gold_not_down": 1301,
+    "lost_wrong_up": 1816,
+    "lost_wrong_up_gold_not_down": 1301,
+    "lost_gold_best_rank": {
+      "1": 8,
+      "2": 563,
+      "3": 256,
+      "4": 162,
+      "5": 148,
+      "6": 157,
+      "7": 114,
+      "8": 106,
+      "9": 104,
+      "10": 85,
+      "11": 55,
+      "12": 28,
+      "13": 13,
+      "14": 17
+    },
+    "new_errors": [
+      [
+        "balance",
+        "latest_transactions",
+        237
+      ],
+      [
+        "abroad",
+        "card_issues",
+        175
+      ],
+      [
+        "freeze",
+        "card_issues",
+        97
+      ],
+      [
+        "balance",
+        "joint_account",
+        86
+      ],
+      [
+        "high_value_payment",
+        "latest_transactions",
+        63
+      ],
+      [
+        "direct_debit",
+        "latest_transactions",
+        54
+      ],
+      [
+        "balance",
+        "direct_debit",
+        52
+      ],
+      [
+        "card_issues",
+        "app_error",
+        47
+      ],
+      [
+        "cash_deposit",
+        "direct_debit",
+        45
+      ],
+      [
+        "joint_account",
+        "app_error",
+        41
+      ],
+      [
+        "high_value_payment",
+        "app_error",
+        41
+      ],
+      [
+        "pay_bill",
+        "direct_debit",
+        39
+      ],
+      [
+        "balance",
+        "atm_limit",
+        37
+      ],
+      [
+        "abroad",
+        "business_loan",
+        36
+      ],
+      [
+        "address",
+        "app_error",
+        34
+      ],
+      [
+        "abroad",
+        "atm_limit",
+        31
+      ],
+      [
+        "cash_deposit",
+        "joint_account",
+        30
+      ],
+      [
+        "joint_account",
+        "balance",
+        29
+      ],
+      [
+        "high_value_payment",
+        "atm_limit",
+        27
+      ],
+      [
+        "address",
+        "card_issues",
+        24
+      ],
+      [
+        "address",
+        "abroad",
+        18
+      ],
+      [
+        "balance",
+        "app_error",
+        17
+      ],
+      [
+        "direct_debit",
+        "balance",
+        17
+      ],
+      [
+        "cash_deposit",
+        "business_loan",
+        17
+      ],
+      [
+        "balance",
+        "cash_deposit",
+        16
+      ],
+      [
+        "pay_bill",
+        "atm_limit",
+        15
+      ],
+      [
+        "address",
+        "latest_transactions",
+        15
+      ],
+      [
+        "cash_deposit",
+        "latest_transactions",
+        14
+      ],
+      [
+        "direct_debit",
+        "business_loan",
+        13
+      ],
+      [
+        "cash_deposit",
+        "balance",
+        13
+      ],
+      [
+        "pay_bill",
+        "balance",
+        12
+      ],
+      [
+        "cash_deposit",
+        "atm_limit",
+        11
+      ],
+      [
+        "direct_debit",
+        "app_error",
+        11
+      ],
+      [
+        "direct_debit",
+        "card_issues",
+        10
+      ],
+      [
+        "balance",
+        "card_issues",
+        10
+      ],
+      [
+        "abroad",
+        "direct_debit",
+        10
+      ],
+      [
+        "joint_account",
+        "abroad",
+        10
+      ],
+      [
+        "abroad",
+        "high_value_payment",
+        10
+      ],
+      [
+        "pay_bill",
+        "app_error",
+        9
+      ],
+      [
+        "business_loan",
+        "app_error",
+        9
+      ],
+      [
+        "atm_limit",
+        "high_value_payment",
+        9
+      ],
+      [
+        "abroad",
+        "joint_account",
+        9
+      ],
+      [
+        "pay_bill",
+        "business_loan",
+        9
+      ],
+      [
+        "latest_transactions",
+        "card_issues",
+        8
+      ],
+      [
+        "pay_bill",
+        "latest_transactions",
+        8
+      ],
+      [
+        "high_value_payment",
+        "card_issues",
+        8
+      ],
+      [
+        "card_issues",
+        "direct_debit",
+        7
+      ],
+      [
+        "balance",
+        "freeze",
+        7
+      ],
+      [
+        "latest_transactions",
+        "app_error",
+        7
+      ],
+      [
+        "pay_bill",
+        "high_value_payment",
+        7
+      ],
+      [
+        "balance",
+        "abroad",
+        7
+      ],
+      [
+        "latest_transactions",
+        "abroad",
+        7
+      ],
+      [
+        "freeze",
+        "atm_limit",
+        6
+      ],
+      [
+        "direct_debit",
+        "joint_account",
+        6
+      ],
+      [
+        "high_value_payment",
+        "cash_deposit",
+        6
+      ],
+      [
+        "joint_account",
+        "atm_limit",
+        6
+      ],
+      [
+        "high_value_payment",
+        "pay_bill",
+        6
+      ],
+      [
+        "high_value_payment",
+        "direct_debit",
+        6
+      ],
+      [
+        "business_loan",
+        "abroad",
+        6
+      ],
+      [
+        "cash_deposit",
+        "high_value_payment",
+        6
+      ],
+      [
+        "business_loan",
+        "card_issues",
+        5
+      ],
+      [
+        "high_value_payment",
+        "business_loan",
+        5
+      ],
+      [
+        "business_loan",
+        "latest_transactions",
+        5
+      ],
+      [
+        "pay_bill",
+        "card_issues",
+        5
+      ],
+      [
+        "direct_debit",
+        "atm_limit",
+        5
+      ],
+      [
+        "high_value_payment",
+        "abroad",
+        5
+      ],
+      [
+        "abroad",
+        "latest_transactions",
+        5
+      ],
+      [
+        "freeze",
+        "latest_transactions",
+        5
+      ],
+      [
+        "direct_debit",
+        "pay_bill",
+        4
+      ],
+      [
+        "cash_deposit",
+        "app_error",
+        4
+      ],
+      [
+        "latest_transactions",
+        "direct_debit",
+        4
+      ],
+      [
+        "balance",
+        "business_loan",
+        4
+      ],
+      [
+        "app_error",
+        "card_issues",
+        4
+      ],
+      [
+        "direct_debit",
+        "address",
+        4
+      ],
+      [
+        "address",
+        "cash_deposit",
+        4
+      ],
+      [
+        "joint_account",
+        "business_loan",
+        4
+      ],
+      [
+        "cash_deposit",
+        "pay_bill",
+        4
+      ],
+      [
+        "atm_limit",
+        "cash_deposit",
+        4
+      ],
+      [
+        "atm_limit",
+        "balance",
+        3
+      ],
+      [
+        "address",
+        "balance",
+        3
+      ],
+      [
+        "direct_debit",
+        "freeze",
+        3
+      ],
+      [
+        "direct_debit",
+        "abroad",
+        3
+      ],
+      [
+        "atm_limit",
+        "direct_debit",
+        3
+      ],
+      [
+        "card_issues",
+        "atm_limit",
+        3
+      ],
+      [
+        "card_issues",
+        "latest_transactions",
+        3
+      ],
+      [
+        "address",
+        "joint_account",
+        3
+      ],
+      [
+        "pay_bill",
+        "cash_deposit",
+        3
+      ],
+      [
+        "address",
+        "business_loan",
+        3
+      ],
+      [
+        "freeze",
+        "app_error",
+        3
+      ],
+      [
+        "latest_transactions",
+        "balance",
+        3
+      ],
+      [
+        "joint_account",
+        "direct_debit",
+        3
+      ],
+      [
+        "atm_limit",
+        "app_error",
+        3
+      ],
+      [
+        "atm_limit",
+        "business_loan",
+        3
+      ],
+      [
+        "abroad",
+        "freeze",
+        3
+      ],
+      [
+        "business_loan",
+        "balance",
+        3
+      ],
+      [
+        "address",
+        "freeze",
+        2
+      ],
+      [
+        "joint_account",
+        "pay_bill",
+        2
+      ],
+      [
+        "latest_transactions",
+        "freeze",
+        2
+      ],
+      [
+        "abroad",
+        "app_error",
+        2
+      ],
+      [
+        "joint_account",
+        "latest_transactions",
+        2
+      ],
+      [
+        "cash_deposit",
+        "card_issues",
+        2
+      ],
+      [
+        "card_issues",
+        "abroad",
+        2
+      ],
+      [
+        "joint_account",
+        "freeze",
+        2
+      ],
+      [
+        "direct_debit",
+        "cash_deposit",
+        2
+      ],
+      [
+        "high_value_payment",
+        "freeze",
+        2
+      ],
+      [
+        "latest_transactions",
+        "high_value_payment",
+        2
+      ],
+      [
+        "cash_deposit",
+        "abroad",
+        2
+      ],
+      [
+        "atm_limit",
+        "card_issues",
+        2
+      ],
+      [
+        "business_loan",
+        "freeze",
+        2
+      ],
+      [
+        "atm_limit",
+        "freeze",
+        2
+      ],
+      [
+        "balance",
+        "pay_bill",
+        2
+      ],
+      [
+        "balance",
+        "address",
+        2
+      ],
+      [
+        "atm_limit",
+        "abroad",
+        2
+      ],
+      [
+        "card_issues",
+        "high_value_payment",
+        2
+      ],
+      [
+        "address",
+        "direct_debit",
+        2
+      ],
+      [
+        "cash_deposit",
+        "freeze",
+        2
+      ],
+      [
+        "card_issues",
+        "business_loan",
+        1
+      ],
+      [
+        "app_error",
+        "joint_account",
+        1
+      ],
+      [
+        "joint_account",
+        "high_value_payment",
+        1
+      ],
+      [
+        "freeze",
+        "joint_account",
+        1
+      ],
+      [
+        "abroad",
+        "balance",
+        1
+      ],
+      [
+        "high_value_payment",
+        "balance",
+        1
+      ],
+      [
+        "atm_limit",
+        "joint_account",
+        1
+      ],
+      [
+        "direct_debit",
+        "high_value_payment",
+        1
+      ],
+      [
+        "joint_account",
+        "card_issues",
+        1
+      ],
+      [
+        "balance",
+        "high_value_payment",
+        1
+      ],
+      [
+        "card_issues",
+        "joint_account",
+        1
+      ],
+      [
+        "card_issues",
+        "balance",
+        1
+      ],
+      [
+        "business_loan",
+        "direct_debit",
+        1
+      ],
+      [
+        "business_loan",
+        "atm_limit",
+        1
+      ],
+      [
+        "freeze",
+        "cash_deposit",
+        1
+      ],
+      [
+        "abroad",
+        "pay_bill",
+        1
+      ],
+      [
+        "atm_limit",
+        "address",
+        1
+      ],
+      [
+        "latest_transactions",
+        "joint_account",
+        1
+      ],
+      [
+        "latest_transactions",
+        "business_loan",
+        1
+      ],
+      [
+        "address",
+        "pay_bill",
+        1
+      ]
+    ],
+    "locale_net_correct": {
+      "cs-CZ": -76,
+      "de-DE": -85,
+      "en-AU": -143,
+      "en-GB": -136,
+      "en-US": -127,
+      "es-ES": -102,
+      "fr-FR": -55,
+      "it-IT": -130,
+      "ko-KR": -99,
+      "nl-NL": -74,
+      "pl-PL": -63,
+      "pt-PT": -105,
+      "ru-RU": -57,
+      "zh-CN": -87
+    }
+  },
+  "cluster_comparison": {
+    "recordings": 8168,
+    "candidates": 14,
+    "clusters": 14,
+    "cluster_key": "group",
+    "interval": {
+      "method": "paired_cluster_percentile_bootstrap",
+      "samples": 2000,
+      "seed": 317,
+      "confidence": 0.95
+    },
+    "tie_rule": "first_in_native_order_after_semantic_alignment",
+    "left": {
+      "top1_macro_f1": 0.7164271427907009,
+      "top1_accuracy": 0.7200048971596474,
+      "predicted_classes": 14,
+      "top1_ties": 33,
+      "nll": 0.17144996622859568,
+      "nll_positive": 2.30059429376915,
+      "nll_negative": 0.007669633340860721,
+      "brier": 0.042935249539184095,
+      "brier_positive": 0.5902115429156644,
+      "brier_negative": 0.0008370731256086832
+    },
+    "right": {
+      "top1_macro_f1": 0.5227014006619065,
+      "top1_accuracy": 0.5560724779627816,
+      "predicted_classes": 14,
+      "top1_ties": 52,
+      "nll": 0.5279787266775354,
+      "nll_positive": 0.6548969345950054,
+      "nll_negative": 0.518215787606961,
+      "brier": 0.17060355414864972,
+      "brier_positive": 0.236645859424508,
+      "brier_negative": 0.16552337681973756
+    },
+    "macro_f1_delta": -0.19372574212879434,
+    "macro_f1_delta_ci95": [
+      -0.22611976746529908,
+      -0.1624618644684492
+    ],
+    "mean_abs_candidate_probability_shift": 0.3847319977454184,
+    "both_correct": 4065,
+    "fixed": 477,
+    "regressed": 1816,
+    "both_wrong": 1810
+  },
+  "source_train": {
+    "policy_id": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+    "audit_sha256": "8745cf50561beda11f76aeb941fc995a2f9ca89b134bd51c2eb8caf42fdf7cd1",
+    "margin": 0.3,
+    "negative_ceiling": 0.45,
+    "strata": {
+      "all": {
+        "n": 109610,
+        "ceiling_exceeded": 14621,
+        "margin_satisfied": 91299,
+        "negative_ceiling_violated_despite_margin_satisfied": 5371
+      },
+      "human": {
+        "n": 40513,
+        "ceiling_exceeded": 7936,
+        "margin_satisfied": 29960,
+        "negative_ceiling_violated_despite_margin_satisfied": 2564
+      },
+      "synthetic": {
+        "n": 69097,
+        "ceiling_exceeded": 6685,
+        "margin_satisfied": 61339,
+        "negative_ceiling_violated_despite_margin_satisfied": 2807
+      }
+    }
+  }
+}
