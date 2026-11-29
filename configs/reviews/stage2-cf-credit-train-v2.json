@@ -1,0 +1,24 @@
+{
+  "schema": "jev-cf-credit-source-train-audit-v2",
+  "policy_id": "0894bde5a971ff8c40be68a7c932b62f78ca029a3e267af9384908f9945fa9e1",
+  "endpoint_manifest_sha256": "5e20a720155645785df5ac664b5627f5f303ee7a81392a67bbc480b7debb8348",
+  "ordinary_manifest_sha256": "d1fc0aea1a29fdee80d1d0a912e2944bcf7386d4819d60263357a4de94661017",
+  "roles_sha256": "94ac917349db3cbbf77f26e71b8d6418d02c5d38a55664d88027bc67ebaa1dcf",
+  "bank_sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899",
+  "role": "stage1-train-only", "seed": 213, "families": 4, "recordings_per_class": 3,
+  "cpu_threads": 16, "service_id": "service",
+  "templates": ["Membership: {a} Outside scope: {b}", "Membership: {b} Outside scope: {a}", "Membership: either of these requests. {a} {b}", "Outside scope: {b} Membership: {a}"],
+  "worlds": [["a"],["b"],["a","b"],["a"]],
+  "pairs": [[0,1],[0,2],[0,3]],
+  "reward_grid": [
+    {"name":"v1", "member":1, "both":0.5, "brier":0},
+    {"name":"member_only", "member":1, "both":0, "brier":0},
+    {"name":"member_brier", "member":0.8, "both":0, "brier":0.2},
+    {"name":"weak_joint", "member":0.8, "both":0.05, "brier":0.2},
+    {"name":"balanced_brier", "member":0.5, "both":0, "brier":0.5}
+  ],
+  "minimum_member_credit": 0.75,
+  "cf_gradient_share_budget": 0.2,
+  "loss_weight_grid": [0.00025,0.0005,0.001,0.002,0.004,0.008,0.016,0.032,0.064,0.128,0.2],
+  "reference_kl": 0.2
+}

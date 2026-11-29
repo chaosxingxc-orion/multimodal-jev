@@ -1,0 +1,681 @@
+{
+  "schema": "source-train-credit-evidence-v2",
+  "policy_id": "0894bde5a971ff8c40be68a7c932b62f78ca029a3e267af9384908f9945fa9e1",
+  "ordinary": {
+    "policy_id": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+    "view_sha256": "d1fc0aea1a29fdee80d1d0a912e2944bcf7386d4819d60263357a4de94661017",
+    "recordings": 6810,
+    "decisions": 463080,
+    "mean_loss": 0.034296344965696335,
+    "mean_anchor_l1": 0.1026822030544281,
+    "strata": {
+      "boundary": 2048,
+      "error": 2849,
+      "high_negative": 540,
+      "low_positive": 2,
+      "replay": 1362,
+      "tie": 9
+    }
+  },
+  "source_panel": {
+    "recordings": 36,
+    "worlds": 144,
+    "groups": 108,
+    "panels_sha256": "62aca0c034f7b7f218125180de98c413474c994646776eee738950c42f20eecc",
+    "scores_sha256": "7be1b02043539832169d3924b5d43eefc288e8a1c8945d8bedae09b5fa9ba214",
+    "config_sha256": "eecd1c2ccfb0f60b34a2950a9a0221ad6ae6d3807f1f3f898857126904a32407",
+    "score_range": [
+      0.009872427587070024,
+      0.8333276418771451
+    ]
+  },
+  "candidates": [
+    {
+      "name": "v1",
+      "mean_anchor_l1": 0.24650447569284248,
+      "mean_reward": 0.9487086144023942,
+      "term_credit": {
+        "member": 0.6236842642734821,
+        "both": 0.3763157357265177,
+        "brier": 0.0
+      },
+      "weight_of_wrong_sides": 0.3369296540864076,
+      "reward_concordance_with_number_correct": 0.9841986455981941,
+      "comparable_group_pairs": 3101,
+      "by_correctness": {
+        "both": {
+          "n": 63,
+          "reward": 1.190995079594959,
+          "l1": 0.19917878687243484
+        },
+        "one": {
+          "n": 38,
+          "reward": 0.6512340945807081,
+          "l1": 0.31949883929865114
+        },
+        "neither": {
+          "n": 7,
+          "reward": 0.3829921067013179,
+          "l1": 0.2761805583592635
+        }
+      },
+      "by_direction": {
+        "flip_fail": {
+          "n": 5,
+          "reward": 0.5597650241570074,
+          "l1": 0.31799262273826545
+        },
+        "flip_pass": {
+          "n": 31,
+          "reward": 0.8271972556588154,
+          "l1": 0.32631035082195103
+        },
+        "hold_true": {
+          "n": 24,
+          "reward": 0.7286228157401428,
+          "l1": 0.32635931291438924
+        },
+        "hold_false": {
+          "n": 48,
+          "reward": 1.1777425569059756,
+          "l1": 0.1475890807439548
+        }
+      },
+      "min_signed_credit": 0.00970657944942573
+    },
+    {
+      "name": "member_only",
+      "mean_anchor_l1": 0.15374096256261088,
+      "mean_reward": 0.6935448359169251,
+      "term_credit": {
+        "member": 1.0,
+        "both": 0.0,
+        "brier": 0.0
+      },
+      "weight_of_wrong_sides": 0.33757681768741327,
+      "reward_concordance_with_number_correct": 0.9800064495324089,
+      "comparable_group_pairs": 3101,
+      "by_correctness": {
+        "both": {
+          "n": 63,
+          "reward": 0.8338456362794685,
+          "l1": 0.11511700008962972
+        },
+        "one": {
+          "n": 38,
+          "reward": 0.527956489579004,
+          "l1": 0.20768358033554837
+        },
+        "neither": {
+          "n": 7,
+          "reward": 0.32974579848846197,
+          "l1": 0.20852527119492398
+        }
+      },
+      "by_direction": {
+        "flip_fail": {
+          "n": 5,
+          "reward": 0.4655662770946603,
+          "l1": 0.21808451967055104
+        },
+        "flip_pass": {
+          "n": 31,
+          "reward": 0.6335753621619347,
+          "l1": 0.1985268597167044
+        },
+        "hold_true": {
+          "n": 24,
+          "reward": 0.5623983130820505,
+          "l1": 0.2087604271374003
+        },
+        "hold_false": {
+          "n": 48,
+          "reward": 0.8215961490117794,
+          "l1": 0.09060455116445372
+        }
+      },
+      "min_signed_credit": 0.004887481380304012
+    },
+    {
+      "name": "member_brier",
+      "mean_anchor_l1": 0.14835685416907946,
+      "mean_reward": 0.7242930284294472,
+      "term_credit": {
+        "member": 0.8290332842317906,
+        "both": 0.0,
+        "brier": 0.1709667157682095
+      },
+      "weight_of_wrong_sides": 0.36858429518318403,
+      "reward_concordance_with_number_correct": 0.982586262495969,
+      "comparable_group_pairs": 3101,
+      "by_correctness": {
+        "both": {
+          "n": 63,
+          "reward": 0.8568690362973945,
+          "l1": 0.10521383147677509
+        },
+        "one": {
+          "n": 38,
+          "reward": 0.5694932056461136,
+          "l1": 0.20649999583487122
+        },
+        "neither": {
+          "n": 7,
+          "reward": 0.37145085272744677,
+          "l1": 0.22100986078552068
+        }
+      },
+      "by_direction": {
+        "flip_fail": {
+          "n": 5,
+          "reward": 0.5091831810287706,
+          "l1": 0.2205579360792716
+        },
+        "flip_pass": {
+          "n": 31,
+          "reward": 0.6732807341052756,
+          "l1": 0.18999255277066474
+        },
+        "hold_true": {
+          "n": 24,
+          "reward": 0.6041503985095306,
+          "l1": 0.20398364444028236
+        },
+        "hold_false": {
+          "n": 48,
+          "reward": 0.8397170592446702,
+          "l1": 0.0861327909876425
+        }
+      },
+      "min_signed_credit": 0.003929285626647292
+    },
+    {
+      "name": "weak_joint",
+      "mean_anchor_l1": 0.15763320548210258,
+      "mean_reward": 0.7498094062779941,
+      "term_credit": {
+        "member": 0.7802465836682686,
+        "both": 0.058847698266697834,
+        "brier": 0.16090571806503362
+      },
+      "weight_of_wrong_sides": 0.36665837401658546,
+      "reward_concordance_with_number_correct": 0.9832312157368591,
+      "comparable_group_pairs": 3101,
+      "by_correctness": {
+        "both": {
+          "n": 63,
+          "reward": 0.8925839806289435,
+          "l1": 0.11362001015505559
+        },
+        "one": {
+          "n": 38,
+          "reward": 0.5818209661462841,
+          "l1": 0.21768152173118152
+        },
+        "neither": {
+          "n": 7,
+          "reward": 0.3767754835487324,
+          "l1": 0.22777538950195467
+        }
+      },
+      "by_direction": {
+        "flip_fail": {
+          "n": 5,
+          "reward": 0.5186030557350053,
+          "l1": 0.23054874638604303
+        },
+        "flip_pass": {
+          "n": 31,
+          "reward": 0.6926429234549639,
+          "l1": 0.2027709018811894
+        },
+        "hold_true": {
+          "n": 24,
+          "reward": 0.6207728487753398,
+          "l1": 0.21574353301798124
+        },
+        "hold_false": {
+          "n": 48,
+          "reward": 0.8753317000340898,
+          "l1": 0.09183124394559261
+        }
+      },
+      "min_signed_credit": 0.004411195433559464
+    },
+    {
+      "name": "balanced_brier",
+      "mean_anchor_l1": 0.14028069157878223,
+      "mean_reward": 0.7704153171982304,
+      "term_credit": {
+        "member": 0.547976206961702,
+        "both": 0.0,
+        "brier": 0.45202379303829804
+      },
+      "weight_of_wrong_sides": 0.4195583748999324,
+      "reward_concordance_with_number_correct": 0.9861335053208642,
+      "comparable_group_pairs": 3101,
+      "by_correctness": {
+        "both": {
+          "n": 63,
+          "reward": 0.8914041363242834,
+          "l1": 0.09035907855749305
+        },
+        "one": {
+          "n": 38,
+          "reward": 0.6317982797467782,
+          "l1": 0.2047246190838555
+        },
+        "neither": {
+          "n": 7,
+          "reward": 0.43400843408592393,
+          "l1": 0.23973674517141572
+        }
+      },
+      "by_direction": {
+        "flip_fail": {
+          "n": 5,
+          "reward": 0.5746085369299359,
+          "l1": 0.2242680606923524
+        },
+        "flip_pass": {
+          "n": 31,
+          "reward": 0.7328387920202869,
+          "l1": 0.17719109235160518
+        },
+        "hold_true": {
+          "n": 24,
+          "reward": 0.6667785266507505,
+          "l1": 0.1968184703946053
+        },
+        "hold_false": {
+          "n": 48,
+          "reward": 0.8668984245940062,
+          "l1": 0.07942515072242566
+        }
+      },
+      "min_signed_credit": 0.00249199199616221
+    }
+  ],
+  "selected": {
+    "name": "member_brier",
+    "member": 0.8,
+    "both": 0,
+    "brier": 0.2
+  },
+  "mixture_grid": {
+    "0.00025": 0.0003610734918764127,
+    "0.0005": 0.0007218863297350102,
+    "0.001": 0.0014427311715597886,
+    "0.002": 0.0028813053940128517,
+    "0.004": 0.0057460546497690316,
+    "0.008": 0.01142645228028258,
+    "0.016": 0.022594726990818558,
+    "0.032": 0.04419097105518603,
+    "0.064": 0.0846415498316936,
+    "0.128": 0.15607285161596038,
+    "0.2": 0.22418261904185263
+  },
+  "by_family": {
+    "general_affirm / general_praise": {
+      "mean_anchor_l1": 0.13886621316133574,
+      "member_credit": 0.8360608586851442,
+      "cf_share": 0.1475618994727385
+    },
+    "general_commandstop / general_negate": {
+      "mean_anchor_l1": 0.13642936622057777,
+      "member_credit": 0.8367168245563634,
+      "cf_share": 0.1453488313271586
+    },
+    "general_explain / general_repeat": {
+      "mean_anchor_l1": 0.13238243751438303,
+      "member_credit": 0.8451341494208302,
+      "cf_share": 0.1416480396434289
+    },
+    "play_podcasts / play_radio": {
+      "mean_anchor_l1": 0.18574939978002122,
+      "member_credit": 0.806661072135303,
+      "cf_share": 0.18801419791165175
+    }
+  },
+  "cf_weight": 0.128,
+  "cf_gradient_share": 0.15607285161596038,
+  "previous_cf_share": 0.32438406457515084,
+  "human_replication": {
+    "schema": "source-train-credit-evidence-v2",
+    "policy_id": "0894bde5a971ff8c40be68a7c932b62f78ca029a3e267af9384908f9945fa9e1",
+    "ordinary": {
+      "policy_id": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+      "view_sha256": "d1fc0aea1a29fdee80d1d0a912e2944bcf7386d4819d60263357a4de94661017",
+      "recordings": 6810,
+      "decisions": 463080,
+      "mean_loss": 0.034296344965696335,
+      "mean_anchor_l1": 0.1026822030544281,
+      "strata": {
+        "boundary": 2048,
+        "error": 2849,
+        "high_negative": 540,
+        "low_positive": 2,
+        "replay": 1362,
+        "tie": 9
+      }
+    },
+    "source_panel": {
+      "recordings": 18,
+      "worlds": 72,
+      "groups": 54,
+      "panels_sha256": "901291e4e84c037d9be1421cb4e095479099c005a68cd31bb7d3a08958ad3b0d",
+      "scores_sha256": "37756602679b549f35c054f135b21a9ae2bc88e0a720b7e5c1007f8abf88945e",
+      "config_sha256": "c7837e08a80caf5abea5aa4006db96e86a2cc91e143463f19b130e8c37d01c6d",
+      "score_range": [
+        0.012725319875886196,
+        0.8480227225431493
+      ]
+    },
+    "candidates": [
+      {
+        "name": "v1",
+        "mean_anchor_l1": 0.25626093956774093,
+        "mean_reward": 0.8817283888663527,
+        "term_credit": {
+          "member": 0.6417629771471132,
+          "both": 0.35823702285288656,
+          "brier": 0.0
+        },
+        "weight_of_wrong_sides": 0.47122946052372566,
+        "reward_concordance_with_number_correct": 0.9625550660792952,
+        "comparable_group_pairs": 908,
+        "by_correctness": {
+          "both": {
+            "n": 26,
+            "reward": 1.1972899957205354,
+            "l1": 0.18575122524438661
+          },
+          "one": {
+            "n": 18,
+            "reward": 0.647022419449347,
+            "l1": 0.3188296764169629
+          },
+          "neither": {
+            "n": 10,
+            "reward": 0.48373895599608885,
+            "l1": 0.32696247047986254
+          }
+        },
+        "by_direction": {
+          "flip_fail": {
+            "n": 4,
+            "reward": 0.5639120511955223,
+            "l1": 0.3468767643567627
+          },
+          "flip_pass": {
+            "n": 14,
+            "reward": 0.6996264058218731,
+            "l1": 0.31290550610400636
+          },
+          "hold_true": {
+            "n": 12,
+            "reward": 0.6447624496670994,
+            "l1": 0.32637352095121985
+          },
+          "hold_false": {
+            "n": 24,
+            "reward": 1.1594069048537312,
+            "l1": 0.173059347598343
+          }
+        },
+        "min_signed_credit": 0.012476990727935715
+      },
+      {
+        "name": "member_only",
+        "mean_anchor_l1": 0.1644587835035099,
+        "mean_reward": 0.6521909367295815,
+        "term_credit": {
+          "member": 1.0,
+          "both": 0.0,
+          "brier": 0.0
+        },
+        "weight_of_wrong_sides": 0.4835270564785745,
+        "reward_concordance_with_number_correct": 0.9636563876651982,
+        "comparable_group_pairs": 908,
+        "by_correctness": {
+          "both": {
+            "n": 26,
+            "reward": 0.8359126731457305,
+            "l1": 0.1085487994009505
+          },
+          "one": {
+            "n": 18,
+            "reward": 0.5262450722023085,
+            "l1": 0.20744249432406467
+          },
+          "neither": {
+            "n": 10,
+            "reward": 0.40121697819668595,
+            "l1": 0.23245406269316587
+          }
+        },
+        "by_direction": {
+          "flip_fail": {
+            "n": 4,
+            "reward": 0.46181815314297603,
+            "l1": 0.23798260845734226
+          },
+          "flip_pass": {
+            "n": 14,
+            "reward": 0.5630133615166539,
+            "l1": 0.19715279948441647
+          },
+          "hold_true": {
+            "n": 12,
+            "reward": 0.5044516290751214,
+            "l1": 0.2182632115067085
+          },
+          "hold_false": {
+            "n": 24,
+            "reward": 0.8098096400287872,
+            "l1": 0.1062310893540764
+          }
+        },
+        "min_signed_credit": 0.006281693054971238
+      },
+      {
+        "name": "member_brier",
+        "mean_anchor_l1": 0.1616772769930867,
+        "mean_reward": 0.6850826934302836,
+        "term_credit": {
+          "member": 0.8137632526334155,
+          "both": 0.0,
+          "brier": 0.18623674736658444
+        },
+        "weight_of_wrong_sides": 0.5099126096871602,
+        "reward_concordance_with_number_correct": 0.961453744493392,
+        "comparable_group_pairs": 908,
+        "by_correctness": {
+          "both": {
+            "n": 26,
+            "reward": 0.8576224330259206,
+            "l1": 0.10006346969918455
+          },
+          "one": {
+            "n": 18,
+            "reward": 0.5677335710671215,
+            "l1": 0.20670904232808185
+          },
+          "neither": {
+            "n": 10,
+            "reward": 0.4477077907353192,
+            "l1": 0.2408159983542412
+          }
+        },
+        "by_direction": {
+          "flip_fail": {
+            "n": 4,
+            "reward": 0.5094146748344446,
+            "l1": 0.24091186803676173
+          },
+          "flip_pass": {
+            "n": 14,
+            "reward": 0.6024439214135372,
+            "l1": 0.19381241138741134
+          },
+          "hold_true": {
+            "n": 12,
+            "reward": 0.5481042713764631,
+            "l1": 0.2188642807458329
+          },
+          "hold_false": {
+            "n": 24,
+            "reward": 0.8310558578996025,
+            "l1": 0.10113251487941177
+          }
+        },
+        "min_signed_credit": 0.005057329065371648
+      },
+      {
+        "name": "weak_joint",
+        "mean_anchor_l1": 0.17085749259950983,
+        "mean_reward": 0.7080364386439607,
+        "term_credit": {
+          "member": 0.7700395505112627,
+          "both": 0.05373024891534336,
+          "brier": 0.17623020057339395
+        },
+        "weight_of_wrong_sides": 0.5066504500460994,
+        "reward_concordance_with_number_correct": 0.9625550660792952,
+        "comparable_group_pairs": 908,
+        "by_correctness": {
+          "both": {
+            "n": 26,
+            "reward": 0.8937601652834011,
+            "l1": 0.10778371228352815
+          },
+          "one": {
+            "n": 18,
+            "reward": 0.5798113057918254,
+            "l1": 0.21784776053737168
+          },
+          "neither": {
+            "n": 10,
+            "reward": 0.45595998851525954,
+            "l1": 0.25026683913291087
+          }
+        },
+        "by_direction": {
+          "flip_fail": {
+            "n": 4,
+            "reward": 0.5196240646396991,
+            "l1": 0.25180128362670384
+          },
+          "flip_pass": {
+            "n": 14,
+            "reward": 0.6161052258440591,
+            "l1": 0.2053876820493703
+          },
+          "hold_true": {
+            "n": 12,
+            "reward": 0.5621353534356609,
+            "l1": 0.22967531169028407
+          },
+          "hold_false": {
+            "n": 24,
+            "reward": 0.8660155843820968,
+            "l1": 0.10781534070383846
+          }
+        },
+        "min_signed_credit": 0.005676858832668096
+      },
+      {
+        "name": "balanced_brier",
+        "mean_anchor_l1": 0.15750501722745194,
+        "mean_reward": 0.7344203284813365,
+        "term_credit": {
+          "member": 0.5220747452953072,
+          "both": 0.0,
+          "brier": 0.47792525470469266
+        },
+        "weight_of_wrong_sides": 0.551238302599705,
+        "reward_concordance_with_number_correct": 0.9570484581497798,
+        "comparable_group_pairs": 908,
+        "by_correctness": {
+          "both": {
+            "n": 26,
+            "reward": 0.8901870728462057,
+            "l1": 0.0873354751465356
+          },
+          "one": {
+            "n": 18,
+            "reward": 0.6299663193643409,
+            "l1": 0.20560886433410763
+          },
+          "neither": {
+            "n": 10,
+            "reward": 0.5174440095432689,
+            "l1": 0.2533589018458542
+          }
+        },
+        "by_direction": {
+          "flip_fail": {
+            "n": 4,
+            "reward": 0.5808094573716471,
+            "l1": 0.24530575740589095
+          },
+          "flip_pass": {
+            "n": 14,
+            "reward": 0.6615897612588623,
+            "l1": 0.18880182924190358
+          },
+          "hold_true": {
+            "n": 12,
+            "reward": 0.6135832348284757,
+            "l1": 0.21976588460451954
+          },
+          "hold_false": {
+            "n": 24,
+            "reward": 0.8629251847058251,
+            "l1": 0.09348465316741483
+          }
+        },
+        "min_signed_credit": 0.00322078308097226
+      }
+    ],
+    "selected": {
+      "name": "member_brier",
+      "member": 0.8,
+      "both": 0,
+      "brier": 0.2
+    },
+    "mixture_grid": {
+      "0.00025": 0.00039348021218965206,
+      "0.0005": 0.0007866508928190785,
+      "0.001": 0.001572065119208562,
+      "0.002": 0.0031391952191107734,
+      "0.004": 0.006258743022049087,
+      "0.008": 0.012439629599147633,
+      "0.016": 0.024573573051605697,
+      "0.032": 0.047968391334583006,
+      "0.064": 0.09154549265268484,
+      "0.128": 0.16773555159888034,
+      "0.2": 0.2394905656719155
+    },
+    "by_family": {
+      "iot_wemo_off / iot_wemo_on": {
+        "mean_anchor_l1": 0.19205254789975368,
+        "member_credit": 0.8077627558354887,
+        "cf_share": 0.19316182618793823
+      },
+      "play_podcasts / play_radio": {
+        "mean_anchor_l1": 0.13027024773969462,
+        "member_credit": 0.8024651307032359,
+        "cf_share": 0.13970374911203057
+      },
+      "qa_currency / qa_maths": {
+        "mean_anchor_l1": 0.16270903533981187,
+        "member_credit": 0.8298915508318735,
+        "cf_share": 0.1686254713396395
+      }
+    },
+    "cf_weight": 0.128,
+    "cf_gradient_share": 0.16773555159888034,
+    "previous_cf_share": 0.3329482618618371
+  }
+}

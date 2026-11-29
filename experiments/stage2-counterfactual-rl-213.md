@@ -1,5 +1,7 @@
 # JEV-213 Stage2 工程方案：在单卡策略上优化反事实奖励
 
+**当前候选为 v2。** 源 TRAIN 的 CPU 定权采用单卡正确性 0.8、Brier 效用 0.2、跨版本联合奖金 0，普通 A 与反事实 loss 系数为 1 和 0.128。本页下文保留 v1 的推导和工程协议。[v2 测算与完整配比](../wiki/reports/JEV-213-stage2-cf-credit-train-v2.md) · [v2 配置](../configs/experiments/JEV-213-stage2-counterfactual-rl-v2.json)
+
 状态：独立工程候选，未派发。基线是 [211/212 Stage2 A](https://github.com/chaosxingxc-orion/multimodal-jev/blob/0d76a92/experiments/stage1-speech-alignment-211.md)。保留 A 的双向效用、Brier、冻结目标和 actor KL，以及其已有的原始概率间隔。新增反事实样本走当前 actor 的**精确期望奖励**。不为反事实生成概率伪标签，也不把不同规则版本塞进 68 类的单一 gold。参数见[候选配置](../configs/experiments/JEV-213-stage2-counterfactual-rl-v1.json)；代码在 [reward 组件](../src/multimodal_jev/context_counterfactual_rl.py)。
 
 ## 两个输入，四个动作，一项新增奖励

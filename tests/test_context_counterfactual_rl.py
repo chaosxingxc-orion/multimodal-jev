@@ -67,3 +67,57 @@ def test_regularizer_is_actor_to_frozen_reference_not_an_extra_target():
     delta_grad, = torch.autograd.grad((loss-unregularized).sum(), z)
     p = z.detach().sigmoid()
     torch.testing.assert_close(delta_grad, SPEC.reference_kl / 2 * p * (1-p) * (z.detach()-r.detach()))
+
+
+def test_two_draw_brier_credit_by_exhaustive_actions():
+    # Independent draws in each world grant the secondary reward if either draw is correct.
+    y = torch.tensor([[False, True]])
+    z = torch.tensor([[3., -2.]], dtype=torch.double, requires_grad=True)
+    settings = PairReward(member=.8, both=0., reference_kl=0., brier=.2)
+    loss, _ = expected_pair_reward(z, z.detach(), y, settings)
+    p = z.sigmoid().view(2)
+    exact = 0.
+    for action in itertools.product((False, True), repeat=4):
+        a = torch.tensor(action).view(2,2)
+        correct = a == y.T
+        weight = torch.where(a, p[:,None], 1-p[:,None]).prod()
+        exact += weight*(settings.member*correct[:,0].double().mean()
+                         + settings.brier*correct.any(-1).double().mean())
+    torch.testing.assert_close(loss[0], -exact)
+    torch.testing.assert_close(torch.autograd.grad(loss.sum(), z)[0],torch.autograd.grad(-exact, z)[0])
+
+
+def test_unique_anchor_weight_when_one_audio_has_many_versions():
+    z = torch.tensor([[.2, -.4], [2., -1.]], dtype=torch.double, requires_grad=True)
+    y = torch.tensor([[True, False], [False, True]])
+    base = torch.tensor([1.], dtype=torch.double)
+    def calc(ix, counts):
+        return mixed_actor_terms(base, torch.ones(1,dtype=torch.bool), z[ix], z[ix].detach(),
+                                 y[ix],torch.ones(len(ix),dtype=torch.bool), SPEC, .2,(1,2),
+                                 groups_per_anchor=torch.tensor(counts))
+    left = calc([0,1], [1,1])
+    duplicated = calc([0,0,0,1], [3,3,3,1])
+    torch.testing.assert_close(left, duplicated)
+    torch.testing.assert_close(torch.autograd.grad(left,z)[0], torch.autograd.grad(duplicated,z)[0])
+    with pytest.raises(ValueError):
+        calc([0,1], [0,1])
+
+
+def test_v2_config_consumes_evidence_and_weights_each_branch_once():
+    import hashlib
+    from multimodal_jev.context_counterfactual_rl import configured_anchor_loss
+    root = CONFIG.parents[2]
+    cfg = json.loads((CONFIG.parent/'JEV-213-stage2-counterfactual-rl-v2.json').read_bytes())
+    raw = (root/cfg['credit_evidence']['report']).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == cfg['credit_evidence']['sha256']
+    evidence = json.loads(raw)
+    assert cfg['actor_mixture']['counterfactual_loss_weight'] == evidence['cf_weight']
+    assert all(cfg['reward'][k] == evidence['selected'][k] for k in ('member','both','brier'))
+    z = torch.tensor([[.7, -1.]])
+    mask = torch.tensor([True])
+    y = torch.tensor([[False,True]])
+    spec = PairReward(**cfg['reward'])
+    l,_ = expected_pair_reward(z, z, y, spec)
+    got = configured_anchor_loss(cfg, torch.tensor([2.]),mask,z,z,y,mask,(1,1),torch.tensor([1]))
+    torch.testing.assert_close(got, (2*cfg['actor_mixture']['ordinary_loss_weight']
+                                    + evidence['cf_weight']*l).squeeze())

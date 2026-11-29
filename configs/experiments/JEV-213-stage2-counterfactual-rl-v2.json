@@ -1,0 +1,55 @@
+{
+  "schema": "jev-stage2-counterfactual-reward-candidate-v2",
+  "experiment": "JEV-213",
+  "ordinary_recipe": "211/212 Stage2 A",
+  "dispatch": false,
+  "source": "admitted SLURP TRAIN",
+  "action_scope": "two rules on one audio with exact marginal action reward and same-rule two-draw Brier utility",
+  "policy_update": "exact_expected_actor_reward",
+  "reward": {
+    "member": 0.8,
+    "both": 0,
+    "brier": 0.2,
+    "reference_kl": 0.2
+  },
+  "reference_space": "frozen endpoint raw logits for each actual audio and rendered rule",
+  "rollout_instances": 0,
+  "mining": {
+    "hard_fraction": 0.8,
+    "simple_replay_fraction": 0.2,
+    "unit": "unique_audio_anchor"
+  },
+  "valid_relations": [
+    "expansion",
+    "contraction",
+    "role_swap",
+    "equivalent_rewording",
+    "unaffected"
+  ],
+  "unknown": "exclude",
+  "actor_mixture": {
+    "ordinary_loss_weight": 1.0,
+    "counterfactual_loss_weight": 0.128,
+    "counterfactual_rendered_input_token_share": 0.2,
+    "counterfactual_share_unit": "sum of actual post-template tokens across both rule versions",
+    "ordinary_loss": "existing Stage2 A projection, normalized over its unique audio anchors",
+    "counterfactual_loss": "negative weighted member and two-draw Brier utilities plus mean actor-to-reference Bernoulli KL",
+    "ordinary_hard_simple_split": "80:20 unique audio anchors within the ordinary view"
+  },
+  "actor_normalization": "global_unique_anchors_per_branch",
+  "formal_dispatch_requires": [
+    "audited_source_rule_pairs",
+    "actor_and_reference_input_parity",
+    "frozen_mix_weight_and_token_budget",
+    "finite_npu_receipt"
+  ],
+  "execution_profile": "inherit 211/212 Stage2 A shared actor, resolve device set from deployment config",
+  "credit_evidence": {
+    "report": "wiki/reports/JEV-213-stage2-cf-credit-train-v2.json",
+    "sha256": "dd3274b49327cc5cabc63d5cbd691a78bcfb4549fca0fc9b8fcfacf430f4fb57",
+    "status": "cpu_train_initial_recipe_not_npu_admission",
+    "reference_policy": "0894bde5a971ff8c40be68a7c932b62f78ca029a3e267af9384908f9945fa9e1",
+    "ordinary_scale_source": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+    "interpretation": "initial output-gradient budget estimated across checkpoints; recheck on ordinary 213 scores when available"
+  }
+}
