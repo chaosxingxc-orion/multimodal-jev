@@ -8,6 +8,28 @@ from multimodal_jev.paired_event_decisions import compare
 from tools.reports.run_native_seal_endpoint import bound
 
 
+def boundary_metrics(ids, gold, probabilities, peers):
+    """Count ties separately; only peers present in this evaluation panel can compete."""
+    if not set(ids) <= peers.keys():
+        raise ValueError('evaluation labels absent from the frozen boundary catalog')
+    eligible = strict_wins = ties = 0
+    gap_sum = 0.
+    for i, label in enumerate(ids):
+        competitors = [j for j, other in enumerate(ids) if other in peers[label]]
+        if not competitors:
+            continue
+        rows = probabilities[gold == i]
+        if not len(rows):
+            continue
+        gaps = rows[:, i] - rows[:, competitors].max(1)
+        eligible += len(rows)
+        strict_wins += int((gaps > 0).sum())
+        ties += int((gaps == 0).sum())
+        gap_sum += float(gaps.sum())
+    return dict(population=len(gold), eligible=eligible, strict_wins=strict_wins, ties=ties,
+                losses=eligible-strict_wins-ties, mean_raw_probability_gap=gap_sum/eligible if eligible else None)
+
+
 def score_panel(cache, jobs, predictions, protocol, *, thresholds=None):
     root = Path(cache["seal"]["root"])
     seal = bound(dict(path=root / "MANIFEST.json", sha256=cache["seal"]["sha256"]))
@@ -66,6 +88,8 @@ def score_panel(cache, jobs, predictions, protocol, *, thresholds=None):
             if locked["policy_id"] != policy or not 0 <= locked["threshold"] <= 1:
                 raise ValueError("frozen threshold does not belong to this policy")
             metric["harness"] = routing(confidence, hit, locked["threshold"])
+        if 'boundary_peers' in protocol:
+            metric['declared_boundaries'] = boundary_metrics(ids, gold, probs, protocol['boundary_peers'])
         rows[arm] = metric
         winners[arm] = hit
         values[arm] = {t["id"]: dict(zip(ids, p.tolist(), strict=True))

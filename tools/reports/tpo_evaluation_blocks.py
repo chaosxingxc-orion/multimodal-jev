@@ -82,6 +82,24 @@ def finite_parity_keys(plan, spec):
     return selected
 
 
+def card_input_identity(spec, endpoint):
+    single = spec.get('single_card', {})
+    if 'template_schema' not in single:
+        return {}
+    identity = dict(card_catalog_sha256=single['cards']['sha256'],
+                    use_source_cards=endpoint.get('use_source_cards', False))
+    if 'ontology_rules' in endpoint:
+        identity['ontology_rules_digest'] = content_key(endpoint['ontology_rules'])
+    return identity
+
+
+def verify_card_inputs(plan_input, spec, endpoint):
+    expected = card_input_identity(spec, endpoint)
+    keys = ('card_catalog_sha256', 'use_source_cards', 'ontology_rules_digest')
+    if {k: plan_input[k] for k in keys if k in plan_input} != expected:
+        raise ValueError('single-card catalog or source/target binding differs from the plan')
+
+
 def build(spec):
     from tools.reports.evaluate_tpo_endpoints import endpoint_config, policy_sources, read
     from tools.reports.evaluate_choice_tasks import with_baseline
@@ -116,6 +134,7 @@ def build(spec):
                                    source=parent['release_sha256'], parent=spec['parent_sha'])
         else:
             rows, inputs[dataset] = roster(c['cache'])
+        inputs[dataset].update(card_input_identity(spec, c))
         all_blocks.extend(blocks.make_blocks(dataset, rows, sources, batch=spec['batch'],
             batches_per_block=spec['queue']['batches_per_block'],
             partitions=spec['queue']['partitions'][dataset], choice=choice))
@@ -259,13 +278,15 @@ def worker(spec):
                 model_loading = time.monotonic() - tick
             if dataset not in loaded:
                 c = endpoint_config(spec, parent, spec['endpoints'][dataset])
+                verify_card_inputs(plan['inputs'][dataset], spec, c)
                 verify = dict(expected_cache=plan['inputs'][dataset])
                 single = None
                 if 'single_card' in spec:
                     from tools.reports.evaluate_single_cards import SingleCardScorer
                     assets, candidates, encode, requests = load(c, include_requests=True, **verify)
                     source_cards = c.get('use_source_cards', False)
-                    single_spec = dict(spec['single_card'], mode=c.get('single_card_mode', 'bounded_batch'))
+                    single_spec = dict(spec['single_card'], mode=c.get('single_card_mode', 'bounded_batch'),
+                                       ontology_rules=c.get('ontology_rules', ()))
                     single = SingleCardScorer(single_spec, processor, candidates, collate,
                                               requests=None if source_cards else requests)
                 elif 'train_view' in c:
@@ -429,6 +450,7 @@ def publications(spec):
     if set(plan['inputs']) != set(spec['endpoints']):
         raise ValueError('missing dataset in evaluation block plan')
     for dataset, endpoint in spec['endpoints'].items():
+        verify_card_inputs(plan['inputs'][dataset], spec, endpoint)
         _, proof = read_verified(endpoint['cache'])
         if proof['manifest_sha256'] != plan['inputs'][dataset]['manifest_sha256']:
             raise ValueError('scoring inputs differ from block plan')

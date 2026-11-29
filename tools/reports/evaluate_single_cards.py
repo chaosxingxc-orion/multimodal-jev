@@ -1,6 +1,5 @@
 """Evaluate one audio/candidate pair at a time with the training card layout."""
 from collections import defaultdict
-from dataclasses import replace
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -10,7 +9,7 @@ import torch
 from multimodal_jev.audio_policy import load_audio
 from multimodal_jev.baseline import file_hash
 from multimodal_jev.context_decision_contract import encode_context_request
-from multimodal_jev.single_card_forward import request
+from multimodal_jev.single_card_forward import local_boundaries, request
 from multimodal_jev.stage1_layout_cache import split_text
 from tools.reports.card_scoring_benchmark import batches, render
 
@@ -77,6 +76,10 @@ class SingleCardScorer:
         if type(self.width) is not int or self.width < 2 or not self.candidates:
             raise ValueError('explicit pair batch size and ordered candidates required')
         self.requests = requests
+        target_rules = spec.get('ontology_rules', ())
+        if target_rules and (requests is None or 'boundary_template' not in frozen['config']):
+            raise ValueError('target ontology requires native target cards and a boundary template')
+        local = local_boundaries(self.candidates, target_rules)
         if requests is None:
             cards = {frozen['catalog'][index]['id']: frozen['catalog'][index]
                      for index in frozen['arms']['rules']}
@@ -92,8 +95,8 @@ class SingleCardScorer:
             @lru_cache(maxsize=spec['token_cache_entries'])
             def compile_card(question, requirements):
                 card = request(dict(id=question.id, definition=question.definition),
-                               requirements, frozen['config'])
-                card = replace(card, questions=(question,))
+                               requirements, frozen['config'], boundaries=local[question.id],
+                               question=question.question)
                 encoded, positions = encode_context_request(processor, card, audio, **encoding)
                 prefix, suffix, _ = split_text(encoded['input_ids'][0], encoding['audio_token_id'])
                 if positions.numel() != 1:

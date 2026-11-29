@@ -266,6 +266,8 @@ def run(c):
     entry = root/'entry'
     entry.mkdir(parents=True)
     cards = read_pinned(c['cards'])
+    if 'single_card_template' in c and cards['config'] != read_pinned(c['single_card_template']):
+        raise ValueError('trained cards differ from the registered evaluation template')
     if len(cards['labels']) != c['training_labels']:
         raise ValueError('wrong trained card catalog')
     for name, pin in [('cards.json', c['cards']), ('calibration-roster.json', c['calibration_roster'])]:
@@ -278,6 +280,8 @@ def run(c):
                   token_cache_entries=c['token_cache_entries'])
     if 'max_batch_audio_chunks' in c:
         single.update(max_batch_audio_chunks=c['max_batch_audio_chunks'], parity_pairs=c['parity_pairs'])
+    if 'boundary_template' in cards['config']:
+        single['template_schema'] = cards['config']['boundary_template']['schema']
     modes, projections = single_card_modes(c)
     if 'reuse_audio_tiles' in modes.values():
         single['combined_tile_projections'] = projections
@@ -328,7 +332,22 @@ def run(c):
             raise ValueError('dataset subset is restricted to an explicit standalone Stage1 panel')
         ports = {name: ports[name] for name in subset}
         partitions = {name: partitions[name] for name in subset}
+    ontologies = c.get('target_ontologies', {})
+    if ontologies.keys() - ports.keys():
+        raise ValueError('target ontology without registered dataset')
     for name, port in ports.items():
+        port.pop('ontology_rules', None)
+        if name in ontologies:
+            ontology = read_pinned(ontologies[name])
+            if ('template_schema' not in single or name in c['source_card_datasets']
+                    or ontology['dataset'] != name or ontology['seal_sha256'] != port['cache']['seal']['sha256']
+                    or ontology['source'] != 'approved_business_ontology' or not ontology['source_reference']
+                    or not ontology['semantic_rules']):
+                raise ValueError('target boundaries require independently documented rules for the sealed task')
+            reference = ontology['source_reference']
+            if set(reference) != {'path', 'sha256'} or file_hash(reference['path']) != reference['sha256']:
+                raise ValueError('target business ontology source witness changed')
+            port['ontology_rules'] = ontology['semantic_rules']
         port.pop('card_view', None)
         port['use_source_cards'] = name in c['source_card_datasets']
     panels = {k:dict(score_base['probability_panels'][k], comparisons=['stage1'] if 'tpo' in arms else []) for k in ports}

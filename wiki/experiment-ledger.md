@@ -38,7 +38,7 @@ JEV-201 已审核 **34/34 步**训练、全部登记的末点评测及变长 Cho
 | JEV-210 | 45 | in_progress | [0.6B r128 双向 InfoNCE Stage1](../experiments/stage1-cards-tpo-210.md) | Stage2 已在 181 正式训练，六卡两步验收及前三个正式 loss 已核验；等待完整训练与配对评测。[执行报告](reports/JEV-210.md) |
 | JEV-211 | 48 | in_progress | [Stage1 三项 InfoNCE → Stage2 A 分层 TPO](../experiments/stage1-speech-alignment-211.md) | 两端点评分已审核；原六进程并发验收失败。[执行报告](reports/JEV-211.md) |
 | JEV-212 | 49 | complete | [逐录音 Top‑5 Stage1 → 分层 TPO Stage2 A](../experiments/stage1-instance-negatives-212.md) | 11 月 29 日 04:52（北京时间）完成全部登记步骤及审核。Stage2 A 的 Top-1 macro-F1：SLURP clean TEST 85.70%，MINDS 52.38%。[执行报告](reports/JEV-212.md) |
-| JEV-213 | 50 | planned | [Stage1 最强错卡负侧约束](../experiments/stage1-negative-ceiling-213.md) | 两轮 Stage1、轮间重挖与末点评测已登记；待 181 有限验收，未派发。[历史对照与全量诊断](reports/JEV-213.md) |
+| JEV-213 | 50 | planned | [Stage1 单卡语义边界与错卡负侧约束](../experiments/stage1-negative-ceiling-213.md) | 训练/测试共用边界模板；SLURP 有规则，MINDS native14 保留原生描述。待 181 有限验收，未派发。[历史对照与全量诊断](reports/JEV-213.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |

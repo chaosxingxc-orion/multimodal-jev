@@ -131,8 +131,9 @@ def run(spec):
     single = None
     if 'single_card' in spec:
         from tools.reports.evaluate_single_cards import SingleCardScorer
-        requests = loaded[3] if 'calibration' not in spec else None
-        single = SingleCardScorer(spec['single_card'], tokenizer_processor, candidates, collate,
+        requests = loaded[3] if 'calibration' not in spec and not c.get('use_source_cards') else None
+        single = SingleCardScorer(dict(spec['single_card'], ontology_rules=c.get('ontology_rules', ())),
+                                  tokenizer_processor, candidates, collate,
                                   requests=requests)
     if 'card_view' in spec:
         from multimodal_jev.card_evaluation_view import wrap
@@ -231,7 +232,12 @@ def collect(spec):
                 predictions[arm] = collect_predictions(proof['shards'], arm+'.json', assets)
                 if predictions[arm][1] != proof['policy_id']:
                     raise ValueError('historical prediction policy differs')
-            result[dataset] = score_panel(c['cache'], jobs, predictions, spec['probability_panels'][dataset],
+            panel = spec['probability_panels'][dataset]
+            if c.get('use_source_cards') and 'template_schema' in spec.get('single_card', {}):
+                from tools.reports.evaluate_single_cards import read_pinned
+                cards = read_pinned(spec['single_card']['cards'])
+                panel = dict(panel, boundary_peers=cards['boundary_peers'])
+            result[dataset] = score_panel(c['cache'], jobs, predictions, panel,
                                           thresholds=thresholds['arms'] if thresholds else None)
             history = spec.get('historical_comparison')
             if history and dataset in history['datasets']:

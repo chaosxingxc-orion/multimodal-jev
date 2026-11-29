@@ -87,12 +87,18 @@ def package(c):
         config['read_only_mounts'] = [*config['read_only_mounts'], str(formal)+':/jev-interrupted']
         interrupted = {k: interrupted[k] for k in ('step', 'formal_sha256', 'cursor_sha256')}
         interrupted['root'] = '/jev-interrupted'
+    study = pinned(c['objective_study']) if 'objective_study' in c else None
+    template = pinned(study['single_card_template']) if study and 'single_card_template' in study else None
     from multimodal_jev.card_contrast import Directions
     for role in roles:
         name = role+'.json'
         ops = pinned(dict(path=old/name,sha256=prior['entry_pins'][name]))['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
-        if 'objective_study' in c:
-            study = pinned(c['objective_study'])
+        if template is not None:
+            if 'boundary_template' not in template or template['version'] != ops['single_card']['version']:
+                raise ValueError('expected a local boundary template for the admitted single-card readout')
+            ops['single_card'] = template
+            ops.pop('reuse_single', None)
+        if study is not None:
             if 'negative_ceiling' in ops['triplet_objective']:
                 raise ValueError('base layout already defines a negative ceiling')
             ops['triplet_objective'] = dict(ops['triplet_objective'], negative_ceiling=study['negative_ceiling'])

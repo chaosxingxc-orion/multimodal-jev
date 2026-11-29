@@ -1,0 +1,10 @@
+{
+  "version": "jev-single-card-v1",
+  "instruction": "Judge the named card from the whole recording. Use the requested action and its object; a shared word alone is insufficient. If distinguishing evidence is missing, preserve uncertainty.",
+  "question": "Does this intent apply?",
+  "boundary_template": {
+    "schema": "jev-local-card-boundaries-v1",
+    "membership": "Applies to: {definition}",
+    "contrast": "Distinguish from {peers}. Evidence: {rule}"
+  }
+}

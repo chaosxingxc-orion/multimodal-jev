@@ -10,9 +10,37 @@ from .context_audio_collate import forward_context_audio_batch
 from .stage1_layout_cache import split_text
 
 
-def request(card, rules, cfg):
-    return ContextDecisionRequest('audio',(ApplicabilityQuestion(card['id'],card['definition'],cfg['question']),),
-        tuple([cfg['instruction'],*rules]),version=cfg['version'])
+def local_boundaries(labels, rules):
+    """Index only ontology-approved boundaries. A mined competitor is not a rule."""
+    by_label = {label: [] for label in labels}
+    if len(by_label) != len(labels):
+        raise ValueError('duplicate card label')
+    for entry in rules:
+        members, evidence = entry['labels'], entry['rule']
+        if (len(set(members)) != len(members) or len(members) < 2
+                or set(members) - by_label.keys() or not isinstance(evidence, str) or not evidence.strip()):
+            raise ValueError('invalid local semantic boundary')
+        for label in members:
+            peers = tuple(m for m in members if m != label)
+            by_label[label].append((peers, evidence))
+    return by_label
+
+
+def request(card, rules, cfg, *, boundaries=(), question=None):
+    definition = card['definition']
+    layout = cfg.get('boundary_template')
+    if layout is not None:
+        if layout['schema'] != 'jev-local-card-boundaries-v1':
+            raise ValueError('unknown card boundary template')
+        lines = [layout['membership'].format(definition=definition)]
+        lines.extend(layout['contrast'].format(peers=', '.join(peers), rule=evidence)
+                     for peers, evidence in boundaries)
+        definition = '\n'.join(lines)
+    elif boundaries:
+        raise ValueError('structured boundaries require a declared card template')
+    return ContextDecisionRequest('audio', (ApplicabilityQuestion(card['id'], definition,
+                                  cfg['question'] if question is None else question),),
+                                  (cfg['instruction'], *rules), version=cfg['version'])
 
 
 def prepare(entry, output, policy, sample, cfg):
@@ -29,7 +57,7 @@ def prepare(entry, output, policy, sample, cfg):
     audio=load_audio(sample['path'],None)
     enc={k:native['encoding'][k] for k in ('decision_token_id','audio_token_id','max_tokens','prompt_layout')}
     ids=[card['id'] for card in bank['cards']]
-    rules={i:[r['rule'] for r in bank['semantic_rules'] if i in r['labels']] for i in ids}
+    boundaries = local_boundaries(ids, bank['semantic_rules'])
     catalog,indices,arms=[],{},{}
     for arm,p in plan['panels'].items():
         if arm=='native':continue
@@ -38,7 +66,11 @@ def prepare(entry, output, policy, sample, cfg):
         for q in p['questions']:
             key=q['id'],q['definition']
             if key not in indices:
-                r=request(q,rules[q['id']],cfg)
+                local = boundaries[q['id']]
+                if 'boundary_template' in cfg:
+                    r = request(q, (), cfg, boundaries=local)
+                else:
+                    r = request(q, [evidence for _, evidence in local], cfg)
                 batch,pos=encode_context_request(processor,r,audio,**enc)
                 before,after,_=split_text(batch['input_ids'][0],enc['audio_token_id'])
                 if pos.numel()!=1 or after.count(enc['decision_token_id'])!=1:
@@ -46,7 +78,12 @@ def prepare(entry, output, policy, sample, cfg):
                 indices[key]=len(catalog)
                 catalog.append(dict(id=q['id'],prefix=before,suffix=after))
             arms[arm].append(indices[key])
-    commit_json(output,dict(arms=arms,catalog=catalog,labels=ids,config=cfg,plan=file_hash(entry/'card-plan.json')))
+    spec = dict(arms=arms, catalog=catalog, labels=ids, config=cfg, plan=file_hash(entry/'card-plan.json'))
+    if 'boundary_template' in cfg:
+        spec['boundary_peers'] = {key: sorted({peer for group, _ in entries for peer in group})
+                                  for key, entries in boundaries.items()}
+        spec['bank_sha256'] = file_hash(entry/'sampled-bank.json')
+    commit_json(output, spec)
     return dict(classes=len(ids),unique_prompts=len(catalog),questions_per_sequence=1)
 
 

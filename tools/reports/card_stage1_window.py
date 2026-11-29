@@ -14,12 +14,23 @@ def read(path):
     return json.loads(Path(path).read_bytes())
 
 
-def verify_pack_inputs(previous, current, old_root, new_root, *, rebind_plan):
+def verify_pack_inputs(previous, current, old_root, new_root, *, rebind_plan, rebuilt_card_config=None):
     for key in ('population', 'policy_id'):
         if previous[key] != current[key]:
             raise ValueError('previous acoustic pack population or policy differs')
     for name, key, field in [('card-cache.json', 'cache_sha256', 'layout_plan_sha256'),
                              ('single.json', 'single_sha256', 'plan')]:
+        if name == 'single.json' and rebuilt_card_config is not None:
+            # The pack contains only acoustic tensors. The just-encoded cards have
+            # separate provenance; the acoustic cache still needs the checks above.
+            new = new_root/name
+            if file_hash(new) != current[key]:
+                raise ValueError('rebuilt card bytes differ from receipt')
+            spec = read(new)
+            if (spec['config'] != rebuilt_card_config or 'boundary_template' not in rebuilt_card_config
+                    or spec['plan'] != read(new_root/'card-cache.json')['layout_plan_sha256']):
+                raise ValueError('rebuilt card template or assignment plan differs')
+            continue
         if previous[key] == current[key]:
             continue
         if not rebind_plan:
@@ -147,7 +158,9 @@ def run(c):
                     raise ValueError('previous preparation receipt changed')
                 prev=read(receipt)
                 verify_pack_inputs(prev, proof, receipt.parent, root,
-                                   rebind_plan='token_buckets' in c and bool(c.get('cache_card_plan_sha256')))
+                                   rebind_plan='token_buckets' in c and bool(c.get('cache_card_plan_sha256')),
+                                   rebuilt_card_config=c['single_card'] if not c.get('reuse_single') and
+                                   'boundary_template' in c.get('single_card', {}) else None)
                 pin=prev['packed_acoustics']
                 path=Path(published['root'])/'acoustics/index.json'
                 if file_hash(path)!=pin['sha256']:raise ValueError('published pack index changed')
