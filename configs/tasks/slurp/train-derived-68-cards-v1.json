@@ -1,0 +1,2407 @@
+{
+  "cards": {
+    "alarm_query": {
+      "active_peers": [
+        "alarm_set",
+        "alarm_remove"
+      ],
+      "contrast_support": {
+        "alarm_remove": {
+          "admitted": true,
+          "own_cues_on_peer": 8,
+          "own_hits": 79,
+          "peer_cues_on_own": 0,
+          "peer_hits": 51
+        },
+        "alarm_set": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 79,
+          "peer_cues_on_own": 4,
+          "peer_hits": 88
+        }
+      },
+      "distinct_texts": 132,
+      "matching_other_label_texts": 11,
+      "matching_texts": 79,
+      "membership": "Check which alarms already exist, or when one will ring.",
+      "peers": [
+        "alarm_set",
+        "alarm_remove"
+      ],
+      "recordings": {
+        "real": 777,
+        "synthetic": 123
+      },
+      "supported": true,
+      "text": "Membership: Check which alarms already exist, or when one will ring. Distinguish from alarm set: Make a new alarm ring or wake someone at a requested time. Distinguish from alarm remove: Cancel a scheduled alarm so it will not ring."
+    },
+    "alarm_remove": {
+      "active_peers": [
+        "alarm_set",
+        "alarm_query"
+      ],
+      "contrast_support": {
+        "alarm_query": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 51,
+          "peer_cues_on_own": 8,
+          "peer_hits": 79
+        },
+        "alarm_set": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 51,
+          "peer_cues_on_own": 3,
+          "peer_hits": 88
+        }
+      },
+      "distinct_texts": 82,
+      "matching_other_label_texts": 0,
+      "matching_texts": 51,
+      "membership": "Cancel a scheduled alarm so it will not ring.",
+      "peers": [
+        "alarm_set",
+        "alarm_query"
+      ],
+      "recordings": {
+        "real": 332,
+        "synthetic": 105
+      },
+      "supported": true,
+      "text": "Membership: Cancel a scheduled alarm so it will not ring. Distinguish from alarm set: Make a new alarm ring or wake someone at a requested time. Distinguish from alarm query: Check which alarms already exist, or when one will ring."
+    },
+    "alarm_set": {
+      "active_peers": [
+        "alarm_query",
+        "calendar_set"
+      ],
+      "contrast_support": {
+        "alarm_query": {
+          "admitted": true,
+          "own_cues_on_peer": 4,
+          "own_hits": 88,
+          "peer_cues_on_own": 0,
+          "peer_hits": 79
+        },
+        "calendar_set": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 88,
+          "peer_cues_on_own": 7,
+          "peer_hits": 292
+        }
+      },
+      "distinct_texts": 204,
+      "matching_other_label_texts": 9,
+      "matching_texts": 88,
+      "membership": "Make a new alarm ring or wake someone at a requested time.",
+      "peers": [
+        "alarm_query",
+        "calendar_set"
+      ],
+      "recordings": {
+        "real": 822,
+        "synthetic": 283
+      },
+      "supported": true,
+      "text": "Membership: Make a new alarm ring or wake someone at a requested time. Distinguish from alarm query: Check which alarms already exist, or when one will ring. Distinguish from calendar set: Put a meeting, event or reminder on the user's schedule."
+    },
+    "audio_volume_down": {
+      "active_peers": [
+        "audio_volume_mute",
+        "audio_volume_up"
+      ],
+      "contrast_support": {
+        "audio_volume_mute": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 35,
+          "peer_cues_on_own": 0,
+          "peer_hits": 45
+        },
+        "audio_volume_up": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 35,
+          "peer_cues_on_own": 0,
+          "peer_hits": 46
+        }
+      },
+      "distinct_texts": 51,
+      "matching_other_label_texts": 3,
+      "matching_texts": 35,
+      "membership": "Make the audio quieter while keeping it audible.",
+      "peers": [
+        "audio_volume_mute",
+        "audio_volume_up"
+      ],
+      "recordings": {
+        "real": 366,
+        "synthetic": 48
+      },
+      "supported": true,
+      "text": "Membership: Make the audio quieter while keeping it audible. Distinguish from audio volume mute: Silence the sound, including muting it temporarily. Distinguish from audio volume up: Increase the audible level of speech, speakers or music."
+    },
+    "audio_volume_mute": {
+      "active_peers": [
+        "audio_volume_down"
+      ],
+      "contrast_support": {
+        "audio_volume_down": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 45,
+          "peer_cues_on_own": 1,
+          "peer_hits": 35
+        }
+      },
+      "distinct_texts": 114,
+      "matching_other_label_texts": 0,
+      "matching_texts": 45,
+      "membership": "Silence the sound, including muting it temporarily.",
+      "peers": [
+        "audio_volume_down"
+      ],
+      "recordings": {
+        "real": 725,
+        "synthetic": 99
+      },
+      "supported": true,
+      "text": "Membership: Silence the sound, including muting it temporarily. Distinguish from audio volume down: Make the audio quieter while keeping it audible."
+    },
+    "audio_volume_other": {
+      "active_peers": [
+        "audio_volume_up",
+        "audio_volume_down"
+      ],
+      "contrast_support": {
+        "audio_volume_down": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 10,
+          "peer_cues_on_own": 0,
+          "peer_hits": 35
+        },
+        "audio_volume_up": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 10,
+          "peer_cues_on_own": 0,
+          "peer_hits": 46
+        }
+      },
+      "distinct_texts": 15,
+      "matching_other_label_texts": 0,
+      "matching_texts": 10,
+      "membership": "Inspect or adjust the volume without specifying louder, quieter or mute.",
+      "peers": [
+        "audio_volume_up",
+        "audio_volume_down"
+      ],
+      "recordings": {
+        "real": 104,
+        "synthetic": 11
+      },
+      "supported": true,
+      "text": "Membership: Inspect or adjust the volume without specifying louder, quieter or mute. Distinguish from audio volume up: Increase the audible level of speech, speakers or music. Distinguish from audio volume down: Make the audio quieter while keeping it audible."
+    },
+    "audio_volume_up": {
+      "active_peers": [
+        "audio_volume_down",
+        "iot_hue_lightup"
+      ],
+      "contrast_support": {
+        "audio_volume_down": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 46,
+          "peer_cues_on_own": 1,
+          "peer_hits": 35
+        },
+        "iot_hue_lightup": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 46,
+          "peer_cues_on_own": 0,
+          "peer_hits": 55
+        }
+      },
+      "distinct_texts": 101,
+      "matching_other_label_texts": 1,
+      "matching_texts": 46,
+      "membership": "Increase the audible level of speech, speakers or music.",
+      "peers": [
+        "audio_volume_down",
+        "iot_hue_lightup"
+      ],
+      "recordings": {
+        "real": 666,
+        "synthetic": 95
+      },
+      "supported": true,
+      "text": "Membership: Increase the audible level of speech, speakers or music. Distinguish from audio volume down: Make the audio quieter while keeping it audible. Distinguish from iot hue lightup: Increase the brightness of the lights."
+    },
+    "calendar_query": {
+      "active_peers": [
+        "calendar_set",
+        "recommendation_events"
+      ],
+      "contrast_support": {
+        "calendar_set": {
+          "admitted": true,
+          "own_cues_on_peer": 8,
+          "own_hits": 68,
+          "peer_cues_on_own": 6,
+          "peer_hits": 292
+        },
+        "recommendation_events": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 68,
+          "peer_cues_on_own": 2,
+          "peer_hits": 50
+        }
+      },
+      "distinct_texts": 693,
+      "matching_other_label_texts": 13,
+      "matching_texts": 68,
+      "membership": "Find out which appointments are already scheduled, or when one takes place.",
+      "peers": [
+        "calendar_set",
+        "recommendation_events"
+      ],
+      "recordings": {
+        "real": 1904,
+        "synthetic": 1323
+      },
+      "supported": true,
+      "text": "Membership: Find out which appointments are already scheduled, or when one takes place. Distinguish from calendar set: Put a meeting, event or reminder on the user's schedule. Distinguish from recommendation events: Find public events or activities to attend in a place or time window."
+    },
+    "calendar_remove": {
+      "active_peers": [
+        "calendar_set",
+        "alarm_remove"
+      ],
+      "contrast_support": {
+        "alarm_remove": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 214,
+          "peer_cues_on_own": 0,
+          "peer_hits": 51
+        },
+        "calendar_set": {
+          "admitted": true,
+          "own_cues_on_peer": 3,
+          "own_hits": 214,
+          "peer_cues_on_own": 0,
+          "peer_hits": 292
+        }
+      },
+      "distinct_texts": 360,
+      "matching_other_label_texts": 7,
+      "matching_texts": 214,
+      "membership": "Delete or cancel an entry or reminder on the user's schedule.",
+      "peers": [
+        "calendar_set",
+        "alarm_remove"
+      ],
+      "recordings": {
+        "real": 1030,
+        "synthetic": 649
+      },
+      "supported": true,
+      "text": "Membership: Delete or cancel an entry or reminder on the user's schedule. Distinguish from calendar set: Put a meeting, event or reminder on the user's schedule. Distinguish from alarm remove: Cancel a scheduled alarm so it will not ring."
+    },
+    "calendar_set": {
+      "active_peers": [
+        "calendar_query",
+        "alarm_set"
+      ],
+      "contrast_support": {
+        "alarm_set": {
+          "admitted": true,
+          "own_cues_on_peer": 7,
+          "own_hits": 292,
+          "peer_cues_on_own": 1,
+          "peer_hits": 88
+        },
+        "calendar_query": {
+          "admitted": true,
+          "own_cues_on_peer": 6,
+          "own_hits": 292,
+          "peer_cues_on_own": 8,
+          "peer_hits": 68
+        }
+      },
+      "distinct_texts": 1005,
+      "matching_other_label_texts": 19,
+      "matching_texts": 292,
+      "membership": "Put a meeting, event or reminder on the user's schedule.",
+      "peers": [
+        "calendar_query",
+        "alarm_set"
+      ],
+      "recordings": {
+        "real": 2557,
+        "synthetic": 1947
+      },
+      "supported": true,
+      "text": "Membership: Put a meeting, event or reminder on the user's schedule. Distinguish from calendar query: Find out which appointments are already scheduled, or when one takes place. Distinguish from alarm set: Make a new alarm ring or wake someone at a requested time."
+    },
+    "cooking_query": {
+      "active_peers": [],
+      "contrast_support": {
+        "cooking_recipe": {
+          "admitted": false,
+          "own_cues_on_peer": 2,
+          "own_hits": 4,
+          "peer_cues_on_own": 1,
+          "peer_hits": 95
+        }
+      },
+      "distinct_texts": 5,
+      "matching_other_label_texts": 8,
+      "matching_texts": 4,
+      "membership": "Ask for help with a cooking question, such as a possible ingredient substitution.",
+      "peers": [
+        "cooking_recipe"
+      ],
+      "recordings": {
+        "real": 2,
+        "synthetic": 21
+      },
+      "supported": false,
+      "text": "Membership: Ask for help with a cooking question, such as a possible ingredient substitution. Cooking advice and recipe requests overlap in TRAIN; a request for a recipe or an ingredient substitution alone cannot resolve this boundary."
+    },
+    "cooking_recipe": {
+      "active_peers": [],
+      "contrast_support": {
+        "cooking_query": {
+          "admitted": false,
+          "own_cues_on_peer": 1,
+          "own_hits": 95,
+          "peer_cues_on_own": 2,
+          "peer_hits": 4
+        }
+      },
+      "distinct_texts": 284,
+      "matching_other_label_texts": 8,
+      "matching_texts": 95,
+      "membership": "Ask how to prepare a dish, for a recipe, or for a step in its preparation.",
+      "peers": [
+        "cooking_query"
+      ],
+      "recordings": {
+        "real": 679,
+        "synthetic": 587
+      },
+      "supported": true,
+      "text": "Membership: Ask how to prepare a dish, for a recipe, or for a step in its preparation. Cooking advice and recipe requests overlap in TRAIN; a request for a recipe or an ingredient substitution alone cannot resolve this boundary."
+    },
+    "datetime_convert": {
+      "active_peers": [],
+      "contrast_support": {
+        "datetime_query": {
+          "admitted": false,
+          "own_cues_on_peer": 2,
+          "own_hits": 9,
+          "peer_cues_on_own": 14,
+          "peer_hits": 93
+        }
+      },
+      "distinct_texts": 67,
+      "matching_other_label_texts": 2,
+      "matching_texts": 9,
+      "membership": "Relate two time frames: convert a clock time or find the difference between zones.",
+      "peers": [
+        "datetime_query"
+      ],
+      "recordings": {
+        "real": 186,
+        "synthetic": 138
+      },
+      "supported": true,
+      "text": "Membership: Relate two time frames: convert a clock time or find the difference between zones."
+    },
+    "datetime_query": {
+      "active_peers": [],
+      "contrast_support": {
+        "datetime_convert": {
+          "admitted": false,
+          "own_cues_on_peer": 14,
+          "own_hits": 93,
+          "peer_cues_on_own": 2,
+          "peer_hits": 9
+        }
+      },
+      "distinct_texts": 422,
+      "matching_other_label_texts": 15,
+      "matching_texts": 93,
+      "membership": "Ask what time, date or day it is, possibly in one place.",
+      "peers": [
+        "datetime_convert"
+      ],
+      "recordings": {
+        "real": 1515,
+        "synthetic": 806
+      },
+      "supported": true,
+      "text": "Membership: Ask what time, date or day it is, possibly in one place."
+    },
+    "email_addcontact": {
+      "active_peers": [],
+      "contrast_support": {
+        "email_querycontact": {
+          "admitted": false,
+          "own_cues_on_peer": 2,
+          "own_hits": 72,
+          "peer_cues_on_own": 5,
+          "peer_hits": 37
+        }
+      },
+      "distinct_texts": 92,
+      "matching_other_label_texts": 16,
+      "matching_texts": 72,
+      "membership": "Save a new person or address in the contact book.",
+      "peers": [
+        "email_querycontact"
+      ],
+      "recordings": {
+        "real": 139,
+        "synthetic": 556
+      },
+      "supported": true,
+      "text": "Membership: Save a new person or address in the contact book."
+    },
+    "email_query": {
+      "active_peers": [
+        "email_sendemail",
+        "email_querycontact"
+      ],
+      "contrast_support": {
+        "email_querycontact": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 429,
+          "peer_cues_on_own": 1,
+          "peer_hits": 37
+        },
+        "email_sendemail": {
+          "admitted": true,
+          "own_cues_on_peer": 82,
+          "own_hits": 429,
+          "peer_cues_on_own": 8,
+          "peer_hits": 397
+        }
+      },
+      "distinct_texts": 773,
+      "matching_other_label_texts": 105,
+      "matching_texts": 429,
+      "membership": "Check the inbox, read an email or find messages from a sender.",
+      "peers": [
+        "email_sendemail",
+        "email_querycontact"
+      ],
+      "recordings": {
+        "real": 1516,
+        "synthetic": 4731
+      },
+      "supported": true,
+      "text": "Membership: Check the inbox, read an email or find messages from a sender. Distinguish from email sendemail: Compose, send or reply to a message by email. Distinguish from email querycontact: Look up a person's saved contact details, such as a phone number or address."
+    },
+    "email_querycontact": {
+      "active_peers": [
+        "email_query"
+      ],
+      "contrast_support": {
+        "email_addcontact": {
+          "admitted": false,
+          "own_cues_on_peer": 5,
+          "own_hits": 37,
+          "peer_cues_on_own": 2,
+          "peer_hits": 72
+        },
+        "email_query": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 37,
+          "peer_cues_on_own": 0,
+          "peer_hits": 429
+        }
+      },
+      "distinct_texts": 223,
+      "matching_other_label_texts": 8,
+      "matching_texts": 37,
+      "membership": "Look up a person's saved contact details, such as a phone number or address.",
+      "peers": [
+        "email_addcontact",
+        "email_query"
+      ],
+      "recordings": {
+        "real": 418,
+        "synthetic": 1330
+      },
+      "supported": true,
+      "text": "Membership: Look up a person's saved contact details, such as a phone number or address. Distinguish from email query: Check the inbox, read an email or find messages from a sender."
+    },
+    "email_sendemail": {
+      "active_peers": [
+        "email_query",
+        "social_post"
+      ],
+      "contrast_support": {
+        "email_query": {
+          "admitted": true,
+          "own_cues_on_peer": 8,
+          "own_hits": 397,
+          "peer_cues_on_own": 82,
+          "peer_hits": 429
+        },
+        "social_post": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 397,
+          "peer_cues_on_own": 0,
+          "peer_hits": 155
+        }
+      },
+      "distinct_texts": 712,
+      "matching_other_label_texts": 15,
+      "matching_texts": 397,
+      "membership": "Compose, send or reply to a message by email.",
+      "peers": [
+        "email_query",
+        "social_post"
+      ],
+      "recordings": {
+        "real": 1051,
+        "synthetic": 4301
+      },
+      "supported": true,
+      "text": "Membership: Compose, send or reply to a message by email. Distinguish from email query: Check the inbox, read an email or find messages from a sender. Distinguish from social post: Publish a status, tweet or complaint to a social channel."
+    },
+    "general_affirm": {
+      "active_peers": [
+        "general_confirm",
+        "general_praise"
+      ],
+      "contrast_support": {
+        "general_confirm": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 368,
+          "peer_cues_on_own": 0,
+          "peer_hits": 217
+        },
+        "general_praise": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 368,
+          "peer_cues_on_own": 0,
+          "peer_hits": 361
+        }
+      },
+      "distinct_texts": 554,
+      "matching_other_label_texts": 13,
+      "matching_texts": 368,
+      "membership": "Give assent or say that a preceding answer or action is right.",
+      "peers": [
+        "general_confirm",
+        "general_praise"
+      ],
+      "recordings": {
+        "synthetic": 2770
+      },
+      "supported": true,
+      "text": "Membership: Give assent or say that a preceding answer or action is right. Distinguish from general confirm: Ask the assistant to verify a prior statement or command. Distinguish from general praise: Thank or praise the assistant for its response or work."
+    },
+    "general_commandstop": {
+      "active_peers": [
+        "general_negate",
+        "audio_volume_mute"
+      ],
+      "contrast_support": {
+        "audio_volume_mute": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 112,
+          "peer_cues_on_own": 0,
+          "peer_hits": 45
+        },
+        "general_negate": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 112,
+          "peer_cues_on_own": 0,
+          "peer_hits": 342
+        }
+      },
+      "distinct_texts": 320,
+      "matching_other_label_texts": 1,
+      "matching_texts": 112,
+      "membership": "Ask the assistant to end the current interaction or stop what it is doing.",
+      "peers": [
+        "general_negate",
+        "audio_volume_mute"
+      ],
+      "recordings": {
+        "synthetic": 1600
+      },
+      "supported": true,
+      "text": "Membership: Ask the assistant to end the current interaction or stop what it is doing. Distinguish from general negate: Reject or correct a previous statement, answer or command. Distinguish from audio volume mute: Silence the sound, including muting it temporarily."
+    },
+    "general_confirm": {
+      "active_peers": [
+        "general_affirm",
+        "general_repeat"
+      ],
+      "contrast_support": {
+        "general_affirm": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 217,
+          "peer_cues_on_own": 0,
+          "peer_hits": 368
+        },
+        "general_repeat": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 217,
+          "peer_cues_on_own": 0,
+          "peer_hits": 129
+        }
+      },
+      "distinct_texts": 550,
+      "matching_other_label_texts": 3,
+      "matching_texts": 217,
+      "membership": "Ask the assistant to verify a prior statement or command.",
+      "peers": [
+        "general_affirm",
+        "general_repeat"
+      ],
+      "recordings": {
+        "synthetic": 2750
+      },
+      "supported": true,
+      "text": "Membership: Ask the assistant to verify a prior statement or command. Distinguish from general affirm: Give assent or say that a preceding answer or action is right. Distinguish from general repeat: Ask to hear the same utterance or have the same action repeated. The caller asks for verification; agreeing with a prior answer is a different speech act."
+    },
+    "general_dontcare": {
+      "active_peers": [
+        "general_affirm",
+        "general_negate"
+      ],
+      "contrast_support": {
+        "general_affirm": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 64,
+          "peer_cues_on_own": 0,
+          "peer_hits": 368
+        },
+        "general_negate": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 64,
+          "peer_cues_on_own": 0,
+          "peer_hits": 342
+        }
+      },
+      "distinct_texts": 450,
+      "matching_other_label_texts": 3,
+      "matching_texts": 64,
+      "membership": "Express indifference or accept any of the offered options.",
+      "peers": [
+        "general_affirm",
+        "general_negate"
+      ],
+      "recordings": {
+        "synthetic": 2250
+      },
+      "supported": true,
+      "text": "Membership: Express indifference or accept any of the offered options. Distinguish from general affirm: Give assent or say that a preceding answer or action is right. Distinguish from general negate: Reject or correct a previous statement, answer or command."
+    },
+    "general_explain": {
+      "active_peers": [
+        "general_repeat",
+        "qa_definition"
+      ],
+      "contrast_support": {
+        "general_repeat": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 401,
+          "peer_cues_on_own": 0,
+          "peer_hits": 129
+        },
+        "qa_definition": {
+          "admitted": true,
+          "own_cues_on_peer": 10,
+          "own_hits": 401,
+          "peer_cues_on_own": 0,
+          "peer_hits": 154
+        }
+      },
+      "distinct_texts": 684,
+      "matching_other_label_texts": 36,
+      "matching_texts": 401,
+      "membership": "Ask for clarification, rephrasing or a more detailed explanation.",
+      "peers": [
+        "general_repeat",
+        "qa_definition"
+      ],
+      "recordings": {
+        "synthetic": 3420
+      },
+      "supported": true,
+      "text": "Membership: Ask for clarification, rephrasing or a more detailed explanation. Distinguish from general repeat: Ask to hear the same utterance or have the same action repeated. Distinguish from qa definition: Ask for the meaning or definition of a word or concept. Asking for different wording calls for clarification; asking for the same words again calls for repetition."
+    },
+    "general_greet": {
+      "active_peers": [
+        "general_quirky"
+      ],
+      "contrast_support": {
+        "general_quirky": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 10,
+          "peer_cues_on_own": 0,
+          "peer_hits": 7
+        }
+      },
+      "distinct_texts": 24,
+      "matching_other_label_texts": 2,
+      "matching_texts": 10,
+      "membership": "Greet the assistant or open with a conventional social check-in.",
+      "peers": [
+        "general_quirky"
+      ],
+      "recordings": {
+        "real": 122,
+        "synthetic": 37
+      },
+      "supported": true,
+      "text": "Membership: Greet the assistant or open with a conventional social check-in. Distinguish from general quirky: Engage the assistant in personal or playful conversation."
+    },
+    "general_joke": {
+      "active_peers": [],
+      "contrast_support": {
+        "general_quirky": {
+          "admitted": false,
+          "own_cues_on_peer": 2,
+          "own_hits": 73,
+          "peer_cues_on_own": 1,
+          "peer_hits": 7
+        }
+      },
+      "distinct_texts": 84,
+      "matching_other_label_texts": 5,
+      "matching_texts": 73,
+      "membership": "Ask for a joke or for the assistant to tell something funny.",
+      "peers": [
+        "general_quirky"
+      ],
+      "recordings": {
+        "real": 336,
+        "synthetic": 167
+      },
+      "supported": true,
+      "text": "Membership: Ask for a joke or for the assistant to tell something funny."
+    },
+    "general_negate": {
+      "active_peers": [
+        "general_affirm",
+        "general_commandstop"
+      ],
+      "contrast_support": {
+        "general_affirm": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 342,
+          "peer_cues_on_own": 0,
+          "peer_hits": 368
+        },
+        "general_commandstop": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 342,
+          "peer_cues_on_own": 0,
+          "peer_hits": 112
+        }
+      },
+      "distinct_texts": 939,
+      "matching_other_label_texts": 6,
+      "matching_texts": 342,
+      "membership": "Reject or correct a previous statement, answer or command.",
+      "peers": [
+        "general_affirm",
+        "general_commandstop"
+      ],
+      "recordings": {
+        "synthetic": 4695
+      },
+      "supported": true,
+      "text": "Membership: Reject or correct a previous statement, answer or command. Distinguish from general affirm: Give assent or say that a preceding answer or action is right. Distinguish from general commandstop: Ask the assistant to end the current interaction or stop what it is doing."
+    },
+    "general_praise": {
+      "active_peers": [
+        "general_affirm",
+        "music_likeness"
+      ],
+      "contrast_support": {
+        "general_affirm": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 361,
+          "peer_cues_on_own": 0,
+          "peer_hits": 368
+        },
+        "music_likeness": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 361,
+          "peer_cues_on_own": 0,
+          "peer_hits": 24
+        }
+      },
+      "distinct_texts": 785,
+      "matching_other_label_texts": 103,
+      "matching_texts": 361,
+      "membership": "Thank or praise the assistant for its response or work.",
+      "peers": [
+        "general_affirm",
+        "music_likeness"
+      ],
+      "recordings": {
+        "synthetic": 3925
+      },
+      "supported": true,
+      "text": "Membership: Thank or praise the assistant for its response or work. Distinguish from general affirm: Give assent or say that a preceding answer or action is right. Distinguish from music likeness: Express liking for music, rate it favourably or mark it as a favourite."
+    },
+    "general_quirky": {
+      "active_peers": [
+        "qa_factoid"
+      ],
+      "contrast_support": {
+        "general_joke": {
+          "admitted": false,
+          "own_cues_on_peer": 1,
+          "own_hits": 7,
+          "peer_cues_on_own": 2,
+          "peer_hits": 73
+        },
+        "qa_factoid": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 7,
+          "peer_cues_on_own": 3,
+          "peer_hits": 154
+        }
+      },
+      "distinct_texts": 802,
+      "matching_other_label_texts": 3,
+      "matching_texts": 7,
+      "membership": "Engage the assistant in personal or playful conversation.",
+      "peers": [
+        "qa_factoid",
+        "general_joke"
+      ],
+      "recordings": {
+        "real": 1550,
+        "synthetic": 2283
+      },
+      "supported": true,
+      "text": "Membership: Engage the assistant in personal or playful conversation. Distinguish from qa factoid: Request a specific fact, such as a birthplace, location or historical detail. Personal conversation can overlap greetings and factual questions; an unknown topic alone does not establish this intent."
+    },
+    "general_repeat": {
+      "active_peers": [
+        "general_explain",
+        "general_confirm"
+      ],
+      "contrast_support": {
+        "general_confirm": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 129,
+          "peer_cues_on_own": 0,
+          "peer_hits": 217
+        },
+        "general_explain": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 129,
+          "peer_cues_on_own": 0,
+          "peer_hits": 401
+        }
+      },
+      "distinct_texts": 585,
+      "matching_other_label_texts": 10,
+      "matching_texts": 129,
+      "membership": "Ask to hear the same utterance or have the same action repeated.",
+      "peers": [
+        "general_explain",
+        "general_confirm"
+      ],
+      "recordings": {
+        "synthetic": 2925
+      },
+      "supported": true,
+      "text": "Membership: Ask to hear the same utterance or have the same action repeated. Distinguish from general explain: Ask for clarification, rephrasing or a more detailed explanation. Distinguish from general confirm: Ask the assistant to verify a prior statement or command."
+    },
+    "iot_cleaning": {
+      "active_peers": [
+        "iot_wemo_on"
+      ],
+      "contrast_support": {
+        "iot_wemo_on": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 96,
+          "peer_cues_on_own": 0,
+          "peer_hits": 45
+        }
+      },
+      "distinct_texts": 117,
+      "matching_other_label_texts": 3,
+      "matching_texts": 96,
+      "membership": "Start or control cleaning by a vacuum or cleaning robot.",
+      "peers": [
+        "iot_wemo_on"
+      ],
+      "recordings": {
+        "real": 348,
+        "synthetic": 198
+      },
+      "supported": true,
+      "text": "Membership: Start or control cleaning by a vacuum or cleaning robot. Distinguish from iot wemo on: Enable power to a smart plug or its connected appliance."
+    },
+    "iot_coffee": {
+      "active_peers": [
+        "takeaway_order",
+        "iot_wemo_on"
+      ],
+      "contrast_support": {
+        "iot_wemo_on": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 84,
+          "peer_cues_on_own": 0,
+          "peer_hits": 45
+        },
+        "takeaway_order": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 84,
+          "peer_cues_on_own": 0,
+          "peer_hits": 60
+        }
+      },
+      "distinct_texts": 147,
+      "matching_other_label_texts": 1,
+      "matching_texts": 84,
+      "membership": "Have coffee prepared or operate the coffee maker.",
+      "peers": [
+        "takeaway_order",
+        "iot_wemo_on"
+      ],
+      "recordings": {
+        "real": 387,
+        "synthetic": 296
+      },
+      "supported": true,
+      "text": "Membership: Have coffee prepared or operate the coffee maker. Distinguish from takeaway order: Place an order for prepared food to collect or have delivered. Distinguish from iot wemo on: Enable power to a smart plug or its connected appliance."
+    },
+    "iot_hue_lightchange": {
+      "active_peers": [
+        "iot_hue_lightdim",
+        "iot_hue_lightup"
+      ],
+      "contrast_support": {
+        "iot_hue_lightdim": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 83,
+          "peer_cues_on_own": 0,
+          "peer_hits": 70
+        },
+        "iot_hue_lightup": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 83,
+          "peer_cues_on_own": 1,
+          "peer_hits": 55
+        }
+      },
+      "distinct_texts": 168,
+      "matching_other_label_texts": 4,
+      "matching_texts": 83,
+      "membership": "Change a light's colour, or inquire about its available colours.",
+      "peers": [
+        "iot_hue_lightdim",
+        "iot_hue_lightup"
+      ],
+      "recordings": {
+        "real": 427,
+        "synthetic": 367
+      },
+      "supported": true,
+      "text": "Membership: Change a light's colour, or inquire about its available colours. Distinguish from iot hue lightdim: Reduce brightness while leaving illumination on. Distinguish from iot hue lightup: Increase the brightness of the lights."
+    },
+    "iot_hue_lightdim": {
+      "active_peers": [
+        "iot_hue_lightoff",
+        "iot_hue_lightup"
+      ],
+      "contrast_support": {
+        "iot_hue_lightoff": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 70,
+          "peer_cues_on_own": 0,
+          "peer_hits": 157
+        },
+        "iot_hue_lightup": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 70,
+          "peer_cues_on_own": 2,
+          "peer_hits": 55
+        }
+      },
+      "distinct_texts": 100,
+      "matching_other_label_texts": 2,
+      "matching_texts": 70,
+      "membership": "Reduce brightness while leaving illumination on.",
+      "peers": [
+        "iot_hue_lightoff",
+        "iot_hue_lightup"
+      ],
+      "recordings": {
+        "real": 396,
+        "synthetic": 183
+      },
+      "supported": true,
+      "text": "Membership: Reduce brightness while leaving illumination on. Distinguish from iot hue lightoff: Switch off a lamp or lights. Distinguish from iot hue lightup: Increase the brightness of the lights."
+    },
+    "iot_hue_lightoff": {
+      "active_peers": [
+        "iot_hue_lightdim",
+        "iot_wemo_off"
+      ],
+      "contrast_support": {
+        "iot_hue_lightdim": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 157,
+          "peer_cues_on_own": 1,
+          "peer_hits": 70
+        },
+        "iot_wemo_off": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 157,
+          "peer_cues_on_own": 0,
+          "peer_hits": 51
+        }
+      },
+      "distinct_texts": 183,
+      "matching_other_label_texts": 2,
+      "matching_texts": 157,
+      "membership": "Switch off a lamp or lights.",
+      "peers": [
+        "iot_hue_lightdim",
+        "iot_wemo_off"
+      ],
+      "recordings": {
+        "real": 680,
+        "synthetic": 315
+      },
+      "supported": true,
+      "text": "Membership: Switch off a lamp or lights. Distinguish from iot hue lightdim: Reduce brightness while leaving illumination on. Distinguish from iot wemo off: Disable power to a smart plug or its connected appliance."
+    },
+    "iot_hue_lighton": {
+      "active_peers": [
+        "iot_hue_lightup",
+        "iot_wemo_on"
+      ],
+      "contrast_support": {
+        "iot_hue_lightup": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 20,
+          "peer_cues_on_own": 2,
+          "peer_hits": 55
+        },
+        "iot_wemo_on": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 20,
+          "peer_cues_on_own": 0,
+          "peer_hits": 45
+        }
+      },
+      "distinct_texts": 29,
+      "matching_other_label_texts": 9,
+      "matching_texts": 20,
+      "membership": "Switch on a lamp or lights.",
+      "peers": [
+        "iot_hue_lightup",
+        "iot_wemo_on"
+      ],
+      "recordings": {
+        "real": 62,
+        "synthetic": 58
+      },
+      "supported": true,
+      "text": "Membership: Switch on a lamp or lights. Distinguish from iot hue lightup: Increase the brightness of the lights. Distinguish from iot wemo on: Enable power to a smart plug or its connected appliance. Darkness by itself does not distinguish switching a light on from raising its brightness."
+    },
+    "iot_hue_lightup": {
+      "active_peers": [
+        "iot_hue_lighton",
+        "iot_hue_lightdim"
+      ],
+      "contrast_support": {
+        "iot_hue_lightdim": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 55,
+          "peer_cues_on_own": 1,
+          "peer_hits": 70
+        },
+        "iot_hue_lighton": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 55,
+          "peer_cues_on_own": 1,
+          "peer_hits": 20
+        }
+      },
+      "distinct_texts": 99,
+      "matching_other_label_texts": 5,
+      "matching_texts": 55,
+      "membership": "Increase the brightness of the lights.",
+      "peers": [
+        "iot_hue_lighton",
+        "iot_hue_lightdim"
+      ],
+      "recordings": {
+        "real": 281,
+        "synthetic": 173
+      },
+      "supported": true,
+      "text": "Membership: Increase the brightness of the lights. Distinguish from iot hue lighton: Switch on a lamp or lights. Distinguish from iot hue lightdim: Reduce brightness while leaving illumination on."
+    },
+    "iot_wemo_off": {
+      "active_peers": [
+        "iot_wemo_on",
+        "iot_hue_lightoff"
+      ],
+      "contrast_support": {
+        "iot_hue_lightoff": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 51,
+          "peer_cues_on_own": 0,
+          "peer_hits": 157
+        },
+        "iot_wemo_on": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 51,
+          "peer_cues_on_own": 4,
+          "peer_hits": 45
+        }
+      },
+      "distinct_texts": 68,
+      "matching_other_label_texts": 0,
+      "matching_texts": 51,
+      "membership": "Disable power to a smart plug or its connected appliance.",
+      "peers": [
+        "iot_wemo_on",
+        "iot_hue_lightoff"
+      ],
+      "recordings": {
+        "real": 168,
+        "synthetic": 123
+      },
+      "supported": true,
+      "text": "Membership: Disable power to a smart plug or its connected appliance. Distinguish from iot wemo on: Enable power to a smart plug or its connected appliance. Distinguish from iot hue lightoff: Switch off a lamp or lights."
+    },
+    "iot_wemo_on": {
+      "active_peers": [
+        "iot_wemo_off",
+        "iot_hue_lighton"
+      ],
+      "contrast_support": {
+        "iot_hue_lighton": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 45,
+          "peer_cues_on_own": 2,
+          "peer_hits": 20
+        },
+        "iot_wemo_off": {
+          "admitted": true,
+          "own_cues_on_peer": 4,
+          "own_hits": 45,
+          "peer_cues_on_own": 0,
+          "peer_hits": 51
+        }
+      },
+      "distinct_texts": 64,
+      "matching_other_label_texts": 4,
+      "matching_texts": 45,
+      "membership": "Enable power to a smart plug or its connected appliance.",
+      "peers": [
+        "iot_wemo_off",
+        "iot_hue_lighton"
+      ],
+      "recordings": {
+        "real": 189,
+        "synthetic": 118
+      },
+      "supported": true,
+      "text": "Membership: Enable power to a smart plug or its connected appliance. Distinguish from iot wemo off: Disable power to a smart plug or its connected appliance. Distinguish from iot hue lighton: Switch on a lamp or lights."
+    },
+    "lists_createoradd": {
+      "active_peers": [
+        "lists_query",
+        "lists_remove"
+      ],
+      "contrast_support": {
+        "lists_query": {
+          "admitted": true,
+          "own_cues_on_peer": 6,
+          "own_hits": 151,
+          "peer_cues_on_own": 2,
+          "peer_hits": 122
+        },
+        "lists_remove": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 151,
+          "peer_cues_on_own": 0,
+          "peer_hits": 137
+        }
+      },
+      "distinct_texts": 210,
+      "matching_other_label_texts": 25,
+      "matching_texts": 151,
+      "membership": "Create a list or put another item on a list.",
+      "peers": [
+        "lists_query",
+        "lists_remove"
+      ],
+      "recordings": {
+        "real": 609,
+        "synthetic": 372
+      },
+      "supported": true,
+      "text": "Membership: Create a list or put another item on a list. Distinguish from lists query: Read back a list, inspect its items or ask which lists exist. Distinguish from lists remove: Remove an item from a list or delete the list itself."
+    },
+    "lists_query": {
+      "active_peers": [
+        "lists_createoradd",
+        "lists_remove"
+      ],
+      "contrast_support": {
+        "lists_createoradd": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 122,
+          "peer_cues_on_own": 6,
+          "peer_hits": 151
+        },
+        "lists_remove": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 122,
+          "peer_cues_on_own": 0,
+          "peer_hits": 137
+        }
+      },
+      "distinct_texts": 251,
+      "matching_other_label_texts": 17,
+      "matching_texts": 122,
+      "membership": "Read back a list, inspect its items or ask which lists exist.",
+      "peers": [
+        "lists_createoradd",
+        "lists_remove"
+      ],
+      "recordings": {
+        "real": 673,
+        "synthetic": 479
+      },
+      "supported": true,
+      "text": "Membership: Read back a list, inspect its items or ask which lists exist. Distinguish from lists createoradd: Create a list or put another item on a list. Distinguish from lists remove: Remove an item from a list or delete the list itself."
+    },
+    "lists_remove": {
+      "active_peers": [
+        "lists_createoradd",
+        "lists_query"
+      ],
+      "contrast_support": {
+        "lists_createoradd": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 137,
+          "peer_cues_on_own": 1,
+          "peer_hits": 151
+        },
+        "lists_query": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 137,
+          "peer_cues_on_own": 2,
+          "peer_hits": 122
+        }
+      },
+      "distinct_texts": 210,
+      "matching_other_label_texts": 0,
+      "matching_texts": 137,
+      "membership": "Remove an item from a list or delete the list itself.",
+      "peers": [
+        "lists_createoradd",
+        "lists_query"
+      ],
+      "recordings": {
+        "real": 550,
+        "synthetic": 368
+      },
+      "supported": true,
+      "text": "Membership: Remove an item from a list or delete the list itself. Distinguish from lists createoradd: Create a list or put another item on a list. Distinguish from lists query: Read back a list, inspect its items or ask which lists exist."
+    },
+    "music_dislikeness": {
+      "active_peers": [
+        "music_likeness",
+        "music_settings"
+      ],
+      "contrast_support": {
+        "music_likeness": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 6,
+          "peer_cues_on_own": 0,
+          "peer_hits": 24
+        },
+        "music_settings": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 6,
+          "peer_cues_on_own": 0,
+          "peer_hits": 26
+        }
+      },
+      "distinct_texts": 18,
+      "matching_other_label_texts": 0,
+      "matching_texts": 6,
+      "membership": "Express a negative preference for the music or ask not to hear it again.",
+      "peers": [
+        "music_likeness",
+        "music_settings"
+      ],
+      "recordings": {
+        "real": 69,
+        "synthetic": 32
+      },
+      "supported": true,
+      "text": "Membership: Express a negative preference for the music or ask not to hear it again. Distinguish from music likeness: Express liking for music, rate it favourably or mark it as a favourite. Distinguish from music settings: Change playback behaviour, such as shuffle or repeat. Skipping once need not express a lasting dislike."
+    },
+    "music_likeness": {
+      "active_peers": [
+        "music_dislikeness",
+        "play_music"
+      ],
+      "contrast_support": {
+        "music_dislikeness": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 24,
+          "peer_cues_on_own": 0,
+          "peer_hits": 6
+        },
+        "play_music": {
+          "admitted": true,
+          "own_cues_on_peer": 22,
+          "own_hits": 24,
+          "peer_cues_on_own": 3,
+          "peer_hits": 384
+        }
+      },
+      "distinct_texts": 142,
+      "matching_other_label_texts": 26,
+      "matching_texts": 24,
+      "membership": "Express liking for music, rate it favourably or mark it as a favourite.",
+      "peers": [
+        "music_dislikeness",
+        "play_music"
+      ],
+      "recordings": {
+        "real": 405,
+        "synthetic": 243
+      },
+      "supported": false,
+      "text": "Membership: Express liking for music, rate it favourably or mark it as a favourite. Distinguish from music dislikeness: Express a negative preference for the music or ask not to hear it again. Distinguish from play music: Request playback of a song, artist or playlist."
+    },
+    "music_query": {
+      "active_peers": [
+        "play_music"
+      ],
+      "contrast_support": {
+        "play_music": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 93,
+          "peer_cues_on_own": 8,
+          "peer_hits": 384
+        },
+        "qa_factoid": {
+          "admitted": false,
+          "own_cues_on_peer": 1,
+          "own_hits": 93,
+          "peer_cues_on_own": 17,
+          "peer_hits": 154
+        }
+      },
+      "distinct_texts": 183,
+      "matching_other_label_texts": 18,
+      "matching_texts": 93,
+      "membership": "Ask what music is playing or identify a song or its performer.",
+      "peers": [
+        "play_music",
+        "qa_factoid"
+      ],
+      "recordings": {
+        "real": 546,
+        "synthetic": 353
+      },
+      "supported": true,
+      "text": "Membership: Ask what music is playing or identify a song or its performer. Distinguish from play music: Request playback of a song, artist or playlist."
+    },
+    "music_settings": {
+      "active_peers": [
+        "play_music"
+      ],
+      "contrast_support": {
+        "general_repeat": {
+          "admitted": false,
+          "own_cues_on_peer": 0,
+          "own_hits": 26,
+          "peer_cues_on_own": 4,
+          "peer_hits": 129
+        },
+        "play_music": {
+          "admitted": true,
+          "own_cues_on_peer": 15,
+          "own_hits": 26,
+          "peer_cues_on_own": 0,
+          "peer_hits": 384
+        }
+      },
+      "distinct_texts": 58,
+      "matching_other_label_texts": 20,
+      "matching_texts": 26,
+      "membership": "Change playback behaviour, such as shuffle or repeat.",
+      "peers": [
+        "play_music",
+        "general_repeat"
+      ],
+      "recordings": {
+        "real": 155,
+        "synthetic": 114
+      },
+      "supported": false,
+      "text": "Membership: Change playback behaviour, such as shuffle or repeat. Distinguish from play music: Request playback of a song, artist or playlist."
+    },
+    "news_query": {
+      "active_peers": [
+        "qa_factoid",
+        "social_query"
+      ],
+      "contrast_support": {
+        "qa_factoid": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 380,
+          "peer_cues_on_own": 2,
+          "peer_hits": 154
+        },
+        "social_query": {
+          "admitted": true,
+          "own_cues_on_peer": 6,
+          "own_hits": 380,
+          "peer_cues_on_own": 0,
+          "peer_hits": 52
+        }
+      },
+      "distinct_texts": 642,
+      "matching_other_label_texts": 27,
+      "matching_texts": 380,
+      "membership": "Request headlines, a news report or current coverage of a topic.",
+      "peers": [
+        "qa_factoid",
+        "social_query"
+      ],
+      "recordings": {
+        "real": 1600,
+        "synthetic": 1279
+      },
+      "supported": true,
+      "text": "Membership: Request headlines, a news report or current coverage of a topic. Distinguish from qa factoid: Request a specific fact, such as a birthplace, location or historical detail. Distinguish from social query: Read social updates, posts or trends on a social channel."
+    },
+    "play_audiobook": {
+      "active_peers": [
+        "play_podcasts",
+        "play_music"
+      ],
+      "contrast_support": {
+        "play_music": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 40,
+          "peer_cues_on_own": 4,
+          "peer_hits": 384
+        },
+        "play_podcasts": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 40,
+          "peer_cues_on_own": 0,
+          "peer_hits": 120
+        }
+      },
+      "distinct_texts": 149,
+      "matching_other_label_texts": 0,
+      "matching_texts": 40,
+      "membership": "Play, resume or navigate a spoken book.",
+      "peers": [
+        "play_podcasts",
+        "play_music"
+      ],
+      "recordings": {
+        "real": 970,
+        "synthetic": 121
+      },
+      "supported": true,
+      "text": "Membership: Play, resume or navigate a spoken book. Distinguish from play podcasts: Play a podcast or move to another episode of it. Distinguish from play music: Request playback of a song, artist or playlist."
+    },
+    "play_game": {
+      "active_peers": [
+        "play_music",
+        "general_quirky"
+      ],
+      "contrast_support": {
+        "general_quirky": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 60,
+          "peer_cues_on_own": 0,
+          "peer_hits": 7
+        },
+        "play_music": {
+          "admitted": true,
+          "own_cues_on_peer": 3,
+          "own_hits": 60,
+          "peer_cues_on_own": 0,
+          "peer_hits": 384
+        }
+      },
+      "distinct_texts": 158,
+      "matching_other_label_texts": 9,
+      "matching_texts": 60,
+      "membership": "Start a game or ask the assistant to play with the user.",
+      "peers": [
+        "play_music",
+        "general_quirky"
+      ],
+      "recordings": {
+        "real": 419,
+        "synthetic": 281
+      },
+      "supported": true,
+      "text": "Membership: Start a game or ask the assistant to play with the user. Distinguish from play music: Request playback of a song, artist or playlist. Distinguish from general quirky: Engage the assistant in personal or playful conversation."
+    },
+    "play_music": {
+      "active_peers": [
+        "music_query",
+        "play_radio"
+      ],
+      "contrast_support": {
+        "music_query": {
+          "admitted": true,
+          "own_cues_on_peer": 8,
+          "own_hits": 384,
+          "peer_cues_on_own": 2,
+          "peer_hits": 93
+        },
+        "play_radio": {
+          "admitted": true,
+          "own_cues_on_peer": 17,
+          "own_hits": 384,
+          "peer_cues_on_own": 2,
+          "peer_hits": 171
+        }
+      },
+      "distinct_texts": 850,
+      "matching_other_label_texts": 39,
+      "matching_texts": 384,
+      "membership": "Request playback of a song, artist or playlist.",
+      "peers": [
+        "music_query",
+        "play_radio"
+      ],
+      "recordings": {
+        "real": 2298,
+        "synthetic": 1618
+      },
+      "supported": true,
+      "text": "Membership: Request playback of a song, artist or playlist. Distinguish from music query: Ask what music is playing or identify a song or its performer. Distinguish from play radio: Tune to a radio station or play a broadcast."
+    },
+    "play_podcasts": {
+      "active_peers": [
+        "play_audiobook",
+        "play_radio"
+      ],
+      "contrast_support": {
+        "play_audiobook": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 120,
+          "peer_cues_on_own": 0,
+          "peer_hits": 40
+        },
+        "play_radio": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 120,
+          "peer_cues_on_own": 1,
+          "peer_hits": 171
+        }
+      },
+      "distinct_texts": 243,
+      "matching_other_label_texts": 1,
+      "matching_texts": 120,
+      "membership": "Play a podcast or move to another episode of it.",
+      "peers": [
+        "play_audiobook",
+        "play_radio"
+      ],
+      "recordings": {
+        "real": 644,
+        "synthetic": 453
+      },
+      "supported": true,
+      "text": "Membership: Play a podcast or move to another episode of it. Distinguish from play audiobook: Play, resume or navigate a spoken book. Distinguish from play radio: Tune to a radio station or play a broadcast."
+    },
+    "play_radio": {
+      "active_peers": [
+        "play_music",
+        "play_podcasts"
+      ],
+      "contrast_support": {
+        "play_music": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 171,
+          "peer_cues_on_own": 17,
+          "peer_hits": 384
+        },
+        "play_podcasts": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 171,
+          "peer_cues_on_own": 1,
+          "peer_hits": 120
+        }
+      },
+      "distinct_texts": 376,
+      "matching_other_label_texts": 13,
+      "matching_texts": 171,
+      "membership": "Tune to a radio station or play a broadcast.",
+      "peers": [
+        "play_music",
+        "play_podcasts"
+      ],
+      "recordings": {
+        "real": 938,
+        "synthetic": 726
+      },
+      "supported": true,
+      "text": "Membership: Tune to a radio station or play a broadcast. Distinguish from play music: Request playback of a song, artist or playlist. Distinguish from play podcasts: Play a podcast or move to another episode of it."
+    },
+    "qa_currency": {
+      "active_peers": [
+        "qa_stock",
+        "qa_maths"
+      ],
+      "contrast_support": {
+        "qa_maths": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 116,
+          "peer_cues_on_own": 0,
+          "peer_hits": 47
+        },
+        "qa_stock": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 116,
+          "peer_cues_on_own": 0,
+          "peer_hits": 198
+        }
+      },
+      "distinct_texts": 285,
+      "matching_other_label_texts": 4,
+      "matching_texts": 116,
+      "membership": "Ask for an exchange rate or convert money between currencies.",
+      "peers": [
+        "qa_stock",
+        "qa_maths"
+      ],
+      "recordings": {
+        "real": 381,
+        "synthetic": 1281
+      },
+      "supported": true,
+      "text": "Membership: Ask for an exchange rate or convert money between currencies. Distinguish from qa stock: Ask about a share price, a market quote or the stock market. Distinguish from qa maths: Ask for the result of an arithmetic operation or numerical calculation."
+    },
+    "qa_definition": {
+      "active_peers": [
+        "qa_factoid"
+      ],
+      "contrast_support": {
+        "qa_factoid": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 154,
+          "peer_cues_on_own": 0,
+          "peer_hits": 154
+        }
+      },
+      "distinct_texts": 422,
+      "matching_other_label_texts": 11,
+      "matching_texts": 154,
+      "membership": "Ask for the meaning or definition of a word or concept.",
+      "peers": [
+        "qa_factoid"
+      ],
+      "recordings": {
+        "real": 763,
+        "synthetic": 1604
+      },
+      "supported": true,
+      "text": "Membership: Ask for the meaning or definition of a word or concept. Distinguish from qa factoid: Request a specific fact, such as a birthplace, location or historical detail."
+    },
+    "qa_factoid": {
+      "active_peers": [
+        "qa_definition",
+        "news_query"
+      ],
+      "contrast_support": {
+        "news_query": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 154,
+          "peer_cues_on_own": 2,
+          "peer_hits": 380
+        },
+        "qa_definition": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 154,
+          "peer_cues_on_own": 1,
+          "peer_hits": 154
+        }
+      },
+      "distinct_texts": 870,
+      "matching_other_label_texts": 100,
+      "matching_texts": 154,
+      "membership": "Request a specific fact, such as a birthplace, location or historical detail.",
+      "peers": [
+        "qa_definition",
+        "news_query"
+      ],
+      "recordings": {
+        "real": 1717,
+        "synthetic": 3362
+      },
+      "supported": true,
+      "text": "Membership: Request a specific fact, such as a birthplace, location or historical detail. Distinguish from qa definition: Ask for the meaning or definition of a word or concept. Distinguish from news query: Request headlines, a news report or current coverage of a topic."
+    },
+    "qa_maths": {
+      "active_peers": [
+        "qa_currency",
+        "qa_factoid"
+      ],
+      "contrast_support": {
+        "qa_currency": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 47,
+          "peer_cues_on_own": 0,
+          "peer_hits": 116
+        },
+        "qa_factoid": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 47,
+          "peer_cues_on_own": 0,
+          "peer_hits": 154
+        }
+      },
+      "distinct_texts": 115,
+      "matching_other_label_texts": 5,
+      "matching_texts": 47,
+      "membership": "Ask for the result of an arithmetic operation or numerical calculation.",
+      "peers": [
+        "qa_currency",
+        "qa_factoid"
+      ],
+      "recordings": {
+        "real": 226,
+        "synthetic": 306
+      },
+      "supported": true,
+      "text": "Membership: Ask for the result of an arithmetic operation or numerical calculation. Distinguish from qa currency: Ask for an exchange rate or convert money between currencies. Distinguish from qa factoid: Request a specific fact, such as a birthplace, location or historical detail."
+    },
+    "qa_stock": {
+      "active_peers": [
+        "qa_currency",
+        "news_query"
+      ],
+      "contrast_support": {
+        "news_query": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 198,
+          "peer_cues_on_own": 4,
+          "peer_hits": 380
+        },
+        "qa_currency": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 198,
+          "peer_cues_on_own": 1,
+          "peer_hits": 116
+        }
+      },
+      "distinct_texts": 244,
+      "matching_other_label_texts": 2,
+      "matching_texts": 198,
+      "membership": "Ask about a share price, a market quote or the stock market.",
+      "peers": [
+        "qa_currency",
+        "news_query"
+      ],
+      "recordings": {
+        "real": 469,
+        "synthetic": 1174
+      },
+      "supported": true,
+      "text": "Membership: Ask about a share price, a market quote or the stock market. Distinguish from qa currency: Ask for an exchange rate or convert money between currencies. Distinguish from news query: Request headlines, a news report or current coverage of a topic."
+    },
+    "recommendation_events": {
+      "active_peers": [
+        "calendar_query",
+        "recommendation_locations"
+      ],
+      "contrast_support": {
+        "calendar_query": {
+          "admitted": true,
+          "own_cues_on_peer": 2,
+          "own_hits": 50,
+          "peer_cues_on_own": 0,
+          "peer_hits": 68
+        },
+        "recommendation_locations": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 50,
+          "peer_cues_on_own": 0,
+          "peer_hits": 36
+        }
+      },
+      "distinct_texts": 244,
+      "matching_other_label_texts": 3,
+      "matching_texts": 50,
+      "membership": "Find public events or activities to attend in a place or time window.",
+      "peers": [
+        "calendar_query",
+        "recommendation_locations"
+      ],
+      "recordings": {
+        "real": 634,
+        "synthetic": 546
+      },
+      "supported": true,
+      "text": "Membership: Find public events or activities to attend in a place or time window. Distinguish from calendar query: Find out which appointments are already scheduled, or when one takes place. Distinguish from recommendation locations: Find a suitable place, shop or restaurant to visit."
+    },
+    "recommendation_locations": {
+      "active_peers": [
+        "recommendation_events",
+        "takeaway_order"
+      ],
+      "contrast_support": {
+        "recommendation_events": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 36,
+          "peer_cues_on_own": 0,
+          "peer_hits": 50
+        },
+        "takeaway_order": {
+          "admitted": true,
+          "own_cues_on_peer": 4,
+          "own_hits": 36,
+          "peer_cues_on_own": 0,
+          "peer_hits": 60
+        }
+      },
+      "distinct_texts": 228,
+      "matching_other_label_texts": 9,
+      "matching_texts": 36,
+      "membership": "Find a suitable place, shop or restaurant to visit.",
+      "peers": [
+        "recommendation_events",
+        "takeaway_order"
+      ],
+      "recordings": {
+        "real": 511,
+        "synthetic": 522
+      },
+      "supported": true,
+      "text": "Membership: Find a suitable place, shop or restaurant to visit. Distinguish from recommendation events: Find public events or activities to attend in a place or time window. Distinguish from takeaway order: Place an order for prepared food to collect or have delivered."
+    },
+    "recommendation_movies": {
+      "active_peers": [
+        "recommendation_events",
+        "recommendation_locations"
+      ],
+      "contrast_support": {
+        "recommendation_events": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 38,
+          "peer_cues_on_own": 0,
+          "peer_hits": 50
+        },
+        "recommendation_locations": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 38,
+          "peer_cues_on_own": 0,
+          "peer_hits": 36
+        }
+      },
+      "distinct_texts": 90,
+      "matching_other_label_texts": 3,
+      "matching_texts": 38,
+      "membership": "Seek a film suggestion or ask which films are showing.",
+      "peers": [
+        "recommendation_events",
+        "recommendation_locations"
+      ],
+      "recordings": {
+        "real": 185,
+        "synthetic": 199
+      },
+      "supported": true,
+      "text": "Membership: Seek a film suggestion or ask which films are showing. Distinguish from recommendation events: Find public events or activities to attend in a place or time window. Distinguish from recommendation locations: Find a suitable place, shop or restaurant to visit."
+    },
+    "social_post": {
+      "active_peers": [
+        "social_query",
+        "email_sendemail"
+      ],
+      "contrast_support": {
+        "email_sendemail": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 155,
+          "peer_cues_on_own": 0,
+          "peer_hits": 397
+        },
+        "social_query": {
+          "admitted": true,
+          "own_cues_on_peer": 6,
+          "own_hits": 155,
+          "peer_cues_on_own": 15,
+          "peer_hits": 52
+        }
+      },
+      "distinct_texts": 566,
+      "matching_other_label_texts": 6,
+      "matching_texts": 155,
+      "membership": "Publish a status, tweet or complaint to a social channel.",
+      "peers": [
+        "social_query",
+        "email_sendemail"
+      ],
+      "recordings": {
+        "real": 856,
+        "synthetic": 3362
+      },
+      "supported": true,
+      "text": "Membership: Publish a status, tweet or complaint to a social channel. Distinguish from social query: Read social updates, posts or trends on a social channel. Distinguish from email sendemail: Compose, send or reply to a message by email."
+    },
+    "social_query": {
+      "active_peers": [
+        "social_post",
+        "news_query"
+      ],
+      "contrast_support": {
+        "news_query": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 52,
+          "peer_cues_on_own": 6,
+          "peer_hits": 380
+        },
+        "social_post": {
+          "admitted": true,
+          "own_cues_on_peer": 15,
+          "own_hits": 52,
+          "peer_cues_on_own": 6,
+          "peer_hits": 155
+        }
+      },
+      "distinct_texts": 188,
+      "matching_other_label_texts": 16,
+      "matching_texts": 52,
+      "membership": "Read social updates, posts or trends on a social channel.",
+      "peers": [
+        "social_post",
+        "news_query"
+      ],
+      "recordings": {
+        "real": 378,
+        "synthetic": 1113
+      },
+      "supported": true,
+      "text": "Membership: Read social updates, posts or trends on a social channel. Distinguish from social post: Publish a status, tweet or complaint to a social channel. Distinguish from news query: Request headlines, a news report or current coverage of a topic."
+    },
+    "takeaway_order": {
+      "active_peers": [
+        "takeaway_query",
+        "recommendation_locations"
+      ],
+      "contrast_support": {
+        "recommendation_locations": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 60,
+          "peer_cues_on_own": 4,
+          "peer_hits": 36
+        },
+        "takeaway_query": {
+          "admitted": true,
+          "own_cues_on_peer": 13,
+          "own_hits": 60,
+          "peer_cues_on_own": 1,
+          "peer_hits": 35
+        }
+      },
+      "distinct_texts": 156,
+      "matching_other_label_texts": 14,
+      "matching_texts": 60,
+      "membership": "Place an order for prepared food to collect or have delivered.",
+      "peers": [
+        "takeaway_query",
+        "recommendation_locations"
+      ],
+      "recordings": {
+        "real": 398,
+        "synthetic": 275
+      },
+      "supported": true,
+      "text": "Membership: Place an order for prepared food to collect or have delivered. Distinguish from takeaway query: Ask whether delivery is available or where an existing food order is. Distinguish from recommendation locations: Find a suitable place, shop or restaurant to visit."
+    },
+    "takeaway_query": {
+      "active_peers": [
+        "takeaway_order"
+      ],
+      "contrast_support": {
+        "takeaway_order": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 35,
+          "peer_cues_on_own": 13,
+          "peer_hits": 60
+        }
+      },
+      "distinct_texts": 145,
+      "matching_other_label_texts": 8,
+      "matching_texts": 35,
+      "membership": "Ask whether delivery is available or where an existing food order is.",
+      "peers": [
+        "takeaway_order"
+      ],
+      "recordings": {
+        "real": 393,
+        "synthetic": 265
+      },
+      "supported": true,
+      "text": "Membership: Ask whether delivery is available or where an existing food order is. Distinguish from takeaway order: Place an order for prepared food to collect or have delivered."
+    },
+    "transport_query": {
+      "active_peers": [
+        "transport_ticket",
+        "transport_traffic"
+      ],
+      "contrast_support": {
+        "transport_ticket": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 52,
+          "peer_cues_on_own": 3,
+          "peer_hits": 85
+        },
+        "transport_traffic": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 52,
+          "peer_cues_on_own": 1,
+          "peer_hits": 115
+        }
+      },
+      "distinct_texts": 289,
+      "matching_other_label_texts": 1,
+      "matching_texts": 52,
+      "membership": "Look up directions, a route or timetable.",
+      "peers": [
+        "transport_ticket",
+        "transport_traffic"
+      ],
+      "recordings": {
+        "real": 684,
+        "synthetic": 567
+      },
+      "supported": true,
+      "text": "Membership: Look up directions, a route or timetable. Distinguish from transport ticket: Obtain or reserve a ticket for a journey. Distinguish from transport traffic: Ask about traffic conditions, delays or congestion on a route."
+    },
+    "transport_taxi": {
+      "active_peers": [
+        "transport_ticket",
+        "transport_query"
+      ],
+      "contrast_support": {
+        "transport_query": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 80,
+          "peer_cues_on_own": 0,
+          "peer_hits": 52
+        },
+        "transport_ticket": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 80,
+          "peer_cues_on_own": 0,
+          "peer_hits": 85
+        }
+      },
+      "distinct_texts": 133,
+      "matching_other_label_texts": 0,
+      "matching_texts": 80,
+      "membership": "Call or reserve a taxi or rideshare.",
+      "peers": [
+        "transport_ticket",
+        "transport_query"
+      ],
+      "recordings": {
+        "real": 411,
+        "synthetic": 240
+      },
+      "supported": true,
+      "text": "Membership: Call or reserve a taxi or rideshare. Distinguish from transport ticket: Obtain or reserve a ticket for a journey. Distinguish from transport query: Look up directions, a route or timetable."
+    },
+    "transport_ticket": {
+      "active_peers": [
+        "transport_query",
+        "transport_taxi"
+      ],
+      "contrast_support": {
+        "transport_query": {
+          "admitted": true,
+          "own_cues_on_peer": 3,
+          "own_hits": 85,
+          "peer_cues_on_own": 0,
+          "peer_hits": 52
+        },
+        "transport_taxi": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 85,
+          "peer_cues_on_own": 0,
+          "peer_hits": 80
+        }
+      },
+      "distinct_texts": 161,
+      "matching_other_label_texts": 5,
+      "matching_texts": 85,
+      "membership": "Obtain or reserve a ticket for a journey.",
+      "peers": [
+        "transport_query",
+        "transport_taxi"
+      ],
+      "recordings": {
+        "real": 548,
+        "synthetic": 296
+      },
+      "supported": true,
+      "text": "Membership: Obtain or reserve a ticket for a journey. Distinguish from transport query: Look up directions, a route or timetable. Distinguish from transport taxi: Call or reserve a taxi or rideshare."
+    },
+    "transport_traffic": {
+      "active_peers": [
+        "transport_query"
+      ],
+      "contrast_support": {
+        "transport_query": {
+          "admitted": true,
+          "own_cues_on_peer": 1,
+          "own_hits": 115,
+          "peer_cues_on_own": 0,
+          "peer_hits": 52
+        }
+      },
+      "distinct_texts": 143,
+      "matching_other_label_texts": 3,
+      "matching_texts": 115,
+      "membership": "Ask about traffic conditions, delays or congestion on a route.",
+      "peers": [
+        "transport_query"
+      ],
+      "recordings": {
+        "real": 402,
+        "synthetic": 270
+      },
+      "supported": true,
+      "text": "Membership: Ask about traffic conditions, delays or congestion on a route. Distinguish from transport query: Look up directions, a route or timetable."
+    },
+    "weather_query": {
+      "active_peers": [
+        "news_query",
+        "datetime_query"
+      ],
+      "contrast_support": {
+        "datetime_query": {
+          "admitted": true,
+          "own_cues_on_peer": 0,
+          "own_hits": 386,
+          "peer_cues_on_own": 0,
+          "peer_hits": 93
+        },
+        "news_query": {
+          "admitted": true,
+          "own_cues_on_peer": 7,
+          "own_hits": 386,
+          "peer_cues_on_own": 1,
+          "peer_hits": 380
+        }
+      },
+      "distinct_texts": 752,
+      "matching_other_label_texts": 49,
+      "matching_texts": 386,
+      "membership": "Ask about weather, temperature, rain or a forecast.",
+      "peers": [
+        "news_query",
+        "datetime_query"
+      ],
+      "recordings": {
+        "real": 1946,
+        "synthetic": 1470
+      },
+      "supported": true,
+      "text": "Membership: Ask about weather, temperature, rain or a forecast. Distinguish from news query: Request headlines, a news report or current coverage of a topic. Distinguish from datetime query: Ask what time, date or day it is, possibly in one place."
+    }
+  },
+  "criteria_sha256": "3acfaaf048ea81e12539bf5917d8927272618a06ccbdb6974163910c3c59a8de",
+  "distinct_train_texts": 20599,
+  "label_order": [
+    "alarm_query",
+    "alarm_remove",
+    "alarm_set",
+    "audio_volume_down",
+    "audio_volume_mute",
+    "audio_volume_other",
+    "audio_volume_up",
+    "calendar_query",
+    "calendar_remove",
+    "calendar_set",
+    "cooking_query",
+    "cooking_recipe",
+    "datetime_convert",
+    "datetime_query",
+    "email_addcontact",
+    "email_query",
+    "email_querycontact",
+    "email_sendemail",
+    "general_greet",
+    "general_joke",
+    "general_quirky",
+    "iot_cleaning",
+    "iot_coffee",
+    "iot_hue_lightchange",
+    "iot_hue_lightdim",
+    "iot_hue_lightoff",
+    "iot_hue_lighton",
+    "iot_hue_lightup",
+    "iot_wemo_off",
+    "iot_wemo_on",
+    "lists_createoradd",
+    "lists_query",
+    "lists_remove",
+    "music_dislikeness",
+    "music_likeness",
+    "music_query",
+    "music_settings",
+    "news_query",
+    "play_audiobook",
+    "play_game",
+    "play_music",
+    "play_podcasts",
+    "play_radio",
+    "qa_currency",
+    "qa_definition",
+    "qa_factoid",
+    "qa_maths",
+    "qa_stock",
+    "recommendation_events",
+    "recommendation_locations",
+    "recommendation_movies",
+    "social_post",
+    "social_query",
+    "takeaway_order",
+    "takeaway_query",
+    "transport_query",
+    "transport_taxi",
+    "transport_ticket",
+    "transport_traffic",
+    "weather_query",
+    "general_affirm",
+    "general_confirm",
+    "general_negate",
+    "general_praise",
+    "general_dontcare",
+    "general_explain",
+    "general_repeat",
+    "general_commandstop"
+  ],
+  "population": 109610,
+  "recipe": {
+    "criteria": "configs/tasks/slurp/train-semantic-criteria-v1.json",
+    "min_distinct_texts_for_direction": 4,
+    "min_pair_specificity": 0.8,
+    "min_precision_for_direction": 0.6,
+    "pool": "965a5c3372b217bcc733c2eb38bfd329b80d08f825c11d729cd64cd18be225d2",
+    "real_metadata": "4a05a3de6c7f028aff298c4a90196e6a3fecd1938d96fb1c125d6fd10d5e301e",
+    "release": "38e4273d9328e4f02db081315e46f97a17628b974be7ba175254882e95421482",
+    "schema": "jev-slurp-train-membership-boundary-build-v1",
+    "short_greeting_word_limit": 4,
+    "synthetic_members": "819aa21a9f393c40aa90fdc5f0b129b59996b9ce85ea624bbe0efd7234c728bc",
+    "synthetic_metadata": "8394ac2573e1d72b3b736ceff8b342e7a6569243db84295aa568766aef0035db"
+  },
+  "schema": "jev-slurp-membership-boundaries-v1"
+}

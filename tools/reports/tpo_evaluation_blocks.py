@@ -86,12 +86,14 @@ def finite_parity_keys(plan, spec):
 
 def card_input_identity(spec, endpoint):
     single = spec.get('single_card', {})
-    if 'template_schema' not in single and 'evaluation_cards' not in endpoint and 'test_roster' not in endpoint.get('cache', {}):
+    if 'template_schema' not in single and 'evaluation_cards' not in endpoint and 'source_card_text' not in endpoint and 'test_roster' not in endpoint.get('cache', {}):
         return {}
     identity = dict(card_catalog_sha256=single['cards']['sha256'],
                     use_source_cards=endpoint.get('use_source_cards', False))
     if 'test_roster' in endpoint.get('cache', {}):
         identity['test_roster_sha256'] = endpoint['cache']['test_roster']['sha256']
+    if 'source_card_text' in endpoint:
+        identity['source_card_text_digest'] = content_key(endpoint['source_card_text'])
     if 'evaluation_cards' in endpoint:
         identity['evaluation_cards_digest'] = content_key(endpoint['evaluation_cards'])
     if 'ontology_rules' in endpoint:
@@ -101,7 +103,7 @@ def card_input_identity(spec, endpoint):
 
 def verify_card_inputs(plan_input, spec, endpoint):
     expected = card_input_identity(spec, endpoint)
-    keys = ('card_catalog_sha256', 'use_source_cards', 'ontology_rules_digest', 'evaluation_cards_digest', 'test_roster_sha256')
+    keys = ('card_catalog_sha256', 'use_source_cards', 'ontology_rules_digest', 'evaluation_cards_digest', 'source_card_text_digest', 'test_roster_sha256')
     if {k: plan_input[k] for k in keys if k in plan_input} != expected:
         raise ValueError('single-card catalog or source/target binding differs from the plan')
 
@@ -292,7 +294,8 @@ def worker(spec):
                     assets, candidates, encode, requests = load(c, include_requests=True, **verify)
                     source_cards = c.get('use_source_cards', False)
                     single_spec = dict(spec['single_card'], mode=c.get('single_card_mode', 'bounded_batch'),
-                                       ontology_rules=c.get('ontology_rules', ()), evaluation_cards=c.get('evaluation_cards'))
+                                       ontology_rules=c.get('ontology_rules', ()), evaluation_cards=c.get('evaluation_cards'),
+                                       source_card_text=c.get('source_card_text'))
                     single = SingleCardScorer(single_spec, processor, candidates, collate,
                                               requests=None if source_cards else requests)
                 elif 'train_view' in c:

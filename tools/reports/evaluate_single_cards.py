@@ -83,7 +83,25 @@ class SingleCardScorer:
         if definitions is not None and (requests is None or target_rules or list(definitions) != self.candidates):
             raise ValueError('evaluation card overlay must cover only the native target in sealed order')
         local = local_boundaries(self.candidates, target_rules)
-        if requests is None:
+        source = spec.get('source_card_text')
+        if source is not None:
+            if requests is not None or definitions is not None or list(source) != self.candidates:
+                raise ValueError('source cards must exactly match the sealed native order')
+            witness = spec['witness']
+            if file_hash(witness['path']) != witness['sha256']:
+                raise ValueError('source card witness changed')
+            audio = load_audio(witness['path'],None)
+            encoded_cards = []
+            for key in self.candidates:
+                req = request(dict(id=key,definition=source[key]),(),frozen['config'])
+                encoding = spec['encoding']
+                batch,pos = encode_context_request(processor,req,audio,**encoding)
+                if pos.numel()!=1:
+                    raise ValueError('one readout required per source card')
+                before,after,_ = split_text(batch['input_ids'][0],encoding['audio_token_id'])
+                encoded_cards.append((torch.tensor(before),torch.tensor(after)))
+            self.source_tiles = tuple(encoded_cards)
+        elif requests is None:
             cards = {frozen['catalog'][index]['id']: frozen['catalog'][index]
                      for index in frozen['arms']['rules']}
             self.source_tiles = tuple(tuple(torch.tensor(cards[key][part]) for part in ('prefix', 'suffix'))

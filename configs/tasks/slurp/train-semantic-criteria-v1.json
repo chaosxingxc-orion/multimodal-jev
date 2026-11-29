@@ -1,0 +1,1180 @@
+{
+  "alarm_query": {
+    "meaning": "Check which alarms already exist, or when one will ring.",
+    "peers": [
+      "alarm_set",
+      "alarm_remove"
+    ],
+    "evidence": [
+      [
+        "alarm",
+        "alarms"
+      ],
+      [
+        "what",
+        "which",
+        "check",
+        "list",
+        "any",
+        "confirm",
+        "how many"
+      ]
+    ]
+  },
+  "alarm_remove": {
+    "meaning": "Cancel a scheduled alarm so it will not ring.",
+    "peers": [
+      "alarm_set",
+      "alarm_query"
+    ],
+    "evidence": [
+      [
+        "alarm",
+        "alarms"
+      ],
+      [
+        "remove",
+        "cancel",
+        "delete",
+        "unset"
+      ]
+    ]
+  },
+  "alarm_set": {
+    "meaning": "Make a new alarm ring or wake someone at a requested time.",
+    "peers": [
+      "alarm_query",
+      "calendar_set"
+    ],
+    "evidence": [
+      [
+        "set an alarm",
+        "set alarm",
+        "wake me"
+      ]
+    ]
+  },
+  "audio_volume_down": {
+    "meaning": "Make the audio quieter while keeping it audible.",
+    "peers": [
+      "audio_volume_mute",
+      "audio_volume_up"
+    ],
+    "evidence": [
+      [
+        "volume",
+        "speakers",
+        "speaker",
+        "music"
+      ],
+      [
+        "lower",
+        "down",
+        "decrease"
+      ]
+    ]
+  },
+  "audio_volume_mute": {
+    "meaning": "Silence the sound, including muting it temporarily.",
+    "peers": [
+      "audio_volume_down"
+    ],
+    "evidence": [
+      [
+        "mute",
+        "muted"
+      ]
+    ]
+  },
+  "audio_volume_other": {
+    "meaning": "Inspect or adjust the volume without specifying louder, quieter or mute.",
+    "peers": [
+      "audio_volume_up",
+      "audio_volume_down"
+    ],
+    "evidence": [
+      [
+        "change volume",
+        "adjust the volume",
+        "volume settings",
+        "adjust sound"
+      ]
+    ]
+  },
+  "audio_volume_up": {
+    "meaning": "Increase the audible level of speech, speakers or music.",
+    "peers": [
+      "audio_volume_down",
+      "iot_hue_lightup"
+    ],
+    "evidence": [
+      [
+        "volume",
+        "speakers",
+        "music"
+      ],
+      [
+        "up",
+        "increase",
+        "raise"
+      ]
+    ]
+  },
+  "calendar_query": {
+    "meaning": "Find out which appointments are already scheduled, or when one takes place.",
+    "peers": [
+      "calendar_set",
+      "recommendation_events"
+    ],
+    "evidence": [
+      [
+        "meetings",
+        "calendar",
+        "appointments"
+      ],
+      [
+        "what",
+        "any",
+        "read",
+        "show",
+        "check",
+        "when"
+      ]
+    ]
+  },
+  "calendar_remove": {
+    "meaning": "Delete or cancel an entry or reminder on the user's schedule.",
+    "peers": [
+      "calendar_set",
+      "alarm_remove"
+    ],
+    "evidence": [
+      [
+        "calendar",
+        "event",
+        "meeting",
+        "events"
+      ],
+      [
+        "remove",
+        "delete",
+        "cancel",
+        "clear"
+      ]
+    ]
+  },
+  "calendar_set": {
+    "meaning": "Put a meeting, event or reminder on the user's schedule.",
+    "peers": [
+      "calendar_query",
+      "alarm_set"
+    ],
+    "evidence": [
+      [
+        "remind me",
+        "add to my calendar",
+        "schedule a meeting",
+        "set a reminder"
+      ]
+    ]
+  },
+  "cooking_query": {
+    "meaning": "Ask for help with a cooking question, such as a possible ingredient substitution.",
+    "peers": [
+      "cooking_recipe"
+    ],
+    "evidence": [
+      [
+        "instead of",
+        "what to cook",
+        "way to cook"
+      ]
+    ],
+    "limit": "Cooking advice and recipe requests overlap in TRAIN; a request for a recipe or an ingredient substitution alone cannot resolve this boundary.",
+    "unresolved_peers": [
+      "cooking_recipe"
+    ]
+  },
+  "cooking_recipe": {
+    "meaning": "Ask how to prepare a dish, for a recipe, or for a step in its preparation.",
+    "peers": [
+      "cooking_query"
+    ],
+    "evidence": [
+      [
+        "recipe",
+        "recipes",
+        "how to cook"
+      ]
+    ],
+    "limit": "Cooking advice and recipe requests overlap in TRAIN; a request for a recipe or an ingredient substitution alone cannot resolve this boundary.",
+    "unresolved_peers": [
+      "cooking_query"
+    ]
+  },
+  "datetime_convert": {
+    "meaning": "Relate two time frames: convert a clock time or find the difference between zones.",
+    "peers": [
+      "datetime_query"
+    ],
+    "evidence": [
+      [
+        "time difference",
+        "time zones",
+        "convert the time"
+      ]
+    ]
+  },
+  "datetime_query": {
+    "meaning": "Ask what time, date or day it is, possibly in one place.",
+    "peers": [
+      "datetime_convert"
+    ],
+    "evidence": [
+      [
+        "what time is it",
+        "what day is it",
+        "current time",
+        "what is the date"
+      ]
+    ]
+  },
+  "email_addcontact": {
+    "meaning": "Save a new person or address in the contact book.",
+    "peers": [
+      "email_querycontact"
+    ],
+    "evidence": [
+      [
+        "contact",
+        "contacts",
+        "email",
+        "address"
+      ],
+      [
+        "save",
+        "add"
+      ]
+    ]
+  },
+  "email_query": {
+    "meaning": "Check the inbox, read an email or find messages from a sender.",
+    "peers": [
+      "email_sendemail",
+      "email_querycontact"
+    ],
+    "evidence": [
+      [
+        "email",
+        "emails",
+        "inbox"
+      ],
+      [
+        "any",
+        "check",
+        "received",
+        "new"
+      ]
+    ]
+  },
+  "email_querycontact": {
+    "meaning": "Look up a person's saved contact details, such as a phone number or address.",
+    "peers": [
+      "email_addcontact",
+      "email_query"
+    ],
+    "evidence": [
+      [
+        "phone number",
+        "contact information",
+        "search the contact",
+        "open contacts"
+      ]
+    ]
+  },
+  "email_sendemail": {
+    "meaning": "Compose, send or reply to a message by email.",
+    "peers": [
+      "email_query",
+      "social_post"
+    ],
+    "evidence": [
+      [
+        "email",
+        "mail"
+      ],
+      [
+        "send",
+        "compose",
+        "reply"
+      ]
+    ]
+  },
+  "general_greet": {
+    "meaning": "Greet the assistant or open with a conventional social check-in.",
+    "peers": [
+      "general_quirky"
+    ],
+    "evidence": [
+      [
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "how are you",
+        "hello",
+        "hi"
+      ]
+    ],
+    "exact_short": true
+  },
+  "general_joke": {
+    "meaning": "Ask for a joke or for the assistant to tell something funny.",
+    "peers": [
+      "general_quirky"
+    ],
+    "evidence": [
+      [
+        "joke",
+        "jokes",
+        "make me laugh"
+      ]
+    ]
+  },
+  "general_quirky": {
+    "meaning": "Engage the assistant in personal or playful conversation.",
+    "peers": [
+      "qa_factoid",
+      "general_joke"
+    ],
+    "evidence": [
+      [
+        "your favorite",
+        "do you like",
+        "how do you feel",
+        "about yourself"
+      ]
+    ],
+    "limit": "Personal conversation can overlap greetings and factual questions; an unknown topic alone does not establish this intent."
+  },
+  "iot_cleaning": {
+    "meaning": "Start or control cleaning by a vacuum or cleaning robot.",
+    "peers": [
+      "iot_wemo_on"
+    ],
+    "evidence": [
+      [
+        "vacuum",
+        "roomba",
+        "cleaner"
+      ]
+    ]
+  },
+  "iot_coffee": {
+    "meaning": "Have coffee prepared or operate the coffee maker.",
+    "peers": [
+      "takeaway_order",
+      "iot_wemo_on"
+    ],
+    "evidence": [
+      [
+        "coffee"
+      ],
+      [
+        "make",
+        "start",
+        "brew",
+        "cup"
+      ]
+    ]
+  },
+  "iot_hue_lightchange": {
+    "meaning": "Change a light's colour, or inquire about its available colours.",
+    "peers": [
+      "iot_hue_lightdim",
+      "iot_hue_lightup"
+    ],
+    "evidence": [
+      [
+        "light",
+        "lights"
+      ],
+      [
+        "color",
+        "colour",
+        "blue",
+        "green",
+        "red"
+      ]
+    ]
+  },
+  "iot_hue_lightdim": {
+    "meaning": "Reduce brightness while leaving illumination on.",
+    "peers": [
+      "iot_hue_lightoff",
+      "iot_hue_lightup"
+    ],
+    "evidence": [
+      [
+        "light",
+        "lights",
+        "lighting"
+      ],
+      [
+        "dim",
+        "lower",
+        "down"
+      ]
+    ]
+  },
+  "iot_hue_lightoff": {
+    "meaning": "Switch off a lamp or lights.",
+    "peers": [
+      "iot_hue_lightdim",
+      "iot_wemo_off"
+    ],
+    "evidence": [
+      [
+        "light",
+        "lights",
+        "lamp"
+      ],
+      [
+        "off"
+      ]
+    ]
+  },
+  "iot_hue_lighton": {
+    "meaning": "Switch on a lamp or lights.",
+    "peers": [
+      "iot_hue_lightup",
+      "iot_wemo_on"
+    ],
+    "evidence": [
+      [
+        "light",
+        "lights",
+        "lamp"
+      ],
+      [
+        "on"
+      ]
+    ],
+    "limit": "Darkness by itself does not distinguish switching a light on from raising its brightness."
+  },
+  "iot_hue_lightup": {
+    "meaning": "Increase the brightness of the lights.",
+    "peers": [
+      "iot_hue_lighton",
+      "iot_hue_lightdim"
+    ],
+    "evidence": [
+      [
+        "lights",
+        "light",
+        "brightness"
+      ],
+      [
+        "up",
+        "brighten",
+        "increase",
+        "brighter"
+      ]
+    ]
+  },
+  "iot_wemo_off": {
+    "meaning": "Disable power to a smart plug or its connected appliance.",
+    "peers": [
+      "iot_wemo_on",
+      "iot_hue_lightoff"
+    ],
+    "evidence": [
+      [
+        "plug",
+        "socket",
+        "wemo"
+      ],
+      [
+        "off",
+        "shut",
+        "cut"
+      ]
+    ]
+  },
+  "iot_wemo_on": {
+    "meaning": "Enable power to a smart plug or its connected appliance.",
+    "peers": [
+      "iot_wemo_off",
+      "iot_hue_lighton"
+    ],
+    "evidence": [
+      [
+        "plug",
+        "socket",
+        "wemo"
+      ],
+      [
+        "on",
+        "start"
+      ]
+    ]
+  },
+  "lists_createoradd": {
+    "meaning": "Create a list or put another item on a list.",
+    "peers": [
+      "lists_query",
+      "lists_remove"
+    ],
+    "evidence": [
+      [
+        "list"
+      ],
+      [
+        "add",
+        "create",
+        "make",
+        "new"
+      ]
+    ]
+  },
+  "lists_query": {
+    "meaning": "Read back a list, inspect its items or ask which lists exist.",
+    "peers": [
+      "lists_createoradd",
+      "lists_remove"
+    ],
+    "evidence": [
+      [
+        "list",
+        "lists"
+      ],
+      [
+        "read",
+        "show",
+        "what",
+        "check"
+      ]
+    ]
+  },
+  "lists_remove": {
+    "meaning": "Remove an item from a list or delete the list itself.",
+    "peers": [
+      "lists_createoradd",
+      "lists_query"
+    ],
+    "evidence": [
+      [
+        "list",
+        "lists"
+      ],
+      [
+        "remove",
+        "delete",
+        "erase",
+        "clear"
+      ]
+    ]
+  },
+  "music_dislikeness": {
+    "meaning": "Express a negative preference for the music or ask not to hear it again.",
+    "peers": [
+      "music_likeness",
+      "music_settings"
+    ],
+    "evidence": [
+      [
+        "song",
+        "music",
+        "songs"
+      ],
+      [
+        "hate",
+        "don t like",
+        "do not like",
+        "never play",
+        "don t play",
+        "don t want"
+      ]
+    ],
+    "limit": "Skipping once need not express a lasting dislike."
+  },
+  "music_likeness": {
+    "meaning": "Express liking for music, rate it favourably or mark it as a favourite.",
+    "peers": [
+      "music_dislikeness",
+      "play_music"
+    ],
+    "evidence": [
+      [
+        "song",
+        "music"
+      ],
+      [
+        "love",
+        "favorite",
+        "favorites",
+        "really like",
+        "i like this"
+      ]
+    ]
+  },
+  "music_query": {
+    "meaning": "Ask what music is playing or identify a song or its performer.",
+    "peers": [
+      "play_music",
+      "qa_factoid"
+    ],
+    "evidence": [
+      [
+        "song",
+        "music"
+      ],
+      [
+        "what",
+        "who",
+        "name",
+        "which"
+      ]
+    ]
+  },
+  "music_settings": {
+    "meaning": "Change playback behaviour, such as shuffle or repeat.",
+    "peers": [
+      "play_music",
+      "general_repeat"
+    ],
+    "evidence": [
+      [
+        "shuffle",
+        "repeat"
+      ],
+      [
+        "playlist",
+        "song",
+        "songs",
+        "music",
+        "track",
+        "mode"
+      ]
+    ]
+  },
+  "news_query": {
+    "meaning": "Request headlines, a news report or current coverage of a topic.",
+    "peers": [
+      "qa_factoid",
+      "social_query"
+    ],
+    "evidence": [
+      [
+        "news",
+        "headlines"
+      ]
+    ]
+  },
+  "play_audiobook": {
+    "meaning": "Play, resume or navigate a spoken book.",
+    "peers": [
+      "play_podcasts",
+      "play_music"
+    ],
+    "evidence": [
+      [
+        "audiobook",
+        "audio book"
+      ],
+      [
+        "play",
+        "resume",
+        "start",
+        "read"
+      ]
+    ]
+  },
+  "play_game": {
+    "meaning": "Start a game or ask the assistant to play with the user.",
+    "peers": [
+      "play_music",
+      "general_quirky"
+    ],
+    "evidence": [
+      [
+        "game",
+        "chess",
+        "poker"
+      ],
+      [
+        "play",
+        "start",
+        "open"
+      ]
+    ]
+  },
+  "play_music": {
+    "meaning": "Request playback of a song, artist or playlist.",
+    "peers": [
+      "music_query",
+      "play_radio"
+    ],
+    "evidence": [
+      [
+        "song",
+        "songs",
+        "music",
+        "playlist"
+      ],
+      [
+        "play",
+        "listen"
+      ]
+    ]
+  },
+  "play_podcasts": {
+    "meaning": "Play a podcast or move to another episode of it.",
+    "peers": [
+      "play_audiobook",
+      "play_radio"
+    ],
+    "evidence": [
+      [
+        "podcast",
+        "podcasts"
+      ],
+      [
+        "play",
+        "listen",
+        "next",
+        "episode"
+      ]
+    ]
+  },
+  "play_radio": {
+    "meaning": "Tune to a radio station or play a broadcast.",
+    "peers": [
+      "play_music",
+      "play_podcasts"
+    ],
+    "evidence": [
+      [
+        "radio",
+        "station",
+        "fm"
+      ],
+      [
+        "tune",
+        "play",
+        "on",
+        "listen"
+      ]
+    ]
+  },
+  "qa_currency": {
+    "meaning": "Ask for an exchange rate or convert money between currencies.",
+    "peers": [
+      "qa_stock",
+      "qa_maths"
+    ],
+    "evidence": [
+      [
+        "exchange rate",
+        "dollars to",
+        "euros in"
+      ]
+    ]
+  },
+  "qa_definition": {
+    "meaning": "Ask for the meaning or definition of a word or concept.",
+    "peers": [
+      "qa_factoid"
+    ],
+    "evidence": [
+      [
+        "definition",
+        "define",
+        "meaning"
+      ]
+    ]
+  },
+  "qa_factoid": {
+    "meaning": "Request a specific fact, such as a birthplace, location or historical detail.",
+    "peers": [
+      "qa_definition",
+      "news_query"
+    ],
+    "evidence": [
+      [
+        "who is",
+        "where is",
+        "when was",
+        "how old"
+      ]
+    ]
+  },
+  "qa_maths": {
+    "meaning": "Ask for the result of an arithmetic operation or numerical calculation.",
+    "peers": [
+      "qa_currency",
+      "qa_factoid"
+    ],
+    "evidence": [
+      [
+        "plus",
+        "divided by",
+        "multiplied by",
+        "square root"
+      ]
+    ]
+  },
+  "qa_stock": {
+    "meaning": "Ask about a share price, a market quote or the stock market.",
+    "peers": [
+      "qa_currency",
+      "news_query"
+    ],
+    "evidence": [
+      [
+        "stock",
+        "stocks",
+        "share price"
+      ]
+    ]
+  },
+  "recommendation_events": {
+    "meaning": "Find public events or activities to attend in a place or time window.",
+    "peers": [
+      "calendar_query",
+      "recommendation_locations"
+    ],
+    "evidence": [
+      [
+        "events",
+        "activities"
+      ],
+      [
+        "area",
+        "nearby",
+        "weekend",
+        "local"
+      ]
+    ]
+  },
+  "recommendation_locations": {
+    "meaning": "Find a suitable place, shop or restaurant to visit.",
+    "peers": [
+      "recommendation_events",
+      "takeaway_order"
+    ],
+    "evidence": [
+      [
+        "restaurant",
+        "restaurants",
+        "shops"
+      ],
+      [
+        "where",
+        "near",
+        "best",
+        "recommend",
+        "nearby"
+      ]
+    ]
+  },
+  "recommendation_movies": {
+    "meaning": "Seek a film suggestion or ask which films are showing.",
+    "peers": [
+      "recommendation_events",
+      "recommendation_locations"
+    ],
+    "evidence": [
+      [
+        "movie",
+        "movies"
+      ],
+      [
+        "recommend",
+        "good",
+        "showing",
+        "playing"
+      ]
+    ]
+  },
+  "social_post": {
+    "meaning": "Publish a status, tweet or complaint to a social channel.",
+    "peers": [
+      "social_query",
+      "email_sendemail"
+    ],
+    "evidence": [
+      [
+        "tweet",
+        "post"
+      ],
+      [
+        "complaint",
+        "twitter",
+        "facebook",
+        "status"
+      ]
+    ]
+  },
+  "social_query": {
+    "meaning": "Read social updates, posts or trends on a social channel.",
+    "peers": [
+      "social_post",
+      "news_query"
+    ],
+    "evidence": [
+      [
+        "facebook",
+        "twitter",
+        "social media"
+      ],
+      [
+        "new",
+        "check",
+        "trending",
+        "update",
+        "latest"
+      ]
+    ]
+  },
+  "takeaway_order": {
+    "meaning": "Place an order for prepared food to collect or have delivered.",
+    "peers": [
+      "takeaway_query",
+      "recommendation_locations"
+    ],
+    "evidence": [
+      [
+        "order"
+      ],
+      [
+        "pizza",
+        "food",
+        "chinese",
+        "takeout",
+        "takeaway"
+      ]
+    ]
+  },
+  "takeaway_query": {
+    "meaning": "Ask whether delivery is available or where an existing food order is.",
+    "peers": [
+      "takeaway_order"
+    ],
+    "evidence": [
+      [
+        "order",
+        "restaurant",
+        "delivery"
+      ],
+      [
+        "when",
+        "does",
+        "status",
+        "where"
+      ]
+    ]
+  },
+  "transport_query": {
+    "meaning": "Look up directions, a route or timetable.",
+    "peers": [
+      "transport_ticket",
+      "transport_traffic"
+    ],
+    "evidence": [
+      [
+        "directions",
+        "what time is the next",
+        "train times"
+      ]
+    ]
+  },
+  "transport_taxi": {
+    "meaning": "Call or reserve a taxi or rideshare.",
+    "peers": [
+      "transport_ticket",
+      "transport_query"
+    ],
+    "evidence": [
+      [
+        "taxi",
+        "cab",
+        "uber"
+      ],
+      [
+        "call",
+        "book",
+        "reserve",
+        "get"
+      ]
+    ]
+  },
+  "transport_ticket": {
+    "meaning": "Obtain or reserve a ticket for a journey.",
+    "peers": [
+      "transport_query",
+      "transport_taxi"
+    ],
+    "evidence": [
+      [
+        "ticket",
+        "tickets"
+      ],
+      [
+        "buy",
+        "book",
+        "reserve"
+      ]
+    ]
+  },
+  "transport_traffic": {
+    "meaning": "Ask about traffic conditions, delays or congestion on a route.",
+    "peers": [
+      "transport_query"
+    ],
+    "evidence": [
+      [
+        "traffic",
+        "congestion"
+      ]
+    ]
+  },
+  "weather_query": {
+    "meaning": "Ask about weather, temperature, rain or a forecast.",
+    "peers": [
+      "news_query",
+      "datetime_query"
+    ],
+    "evidence": [
+      [
+        "weather",
+        "forecast",
+        "rain"
+      ]
+    ]
+  },
+  "general_affirm": {
+    "meaning": "Give assent or say that a preceding answer or action is right.",
+    "peers": [
+      "general_confirm",
+      "general_praise"
+    ],
+    "evidence": [
+      [
+        "yes",
+        "yeah",
+        "yeap",
+        "exactly"
+      ]
+    ]
+  },
+  "general_commandstop": {
+    "meaning": "Ask the assistant to end the current interaction or stop what it is doing.",
+    "peers": [
+      "general_negate",
+      "audio_volume_mute"
+    ],
+    "evidence": [
+      [
+        "just stop",
+        "that is enough",
+        "stop it",
+        "shut up"
+      ]
+    ]
+  },
+  "general_confirm": {
+    "meaning": "Ask the assistant to verify a prior statement or command.",
+    "peers": [
+      "general_affirm",
+      "general_repeat"
+    ],
+    "evidence": [
+      [
+        "check and confirm",
+        "confirm that",
+        "please confirm"
+      ]
+    ],
+    "limit": "The caller asks for verification; agreeing with a prior answer is a different speech act."
+  },
+  "general_dontcare": {
+    "meaning": "Express indifference or accept any of the offered options.",
+    "peers": [
+      "general_affirm",
+      "general_negate"
+    ],
+    "evidence": [
+      [
+        "don t care",
+        "doesn t matter",
+        "don t mind",
+        "does not matter"
+      ]
+    ]
+  },
+  "general_explain": {
+    "meaning": "Ask for clarification, rephrasing or a more detailed explanation.",
+    "peers": [
+      "general_repeat",
+      "qa_definition"
+    ],
+    "evidence": [
+      [
+        "clarify",
+        "rephrase",
+        "elaborate",
+        "explain"
+      ]
+    ],
+    "limit": "Asking for different wording calls for clarification; asking for the same words again calls for repetition."
+  },
+  "general_negate": {
+    "meaning": "Reject or correct a previous statement, answer or command.",
+    "peers": [
+      "general_affirm",
+      "general_commandstop"
+    ],
+    "evidence": [
+      [
+        "wrong",
+        "not right",
+        "incorrect",
+        "not correct"
+      ]
+    ]
+  },
+  "general_praise": {
+    "meaning": "Thank or praise the assistant for its response or work.",
+    "peers": [
+      "general_affirm",
+      "music_likeness"
+    ],
+    "evidence": [
+      [
+        "thank you",
+        "thanks",
+        "good job",
+        "well done"
+      ]
+    ]
+  },
+  "general_repeat": {
+    "meaning": "Ask to hear the same utterance or have the same action repeated.",
+    "peers": [
+      "general_explain",
+      "general_confirm"
+    ],
+    "evidence": [
+      [
+        "one more time",
+        "say it again",
+        "say that again",
+        "repeat that",
+        "repeat your",
+        "repeat what",
+        "repeat the last",
+        "say again"
+      ]
+    ]
+  }
+}

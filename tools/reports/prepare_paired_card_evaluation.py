@@ -84,6 +84,30 @@ def train_card_port(entry, name, port, pins):
     port['evaluation_cards'] = {k:overlay['rules'][k] for k in labels}
 
 
+def source_card_projection(pin, training_labels):
+    bank = read_pinned(pin['bank'])
+    labels = read_pinned(pin['menu'])
+    if (bank['schema'] != 'jev-slurp-membership-boundaries-v1' or bank['label_order'] != training_labels
+            or set(bank['cards']) != set(training_labels) or not labels or len(labels) != len(set(labels))
+            or not set(labels) <= set(training_labels)):
+        raise ValueError('source card projection does not match the training inventory')
+    # Keep native ordering, restrict even textual contrasts to the active menu.
+    criteria = read_pinned(pin['criteria'])
+    if bank['criteria_sha256'] != pin['criteria']['sha256']:
+        raise ValueError('source criteria differ from frozen cards')
+    result = {}
+    for k in labels:
+        row = bank['cards'][k]
+        text = 'Membership: '+row['membership']
+        for peer in row['active_peers']:
+            if peer in labels:
+                text+=' Distinguish from '+peer.replace('_',' ')+': '+bank['cards'][peer]['membership']
+        if 'limit' in criteria[k]:
+            text+=' '+criteria[k]['limit']
+        result[k] = text
+    return result
+
+
 def settings(pin):
     return read_pinned(pin)['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
 
@@ -382,7 +406,7 @@ def run(c):
     partitions = dict(base['queue']['partitions'])
     subset = c.get('dataset_subset')
     if subset is not None:
-        if ('stage1_only' not in c or c.get('official_test') or not isinstance(subset, list)
+        if ('stage1_only' not in c or not isinstance(subset, list)
                 or not subset or any(not isinstance(d, str) for d in subset)
                 or len(set(subset)) != len(subset) or not set(subset) <= ports.keys()
                 or not set(subset) <= partitions.keys()):
@@ -398,7 +422,12 @@ def run(c):
         raise ValueError('card overlays apply only to declared native target panels')
     if ontologies.keys() - ports.keys():
         raise ValueError('target ontology without registered dataset')
+    projections = c.get('source_card_projections',{})
+    if set(projections)-set(c['source_card_datasets']) or set(projections)-ports.keys():
+        raise ValueError('source projection requires a declared source dataset')
     for name, port in ports.items():
+        if name in projections:
+            port['source_card_text'] = source_card_projection(projections[name],cards['labels'])
         port.pop('evaluation_cards', None)
         if name in derived:
             train_card_port(entry,name,port,derived[name])
@@ -431,6 +460,8 @@ def run(c):
     if c.get('official_test'):
         official_spec = c['official_test']
         clean = ports[official_spec['clean_dataset']]
+        if subset and official_spec['clean_dataset'] not in subset:
+            raise ValueError('official supplement requires its clean endpoint')
         cache, official = extend_official(entry, official_spec, clean['cache'])
         cache.pop('cache_identity', None)
         cache.pop('publication_key', None)
@@ -463,7 +494,8 @@ def run(c):
                 pre.append([cpu(role, 'official-extra-cache/VERIFIED.json' if phase == 'verify' else None)])
 
         ports[name] = dict(cache=cache, cache_verification=cache['output']+'/VERIFIED.json',
-                           audio_token_id=parent['audio_token_id'], use_source_cards=True)
+                           audio_token_id=parent['audio_token_id'], use_source_cards=True,
+                           **({'source_card_text':clean['source_card_text']} if 'source_card_text' in clean else {}))
 
     if modes.keys() - ports.keys():
         raise ValueError('unknown dataset in single-card modes')

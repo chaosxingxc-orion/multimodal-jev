@@ -1,0 +1,745 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "protocol": "experiments/stage1-card-comparison-211-212.md",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "source-68-v1",
+  "stages": {
+    "data": [
+      {
+        "id": "freeze-source-cards",
+        "checks": [
+          {
+            "path": "${REVIEW_BANK}",
+            "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "reuse-stage1-211",
+        "checks": [
+          {
+            "path": "${REVIEW_211_ENDPOINT}/receipt.json",
+            "sha256": "e3b19bdbe17c49cd16a757895e3fe71ab068f6566930e85aed06c62fde43d846",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "updates"
+                ],
+                1359
+              ],
+              [
+                [
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reuse-stage1-212",
+        "checks": [
+          {
+            "path": "${REVIEW_212_ENDPOINT}/receipt.json",
+            "sha256": "3b2cb37bdc00e279016ff7251d54441dfd322b47bf03df2b8c49d56df5edad8e",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "updates"
+                ],
+                1380
+              ],
+              [
+                [
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "evaluate-stage1-211",
+        "config": "configs/portable/operations/card-stage1-slurp-68-comparison.json",
+        "bindings": {
+          "REVIEW_RUN": "${REVIEW_211_RUN}",
+          "REVIEW_DEPLOYMENT": "${REVIEW_211_DEPLOY}",
+          "REVIEW_ENDPOINT": "${REVIEW_211_ENDPOINT}",
+          "REVIEW_DATASETS": [
+            "SLURP_clean_SELECTION60",
+            "SLURP_clean_TEST60",
+            "MINDS_native14"
+          ],
+          "REVIEW_MODES": {
+            "SLURP_clean_SELECTION60": "bounded_batch",
+            "SLURP_clean_TEST60": "bounded_batch",
+            "SLURP_official_TEST_extra60": "bounded_batch",
+            "MINDS_native14": "${MINDS_MODE}"
+          },
+          "REVIEW_HOLDOUT": {
+            "MINDS_native14": {
+              "train": {
+                "path": "${HOLDOUT_ARTIFACTS}/MINDS_native14-train.json",
+                "sha256": "f7e7301ab91448d02640081431e7e0e29c53a21876a1826bfcb5f376f9e2e942"
+              },
+              "test": {
+                "path": "${HOLDOUT_ARTIFACTS}/MINDS_native14-test.json",
+                "sha256": "489f070c3813b355c885337ac8e931735f4251552ec87dd6963570dec3066682"
+              },
+              "cards": {
+                "path": "${HOLDOUT_ARTIFACTS}/cards.json",
+                "sha256": "e6166521d111a41a125f01a9bb36440c13bdd7f727d8d0f2ea6530155980848e"
+              },
+              "support": {
+                "path": "${HOLDOUT_ARTIFACTS}/rule-support.json",
+                "sha256": "40001f1d93a155bc13f58e5f53814fc805e84db74de487e6ab8e6c39dc4a80fb"
+              },
+              "clauses": "configs/tasks/minds14/train-semantic-rules-v1.json",
+              "definition": "configs/tasks/minds14/definitions-candidate-v1.json",
+              "splits": {
+                "path": "${HOLDOUT_ARTIFACTS}/splits.json",
+                "sha256": "9b92bfe1e6f809b2a1c9371ff927dad541abdb345634bf9d23da4956030df4c0"
+              }
+            }
+          }
+        },
+        "inputs": [
+          {
+            "path": "${REVIEW_211_ENDPOINT}/receipt.json",
+            "sha256": "e3b19bdbe17c49cd16a757895e3fe71ab068f6566930e85aed06c62fde43d846",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "updates"
+                ],
+                1359
+              ],
+              [
+                [
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ]
+            ]
+          }
+        ],
+        "run": [
+          [
+            "tools.reports.prepare_paired_card_evaluation",
+            "configs/portable/operations/card-stage1-slurp-68-comparison.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ],
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${REVIEW_RUN}/package/operations-local.json"
+          ]
+        ],
+        "python": "${CARD_PYTHON}",
+        "requires_current_dispatch": true,
+        "dispatch_guards": [
+          "${REVIEW_RUN}/package"
+        ],
+        "owned_checks": [
+          0,
+          1
+        ],
+        "checks": [
+          {
+            "path": "${REVIEW_211_RUN}/ops/score-collected.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "devices"
+                ],
+                "${S212_EVAL_DEVICES}"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "replicas_per_device"
+                ],
+                "${S212_EVAL_REPLICAS}"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                12991
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                9226
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                13078
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                3270
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ]
+            ]
+          },
+          {
+            "path": "${REVIEW_RUN}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ],
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "evaluate-stage1-212",
+        "config": "configs/portable/operations/card-stage1-slurp-68-comparison.json",
+        "bindings": {
+          "REVIEW_RUN": "${REVIEW_212_RUN}",
+          "REVIEW_DEPLOYMENT": "${REVIEW_212_DEPLOY}",
+          "REVIEW_ENDPOINT": "${REVIEW_212_ENDPOINT}",
+          "REVIEW_DATASETS": [
+            "SLURP_clean_SELECTION60",
+            "SLURP_clean_TEST60"
+          ],
+          "REVIEW_MODES": {
+            "SLURP_clean_SELECTION60": "bounded_batch",
+            "SLURP_clean_TEST60": "bounded_batch",
+            "SLURP_official_TEST_extra60": "bounded_batch"
+          },
+          "REVIEW_HOLDOUT": {}
+        },
+        "inputs": [
+          {
+            "path": "${REVIEW_212_ENDPOINT}/receipt.json",
+            "sha256": "3b2cb37bdc00e279016ff7251d54441dfd322b47bf03df2b8c49d56df5edad8e",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "updates"
+                ],
+                1380
+              ],
+              [
+                [
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ]
+            ]
+          }
+        ],
+        "run": [
+          [
+            "tools.reports.prepare_paired_card_evaluation",
+            "configs/portable/operations/card-stage1-slurp-68-comparison.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ],
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${REVIEW_RUN}/package/operations-local.json"
+          ]
+        ],
+        "python": "${CARD_PYTHON}",
+        "requires_current_dispatch": true,
+        "dispatch_guards": [
+          "${REVIEW_RUN}/package"
+        ],
+        "owned_checks": [
+          0,
+          1
+        ],
+        "checks": [
+          {
+            "path": "${REVIEW_212_RUN}/ops/score-collected.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "devices"
+                ],
+                "${S212_EVAL_DEVICES}"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "replicas_per_device"
+                ],
+                "${S212_EVAL_REPLICAS}"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                12991
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                9226
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                13078
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ]
+            ]
+          },
+          {
+            "path": "${REVIEW_RUN}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ],
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ]
+            ]
+          },
+          {
+            "path": "${REVIEW_211_RUN}/ops/score-collected.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "devices"
+                ],
+                "${S212_EVAL_DEVICES}"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "replicas_per_device"
+                ],
+                "${S212_EVAL_REPLICAS}"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                12991
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                9226
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                13078
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                3270
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634"
+              ]
+            ]
+          },
+          {
+            "path": "${REVIEW_OLD_MINDS}",
+            "sha256": "f153bb4776996207ae21bb62cff8af1d4a0a4b75aa39fbb84f5857e0506b3846"
+          }
+        ],
+        "panels": [
+          {
+            "id": "SLURP_clean_SELECTION60",
+            "scope": "SLURP_clean_SELECTION60",
+            "population": 9226,
+            "primary": "Top-1 macro-F1",
+            "arms": [
+              {
+                "label": "212 Stage1",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              },
+              {
+                "label": "211 Stage1",
+                "proof": 2,
+                "path": [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              }
+            ]
+          },
+          {
+            "id": "SLURP_clean_TEST60",
+            "scope": "SLURP_clean_TEST60",
+            "population": 12991,
+            "primary": "Top-1 macro-F1",
+            "arms": [
+              {
+                "label": "212 Stage1",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              },
+              {
+                "label": "211 Stage1",
+                "proof": 2,
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              }
+            ]
+          },
+          {
+            "id": "SLURP_official_TEST60",
+            "scope": "SLURP_official_TEST60",
+            "population": 13078,
+            "primary": "Top-1 准确率",
+            "arms": [
+              {
+                "label": "212 Stage1",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy"
+                }
+              },
+              {
+                "label": "211 Stage1",
+                "proof": 2,
+                "path": [
+                  "datasets",
+                  "SLURP_official_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy"
+                }
+              }
+            ]
+          },
+          {
+            "id": "MINDS_native14",
+            "scope": "MINDS_native14",
+            "population": 3270,
+            "primary": "Top-1 macro-F1",
+            "arms": [
+              {
+                "label": "212 Stage1",
+                "proof": 3,
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              },
+              {
+                "label": "211 Stage1",
+                "proof": 2,
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
