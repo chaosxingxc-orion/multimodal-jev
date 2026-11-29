@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage2-fixed-card-select-213.md",
-  "revision": "fixed-card-audio-select-v2",
+  "revision": "fixed-card-audio-select-v3",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "operation_bindings": {
@@ -94,7 +94,7 @@
         "checks": [
           {
             "path": "${S213_SELECT_ROOT}/pool/MANIFEST.json",
-            "sha256": "2195c5229630d2ab02ada5f29055be5dae152d0bfbbd968b1e7df6fbb19f8ad1",
+            "sha256": "b63ffc5f41af7fcb8153ff2ff7c5cb217a8833b658cc9d0b13f69de2fe9dab1a",
             "equals": [
               [
                 [
@@ -525,7 +525,7 @@
         "inputs": [
           {
             "path": "${S213_SELECT_ROOT}/pool/MANIFEST.json",
-            "sha256": "2195c5229630d2ab02ada5f29055be5dae152d0bfbbd968b1e7df6fbb19f8ad1"
+            "sha256": "b63ffc5f41af7fcb8153ff2ff7c5cb217a8833b658cc9d0b13f69de2fe9dab1a"
           },
           {
             "path": "${S213_STAGE2_ROOT}/stratified/MANIFEST.json"
@@ -551,7 +551,6 @@
                     "exact:same",
                     "exact:different",
                     "equivalent:different",
-                    "boundary:same",
                     "boundary:different"
                   ]
                 }

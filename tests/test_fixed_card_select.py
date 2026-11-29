@@ -39,11 +39,12 @@ def test_controlled_replacements_draw_distinct_people_before_recordings():
     input_pool = dict(recordings=records, candidates=pools)
     ordinary = dict(anchor=dict(gold=0,audio_sha256='anchor'))
     bound = bind_candidates(input_pool, ordinary, ['audio_volume_up','audio_volume_down'], OBJECTIVE)
-    assert counts['equivalent:same']['available'] > 0 and counts['equivalent:same']['sampled'] == 0
+    for cell in ('equivalent:same', 'boundary:same'):
+        assert counts[cell]['available'] > 0 and counts[cell]['sampled'] == 0
     assert bound['cells'] == {k:v for k,v in limits.items() if v} and set(bound['anchors']) == {'anchor'}
-    flip = next(q for q in bound['anchors']['anchor'] if q['cell']=='boundary:same')
+    flip = next(q for q in bound['anchors']['anchor'] if q['cell']=='boundary:different')
     assert flip['columns'] == [0,1] and flip['flip']
-    records['switch']['speaker'] = 'C'
+    records['switch2']['speaker'] = 'A'
     with pytest.raises(ValueError,match='speaker'):
         bind_candidates(input_pool, ordinary,['audio_volume_up','audio_volume_down'],OBJECTIVE)
 
@@ -52,7 +53,7 @@ def test_select_aligns_absolute_scores_even_with_equal_top1_and_keeps_flips():
     p = torch.tensor([[.95,.12,.55,.10], [.8,.2,.3,.7], [.2,.7,.9,.01]])
     z = p.logit().requires_grad_()
     items = [dict(select_pairs=[dict(columns=[0,1],flip=False,cell='exact:different')]),
-             dict(select_pairs=[dict(columns=[0,1],flip=True,cell='boundary:same')]),
+             dict(select_pairs=[dict(columns=[0,1],flip=True,cell='boundary:different')]),
              dict(select_pairs=[])]
     cost,terms = pair_cost(z,items,2,OBJECTIVE)
     assert terms['invariance'][0].item() == pytest.approx((.4**2+.02**2)/2)
