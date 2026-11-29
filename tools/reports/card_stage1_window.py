@@ -135,7 +135,19 @@ def run(c):
             if 'single_card' in c:
                 from multimodal_jev.single_card_forward import prepare as prepare_single
                 reuse_single = c.get('reuse_single')
-                if reuse_single:
+                if 'compiled_single' in c:
+                    import shutil
+                    if reuse_single:
+                        raise ValueError('only one source of compiled cards is allowed')
+                    pin = c['compiled_single']
+                    shutil.copyfile(pin['path'],root/'single.json')
+                    if file_hash(root/'single.json') != pin['sha256']:
+                        raise ValueError('published single-card token bytes changed')
+                    spec = read(root/'single.json')
+                    if spec['config'] != c['single_card'] or spec['plan'] != plan_sha:
+                        raise ValueError('published tokens are not for this exact plan and template')
+                    proof['single_card'] = dict(classes=len(spec['labels']),unique_prompts=len(spec['catalog']),questions_per_sequence=1)
+                elif reuse_single:
                     import shutil
                     path = Path(reuse_single['root'])/'single.json'
                     if file_hash(path) != reuse_single['sha256']:

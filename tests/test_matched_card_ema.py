@@ -77,9 +77,14 @@ def test_train_and_eval_card_projection_and_example_identity():
     with pytest.raises(ValueError):
         replace_definition(old,dict(definition='Old. Example: unknown'),rules[label])
     rows={str(i):{'intent':k} for i,k in enumerate(['a','a','a','b','c'])}
-    assert em.selected_pairs(rows,LABELS,7,2)==em.selected_pairs(dict(reversed(rows.items())),LABELS,7,2)
+    assert em.selected_pairs(rows,LABELS,7,.5)==em.selected_pairs(dict(reversed(rows.items())),LABELS,7,.5)
+    assert len(em.selected_pairs(rows,LABELS,7,.5)) == 4
+    assert {u for _,u in em.selected_pairs(rows,LABELS,7,1.0)} == set(rows)
+    for fraction in (0,-.5,2,True,float('nan')):
+        with pytest.raises(ValueError):
+            em.selected_pairs(rows,LABELS,7,fraction)
     with pytest.raises(ValueError):
-        em.selected_pairs(rows,LABELS+['missing'],7,2)
+        em.selected_pairs(rows,LABELS+['missing'],7,1)
 
 
 def test_no_ema_uses_only_signed_instance_rows(tmp_path):

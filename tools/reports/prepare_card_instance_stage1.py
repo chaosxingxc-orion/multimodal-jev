@@ -61,6 +61,13 @@ def package(c):
         if file_hash(dst) != ref['sha256']:
             raise ValueError('changed TRAIN-derived source card dependency')
         overlay[key] = dict(path='/jev-entry/'+dst.name,sha256=ref['sha256'])
+    compiled = c.get('compiled_single')
+    if compiled:
+        path = entry/'compiled-single.json'
+        shutil.copyfile(compiled['path'],path)
+        cards = pinned(dict(path=path,sha256=compiled['sha256']))
+        if not overlay or cards['plan'] != prior['entry_pins']['card-plan.json']:
+            raise ValueError('compiled cards require the same frozen assignment plan')
     if overlay and (set(overlay) != {'bank','criteria'} or 'objective_study' in c):
         raise ValueError('TRAIN-derived cards require one inventory and its criteria')
     snap = freeze(Path(__file__).resolve().parents[2],entry/'source',patterns=c['source_patterns'],
@@ -111,6 +118,10 @@ def package(c):
         if overlay:
             ops['single_card'] = dict(ops['single_card'],train_derived=overlay)
             ops.pop('reuse_single',None)
+            if compiled:
+                if cards['config'] != ops['single_card']:
+                    raise ValueError('the published tokens belong to another card definition')
+                ops['compiled_single'] = dict(path='/jev-entry/compiled-single.json',sha256=compiled['sha256'])
         if template is not None:
             if 'boundary_template' not in template or template['version'] != ops['single_card']['version']:
                 raise ValueError('expected a local boundary template for the admitted single-card readout')

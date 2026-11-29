@@ -12,16 +12,16 @@ from .span_request_identity import tensor_identity
 KIND = 'matched-marker-ema-v1'
 
 
-def selected_pairs(population, labels, seed, per_class):
+def selected_pairs(population, labels, seed, fraction):
     by_class = defaultdict(list)
     for uid, row in population.items():
         by_class[row['intent']].append(uid)
-    if set(by_class) != set(labels) or type(per_class) is not int or per_class < 1:
+    if set(by_class) != set(labels) or type(fraction) not in (int,float) or not 0 < fraction <= 1:
         raise ValueError('initialization needs positive pairs for every TRAIN class')
     def order(uid):
         return hashlib.sha256(f'{seed}:{uid}'.encode()).digest(), uid
     return [(i, uid) for i, label in enumerate(labels)
-            for uid in sorted(by_class[label], key=order)[:per_class]]
+            for uid in sorted(by_class[label], key=order)[:math.ceil(fraction*len(by_class[label]))]]
 
 
 class PairedClassEMA:
@@ -128,21 +128,28 @@ def bootstrap(model, stream, ema, pairs, device, policy):
     # The loaded step-zero policy is in eval mode; autograd is disabled here only.
     modes = [(module,module.training) for module in model.modules()]
     model.eval()
+    from .ordered_prefetch import OrderedPrefetch
+    def prepare(start):
+        block = pairs[start:start+batch*world]
+        local = block[stream.rank::world]
+        rows = []
+        for cls, uid in local or [block[0]]:
+            ix = stream.spec['arms'][opt['arm']][cls]
+            rows.append(dict(stream.render(stream.packed.read(uid),ix,uid),policy_id=policy))
+        inputs,pos = collate_context_audio(rows,policy_id=policy,**stream.collation)
+        return start,local,inputs,pos
     try:
-        for start in range(0,len(pairs),batch*world):
-            block = pairs[start:start+batch*world]
-            local = block[stream.rank::world]
-            rows = []
-            for cls, uid in local or [block[0]]:
-                ix = stream.spec['arms'][opt['arm']][cls]
-                rows.append(dict(stream.render(stream.packed.read(uid),ix,uid),policy_id=policy))
-            inputs,pos = collate_context_audio(rows,policy_id=policy,**stream.collation)
-            inputs = {k:v.to(device=device,dtype=torch.bfloat16 if v.is_floating_point() else v.dtype) for k,v in inputs.items()}
-            _,markers = model(inputs,pos.to(device),return_logits=True,return_marker=True)
-            vectors = markers.detach().float().cpu()[:,0,:]
-            for (cls,_), vec in zip(local,vectors):
-                sums[cls] += vec
-                counts[cls] += 1
+        with OrderedPrefetch(prepare, range(0,len(pairs),batch*world), **opt['prefetch']) as queue:
+            for start,local,inputs,pos in queue:
+                inputs = {k:v.to(device=device,dtype=torch.bfloat16 if v.is_floating_point() else v.dtype) for k,v in inputs.items()}
+                _,markers = model(inputs,pos.to(device),return_logits=True,return_marker=True)
+                vectors = markers.detach().float().cpu()[:,0,:]
+                for (cls,_), vec in zip(local,vectors):
+                    sums[cls] += vec
+                    counts[cls] += 1
+                stop = min(start+batch*world,len(pairs))
+                if stream.rank == 0 and stop*10//len(pairs) != start*10//len(pairs):
+                    print(f'Matched base pairs: {stop}/{len(pairs)} scheduled globally',flush=True)
     finally:
         for module,training in modes:
             module.training = training
@@ -159,8 +166,10 @@ def base_binding(c, stream):
     opt = c['class_logit_ema']['initialization']
     if opt['policy_id'] != c['source_policy_id'] or opt['arm'] != 'rules' or opt['representation'] != 'post_audio_marker_pre_head':
         raise ValueError('requires the configured untrained base and rules-only matched marker')
-    pairs = selected_pairs(stream.population, stream.spec['labels'],opt['seed'],opt['per_class'])
-    return pairs, dict(policy=c['source_policy_id'],base=c['base_id'],release=c['release_sha256'],
+    pairs = selected_pairs(stream.population, stream.spec['labels'],opt['seed'],opt['train_fraction_per_class'])
+    if opt['train_fraction_per_class'] == 1 and len(pairs) != len(stream.population):
+        raise ValueError('full initialization requires every admitted TRAIN recording')
+    return pairs, dict(selected=len(pairs), population=len(stream.population), policy=c['source_policy_id'],base=c['base_id'],release=c['release_sha256'],
                        labels=stream.spec['labels'],single=c['single_card']['sha256'],
                        acoustics=c['packed_acoustics']['sha256'], settings=opt,
                        roster=content_hash([(i,u,stream.population[u]['audio_sha256']) for i,u in pairs]))

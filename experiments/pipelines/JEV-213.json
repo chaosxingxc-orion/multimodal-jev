@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage1-matched-card-ema-213.md",
-  "revision": "train-derived-cards-matched-marker-ema-v3",
+  "revision": "matched-marker-ema-full-train-v4",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "stages": {
@@ -45,11 +45,15 @@
                   "max_staleness_updates": 1,
                   "initialization": {
                     "policy_id": "3060f93b5fa3251879a8336b1cc1019ead944d8b0408f4e74af90456e61a51ce",
-                    "per_class": 32,
                     "per_rank_batch": 8,
                     "seed": 317,
                     "arm": "rules",
-                    "representation": "post_audio_marker_pre_head"
+                    "representation": "post_audio_marker_pre_head",
+                    "train_fraction_per_class": 1.0,
+                    "prefetch": {
+                      "workers": 2,
+                      "ahead": 2
+                    }
                   }
                 }
               ]
@@ -113,6 +117,24 @@
                   "policy"
                 ],
                 "3060f93b5fa3251879a8336b1cc1019ead944d8b0408f4e74af90456e61a51ce"
+              ],
+              [
+                [
+                  "matched_seed",
+                  "seed",
+                  "binding",
+                  "selected"
+                ],
+                109610
+              ],
+              [
+                [
+                  "matched_seed",
+                  "seed",
+                  "binding",
+                  "population"
+                ],
+                109610
               ]
             ]
           },

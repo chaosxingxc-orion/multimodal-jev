@@ -35,11 +35,19 @@
     "max_staleness_updates": 1,
     "initialization": {
       "policy_id": "3060f93b5fa3251879a8336b1cc1019ead944d8b0408f4e74af90456e61a51ce",
-      "per_class": 32,
       "per_rank_batch": 8,
       "seed": 317,
       "arm": "rules",
-      "representation": "post_audio_marker_pre_head"
+      "representation": "post_audio_marker_pre_head",
+      "train_fraction_per_class": 1.0,
+      "prefetch": {
+        "workers": 2,
+        "ahead": 2
+      }
     }
+  },
+  "compiled_single": {
+    "path": "${S213_TOKEN_FILE}",
+    "sha256": "954cee889190c12238f2c1a937f86231805713bd2e6fda6624a4b4635d7cdb7f"
   }
 }
