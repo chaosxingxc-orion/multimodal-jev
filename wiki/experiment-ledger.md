@@ -41,7 +41,7 @@ JEV-201 已审核 **34/34 步**训练、全部登记的末点评测及变长 Cho
 | JEV-212-MINDS | 49 | complete | [212 Stage1：MINDS 任务知识卡复评](../experiments/stage1-minds-card-evaluation-212.md) | 全部登记步骤已审核。[执行报告](reports/JEV-212-MINDS.md) |
 | JEV-212-HOLDOUT | 49 | complete | [212 Stage1：TRAIN 归纳知识卡后留出评测](../experiments/stage1-minds-holdout-212.md) | 全部登记步骤已审核。[执行报告](reports/JEV-212-HOLDOUT.md) |
 | JEV-212-CARDS | 49 | complete | [211 / 212 的 68 张 SLURP 知识卡对照](../experiments/stage1-card-comparison-211-212.md) | 新卡同口径选 JEV-212；SLURP clean TEST / MINDS 留出 macro-F1：211 73.22% / 76.45%，212 73.62% / 73.69%。[配对报告](reports/JEV-212-CARDS.md) |
-| JEV-213 | 50 | planned | [新卡训练与全 TRAIN 正对初始化的类别 EMA](../experiments/stage1-matched-card-ema-213.md) | 181 DP8；在 109,610 条真实和合成 TRAIN 录音上计算 68 个类均值，从基模型重新开始两轮 Stage1。[实验报告](reports/JEV-213.md) |
+| JEV-213 | 50 | in_progress | [新卡训练与全 TRAIN 正对初始化的类别 EMA](../experiments/stage1-matched-card-ema-213.md) | 全 TRAIN 类别初值、有限验收和正式前三步已核验；两轮训练已接续。[执行报告](reports/JEV-213.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
