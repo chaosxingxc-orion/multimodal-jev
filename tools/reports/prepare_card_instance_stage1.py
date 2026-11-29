@@ -1,4 +1,4 @@
-"""Package sample-specific Stage1 using immutable admitted layouts and caches."""
+"""Package online or instance-sampled Stage1 from the same admitted layout and acoustic cache."""
 from pathlib import Path
 import shutil
 import sys
@@ -22,16 +22,20 @@ def package(c):
         raise ValueError('the new Stage1 must retain the admitted layout and environment')
     if config['remote_root'] == prior['remote_root'] or config['operations'] == prior['operations']:
         raise ValueError('the new Stage1 requires fresh output directories')
-    audit = pinned(c['audit'])
-    manifest = Path(c['audit']['path']).with_name('manifest.json')
-    data = pinned(dict(path=manifest,sha256=audit['manifest_sha256']))
-    if (audit['schema'] != 'jev-audited-instance-negative-manifest-v1'
-            or data['schema'] != 'jev-stage1-instance-negatives-v1'
-            or audit['epoch'] != c['epoch'] or data['epoch'] != c['epoch']
-            or audit['reference'] != data['reference']
-            or prior['entry_pins']['speech-partners.json'] != data['reference']['semantic_sha256']
-            or len(data['rows']) != c['population'] or audit['recordings'] != c['population']):
-        raise ValueError('instance manifest does not match the requested training epoch')
+    online = 'class_logit_ema' in c
+    if online and ('audit' in c or 'epoch' in c or 'resume_receipt' in c or 'interrupted_window' in c):
+        raise ValueError('EMA and frozen per-instance mining are exclusive')
+    if not online:
+        audit = pinned(c['audit'])
+        manifest = Path(c['audit']['path']).with_name('manifest.json')
+        data = pinned(dict(path=manifest,sha256=audit['manifest_sha256']))
+        if (audit['schema'] != 'jev-audited-instance-negative-manifest-v1'
+                or data['schema'] != 'jev-stage1-instance-negatives-v1'
+                or audit['epoch'] != c['epoch'] or data['epoch'] != c['epoch']
+                or audit['reference'] != data['reference']
+                or prior['entry_pins']['speech-partners.json'] != data['reference']['semantic_sha256']
+                or len(data['rows']) != c['population'] or audit['recordings'] != c['population']):
+            raise ValueError('instance manifest does not match the requested training epoch')
     entry = root/'entry'
     entry.mkdir(parents=True)
     old = previous/'entry'
@@ -44,14 +48,25 @@ def package(c):
             shutil.copyfile(old/rel,entry/rel)
             if file_hash(entry/rel) != sha:
                 raise ValueError(f'layout dependency changed: {rel}')
-    shutil.copyfile(manifest,entry/'instance-negatives.json')
-    if file_hash(entry/'instance-negatives.json') != audit['manifest_sha256']:
-        raise ValueError('instance manifest changed during package assembly')
-    pin = dict(path='/jev-entry/instance-negatives.json',sha256=audit['manifest_sha256'])
+    if not online:
+        shutil.copyfile(manifest,entry/'instance-negatives.json')
+        if file_hash(entry/'instance-negatives.json') != audit['manifest_sha256']:
+            raise ValueError('instance manifest changed during package assembly')
+        pin = dict(path='/jev-entry/instance-negatives.json',sha256=audit['manifest_sha256'])
+    overlay = {}
+    for key, ref in c.get('train_derived_cards', {}).items():
+        source = Path(ref['path'])
+        dst = entry/source.name
+        shutil.copyfile(source,dst)
+        if file_hash(dst) != ref['sha256']:
+            raise ValueError('changed TRAIN-derived source card dependency')
+        overlay[key] = dict(path='/jev-entry/'+dst.name,sha256=ref['sha256'])
+    if overlay and (set(overlay) != {'bank','criteria'} or 'objective_study' in c):
+        raise ValueError('TRAIN-derived cards require one inventory and its criteria')
     snap = freeze(Path(__file__).resolve().parents[2],entry/'source',patterns=c['source_patterns'],
                   io_workers=c['io_workers'])
     resume = None
-    if c['epoch']:
+    if not online and c['epoch']:
         proof = pinned(c['resume_receipt'])
         if (not proof['passed'] or proof['container_exited'] is not True or not proof['completed_window']
                 or proof['host'] != config['host'] or proof['stage1_instance_epoch'] != c['epoch']-1
@@ -93,6 +108,9 @@ def package(c):
     for role in roles:
         name = role+'.json'
         ops = pinned(dict(path=old/name,sha256=prior['entry_pins'][name]))['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
+        if overlay:
+            ops['single_card'] = dict(ops['single_card'],train_derived=overlay)
+            ops.pop('reuse_single',None)
         if template is not None:
             if 'boundary_template' not in template or template['version'] != ops['single_card']['version']:
                 raise ValueError('expected a local boundary template for the admitted single-card readout')
@@ -105,9 +123,16 @@ def package(c):
         objective = Directions.from_objective(ops['triplet_objective'])
         if (objective.positives, objective.cards, objective.recordings) != tuple(c['negative_manifest_slots']):
             raise ValueError('sampling manifest slot geometry differs from the admitted training objective')
-        del ops['class_logit_ema'], ops['class_scoring']
-        ops.update(source=dict(root='/jev-entry/source',sha256=snap['manifest_sha256']),
-                   instance_negative_manifest=pin,instance_epoch=c['epoch'])
+        if online:
+            if pinned(dict(path=entry/'admission.json',sha256=prior['entry_pins']['admission.json']))['population'] != c['population']:
+                raise ValueError('Stage1 population differs from admitted TRAIN')
+            if not overlay or c['class_logit_ema']['kind'] != 'matched-marker-ema-v1':
+                raise ValueError('expected matched-marker EMA on the frozen card inventory')
+            ops['class_logit_ema'] = c['class_logit_ema']
+        else:
+            del ops['class_logit_ema'], ops['class_scoring']
+            ops.update(instance_negative_manifest=pin,instance_epoch=c['epoch'])
+        ops['source'] = dict(root='/jev-entry/source',sha256=snap['manifest_sha256'])
         if resume:
             ops['instance_resume'] = resume
             ops.pop('finite_pressure',None)

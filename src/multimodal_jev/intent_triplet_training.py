@@ -261,8 +261,17 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
     measured = 'speech_partners' in config
     counters = counter_names() if measured else ()
     stat_width = len(metric_names) + len(counters) + 1
-    reduction = torch.zeros(stat_width + world * len(groups) * fields * 2, device=device, dtype=torch.float32)
-    if class_ema is not None:
+    from .paired_class_ema import PairedClassEMA
+    matched = isinstance(class_ema, PairedClassEMA)
+    if matched and not (directions and directions.speech):
+        raise ValueError('matched EMA requires aligned column-zero anchors')
+    # Write per-real-anchor rows into disjoint rank slots. One collective, no
+    # duplicate-index device scatter and no extra forward or gradient path.
+    stride = class_ema.values.shape[1]+1 if matched else fields*2
+    reduction = torch.zeros(stat_width + world * len(groups) * stride, device=device, dtype=torch.float32)
+    if matched:
+        vectors = reduction[stat_width:].view(world,len(groups),stride)[dist.get_rank()]
+    elif class_ema is not None:
         from .class_logit_ema import pack_observations, global_tables
         slots = reduction[stat_width:].view(world, len(groups), fields, 2)[dist.get_rank()]
     stats = reduction[:stat_width]
@@ -298,7 +307,21 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
                 del parity_inputs,parity_positions
         if directions:
             if directions.speech:
-                raw, speech = model(inputs,positions,return_logits=True,return_speech=True)
+                if matched:
+                    raw, speech, markers = model(inputs,positions,return_logits=True,return_speech=True,return_marker=True)
+                    offsets, labels, offset = [], [], 0
+                    for rows,weight,_,coords,*_ in chunk:
+                        a,b = coords[0]
+                        if a != b or weight not in (0,1):
+                            raise ValueError('expected a correct, possibly padded anchor')
+                        offsets.append(offset)
+                        labels.append(class_ema.label_index[a] if weight else -1)
+                        offset += len(rows)
+                    target = vectors[start:start+len(chunk)]
+                    target[:,0] = target.new_tensor(labels)
+                    target[:,1:].copy_(markers.detach()[:,0,:].index_select(0,torch.tensor(offsets,device=device)))
+                else:
+                    raw, speech = model(inputs,positions,return_logits=True,return_speech=True)
                 if measured:
                     base,counts = extract(raw,speech,chunk,directions)
                     member_raw = raw.index_select(0,base)
@@ -314,7 +337,7 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
             logits = (member_raw if directions.speech else raw).reshape(len(chunk), directions.width)
             terms = (contrast_loss(logits, directions, speech) if directions.speech
                      else contrast_loss(logits, directions))
-            if class_ema is not None:
+            if class_ema is not None and not matched:
                 pack_observations(slots[start:start+len(chunk)], logits[:, :fields], chunk, class_ema.label_index,
                                   paired_coordinates=True)
         else:
@@ -340,9 +363,18 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
     if class_ema is not None:
         reduction = reduction.cpu()
         stats = reduction[:stat_width]
-        sums, counts = global_tables(reduction[stat_width:], size)
-        if int(counts.diag().sum()) != global_count or int(counts.sum()) != global_count * fields:
-            raise ValueError('anchor observation denominator differs from real TRAIN batch')
+        if matched:
+            table = reduction[stat_width:].view(-1,stride)
+            real = table[:,0] >= 0
+            ix = table[real,0].long()
+            counts = torch.bincount(ix,minlength=size)
+            sums = torch.zeros_like(class_ema.values).index_add_(0,ix,table[real,1:])
+            if len(ix) != global_count:
+                raise ValueError('incorrect real anchor denominator')
+        else:
+            sums, counts = global_tables(reduction[stat_width:], size)
+            if int(counts.diag().sum()) != global_count or int(counts.sum()) != global_count * fields:
+                raise ValueError('anchor observation denominator differs from real TRAIN batch')
         class_ema.update(sums, counts)
     if stats[-1].item()!=global_count or not torch.isfinite(stats).all():
         raise ValueError('global count or objective invalid')

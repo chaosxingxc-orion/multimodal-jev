@@ -32,7 +32,7 @@ def prepare(c):
     old_root = Path(launch['remote_root'])
     deployment = dict(old_ops, **c['deployment'])
     host = deployment['host']
-    online = c.get('sampler') == 'class-logit-ema-v1'
+    online = c.get('sampler') in ('class-logit-ema-v1','matched-marker-ema-v1')
     if online:
         sampler = resume['sampler_state']
         if sampler['kind'] != c['sampler'] or sampler['updates'] != start or 'scoring' in c:

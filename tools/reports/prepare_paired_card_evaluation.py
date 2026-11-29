@@ -85,27 +85,8 @@ def train_card_port(entry, name, port, pins):
 
 
 def source_card_projection(pin, training_labels):
-    bank = read_pinned(pin['bank'])
-    labels = read_pinned(pin['menu'])
-    if (bank['schema'] != 'jev-slurp-membership-boundaries-v1' or bank['label_order'] != training_labels
-            or set(bank['cards']) != set(training_labels) or not labels or len(labels) != len(set(labels))
-            or not set(labels) <= set(training_labels)):
-        raise ValueError('source card projection does not match the training inventory')
-    # Keep native ordering, restrict even textual contrasts to the active menu.
-    criteria = read_pinned(pin['criteria'])
-    if bank['criteria_sha256'] != pin['criteria']['sha256']:
-        raise ValueError('source criteria differ from frozen cards')
-    result = {}
-    for k in labels:
-        row = bank['cards'][k]
-        text = 'Membership: '+row['membership']
-        for peer in row['active_peers']:
-            if peer in labels:
-                text+=' Distinguish from '+peer.replace('_',' ')+': '+bank['cards'][peer]['membership']
-        if 'limit' in criteria[k]:
-            text+=' '+criteria[k]['limit']
-        result[k] = text
-    return result
+    from multimodal_jev.train_derived_cards import project
+    return project(pin['bank'],pin['criteria'],training_labels,read_pinned(pin['menu']))
 
 
 def settings(pin):

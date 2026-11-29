@@ -28,7 +28,7 @@ def hit(mass, draws):
 def export_ema(run_root, steps):
     # Run on the checkpoint host with the frozen training source on PYTHONPATH.
     import torch
-    from multimodal_jev.class_logit_ema import ClassLogitEMA
+    from multimodal_jev.paired_class_ema import make_ema
 
     snapshots = {}
     for step in steps:
@@ -40,7 +40,9 @@ def export_ema(run_root, steps):
         if commit['updates'] != step or sha(path.read_bytes()) != commit['rank_shards'][relative]:
             raise ValueError('uncommitted EMA checkpoint')
         state = torch.load(path, map_location='cpu', weights_only=True)
-        ema = ClassLogitEMA(witness['labels'], **witness['config'])
+        saved = state['auxiliary']['class_logit_ema']
+        ema = make_ema(witness['labels'], witness['config'], width=saved['values'].shape[1],
+                       binding=witness.get('seed',{}).get('binding'))
         ema.load_state_dict(state['auxiliary']['class_logit_ema'])
         if ema.updates != step or ema.receipt(witness['config']) != witness:
             raise ValueError('EMA state differs from committed witness')

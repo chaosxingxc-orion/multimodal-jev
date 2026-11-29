@@ -340,11 +340,14 @@ def run(c,root):
                     from multimodal_jev.intent_triplet_training import TripletStream
                     stream_type = TripletStream
                     if online:
-                        from multimodal_jev.class_logit_ema import ClassLogitEMA
+                        from multimodal_jev.paired_class_ema import KIND, base_binding, make_ema, bootstrap
                         from multimodal_jev.intent_triplet_training import OnlineTripletStream
                         stream_type = OnlineTripletStream
-                        class_ema = ClassLogitEMA(spec['labels'], **c['class_logit_ema'])
                     stream = stream_type(batches,population,preparer,layout_reader,spec,c,rank,world,collation)
+                    if online:
+                        matched = c['class_logit_ema'].get('kind') == KIND
+                        pairs,binding = base_binding(c,stream) if matched else (None,None)
+                        class_ema = make_ema(spec['labels'],c['class_logit_ema'],width=model_profile.hidden_size,binding=binding)
                 else:
                     stream=CachedContextBatches(batches,population,task,preparer,
                         slot_request=layout_reader,
@@ -359,6 +362,24 @@ def run(c,root):
         else:
             dist.broadcast_object_list(signal,src=0)
         if signal[0]['error']:raise ValueError(signal[0]['error'])
+        if online and matched:
+            # The finite window publishes step-zero prototypes on the job-local disk.
+            # Formal and recovery verify and load that artifact before restoring online state.
+            seed_dir = Path(c['matched_seed_dir'])
+            seed_path, proof_path = seed_dir/'base-means.pt', seed_dir/'base-means.json'
+            if c['engineering_prefix'] and not proof_path.exists() and not start_update:
+                bootstrap(wrapped,stream,class_ema,pairs,device,c['source_policy_id'])
+                if rank == 0:
+                    commit_file(seed_path,lambda f:torch.save(class_ema.state_dict(),f))
+                    commit_json(proof_path,dict(sha256=file_hash(seed_path),seed=class_ema.seed_info))
+                dist.barrier()
+            proof = json.loads(proof_path.read_bytes())
+            if (file_hash(seed_path) != proof['sha256'] or
+                    (not c['engineering_prefix'] and proof != c['matched_seed_proof'])):
+                raise ValueError('admitted base means changed')
+            class_ema.load_state_dict(torch.load(seed_path,map_location='cpu',weights_only=True))
+            if class_ema.updates or proof['seed'] != class_ema.seed_info:
+                raise ValueError('expected the matched base state before optimizer updates')
         named=[(n,p) for n,p in wrapped.named_parameters() if p.requires_grad]
         from multimodal_jev.context_lora_checkpoint_scope import validate_trainable_scope
         atomic_json(out/'checkpoint-scope.json',validate_trainable_scope(named))

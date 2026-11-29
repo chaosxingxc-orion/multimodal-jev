@@ -41,13 +41,15 @@ def endpoint(c, train, launch):
         from multimodal_jev.card_training_admission import completed_update
         completed_update(train, c)
     if 'class_logit_ema' in train:
-        if (not isinstance(sampler, dict) or sampler.get('kind') != 'class-logit-ema-v1'
+        if (not isinstance(sampler, dict) or sampler.get('kind') != train['class_logit_ema'].get('kind','class-logit-ema-v1')
                 or sampler.get('updates') != update or sampler.get('config') != train['class_logit_ema']
                 or len(sampler.get('labels', [])) < 2
                 or len(sampler['labels']) != len(sampler.get('anchor_counts', []))
                 or sum(sampler['anchor_counts']) != (len(c['epoch_end_updates']) if dynamic else update // train['checkpoint_interval']) * train['batch_config']['source_queries']
                 or any(len(sampler.get(key, '')) != 64 for key in
-                       ('values_sha256', 'observed_sha256', 'counts_sha256', 'distribution_sha256'))):
+                       (('values_sha256','counts_sha256','distribution_sha256') if 'matched_seed_proof' in train
+                        else ('values_sha256','observed_sha256','counts_sha256','distribution_sha256')))
+                or ('matched_seed_proof' in train and sampler.get('seed') != train['matched_seed_proof']['seed'])):
             raise ValueError('committed endpoint lacks the expected full-epoch sampler state')
     joint = ckpt['joint_policy']
     policy = root/expected

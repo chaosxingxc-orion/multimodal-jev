@@ -27,7 +27,7 @@ def verify_pack_inputs(previous, current, old_root, new_root, *, rebind_plan, re
             if file_hash(new) != current[key]:
                 raise ValueError('rebuilt card bytes differ from receipt')
             spec = read(new)
-            if (spec['config'] != rebuilt_card_config or 'boundary_template' not in rebuilt_card_config
+            if (spec['config'] != rebuilt_card_config or not {'boundary_template','train_derived'}.intersection(rebuilt_card_config)
                     or spec['plan'] != read(new_root/'card-cache.json')['layout_plan_sha256']):
                 raise ValueError('rebuilt card template or assignment plan differs')
             continue
@@ -160,7 +160,7 @@ def run(c):
                 verify_pack_inputs(prev, proof, receipt.parent, root,
                                    rebind_plan='token_buckets' in c and bool(c.get('cache_card_plan_sha256')),
                                    rebuilt_card_config=c['single_card'] if not c.get('reuse_single') and
-                                   'boundary_template' in c.get('single_card', {}) else None)
+                                   {'boundary_template','train_derived'}.intersection(c.get('single_card', {})) else None)
                 pin=prev['packed_acoustics']
                 path=Path(published['root'])/'acoustics/index.json'
                 if file_hash(path)!=pin['sha256']:raise ValueError('published pack index changed')
@@ -226,6 +226,10 @@ def run(c):
         if 'class_logit_ema' in c:
             parent['class_logit_ema'] = c['class_logit_ema']
             parent['class_scoring'] = c['class_scoring']
+            if c['class_logit_ema'].get('kind') == 'matched-marker-ema-v1':
+                parent['matched_seed_dir'] = str(work/'finite')
+                if not finite:
+                    parent['matched_seed_proof'] = witness['matched_seed']
             parent.pop('epoch_mining', None)
             parent.pop('bootstrap_input', None)
         elif 'instance_negative_manifest' in c:
@@ -417,7 +421,9 @@ def run(c):
     if 'negative_cards_per_anchor' in parent['instruction_objective']:
         receipt['negative_cards_per_anchor'] = parent['instruction_objective']['negative_cards_per_anchor']
     if 'class_logit_ema' in parent:
-        receipt['sampler'] = dict(kind='class-logit-ema-v1',config=parent['class_logit_ema'],
+        if 'matched_seed_dir' in parent:
+            receipt['matched_seed'] = read(Path(parent['matched_seed_dir'])/'base-means.json')
+        receipt['sampler'] = dict(kind=parent['class_logit_ema'].get('kind','class-logit-ema-v1'),config=parent['class_logit_ema'],
             maximum_observed_lag_updates=max_observed_lag,
             expected_updates=actual_stop)
     if 'finite_pressure' in parent:

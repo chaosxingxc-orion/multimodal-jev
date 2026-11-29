@@ -79,7 +79,7 @@ def test_joint_forward_full_context_card_invariance_audio_swap_and_real_gradient
     owners = [torch.randn(1,4,100) for _ in range(5)]
     masks = [(torch.arange(100)<n)[None].long() for n in (8,16,8,16,8)]
     order = (0,0,0,0,1,2,3,4)
-    def forward(cards, order, auxiliary):
+    def forward(cards, order, auxiliary, marker=False):
         rows = []
         for i,(uid, card) in enumerate(zip(order,cards,strict=True)):
             n = (int(masks[uid].sum())+7)//8
@@ -89,10 +89,17 @@ def test_joint_forward_full_context_card_invariance_audio_swap_and_real_gradient
                                          input_features=owners[uid],input_features_mask=masks[uid])))
         inputs,pos=collate(rows,'p',speech_features=auxiliary,audio_token_id=8,decision_token_id=9,
                            pad_token_id=0,audio_chunk_size=100,audio_infer_window=100)
-        return model(inputs,pos,return_logits=True,return_speech=auxiliary)
+        return model(inputs,pos,return_logits=True,return_speech=auxiliary,return_marker=marker)
     cards = (10,11,12,13,10,10,10,10)
     logits, e = forward(cards, order, True)
     assert backbone.calls == [5] and backbone.language_calls==1
+    both, independent, marker = forward(cards,order,True,True)
+    assert backbone.calls == [5,5] and backbone.language_calls==2
+    native, expected = forward(cards,order,False,True)
+    torch.testing.assert_close(both,native)
+    torch.testing.assert_close(independent,e)
+    torch.testing.assert_close(marker,expected)
+    assert not marker.requires_grad
     torch.testing.assert_close(logits,forward(cards, order, False),rtol=0,atol=0)
     swapped, unchanged = forward(tuple(14+i for i in range(8)),order,True)
     assert not torch.equal(logits,swapped)

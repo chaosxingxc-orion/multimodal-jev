@@ -58,16 +58,27 @@ def prepare(entry, output, policy, sample, cfg):
     enc={k:native['encoding'][k] for k in ('decision_token_id','audio_token_id','max_tokens','prompt_layout')}
     ids=[card['id'] for card in bank['cards']]
     boundaries = local_boundaries(ids, bank['semantic_rules'])
+    overlay = cfg.get('train_derived')
+    if overlay:
+        from .train_derived_cards import project, replace_definition
+        if 'boundary_template' in cfg:
+            raise ValueError('declare a single source of semantic rules')
+        definitions = project(overlay['bank'],overlay['criteria'],ids,ids)
+        legacy = {card['id']:card for card in bank['cards']}
     catalog,indices,arms=[],{},{}
     for arm,p in plan['panels'].items():
         if arm=='native':continue
         if [q['id'] for q in p['questions']]!=ids:raise ValueError('changed loss candidate order')
         arms[arm]=[]
         for q in p['questions']:
+            if overlay:
+                q = replace_definition(legacy[q['id']],q,definitions[q['id']])
             key=q['id'],q['definition']
             if key not in indices:
                 local = boundaries[q['id']]
-                if 'boundary_template' in cfg:
+                if overlay:
+                    r = request(q, (), cfg)
+                elif 'boundary_template' in cfg:
                     r = request(q, (), cfg, boundaries=local)
                 else:
                     r = request(q, [evidence for _, evidence in local], cfg)

@@ -51,7 +51,11 @@ class ContextDecisionModel(nn.Module):
         # gather/cast all attention, normalization and FFN parameters together.
         if return_speech:
             logits, vectors = self.decision_head(hidden, positions, mask.bool(), return_logits=True, speech=speech)
-            return logits, vectors.index_select(0, inputs['speech_row_owners'])
+            result = logits, vectors.index_select(0, inputs['speech_row_owners'])
+            if return_marker:
+                marker = hidden.gather(1, positions.unsqueeze(-1).expand(-1, -1, hidden.size(-1)))
+                return result[0], result[1], marker.detach()
+            return result
         logits = self.decision_head(hidden, positions, mask.bool(), return_logits=True)
         if return_marker:
             return logits, hidden.gather(1, positions.unsqueeze(-1).expand(-1, -1, hidden.size(-1)))
@@ -61,9 +65,9 @@ class ContextDecisionModel(nn.Module):
         if type(return_logits) is not bool:
             raise ValueError('explicit Boolean logits mode required')
         if return_speech:
-            if not return_logits or return_marker:
-                raise ValueError('speech contrast requires logits and independent audio, not markers')
-            return self.score_logits(inputs, positions, return_speech=True)
+            if not return_logits:
+                raise ValueError('speech contrast requires logits')
+            return self.score_logits(inputs, positions, return_speech=True, return_marker=return_marker)
         if return_marker:
             if not return_logits:
                 raise ValueError("marker training requires the membership logits")
