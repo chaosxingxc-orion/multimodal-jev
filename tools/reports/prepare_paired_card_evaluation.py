@@ -218,35 +218,41 @@ def single_card_modes(config):
     return modes, projections
 
 
-def stage1_reuse(proof, deployment, common, ports, roster, mounts):
-    if set(proof) != {'deployment', 'terminal', 'score', 'remote_plan', 'train_thresholds'}:
-        raise ValueError('completed Stage1 reuse requires package, score, plan and TRAIN threshold evidence')
+def stage1_reuse(proof, deployment, common, ports, roster, mounts, *, fit_harness=True):
+    mandatory = {'deployment', 'terminal', 'score', 'remote_plan'}
+    if set(proof) != mandatory | ({'train_thresholds'} if fit_harness else set()):
+        raise ValueError('completed Stage1 reuse requires pinned package, score and plan')
     previous = read_pinned(proof['deployment'])['macros']['NATIVE_SEAL_OPERATIONS_CONFIG']
     terminal = read_pinned(proof['terminal'])
     score = read_pinned(proof['score'])
-    thresholds = read_pinned(proof['train_thresholds'])
     previous_entry = Path(proof['deployment']['path']).parent/'entry'
     prior_worker = settings(dict(path=previous_entry/'block-worker-0.json',
                                  sha256=previous['entry_pins']['block-worker-0.json']))
-    prior_roster = settings(dict(path=previous_entry/'calibration-fit.json',
-                                 sha256=previous['entry_pins']['calibration-fit.json']))['calibration']
     for key in ('batch', 'single_card', 'reference_inference', 'parent_sha'):
         if prior_worker.get(key) != common.get(key):
             raise ValueError('previous Stage1 scoring contract differs: '+key)
-    calibration_inputs = ('roster', 'recordings', 'absent_classes')
     if (terminal != dict(exit_code=0, status='declared_stages_finished')
             or score['schema'] != 'jev-audited-probability-panels-v1'
-            or score['thresholds_sha256'] != proof['train_thresholds']['sha256']
             or prior_worker['endpoints'] != ports
-            or any(prior_roster[key] != roster[key] for key in calibration_inputs)
             or any(previous[k] != deployment[k] for k in ('host', 'image'))
             or proof['remote_plan']['path'] != previous['remote_root']+'/sample-blocks/plan.json'
-            or thresholds['schema'] != 'jev-source-train-harness-thresholds-v1'
-            or thresholds['roster_sha256'] != roster['roster']['sha256']
-            or thresholds['arms']['stage1']['queries'] != roster['recordings']
-            or thresholds['arms']['stage1']['policy_id'] != roster['policy_ids']['stage1']
-            or not 0 <= thresholds['arms']['stage1']['threshold'] <= 1):
+            or set(ports) != set(score['seals'])
+            or any(score['datasets'][name]['arms']['stage1']['policy_id'] != roster['policy_ids']['stage1']
+                   for name in ports)):
         raise ValueError('Stage1 test and TRAIN receipts differ from the current policy or scope')
+    thresholds = None
+    if fit_harness:
+        thresholds = read_pinned(proof['train_thresholds'])
+        prior_roster = settings(dict(path=previous_entry/'calibration-fit.json',
+                                     sha256=previous['entry_pins']['calibration-fit.json']))['calibration']
+        if (any(prior_roster[key] != roster[key] for key in ('roster','recordings','absent_classes'))
+                or score['thresholds_sha256'] != proof['train_thresholds']['sha256']
+                or thresholds['schema'] != 'jev-source-train-harness-thresholds-v1'
+                or thresholds['roster_sha256'] != roster['roster']['sha256']
+                or thresholds['arms']['stage1']['queries'] != roster['recordings']
+                or thresholds['arms']['stage1']['policy_id'] != roster['policy_ids']['stage1']
+                or not 0 <= thresholds['arms']['stage1']['threshold'] <= 1):
+            raise ValueError('Stage1 source TRAIN threshold identity differs')
     mounts.add(str(Path(proof['remote_plan']['path']).parent))
     return dict(arm='stage1', plan=proof['remote_plan']), thresholds
 
@@ -387,11 +393,11 @@ def run(c):
     partitions = dict(base['queue']['partitions'])
     subset = c.get('dataset_subset')
     if subset is not None:
-        if ('stage1_only' not in c or not isinstance(subset, list)
+        if (not isinstance(subset, list)
                 or not subset or any(not isinstance(d, str) for d in subset)
                 or len(set(subset)) != len(subset) or not set(subset) <= ports.keys()
                 or not set(subset) <= partitions.keys()):
-            raise ValueError('dataset subset is restricted to an explicit standalone Stage1 panel')
+            raise ValueError('explicit dataset subset must be in the sealed comparison')
         ports = {name: ports[name] for name in subset}
         partitions = {name: partitions[name] for name in subset}
     ontologies = c.get('target_ontologies', {})
@@ -524,7 +530,8 @@ def run(c):
     if 'reuse_stage1_evaluation' in c:
         if probe or benchmark or admission or 'reuse' in c:
             raise ValueError('completed Stage1 reuse applies to a new formal comparison')
-        reused, reused_thresholds = stage1_reuse(c['reuse_stage1_evaluation'], deploy, common, ports, cal, inputs)
+        reused, reused_thresholds = stage1_reuse(c['reuse_stage1_evaluation'], deploy, common, ports, cal, inputs,
+                                               fit_harness=fit_harness)
     finite = c.get('finite_policy_parity')
     devices = []
     if finite:
@@ -592,11 +599,27 @@ def run(c):
         from tools.reports.card_evaluation_replicas import replica_count
         count = replica_count(c['require_concurrent_workers'])
         if (count <= 1 or c['sample_blocks'].get('replicas_per_device') != count
-                or not finite or not single_validation or probe or reused
+                or not finite or not single_validation or probe
                 or 'resume_from' in c['sample_blocks']):
-            raise ValueError('concurrent endpoint evaluation requires the admitted replica group and both new endpoints')
+            raise ValueError('concurrent endpoint evaluation requires the admitted replica group')
         score['replica_audit'] = dict(replicas_per_device=count, workers=[
             dict(device=job['devices'][0], receipt='/jev-work/'+job['collect']) for job in workers])
+        if reused:
+            score['replica_audit']['reused_arm'] = reused['arm']
+    if 'fixed_card_holdout' in c:
+        from tools.reports.fixed_card_holdout import SCHEMA
+        pin = c['fixed_card_holdout']
+        holdout = read_pinned(pin)
+        dataset = holdout['dataset']
+        if (holdout['schema']!=SCHEMA or dataset not in ports or not ports[dataset]['use_source_cards']
+                or holdout['seal_sha256']!=ports[dataset]['cache']['seal']['sha256']
+                or holdout['card_catalog_sha256']!=c['cards']['sha256']):
+            raise ValueError('fixed-card holdout does not match the sealed evaluation')
+        target = entry/'fixed-card-holdout.json'
+        shutil.copyfile(pin['path'],target)
+        if file_hash(target) != pin['sha256']:
+            raise ValueError('fixed-card holdout changed while freezing')
+        score['fixed_card_holdout'] = dict(dataset=dataset,path='/jev-entry/'+target.name,sha256=pin['sha256'])
     if fit_harness:
         write('calibration-fit', fit)
         cal_groups = [calibration, [cpu('calibration-fit','thresholds.json')]]

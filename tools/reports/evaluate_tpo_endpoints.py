@@ -241,6 +241,13 @@ def collect(spec):
                 panel = dict(panel, boundary_peers=cards['boundary_peers'])
             result[dataset] = score_panel(c['cache'], jobs, predictions, panel,
                                           thresholds=thresholds['arms'] if thresholds else None)
+            fixed = spec.get('fixed_card_holdout')
+            if fixed and fixed['dataset']==dataset:
+                from tools.reports.fixed_card_holdout import score as score_select
+                from tools.reports.run_native_seal_endpoint import bound
+                result[dataset]['fixed_card_select'] = score_select(bound(fixed),predictions,dataset=dataset,
+                    seal=c['cache']['seal']['sha256'], cards=spec['single_card']['cards']['sha256'],
+                    labels=candidates, published_sha=fixed['sha256'])
             history = spec.get('historical_comparison')
             if history and dataset in history['datasets']:
                 from tools.reports.score_probability_panels import compare_history

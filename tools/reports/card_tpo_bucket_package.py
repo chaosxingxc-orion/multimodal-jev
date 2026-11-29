@@ -41,7 +41,8 @@ def prepare(config, stage1, data, entry, manifest, world):
             raise ValueError('replacement recording differs from the Stage1 acoustic index')
         for uid, qs in pairs['anchors'].items():
             lengths[uid] = max(lengths[uid], max(packing.entries[q['id']][4] +
-                max(len(selected[c]['prefix']) + len(selected[c]['suffix']) for c in q['columns']) for q in qs))
+                max(len(selected[s['column']]['prefix']) + len(selected[s['column']]['suffix'])
+                    for s in q['supervision']) for q in qs))
     design = {k: config[k] for k in ('buckets', 'lookahead_batches')}
     epochs = manifest['schedule']['epochs']
     updates = make_batches(batches, lengths, design, world, epochs)
@@ -61,7 +62,10 @@ def prepare(config, stage1, data, entry, manifest, world):
         if len(pressure) < 2:
             raise ValueError('two independently paired finite updates required')
     first = pressure[0]
+    def relations(i):
+        return {k.split(':', 1)[0]=='boundary' for k in updates[i].get('select_cells', {})}
     second = max((i for i in pressure if i != first), key=lambda i: (
+        len(relations(first) | relations(i)),
         updates[i]['max_tokens'], updates[i]['bucket'] != updates[first]['bucket'], -i))
     payload = dict(target_sha=file_hash(data/'MANIFEST.json'), world=world, epochs=epochs,
                    lengths=lengths, design=design, counts=counts, updates=updates, finite=[first, second],

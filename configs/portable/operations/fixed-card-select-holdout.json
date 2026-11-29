@@ -1,0 +1,53 @@
+{
+  "dataset": "SLURP_clean_TEST60",
+  "seal": {
+    "root": "${S213_SLURP_TEST_SEAL}",
+    "sha256": "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea"
+  },
+  "annotation": {
+    "path": "${S213_SLURP_TEST_ANNOTATION}",
+    "sha256": "fe3449af69b42fda7163345482556066c35a80f7e552a6d67e212a0e2f0783cc"
+  },
+  "speaker_metadata": {
+    "path": "${S213_SPEAKER_METADATA}",
+    "sha256": "be7943d576c0b79b34ae32796e5c9474bd3d4d123bb35e38f73497f4a429fb83"
+  },
+  "training_pool": {
+    "path": "${S213_SELECT_POOL_ROOT}/pool/MANIFEST.json",
+    "sha256": "b63ffc5f41af7fcb8153ff2ff7c5cb217a8833b658cc9d0b13f69de2fe9dab1a"
+  },
+  "training_roster": "${CARD_ENDPOINT_SCORE}/entry/full.json",
+  "sampling_contract": {
+    "path": "configs/portable/operations/fixed-card-select-pool.json",
+    "sha256": "5bf00fa333b43dd1286e00fa9bf77184b13f8f05ff52474278fbf375df1c3001"
+  },
+  "objective": {
+    "member": 1.0,
+    "invariance": 1.0,
+    "boundary": 1.0,
+    "margin": 0.3,
+    "weight_in_card_units": 1.0,
+    "space": "raw_sigmoid",
+    "required_cells": [
+      "exact:same",
+      "exact:different",
+      "equivalent:different",
+      "boundary:different"
+    ]
+  },
+  "output": "${S213_SELECT_HOLDOUT}",
+  "boundary_witness": {
+    "audio_volume_up": [
+      "volume"
+    ],
+    "iot_hue_lighton": [
+      "lamp",
+      "light",
+      "lights"
+    ],
+    "iot_hue_lightup": [
+      "light",
+      "lights"
+    ]
+  }
+}

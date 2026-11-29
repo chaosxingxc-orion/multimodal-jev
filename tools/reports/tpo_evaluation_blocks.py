@@ -423,7 +423,10 @@ def worker(spec):
 def audit_replica_group(manifest, contract):
     """Check actual work receipts before allowing the paired endpoint metrics."""
     plan = manifest['plan']
-    expected = {b['key']: b for b in plan['blocks']}
+    reused = contract.get('reused_arm')
+    if reused is not None and reused not in plan['policies']:
+        raise ValueError('unknown reused evaluation arm')
+    expected = {b['key']: b for b in plan['blocks'] if b['arm'] != reused}
     seen, devices, counts = set(), set(), {}
     replicas = contract['replicas_per_device']
     for job in contract['workers']:
@@ -445,10 +448,12 @@ def audit_replica_group(manifest, contract):
             seen.add(key)
             arm = planned['arm']
             counts[arm] = counts.get(arm, 0) + len(planned['ids'])
-    if seen != expected.keys() or set(counts) != set(plan['policies']):
-        raise ValueError('evaluation worker receipts do not cover both endpoints')
+    if seen != expected.keys() or set(counts) != set(plan['policies']) - {reused}:
+        scope = 'the newly inferred arms' if reused else 'both endpoints'
+        raise ValueError('evaluation worker receipts do not cover ' + scope)
     return dict(replicas_per_device=replicas, devices=sorted(devices), recordings_by_arm=counts,
-                blocks=len(seen), plan_sha256=manifest['sha256'])
+                blocks=len(seen), plan_sha256=manifest['sha256'],
+                **(dict(reused_arm=reused, reused_blocks=len(plan['blocks'])-len(expected)) if reused else {}))
 
 
 def publications(spec):

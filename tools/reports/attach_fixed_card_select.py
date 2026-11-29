@@ -82,7 +82,8 @@ def build(c):
     refs={uid:v for piece in pieces for uid,v in piece.items()}
     if refs.keys()!=pairs['partners'].keys(): raise ValueError('missing replacement reference')
     for qs in pairs['anchors'].values():
-        for q in qs:q['reference']=[refs[q['id']][i] for i in q['columns']]
+        for q in qs:
+            q['reference']=[refs[q['id']][s['column']] for s in q['supervision']]
     # Measure Select on the same card on both recordings, separately for members
     # and nonmembers. Top-1 can stay unchanged even at a large probability gap.
     checked_file(base/'reference.pt', m['files']['reference.pt'])
@@ -90,13 +91,16 @@ def build(c):
     slices=defaultdict(list)
     for uid,qs in pairs['anchors'].items():
         for pair in qs:
-            for side,(col,b) in enumerate(zip(pair['columns'],pair['reference'],strict=True)):
+            for evidence,b in zip(pair['supervision'],pair['reference'],strict=True):
+                col=evidence['column']
                 a=float(original[rows[uid]['index'],col])
                 if not math.isfinite(a) or not 0<=a<=1: raise ValueError('invalid anchor probability')
+                if evidence['relation']=='member_only':
+                    continue
                 # Invariance is an absolute gap. For flips report the signed
                 # member-minus-nonmember gap so a move in the wrong direction is visible.
-                gap=((b-a if side else a-b) if pair['flip'] else abs(a-b))
-                slices[pair['cell'], 'competitor' if side else 'gold'].append(gap)
+                gap=(a-b)*(2*evidence['member']-1) if evidence['relation']=='boundary' else abs(a-b)
+                slices[pair['cell'], 'gold' if evidence['member'] else 'competitor'].append(gap)
     baseline={}
     for (cell,side),values in sorted(slices.items()):
         values.sort()
@@ -109,7 +113,8 @@ def build(c):
             checked_file(base/k,v);os.link(base/k,stage/k)
         commit_json(stage/'select-pairs.json',pairs)
         manifest=dict(m,files=dict(m['files'],**{'select-pairs.json':file_hash(stage/'select-pairs.json')}),
-            fixed_card_select=dict(objective=spec,pool_sha256=file_hash(pool/'MANIFEST.json'),
+            fixed_card_select=dict(supervision_schema='jev-select-per-card-v1',
+            objective=spec,pool_sha256=file_hash(pool/'MANIFEST.json'),
             ordinary_sha256=file_hash(base/'MANIFEST.json'),anchors=len(pairs['anchors']),cells=pairs['cells'],stage1_probability_gaps=baseline))
         commit_json(stage/'MANIFEST.json',manifest)
         if dst.exists():

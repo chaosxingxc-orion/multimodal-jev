@@ -7,7 +7,7 @@ import torch
 
 from multimodal_jev import context_tpo_actor
 from multimodal_jev.fixed_card_sampling import alternatives
-from multimodal_jev.fixed_card_select import bind_candidates, pair_cost
+from multimodal_jev.fixed_card_select import bind_candidates, card_supervision, pair_cost
 from tools.reports.card_tpo_batches import CardTPOBatches
 from tools.reports.fixed_card_batch_layout import expected_reference
 
@@ -43,7 +43,19 @@ def test_controlled_replacements_draw_distinct_people_before_recordings():
         assert counts[cell]['available'] > 0 and counts[cell]['sampled'] == 0
     assert bound['cells'] == {k:v for k,v in limits.items() if v} and set(bound['anchors']) == {'anchor'}
     flip = next(q for q in bound['anchors']['anchor'] if q['cell']=='boundary:different')
-    assert flip['columns'] == [0,1] and flip['flip']
+    assert [(e['column'],e['member'],e['partner_member'],e['relation']) for e in flip['supervision']] == [
+        (0,1,0,'boundary'), (1,0,1,'boundary')]
+    pool_with_peer = dict(recordings=records, candidates={'anchor': [
+        dict(q, peer='audio_volume_down') if q['cell']=='equivalent:different' else q for q in options]})
+    bound_with_peer = bind_candidates(pool_with_peer, ordinary, ['audio_volume_up','audio_volume_down'], OBJECTIVE)
+    equivalent = next(q for q in bound_with_peer['anchors']['anchor'] if q['cell']=='equivalent:different')
+    assert equivalent['supervision'] == [dict(column=0,member=1,partner_member=1,relation='equivalent',proof='neutral_edge'),
+        dict(column=1,member=0,partner_member=0,relation='member_only',proof='exclusive_labels')]
+    z = torch.tensor([[.95,.3,.55,.1]]).logit().requires_grad_()
+    value,terms = pair_cost(z,[dict(select_pairs=[equivalent])],2,OBJECTIVE)
+    terms['invariance'].sum().backward()
+    assert z.grad[0,1] == z.grad[0,3] == 0
+    assert z.grad[0,0] > 0 and value.item() > 0
     records['switch2']['speaker'] = 'A'
     with pytest.raises(ValueError,match='speaker'):
         bind_candidates(input_pool, ordinary,['audio_volume_up','audio_volume_down'],OBJECTIVE)
@@ -52,8 +64,10 @@ def test_controlled_replacements_draw_distinct_people_before_recordings():
 def test_select_aligns_absolute_scores_even_with_equal_top1_and_keeps_flips():
     p = torch.tensor([[.95,.12,.55,.10], [.8,.2,.3,.7], [.2,.7,.9,.01]])
     z = p.logit().requires_grad_()
-    items = [dict(select_pairs=[dict(columns=[0,1],flip=False,cell='exact:different')]),
-             dict(select_pairs=[dict(columns=[0,1],flip=True,cell='boundary:different')]),
+    items = [dict(select_pairs=[dict(supervision=[card_supervision(0,1,1,'equivalent','same_words'),
+                                             card_supervision(1,0,0,'equivalent','same_words')],cell='exact:different')]),
+             dict(select_pairs=[dict(supervision=[card_supervision(0,1,0,'boundary','opposed_cue'),
+                                             card_supervision(1,0,1,'boundary','opposed_cue')],cell='boundary:different')]),
              dict(select_pairs=[])]
     cost,terms = pair_cost(z,items,2,OBJECTIVE)
     assert terms['invariance'][0].item() == pytest.approx((.4**2+.02**2)/2)
@@ -81,7 +95,7 @@ def test_paired_microbatch_actor_native_packed_and_padding(monkeypatch):
         n = {'a':1,'b':2,'extra':2}[uid]
         return dict(input_ids=torch.full((1,n),8),input_features=torch.ones(1,1,100)*n,
                     input_features_mask=(torch.arange(100)<n*8)[None].long())
-    pairs = dict(anchors=dict(a=[dict(id='extra',columns=[0],flip=False,cell='exact:different',
+    pairs = dict(anchors=dict(a=[dict(id='extra',supervision=[card_supervision(0,1,1,'equivalent','same_words')],cell='exact:different',
                                       reference=[.72])]))
     slots = [dict(id=uid,padding=pad,weight=int(not pad)) for uid,pad in [('a',False),('b',False),('a',True)]]
     weight = torch.nn.Parameter(torch.tensor(.02))

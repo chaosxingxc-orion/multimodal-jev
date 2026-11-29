@@ -29,6 +29,13 @@ def test_formal_replica_audit_requires_concurrency_and_both_endpoints(tmp_path):
     path.write_text(json.dumps(dict(row, blocks=row['blocks'][:1], replica_blocks=[1, 0, 0, 0, 0, 0])))
     with pytest.raises(ValueError, match='both endpoints'):
         audit_replica_group(manifest, contract)
+    reused = dict(contract, reused_arm='stage1')
+    path.write_text(json.dumps(dict(row, blocks=row['blocks'][1:], replica_blocks=[1, 0, 0, 0, 0, 0])))
+    evidence = audit_replica_group(manifest, reused)
+    assert evidence['recordings_by_arm'] == {'tpo': 1} and evidence['reused_blocks'] == 1
+    path.write_text(json.dumps(row))
+    with pytest.raises(ValueError, match='foreign'):
+        audit_replica_group(manifest, reused)
 
 
 def test_replay_reports_changed_probabilities_and_does_not_touch_archive(tmp_path, monkeypatch):

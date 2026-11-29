@@ -4,7 +4,17 @@ import math
 import torch
 
 
-def bind_candidates(pool, ordinary, labels, spec):
+def card_supervision(column, y, other, relation, proof):
+    if (type(column) is not int or min(column, y, other) < 0
+            or type(y) is not int or type(other) is not int or max(y, other) > 1
+            or relation not in {'member_only', 'equivalent', 'boundary'}
+            or (relation == 'boundary') != (y != other)
+            or not isinstance(proof, str) or not proof):
+        raise ValueError('invalid per-card supervision')
+    return dict(column=column, member=y, partner_member=other, relation=relation, proof=proof)
+
+
+def bind_candidates(pool, ordinary, labels, spec, *, require_coverage=True):
     """Pin sampled alternatives to actual ordinary anchors without changing their population."""
     validate_objective(spec)
     if len(set(labels)) != len(labels):
@@ -27,14 +37,24 @@ def bind_candidates(pool, ordinary, labels, spec):
                 base['audio_sha256']==other['audio_sha256'] or (base['label']!=other['label'])!=flip or
                 (flip and peer!=other['label']) or peer==base['label']):
                 raise ValueError('fixed-card pair has invalid relation or speaker')
-            # One known-positive card, optionally an independently admitted competitive card.
+            # Labels here are exclusive. A proof tied to the gold card's
+            # wording edit does not transfer to its exclusive competitor.
             seen.add(q['id'])
-            cols=[g] if peer is None else [g,labels.index(peer)]
-            pairs.append(dict(id=q['id'],columns=cols,flip=flip,cell=q['cell']))
+            evidence = [card_supervision(g, 1, int(not flip),
+                        'boundary' if flip else 'equivalent', q['proof'])]
+            if peer is not None:
+                if flip:
+                    rival = card_supervision(labels.index(peer), 0, 1, 'boundary', q['proof'])
+                elif rel == 'exact':
+                    rival = card_supervision(labels.index(peer), 0, 0, 'equivalent', 'same_words')
+                else:
+                    rival = card_supervision(labels.index(peer), 0, 0, 'member_only', 'exclusive_labels')
+                evidence.append(rival)
+            pairs.append(dict(id=q['id'],supervision=evidence,cell=q['cell']))
             cells.add(q['cell']); coverage[q['cell']]+=1
             sources[q['id']]={'audio_sha256':other['audio_sha256']}
         bindings[uid]=pairs
-    if not bindings or not set(spec['required_cells'])<=cells:
+    if require_coverage and (not bindings or not set(spec['required_cells'])<=cells):
         raise ValueError('insufficient speaker/semantic coverage in ordinary training anchors')
     return dict(anchors=bindings,partners=sources,cells=dict(coverage))
 
@@ -64,24 +84,25 @@ def pair_cost(logits, items, n, spec):
         counts = Counter(q['cell'] for q in pairs)
         row = []
         for pair in pairs:
-            cols = pair['columns']
-            if not cols or any(c < 0 or c >= n for c in cols):
+            evidence = pair['supervision']
+            if not evidence or any(not 0 <= s['column'] < n for s in evidence):
                 raise ValueError('replacement card is outside the ordinary slate')
-            weight = 1. / (len(counts) * counts[pair['cell']] * len(cols))
-            row.extend((col, int(j == 0), int(pair['flip']), weight) for j, col in enumerate(cols))
+            weight = 1. / (len(counts) * counts[pair['cell']] * len(evidence))
+            row.extend((s['column'], s['member'], s['partner_member'],
+                        int(s['relation']=='equivalent'), int(s['relation']=='boundary'), weight)
+                       for s in evidence)
         layout.append(row)
     if logits.ndim != 2 or len(items) != len(logits) or max(map(len, layout)) != extra:
         raise ValueError('replacement logits and paired targets differ')
     if extra:
-        encoded = logits.new_tensor([row + [(0, 0, 0, 0)] * (extra-len(row)) for row in layout],
+        encoded = logits.new_tensor([row + [(0, 0, 0, 0, 0, 0)] * (extra-len(row)) for row in layout],
                                     dtype=torch.float32)
-        cols, y, flip, weight = encoded.unbind(-1)
+        cols, y, target, equivalent, flip, weight = encoded.unbind(-1)
         p = logits.float().sigmoid()
         a, b = p[:, :n].gather(1, cols.long()), p[:, n:]
-        target = torch.where(flip.bool(), 1-y, y)
         member = ((a-y).square() + (b-target).square()) * .5
         delta = a-b
-        invariance = (1-flip) * delta.square()
+        invariance = equivalent * delta.square()
         boundary = flip * (spec['margin'] - (2*y-1)*delta).relu().square()
         components = {k: (v*weight).sum(-1) for k,v in zip(names, (member, invariance, boundary))}
     else:

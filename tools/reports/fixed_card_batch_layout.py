@@ -10,7 +10,7 @@ def requests(stream, uids, audio, policy):
         start=len(requests)
         requests.extend(render(audio[uid],stream.templates,stream.collate,f"{slot}:{uid}",policy))
         for pair in stream.select['anchors'].get(uid, ()):
-            cards=[stream.templates[c] for c in pair['columns']]
+            cards=[stream.templates[s['column']] for s in pair['supervision']]
             requests.extend(render(audio[pair['id']],cards,stream.collate,
                                    f"{slot}:{uid}:{pair['cell']}:{pair['id']}",policy))
         widths.append(len(requests)-start)
