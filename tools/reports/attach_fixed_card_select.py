@@ -1,7 +1,7 @@
 """Publish a successor to an audited ordinary target view, reusing immutable ordinary files."""
 import json
 import os
-from collections import defaultdict
+from collections import Counter, defaultdict
 import math
 import torch
 from pathlib import Path
@@ -15,6 +15,64 @@ from multimodal_jev.local_checkpoint import commit_json,sync_directory
 from multimodal_jev.local_config import load_config
 from tools.reports.build_card_tpo_targets import checked_file
 from tools.reports.card_scoring_benchmark import pinned
+
+
+def stage1_credit(original, targets, rows, pairs, spec, gap_spec):
+    """Credit at the frozen endpoint, after actual mining, in actor loss units."""
+    n, width = original.shape
+    if (n != len(rows) or sorted(r['index'] for r in rows.values()) != list(range(n))
+            or targets.shape != (n, width) or not torch.isfinite(targets).all()
+            or not ((original >= 0) & (original <= 1)).all()):
+        raise ValueError('invalid frozen arrays for Select credit')
+    gold = torch.empty(n, dtype=torch.long)
+    for row in rows.values():
+        gold[row['index']] = row['gold']
+    q = targets.sigmoid()
+    rival = original.scatter(1, gold[:, None], -1.).argmax(1)
+    pos, neg = original.gather(1, torch.stack((gold, rival), dim=1)).unbind(1)
+    eligible = q.gather(1, gold[:, None]).squeeze(1) > q.scatter(1, gold[:, None], -1.).amax(1)
+    margin_active = eligible & (pos-neg < gap_spec['margin'])
+    ordinary = dict(projection=float((original-q).abs().mean()),
+                    margin=float((((pos*(1-pos)+neg*(1-neg))*margin_active)*gap_spec['weight']).mean()),
+                    margin_active=int(margin_active.sum()))
+    coverage = defaultdict(Counter)
+    grouped = defaultdict(Counter)
+    credit = defaultdict(Counter)
+    for uid, options in pairs['anchors'].items():
+        counts = Counter(pair['cell'] for pair in options)
+        index = rows[uid]['index']
+        left, right = Counter(), Counter()
+        for i, pair in enumerate(options):
+            cell = pair['cell']
+            coverage[cell]['audio_pairs'] += 1
+            grouped[cell][rows[uid]['stratum']] += 1
+            evidence = pair['supervision']
+            weight = spec['weight_in_card_units'] / (width*len(counts)*counts[cell]*len(evidence))
+            for j, (s, b) in enumerate(zip(evidence, pair['reference'], strict=True)):
+                col, y, other, relation = (s[k] for k in ('column', 'member', 'partner_member', 'relation'))
+                a = float(original[index, col])
+                if not 0 <= b <= 1:
+                    raise ValueError('invalid frozen partner probability')
+                coverage[cell][relation] += 1
+                terms = {'member': (a-y, b-other)}
+                if relation == 'equivalent':
+                    terms['invariance'] = (2*(a-b), 2*(b-a))
+                if relation == 'boundary':
+                    sign = 2*y-1
+                    shortfall = max(0., spec['margin']-sign*(a-b))
+                    coverage[cell]['margin_active'] += int(shortfall > 0)
+                    terms['boundary'] = (-2*sign*shortfall, 2*sign*shortfall)
+                for term, (ga, gb) in terms.items():
+                    scale = weight * spec[term]
+                    left[cell, term, col] += ga*a*(1-a)*scale
+                    right[cell, term, i, j] += gb*b*(1-b)*scale
+        for keyed in (left, right):
+            for (cell, term, *_), value in keyed.items():
+                credit[cell][term] += abs(value)
+    return dict(ordinary_anchors=n, ordinary=ordinary,
+                by_cell={cell: dict(counts=dict(counts), strata=dict(grouped[cell]),
+                                   logit_gradient_l1_per_ordinary_anchor={k: v/n for k,v in credit[cell].items()})
+                         for cell, counts in sorted(coverage.items())})
 
 
 def build(c):
@@ -88,6 +146,11 @@ def build(c):
     # and nonmembers. Top-1 can stay unchanged even at a large probability gap.
     checked_file(base/'reference.pt', m['files']['reference.pt'])
     original=torch.load(base/'reference.pt', map_location='cpu', weights_only=True)
+    checked_file(base/'targets.pt', m['files']['targets.pt'])
+    targets=torch.load(base/'targets.pt', map_location='cpu', weights_only=True)
+    if targets.shape != (1, len(rows), len(p['labels'])):
+        raise ValueError('Select credit requires the registered single ordinary target epoch')
+    credit = stage1_credit(original, targets[0], rows, pairs, spec, m['probability_gap'])
     slices=defaultdict(list)
     for uid,qs in pairs['anchors'].items():
         for pair in qs:
@@ -115,7 +178,8 @@ def build(c):
         manifest=dict(m,files=dict(m['files'],**{'select-pairs.json':file_hash(stage/'select-pairs.json')}),
             fixed_card_select=dict(supervision_schema='jev-select-per-card-v1',
             objective=spec,pool_sha256=file_hash(pool/'MANIFEST.json'),
-            ordinary_sha256=file_hash(base/'MANIFEST.json'),anchors=len(pairs['anchors']),cells=pairs['cells'],stage1_probability_gaps=baseline))
+            ordinary_sha256=file_hash(base/'MANIFEST.json'),anchors=len(pairs['anchors']),cells=pairs['cells'],
+            stage1_probability_gaps=baseline,stage1_logit_credit=credit))
         commit_json(stage/'MANIFEST.json',manifest)
         if dst.exists():
             for f in stage.iterdir():checked_file(dst/f.name,file_hash(f))

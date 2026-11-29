@@ -84,6 +84,33 @@ def test_select_aligns_absolute_scores_even_with_equal_top1_and_keeps_flips():
     assert constant.grad[1].sign().tolist() == [-1,1,1,-1]
 
 
+def test_frozen_credit_matches_actor_at_actual_view_weights():
+    from tools.reports.attach_fixed_card_select import stage1_credit
+
+    p = torch.tensor([[.8, .2, .48, .49, .75, .20], [.7, .4, .4, .4, .4, .4]])
+    z = p.logit().requires_grad_()
+    alternatives = [
+        dict(cell='boundary:different', supervision=[card_supervision(0,1,0,'boundary','opposed_cue'),
+                                                    card_supervision(1,0,1,'boundary','opposed_cue')]),
+        dict(cell='equivalent:different', supervision=[card_supervision(0,1,1,'equivalent','neutral_edge'),
+                                                      card_supervision(1,0,0,'member_only','exclusive_labels')]),
+    ]
+    alternatives[0]['reference'] = p[0, 2:4].tolist()
+    alternatives[1]['reference'] = p[0, 4:].tolist()
+    rows = dict(a=dict(index=0,gold=0,stratum='hard'), b=dict(index=1,gold=0,stratum='replay'))
+    q = torch.tensor([[.83,.1],[.7,.5]]).logit()
+    got = stage1_credit(p[:,:2],q,rows,dict(anchors=dict(a=alternatives)),OBJECTIVE,
+                        dict(margin=.1, weight=.5))
+    _, terms = pair_cost(z,[dict(select_pairs=alternatives),dict(select_pairs=[])],2,OBJECTIVE)
+    for k, cell in [('invariance','equivalent:different'),('boundary','boundary:different')]:
+        grad, = torch.autograd.grad(terms[k].mean()*OBJECTIVE[k]*OBJECTIVE['weight_in_card_units']/2,
+                                    z, retain_graph=True)
+        assert got['by_cell'][cell]['logit_gradient_l1_per_ordinary_anchor'][k] == pytest.approx(grad.abs().sum().item(), abs=1e-8)
+    assert got['by_cell']['boundary:different']['counts']['margin_active'] == 1
+    assert got['by_cell']['equivalent:different']['counts']['member_only'] == 1
+    assert got['ordinary']['projection'] == pytest.approx(.0575)
+
+
 def test_paired_microbatch_actor_native_packed_and_padding(monkeypatch):
     options = dict(audio_token_id=8, decision_token_id=9, pad_token_id=0,
                    audio_chunk_size=100, audio_infer_window=100)
@@ -165,15 +192,17 @@ def test_attach_reuses_pinned_scores_and_reports_same_card_gaps(tmp_path,monkeyp
     put(score/'ops/score-collected.json',receipt);put(score/'collected/score/receipt.json',receipt)
     audit=put(score/'audit.json',dict(ids,passed=True,container_exited=True,recordings=2,pairs=4,
               workers=[dict(result_sha256=wsha)],batch_rows=2,labels=labels,checkpoint_sha256='ck'))
-    rowsha=put(base/'rows.json',dict(a=dict(gold=0,index=0,audio_sha256='sa')))
+    rowsha=put(base/'rows.json',dict(a=dict(gold=0,index=0,audio_sha256='sa',stratum='hard')))
     torch.save(torch.tensor([[.94,.1]]),base/'reference.pt')
+    torch.save(torch.tensor([[[2.,-2.]]]),base/'targets.pt')
     fit=put(base/'mining-calibration.json',dict(a=1,b=0))
     put(base/'MANIFEST.json',dict(schema='jev-tpo-reward-view-v1',source_policy='policy',source_policy_sha256='p',
         recordings=1,view_sha256=rowsha,reference_sha256=audit,realized_replay_fraction=.2,
         sampling=dict(replay_fraction=.2,calibration_report_sha256=fit),full_score_roster_sha256=roster,
         candidate_ids=labels,card_input=dict(arm='train',checkpoint_sha256='ck'),
+        probability_gap=dict(margin=.1,weight=.5),
         files={'rows.json':rowsha,'cards.json':cardsha,'reference.pt':file_hash(base/'reference.pt'),
-               'mining-calibration.json':fit}))
+               'targets.pt':file_hash(base/'targets.pt'),'mining-calibration.json':fit}))
     records={k:dict(label='positive',speaker=k,channel='array',audio_sha256='s'+k) for k in ('a','b')}
     psha=put(pool/'pool.json',dict(recordings=records,candidates=dict(a=[
                 dict(id='b',cell='exact:different',peer='opponent',proof='same_words')])))
