@@ -84,10 +84,12 @@ def finite_parity_keys(plan, spec):
 
 def card_input_identity(spec, endpoint):
     single = spec.get('single_card', {})
-    if 'template_schema' not in single:
+    if 'template_schema' not in single and 'evaluation_cards' not in endpoint:
         return {}
     identity = dict(card_catalog_sha256=single['cards']['sha256'],
                     use_source_cards=endpoint.get('use_source_cards', False))
+    if 'evaluation_cards' in endpoint:
+        identity['evaluation_cards_digest'] = content_key(endpoint['evaluation_cards'])
     if 'ontology_rules' in endpoint:
         identity['ontology_rules_digest'] = content_key(endpoint['ontology_rules'])
     return identity
@@ -95,7 +97,7 @@ def card_input_identity(spec, endpoint):
 
 def verify_card_inputs(plan_input, spec, endpoint):
     expected = card_input_identity(spec, endpoint)
-    keys = ('card_catalog_sha256', 'use_source_cards', 'ontology_rules_digest')
+    keys = ('card_catalog_sha256', 'use_source_cards', 'ontology_rules_digest', 'evaluation_cards_digest')
     if {k: plan_input[k] for k in keys if k in plan_input} != expected:
         raise ValueError('single-card catalog or source/target binding differs from the plan')
 
@@ -286,7 +288,7 @@ def worker(spec):
                     assets, candidates, encode, requests = load(c, include_requests=True, **verify)
                     source_cards = c.get('use_source_cards', False)
                     single_spec = dict(spec['single_card'], mode=c.get('single_card_mode', 'bounded_batch'),
-                                       ontology_rules=c.get('ontology_rules', ()))
+                                       ontology_rules=c.get('ontology_rules', ()), evaluation_cards=c.get('evaluation_cards'))
                     single = SingleCardScorer(single_spec, processor, candidates, collate,
                                               requests=None if source_cards else requests)
                 elif 'train_view' in c:

@@ -1,0 +1,132 @@
+{
+  "schema": "jev-task-card-evaluation-overlay-v1",
+  "dataset": "MINDS_native14",
+  "seal_sha256": "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea",
+  "source": "project_interpretation_of_task_metadata",
+  "source_reference": {
+    "path": "configs/tasks/minds14/definitions-candidate-v1.json",
+    "sha256": "e618300c7e21fae70e2c2feaa71df363a9123c7f0231e18fa77ed1adbe9ca0e7"
+  },
+  "scope": "Evaluation-only diagnostic. Directional contrasts describe clear cases; no native precedence assumed for genuinely overlapping requests.",
+  "cards": [
+    {
+      "id": "abroad",
+      "meaning": "Banking or card use while abroad.",
+      "peers": [
+        "card_issues"
+      ],
+      "evidence": "Use abroad when the question turns on using banking services in another country. A malfunctioning card is a card issue when the caller wants the fault resolved; a country name alone does not decide."
+    },
+    {
+      "id": "address",
+      "meaning": "Changing or checking the address recorded for the customer by the bank.",
+      "peers": [
+        "joint_account"
+      ],
+      "evidence": "Listen for the address on the customer’s bank record. Changing who holds an account concerns joint ownership, even if personal details are also mentioned."
+    },
+    {
+      "id": "app_error",
+      "meaning": "Reporting or seeking help with an error in the banking application.",
+      "peers": [
+        "card_issues",
+        "pay_bill"
+      ],
+      "evidence": "Identify what the caller needs help with: a fault in the banking app, a problem with the card itself, or how to pay a bill. Using the app to make a payment does not by itself indicate an app error."
+    },
+    {
+      "id": "atm_limit",
+      "meaning": "Asking about or changing the limit on cash withdrawals from an ATM.",
+      "peers": [
+        "cash_deposit",
+        "high_value_payment"
+      ],
+      "evidence": "Listen for a ceiling on cash taken out of an ATM. Putting cash in is a deposit; sending a large payment is a different operation."
+    },
+    {
+      "id": "balance",
+      "meaning": "Checking the available balance or amount of money in an account.",
+      "peers": [
+        "latest_transactions"
+      ],
+      "evidence": "Use the quantity requested: how much money is in the account, versus which payments or movements occurred. A past purchase may give context for a balance question."
+    },
+    {
+      "id": "business_loan",
+      "meaning": "Asking about or applying for a loan for a business.",
+      "peers": [
+        "joint_account"
+      ],
+      "evidence": "Borrowing funds for a business concerns a loan. Sharing an account with another holder concerns ownership; mentioning a business partner alone does not establish either."
+    },
+    {
+      "id": "card_issues",
+      "meaning": "Reporting or seeking help with a problem with a bank card.",
+      "peers": [
+        "freeze",
+        "abroad",
+        "app_error"
+      ],
+      "evidence": "Listen for a problem with the bank card itself. A request to block its use, a question about use overseas, and a fault in the app have more specific requested actions."
+    },
+    {
+      "id": "cash_deposit",
+      "meaning": "Asking about or making a deposit of physical cash into an account.",
+      "peers": [
+        "atm_limit"
+      ],
+      "evidence": "Look for physical cash going into an account. A question about the maximum cash that may be taken out concerns the withdrawal limit, even when both mention an ATM."
+    },
+    {
+      "id": "direct_debit",
+      "meaning": "Asking about, arranging or managing a direct debit payment authorization.",
+      "peers": [
+        "pay_bill"
+      ],
+      "evidence": "Listen for permission for a payee to collect money from the account, or management of that arrangement. A request simply to settle a bill does not establish a direct debit."
+    },
+    {
+      "id": "freeze",
+      "meaning": "Requesting or asking about freezing or blocking a banking facility.",
+      "peers": [
+        "card_issues"
+      ],
+      "evidence": "The caller wants use blocked or suspended, or asks about doing so. A card that already fails and needs troubleshooting is a different request."
+    },
+    {
+      "id": "high_value_payment",
+      "meaning": "Asking about or arranging a payment of a large monetary amount.",
+      "peers": [
+        "pay_bill",
+        "atm_limit"
+      ],
+      "evidence": "The size of a payment is the issue the caller wants help with. Settling a bill or asking how much cash can be withdrawn is different. Use no fixed monetary cutoff."
+    },
+    {
+      "id": "joint_account",
+      "meaning": "Asking about, opening or managing a bank account shared by multiple holders.",
+      "peers": [
+        "address",
+        "business_loan"
+      ],
+      "evidence": "Look for sharing account ownership or managing joint holders. Updating contact details or borrowing for a business does not itself ask for joint ownership."
+    },
+    {
+      "id": "latest_transactions",
+      "meaning": "Requesting or checking recent account transactions or transaction history.",
+      "peers": [
+        "balance"
+      ],
+      "evidence": "Look for recent entries or the history of money moving through the account. Asking for the amount available now is a balance request."
+    },
+    {
+      "id": "pay_bill",
+      "meaning": "Asking about or making a payment to settle a bill.",
+      "peers": [
+        "direct_debit",
+        "high_value_payment"
+      ],
+      "evidence": "Look for the goal of settling a bill. Managing a payee’s collection authority or asking specifically about a payment’s large amount is different."
+    }
+  ]
+}

@@ -83,3 +83,44 @@ def test_cards_and_target_ontology_are_bound_to_prediction_blocks():
     for endpoint in ({}, dict(use_source_cards=True), dict(ontology_rules=[dict(RULES[0],rule='different')])):
         with pytest.raises(ValueError, match='binding'):
             verify_card_inputs(plan,spec,endpoint)
+
+
+def test_minds_overlay_on_original_single_card_prompt(tmp_path, monkeypatch):
+    from tools.reports.prepare_paired_card_evaluation import evaluation_card_text
+    op = json.loads(Path('configs/portable/operations/card-stage1-minds-boundary-eval-212.json').read_bytes())
+    dataset, = op['dataset_subset']
+    pin = op['evaluation_card_overlays'][dataset]
+    overlay = json.loads(Path(pin['path']).read_bytes())
+    definitions = evaluation_card_text(pin, dataset, overlay['seal_sha256'])
+    labels = [r['id'] for r in overlay['cards']]
+    assert len(labels) == 14
+    with pytest.raises(ValueError, match='sealed task'):
+        evaluation_card_text(pin, dataset, 'different')
+    cfg = json.loads(TEMPLATE.read_bytes())
+    cfg.pop('boundary_template')
+    frozen = tmp_path/'cards.json'
+    frozen.write_text(json.dumps(dict(config=cfg)))
+    bind = dict(path=str(frozen), sha256=file_hash(frozen))
+    spec = dict(cards=bind, witness=bind, pair_batch=64, token_cache_entries=100,
+                encoding=dict(max_tokens=512, audio_token_id=2), evaluation_cards=definitions)
+    observed = []
+    def encode(proc, req, audio, **kw):
+        observed.append(req)
+        return {'input_ids': torch.tensor([[1, 2, 3]])}, torch.tensor([[2]])
+    monkeypatch.setattr(evaluate, 'encode_context_request', encode)
+    monkeypatch.setattr(evaluate, 'load_audio', lambda *a: [0.0])
+    scorer = evaluate.SingleCardScorer(spec,None,labels,{},requests={})
+    for label in labels:
+        q = ApplicabilityQuestion(label, label.replace('_',' '), 'Native question?')
+        scorer.compile_card(q, ('Native requirement.',))
+        expected = cards.request(dict(id=label, definition=definitions[label]), ('Native requirement.',),
+                                 cfg, question=q.question)
+        assert observed[-1] == expected
+    for wrong, req in [(labels[::-1], {}), (labels[:-1], {}), (labels, None)]:
+        with pytest.raises(ValueError, match='native target'):
+            evaluate.SingleCardScorer(spec,None,wrong,{},requests=req)
+    single = dict(single_card=dict(cards=bind))
+    identity = card_input_identity(single, dict(evaluation_cards=definitions))
+    for new in ({}, dict(evaluation_cards=dict(definitions,balance='other'))):
+        with pytest.raises(ValueError, match='binding'):
+            verify_card_inputs(identity, single, new)

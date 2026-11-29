@@ -27,6 +27,27 @@ def read_pinned(pin):
     return pinned(pin["path"], pin["sha256"])
 
 
+def evaluation_card_text(pin, dataset, seal):
+    """A diagnostic can change target card text without altering the trained prompt contract."""
+    overlay = read_pinned(pin)
+    ref = read_pinned(overlay['source_reference'])
+    if (overlay['schema'] != 'jev-task-card-evaluation-overlay-v1' or overlay['dataset'] != dataset
+            or overlay['seal_sha256'] != seal or overlay['source'] != 'project_interpretation_of_task_metadata'):
+        raise ValueError('evaluation-only card overlay and sealed task differ')
+    rows = overlay['cards']
+    ids = [r['id'] for r in ref['candidates']]
+    if [r['id'] for r in rows] != ids or len(set(ids)) != len(ids):
+        raise ValueError('target cards must cover the source task in native order')
+    result = {}
+    for row, source in zip(rows, ref['candidates'], strict=True):
+        peers = row['peers']
+        if (row['meaning'] != source['description'] or not row['evidence'].strip() or not peers
+                or len(set(peers)) != len(peers) or set(peers) - (set(ids)-{row['id']})):
+            raise ValueError('invalid task-derived membership or directional boundary')
+        result[row['id']] = row['meaning'] + ' Distinguish from ' + ', '.join(peers) + '. ' + row['evidence']
+    return result
+
+
 def settings(pin):
     return read_pinned(pin)['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
 
@@ -333,9 +354,15 @@ def run(c):
         ports = {name: ports[name] for name in subset}
         partitions = {name: partitions[name] for name in subset}
     ontologies = c.get('target_ontologies', {})
+    overlays = c.get('evaluation_card_overlays', {})
+    if set(overlays) & (set(ontologies) | set(c['source_card_datasets'])) or set(overlays) - ports.keys():
+        raise ValueError('card overlays apply only to declared native target panels')
     if ontologies.keys() - ports.keys():
         raise ValueError('target ontology without registered dataset')
     for name, port in ports.items():
+        port.pop('evaluation_cards', None)
+        if name in overlays:
+            port['evaluation_cards'] = evaluation_card_text(overlays[name], name, port['cache']['seal']['sha256'])
         port.pop('ontology_rules', None)
         if name in ontologies:
             ontology = read_pinned(ontologies[name])

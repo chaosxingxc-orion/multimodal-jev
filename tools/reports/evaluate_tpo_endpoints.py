@@ -132,7 +132,8 @@ def run(spec):
     if 'single_card' in spec:
         from tools.reports.evaluate_single_cards import SingleCardScorer
         requests = loaded[3] if 'calibration' not in spec and not c.get('use_source_cards') else None
-        single = SingleCardScorer(dict(spec['single_card'], ontology_rules=c.get('ontology_rules', ())),
+        single = SingleCardScorer(dict(spec['single_card'], ontology_rules=c.get('ontology_rules', ()),
+                                       evaluation_cards=c.get('evaluation_cards')),
                                   tokenizer_processor, candidates, collate,
                                   requests=requests)
     if 'card_view' in spec:

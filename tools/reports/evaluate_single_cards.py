@@ -79,6 +79,9 @@ class SingleCardScorer:
         target_rules = spec.get('ontology_rules', ())
         if target_rules and (requests is None or 'boundary_template' not in frozen['config']):
             raise ValueError('target ontology requires native target cards and a boundary template')
+        definitions = spec.get('evaluation_cards')
+        if definitions is not None and (requests is None or target_rules or list(definitions) != self.candidates):
+            raise ValueError('evaluation card overlay must cover only the native target in sealed order')
         local = local_boundaries(self.candidates, target_rules)
         if requests is None:
             cards = {frozen['catalog'][index]['id']: frozen['catalog'][index]
@@ -94,7 +97,8 @@ class SingleCardScorer:
 
             @lru_cache(maxsize=spec['token_cache_entries'])
             def compile_card(question, requirements):
-                card = request(dict(id=question.id, definition=question.definition),
+                text = question.definition if definitions is None else definitions[question.id]
+                card = request(dict(id=question.id, definition=text),
                                requirements, frozen['config'], boundaries=local[question.id],
                                question=question.question)
                 encoded, positions = encode_context_request(processor, card, audio, **encoding)
