@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
-  "protocol": "experiments/stage2-counterfactual-rl-213.md",
-  "revision": "single-stage2-counterfactual-design",
+  "protocol": "experiments/stage2-fixed-card-select-213.md",
+  "revision": "fixed-card-audio-select-v2",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "operation_bindings": {
@@ -10,7 +10,15 @@
     "CARD_ENDPOINT_SCORE": "${S213_STAGE2_ROOT}/train-score",
     "CARD_SCORE_ENDPOINT_DEPLOYMENT": "${S213_TRAIN_SCORE_DEPLOYMENT}",
     "CARD_SCORE_ENDPOINT_OPERATIONS": "${CARD_ENDPOINT_SCORE}/ops",
-    "CARD_STRATIFIED_TARGETS": "${S213_STAGE2_ROOT}/stratified"
+    "CARD_STRATIFIED_TARGETS": "${S213_SELECT_ROOT}/targets",
+    "CARD_TPO_PARENT": "${S213_SELECT_ROOT}/parent.json",
+    "CARD_STAGE2_RUN_ROOT": "${S213_SELECT_ROOT}/actor",
+    "CARD_TPO_DEPLOYMENT": "${S213_TPO_DEPLOYMENT}",
+    "CARD_STAGE2_INFERENCE_DEVICES": "${S213_INFERENCE_DEVICES}",
+    "CARD_TPO_RUNTIME": {
+      "path": "${S213_TPO_RUNTIME_PATH}",
+      "sha256": "d4788d0fe1f6f1868d73a6b1e60015983526b58d9244c0eadc5dd29a2da6f9e8"
+    }
   },
   "stages": {
     "data": [
@@ -65,8 +73,53 @@
               ]
             ]
           }
+        ]
+      },
+      {
+        "id": "sample-speaker-replacements",
+        "config": "configs/portable/operations/fixed-card-select-pool.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.build_fixed_card_pool",
+            "configs/portable/operations/fixed-card-select-pool.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
         ],
-        "config": "configs/experiments/JEV-213-stage2-counterfactual-rl-v2.json"
+        "inputs": [
+          {
+            "path": "${CARD_ENDPOINT_AUDIT}"
+          }
+        ],
+        "checks": [
+          {
+            "path": "${S213_SELECT_ROOT}/pool/MANIFEST.json",
+            "sha256": "2195c5229630d2ab02ada5f29055be5dae152d0bfbbd968b1e7df6fbb19f8ad1",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-fixed-card-replacement-pool-v1"
+              ]
+            ],
+            "verify_files": [
+              "pool.json"
+            ],
+            "hash_workers": [
+              "execution",
+              "io_workers"
+            ],
+            "report": {
+              "可采样锚点": [
+                "anchors"
+              ],
+              "有说话人标注的合格录音": [
+                "eligible"
+              ]
+            }
+          }
+        ]
       },
       {
         "id": "score-stage1-endpoint-train",
@@ -193,23 +246,11 @@
               "policy_id"
             ]
           ]
-        ],
-        "python": "${CARD_PYTHON}",
-        "run": [
-          [
-            "tools.reports.prepare_card_scoring_benchmark",
-            "configs/portable/operations/card-scoring-endpoint-concurrent-dp8.json",
-            "${EXPERIMENT_LOCAL_CONFIG}"
-          ]
-        ],
-        "requires_current_dispatch": true,
-        "dispatch_guards": [
-          "${CARD_ENDPOINT_SCORE}/entry.tar"
         ]
       },
       {
         "id": "publish-stratified-stage2-view",
-        "config": "configs/portable/operations/card-tpo-calibrated-mining-212.json",
+        "config": "configs/portable/operations/fixed-card-select-view.json",
         "inputs": [
           {
             "path": "${CARD_ENDPOINT_SCORE}/audit.json"
@@ -217,7 +258,7 @@
         ],
         "checks": [
           {
-            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json",
+            "path": "${S213_STAGE2_ROOT}/stratified/MANIFEST.json",
             "equals": [
               [
                 [
@@ -333,7 +374,7 @@
             ]
           },
           {
-            "path": "${CARD_STRATIFIED_TARGETS}/mining-calibration.json",
+            "path": "${S213_STAGE2_ROOT}/stratified/mining-calibration.json",
             "equals": [
               [
                 [
@@ -468,29 +509,646 @@
               "checkpoint_sha256"
             ]
           ]
-        ],
-        "python": "${CARD_PYTHON}",
-        "run": [
-          [
-            "tools.reports.build_card_tpo_targets",
-            "configs/portable/operations/card-tpo-calibrated-mining-212.json",
-            "${EXPERIMENT_LOCAL_CONFIG}"
-          ]
-        ],
-        "requires_current_dispatch": true,
-        "dispatch_guards": [
-          "${CARD_STRATIFIED_TARGETS}"
         ]
       },
       {
-        "id": "freeze-cf-pairs-and-reference",
-        "pending": "预登记：从全部合格源 TRAIN 构造同音频双规约组，按实际渲染输入冻结 213 Stage1 原始参考 logits，审核分组、泄漏与 token 预算；生产视图尚未接入。"
+        "id": "attach-fixed-card-replacements",
+        "config": "configs/portable/operations/fixed-card-select-view.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.attach_fixed_card_select",
+            "configs/portable/operations/fixed-card-select-view.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "inputs": [
+          {
+            "path": "${S213_SELECT_ROOT}/pool/MANIFEST.json",
+            "sha256": "2195c5229630d2ab02ada5f29055be5dae152d0bfbbd968b1e7df6fbb19f8ad1"
+          },
+          {
+            "path": "${S213_STAGE2_ROOT}/stratified/MANIFEST.json"
+          }
+        ],
+        "checks": [
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json",
+            "equals": [
+              [
+                [
+                  "fixed_card_select",
+                  "objective"
+                ],
+                {
+                  "member": 1.0,
+                  "invariance": 1.0,
+                  "boundary": 1.0,
+                  "margin": 0.3,
+                  "weight_in_card_units": 1.0,
+                  "space": "raw_sigmoid",
+                  "required_cells": [
+                    "exact:same",
+                    "exact:different",
+                    "equivalent:different",
+                    "boundary:same",
+                    "boundary:different"
+                  ]
+                }
+              ]
+            ],
+            "verify_files": [
+              "rows.json",
+              "batches.json",
+              "population-audit.json",
+              "reference.pt",
+              "targets.pt",
+              "calibration.json",
+              "cards.json",
+              "mining-calibration.json",
+              "select-pairs.json"
+            ],
+            "hash_workers": [
+              "execution",
+              "io_workers"
+            ],
+            "report": {
+              "普通锚点": [
+                "recordings"
+              ],
+              "配对锚点": [
+                "fixed_card_select",
+                "anchors"
+              ],
+              "说话人分层": [
+                "fixed_card_select",
+                "cells"
+              ]
+            }
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "fixed_card_select",
+              "ordinary_sha256"
+            ],
+            [
+              1,
+              "sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "fixed_card_select",
+              "pool_sha256"
+            ],
+            [
+              0,
+              "sha256"
+            ]
+          ]
+        ]
       }
     ],
     "train": [
       {
-        "id": "train-single-mixed-stage2",
-        "pending": "唯一正式 Stage2：从 213 Stage1 初始化，在同一 actor 更新内组合普通目标与 v2 反事实奖励；共享组批、actor 接入和有限 NPU 验收未完成，禁止降级为普通 A。"
+        "id": "bind-fused-stage2-parent",
+        "config": "configs/portable/operations/card-tpo-parent-select-213.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.bind_card_tpo_parent",
+            "configs/portable/operations/card-tpo-parent-select-213.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "inputs": [
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json"
+          },
+          {
+            "path": "${CARD_ENDPOINT_AUDIT}"
+          }
+        ],
+        "dispatch_guards": [
+          "${CARD_TPO_PARENT}"
+        ],
+        "checks": [
+          {
+            "path": "${CARD_TPO_PARENT}",
+            "equals": [
+              [
+                [
+                  "physical_devices"
+                ],
+                "${S213_TRAIN_DEVICES}"
+              ],
+              [
+                [
+                  "source_policy"
+                ],
+                "/jev-endpoint"
+              ]
+            ]
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "source_policy_id"
+            ],
+            [
+              0,
+              "value",
+              "source_policy"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "reference_dataset",
+              "manifest_sha256"
+            ],
+            [
+              0,
+              "value",
+              "reference_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "training_dataset",
+              "manifest_sha256"
+            ],
+            [
+              0,
+              "value",
+              "view_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "source_policy_id"
+            ],
+            [
+              1,
+              "value",
+              "policy_id"
+            ]
+          ]
+        ],
+        "requires_current_dispatch": true
+      },
+      {
+        "id": "freeze-fused-stage2",
+        "config": "configs/portable/operations/card-tpo-package-sequential-parity.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_tpo_windows",
+            "configs/portable/operations/card-tpo-package-sequential-parity.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "inputs": [
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json"
+          },
+          {
+            "path": "${CARD_TPO_PARENT}"
+          }
+        ],
+        "dispatch_guards": [
+          "${CARD_STAGE2_RUN_ROOT}/package/entry.tar"
+        ],
+        "checks": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-local-macros-v1"
+              ],
+              [
+                [
+                  "macros",
+                  "NATIVE_SEAL_OPERATIONS_CONFIG",
+                  "device_group_lease"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "requires_current_dispatch": true,
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ],
+            [
+              0,
+              "sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ],
+            [
+              1,
+              "sha256"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "train-fused-tpo",
+        "python": "${CARD_PYTHON}",
+        "inputs": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json"
+          },
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json"
+          }
+        ],
+        "dispatch_guards": [
+          "${CARD_STAGE2_RUN_ROOT}/ops"
+        ],
+        "run": [
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-0-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "physical_device"
+                ],
+                "${S213_INFER_0}"
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-1-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "physical_device"
+                ],
+                "${S213_INFER_1}"
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/finite-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "window"
+                ],
+                "finite"
+              ],
+              [
+                [
+                  "updates"
+                ],
+                2
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/tpo-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "window"
+                ],
+                "formal"
+              ],
+              [
+                [
+                  "arm"
+                ],
+                "tpo"
+              ]
+            ],
+            "report": {
+              "updates": [
+                "updates"
+              ],
+              "endpoint": [
+                "endpoint"
+              ]
+            }
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ],
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ]
+            ]
+          }
+        ],
+        "requires_current_dispatch": true,
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "optimizer_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "optimizer-buckets.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "optimizer_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "optimizer-buckets.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "real_exposures"
+            ],
+            [
+              1,
+              "value",
+              "recordings"
+            ]
+          ]
+        ]
       }
     ],
     "evaluate": [
@@ -505,7 +1163,7 @@
       },
       {
         "id": "evaluate-mixed-endpoint",
-        "pending": "预登记：复用已审 Stage1 预测，集中比较唯一混合末点的 SLURP / MINDS 同口径成绩和未见规约的翻转、保持；缺少末点不执行。"
+        "pending": "比较正式混合末点与已审 Stage1 的 SLURP 和 MINDS，另报固定卡同人/异人的等价漂移与跨界区分；需要独立配对验证视图。"
       }
     ]
   }

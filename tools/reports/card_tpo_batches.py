@@ -8,7 +8,8 @@ from tools.reports.card_scoring_benchmark import render, restore_binding
 
 
 class CardTPOBatches:
-    def __init__(self, batches, rows, cards, binding, cache_paths, prefetch, collate, stop, start=0, *, packed=None, optimizer=None):
+    def __init__(self, batches, rows, cards, binding, cache_paths, prefetch, collate, stop, start=0, *, packed=None, optimizer=None, select=None):
+        self.select = select
         self.batches = batches
         self.rows = rows
         self.binding = binding
@@ -37,8 +38,13 @@ class CardTPOBatches:
                     audio[uid], _, _ = self.cache[row['synthetic']].read(binding)
                 else:
                     audio[uid] = self.packed.read(uid)
-                    if audio[uid]['input_ids'].shape[-1] + self.prompt_tokens != self.optimizer['lengths'][uid]:
+                    if not self.select and audio[uid]['input_ids'].shape[-1] + self.prompt_tokens != self.optimizer['lengths'][uid]:
                         raise ValueError('acoustic pack differs from scheduled token length')
+        if self.select:
+            for slot in batch['slots']:
+                for pair in self.select['anchors'].get(slot['id'], ()):
+                    uid=pair['id']
+                    if uid not in audio: audio[uid]=self.packed.read(uid)
         ready = {}
         # The prefetch can prepare multiple batches concurrently. Initialize mmap
         # handles once under the cache's lock; prepared tensors are read only.
@@ -50,13 +56,19 @@ class CardTPOBatches:
                 subset = [audio[s['id']] for s in slots[offset:offset+micro]]
                 # Current policy identity is checked on consumption. The CPU
                 # inputs here contain only fixed cards and acoustic tensors.
-                requests = [req for i, item in enumerate(subset) for req in
-                            render(item, self.templates, self.collate, str(i), 'cpu-prepared')]
+                if self.select:
+                    from tools.reports.fixed_card_batch_layout import requests as render_select
+                    uids=[s['id'] for s in slots[offset:offset+micro]]
+                    requests,widths=render_select(self,uids,audio,'cpu-prepared')
+                else:
+                    widths=None
+                    requests = [req for i, item in enumerate(subset) for req in
+                                render(item, self.templates, self.collate, str(i), 'cpu-prepared')]
                 inputs, positions = collate(requests, 'cpu-prepared', **self.collate)
                 if inputs['input_ids'].shape[-1] != max(
                         self.optimizer['lengths'][s['id']] for s in slots[offset:offset+micro]):
                     raise ValueError('collation did not pad to the longest sample')
-                ready[tuple(map(id, subset))] = inputs, positions
+                ready[tuple(map(id, subset))] = inputs, positions, widths
         return batch['index'], audio, ready
 
     def consume(self, step, policy):
@@ -64,6 +76,8 @@ class CardTPOBatches:
         if step != self.cursor or index != step:
             raise ValueError('card TPO batch cursor differs')
         self.cursor += 1
+        self.current_audio=prepared
+        self.uid_by_input={id(v):k for k,v in prepared.items()}
         items, metadata = [], []
         for i, slot in enumerate(self.batches[step]['slots']):
             uid = slot['id']
@@ -81,15 +95,22 @@ class CardTPOBatches:
             raise ValueError('card TPO forward policy differs')
         if self.optimizer:
             device, dtype = kwargs['device'], kwargs['dtype']
-            inputs, positions = self.ready[tuple(id(row['inputs']) for row in items)]
+            inputs, positions, widths = self.ready[tuple(id(row['inputs']) for row in items)]
             inputs = {k: v.to(device=device, dtype=dtype if v.is_floating_point() else v.dtype)
                       for k, v in inputs.items()}
             values = model(inputs, positions.to(device), return_logits=True)
         else:
             return self.forward_native(model, items, policy_id=policy_id, **kwargs)
+        if widths is not None:
+            from tools.reports.fixed_card_batch_layout import unpack
+            return unpack(values,widths)
         return self.reshape(values, items)
 
     def forward_native(self, model, items, *, policy_id, **kwargs):
+        if self.select:
+            from tools.reports.fixed_card_batch_layout import requests,unpack
+            packed,widths=requests(self,[self.uid_by_input[id(r['inputs'])] for r in items],self.current_audio,policy_id)
+            return unpack(forward_context_audio_batch(model,packed,policy_id=policy_id,**kwargs),widths)
         packed = [request for row in items for request in
                   render(row['inputs'], self.templates, self.collate, row['request_id'], policy_id)]
         values = forward_context_audio_batch(model, packed, policy_id=policy_id, **kwargs)

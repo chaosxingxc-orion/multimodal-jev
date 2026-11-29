@@ -31,6 +31,17 @@ def prepare(config, stage1, data, entry, manifest, world):
     prompt = max(len(c['prefix'])+len(c['suffix']) for c in selected)
     packing = PackedAcoustics(dict(pin, path=str(index)), rows, token, allow_subset=True)
     lengths = {uid: packing.entries[uid][4]+prompt for uid in rows}
+    pairs = None
+    if 'fixed_card_select' in manifest:
+        pairs = json.loads((data/'select-pairs.json').read_bytes())
+        if file_hash(data/'select-pairs.json') != manifest['files']['select-pairs.json']:
+            raise ValueError('Select pair publication changed')
+        if any(uid not in packing.entries or meta['audio_sha256'] != packing.entries[uid][3]
+               for uid, meta in pairs['partners'].items()):
+            raise ValueError('replacement recording differs from the Stage1 acoustic index')
+        for uid, qs in pairs['anchors'].items():
+            lengths[uid] = max(lengths[uid], max(packing.entries[q['id']][4] +
+                max(len(selected[c]['prefix']) + len(selected[c]['suffix']) for c in q['columns']) for q in qs))
     design = {k: config[k] for k in ('buckets', 'lookahead_batches')}
     epochs = manifest['schedule']['epochs']
     updates = make_batches(batches, lengths, design, world, epochs)
@@ -41,6 +52,14 @@ def prepare(config, stage1, data, entry, manifest, world):
     # actor; formal order stays deterministic and follows the shuffled buckets.
     pressure = sorted(range(len(updates)), key=lambda i: (
         updates[i]['microbatch']*updates[i]['max_tokens'], updates[i]['local_batch'], -i), reverse=True)
+    if pairs is not None:
+        from collections import Counter
+        for batch in updates:
+            batch['select_cells'] = dict(Counter(q['cell'] for slot in batch['slots'] if not slot['padding']
+                for q in pairs['anchors'].get(slot['id'], ())))
+        pressure = [i for i in pressure if updates[i]['select_cells']]
+        if len(pressure) < 2:
+            raise ValueError('two independently paired finite updates required')
     first = pressure[0]
     second = max((i for i in pressure if i != first), key=lambda i: (
         updates[i]['max_tokens'], updates[i]['bucket'] != updates[first]['bucket'], -i))

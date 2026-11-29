@@ -90,6 +90,12 @@ def run(c):
     if t['window']=='finite':
         for rank in range(world):
             verify_actor_parity(root/f'rank-{rank}', batches, m['schedule']['microbatch'])
+        if 'fixed_card_select' in m:
+            for step in range(1, steps+1):
+                counts = [p['select_pairs'] for rank in range(world)
+                          for p in read(root/f'rank-{rank}'/f'parity-step-{step:04d}.json')]
+                if not any(counts):
+                    raise ValueError('finite parity did not exercise real fixed-card replacements')
     pair_spec = m.get('actor_pair_margin')
     pair_by_epoch = {}
     bucket_timing = {}
@@ -107,7 +113,7 @@ def run(c):
             pair_by_epoch.setdefault(str(metric['epoch']), Counter()).update(metric['pair_margin'])
         elif 'probability_gap' in m:
             from multimodal_jev.context_tpo_probability_gap import verify_gap_update
-            verify_gap_update(metric, step, counts)
+            verify_gap_update(metric, step, counts, select='fixed_card_select' in m)
         elif m['schema']=='jev-tpo-reward-view-v1':
             projection=metric['metrics'].get('jev/reward_projection_kl')
             if (projection is None or not projection>0 or projection!=metric['metrics']['jev/tpo_loss']
@@ -115,6 +121,8 @@ def run(c):
                 raise ValueError('expected only positive reward-projection KL')
         if batches is not None:
             batch = batches[step-1]
+            if 'fixed_card_select' in m and metric['select_cells'] != batch['select_cells']:
+                raise ValueError('fixed-card speaker strata differ from the optimizer schedule')
             timing = metric['timing']
             if (metric['optimizer_sha'] != t['optimizer_sha'] or metric['epoch'] != batch['epoch'] or metric['real'] != batch['real']
                     or metric['bucket'] != {k: batch[k] for k in metric['bucket']}

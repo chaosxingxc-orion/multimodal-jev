@@ -83,6 +83,12 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
             raise ValueError('paired audio identity differs')
     weights = logits.new_tensor([x['request_weight'] for x in items],dtype=torch.float32)
     targets = torch.stack([x['log_target'] for x in items]).to(device)
+    select_cost = None
+    if config.get('jev_fixed_card_select'):
+        from .fixed_card_select import pair_cost
+        n=targets.shape[-1]
+        select_cost, select_terms = pair_cost(logits,items,n,config.jev_fixed_card_select)
+        logits=logits[:,:n]
     mode=items[0].get('choice_mode','noul')
     if any(x.get('choice_mode','noul')!=mode for x in items):raise ValueError('incompatible task batch')
     joint = config.get('jev_joint_tpo')
@@ -137,6 +143,9 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
             torch.tensor([x['gold'] for x in items],device=device), torch.tensor(partners,device=device),
             torch.tensor(flags,device=device), Objective(**dict(config.jev_context_objective)),
             torch.tensor(confusion,device=device))
+    if select_cost is not None:
+        terms.update(select_cost=select_cost,**{'select_'+k:v for k,v in select_terms.items()})
+        value=value+select_cost
     # veRL divides each microbatch loss by accumulation; FSDP averages ranks.
     factor = (dist.get_world_size() * (config.ppo_mini_batch_size // len(items)) / items[0]['global_real'])
     total = (value * weights).sum() * factor
@@ -144,6 +153,10 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
                for k, v in dict(terms, tpo_loss=value).items()}
     metrics.update({f'jev/pair_count/{k}': int(v) for k, v in pair_counts.items()})
     metrics.update({f'jev/gap_count/{k}': int(v) for k, v in gap_counts.items()})
+    if select_cost is not None:
+        for cell in config.jev_fixed_card_select.required_cells:
+            metrics['jev/select_count/' + cell] = sum(
+                q['cell'] == cell for x in items if x['real_request'] for q in x['select_pairs'])
     return total, metrics
 
 

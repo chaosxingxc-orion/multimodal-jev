@@ -1,0 +1,76 @@
+{
+  "release": "${CARD_TPO_REAL_RELEASE}",
+  "synthetic": "${CARD_TPO_SYNTHETIC}",
+  "calibration": "${CARD_TPO_CALIBRATION}",
+  "native": "${CARD_TPO_NATIVE_RELEASE}",
+  "annotation": "${CARD_TPO_TRAIN_ANNOTATION}",
+  "score_entry": "${CARD_ENDPOINT_SCORE}/entry",
+  "endpoint": "${CARD_ENDPOINT_AUDIT}",
+  "output": "${S213_SELECT_ROOT}/pool",
+  "speaker_metadata": {
+    "path": "${S213_SPEAKER_METADATA}",
+    "sha256": "be7943d576c0b79b34ae32796e5c9474bd3d4d123bb35e38f73497f4a429fb83"
+  },
+  "business_cards": {
+    "path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+    "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+  },
+  "required_nonempty": [
+    "exact:same",
+    "exact:different",
+    "equivalent:different",
+    "boundary:same",
+    "boundary:different"
+  ],
+  "rules": {
+    "seed": 317,
+    "neutral_edge_words": [
+      "please"
+    ],
+    "neutral_slots_by_card": {
+      "iot_hue_lighton": [
+        "house_place"
+      ],
+      "iot_hue_lightoff": [
+        "house_place"
+      ],
+      "iot_hue_lightup": [
+        "house_place"
+      ],
+      "iot_hue_lightdim": [
+        "house_place"
+      ]
+    },
+    "boundary_edits": [
+      [
+        "iot_hue_lighton",
+        "iot_hue_lightoff",
+        "on",
+        "off"
+      ],
+      [
+        "audio_volume_up",
+        "audio_volume_down",
+        "up",
+        "down"
+      ],
+      [
+        "iot_hue_lightup",
+        "iot_hue_lightdim",
+        "up",
+        "down"
+      ]
+    ],
+    "per_anchor_cell": {
+      "exact:same": 1,
+      "exact:different": 1,
+      "equivalent:same": 0,
+      "equivalent:different": 1,
+      "boundary:same": 1,
+      "boundary:different": 1
+    }
+  },
+  "execution": {
+    "io_workers": 8
+  }
+}

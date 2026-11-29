@@ -1,0 +1,24 @@
+{
+  "ordinary": "${S213_STAGE2_ROOT}/stratified",
+  "pool": "${S213_SELECT_ROOT}/pool",
+  "output": "${CARD_STRATIFIED_TARGETS}",
+  "score": "${CARD_ENDPOINT_SCORE}",
+  "objective": {
+    "member": 1.0,
+    "invariance": 1.0,
+    "boundary": 1.0,
+    "margin": 0.3,
+    "weight_in_card_units": 1.0,
+    "space": "raw_sigmoid",
+    "required_cells": [
+      "exact:same",
+      "exact:different",
+      "equivalent:different",
+      "boundary:same",
+      "boundary:different"
+    ]
+  },
+  "execution": {
+    "io_workers": 8
+  }
+}

@@ -128,8 +128,10 @@ def collect(package, controller_terminal=None):
                         if (row['optimizer_sha'] != expected['optimizer_sha'] or
                                 row['bucket'] != {k:update[k] for k in fields}):
                             raise ValueError('formal update differs from frozen optimizer bucket')
+                        if 'fixed_card_select' in fixed_view and row['select_cells'] != update['select_cells']:
+                            raise ValueError('wrong formal fixed-card speaker coverage')
                         counts = [b['real'] for b in bucket_plan['updates']]
-                    verify_gap_update(row, i, counts)
+                    verify_gap_update(row, i, counts, select='fixed_card_select' in fixed_view)
                 elif pair_spec is None:
                     check_fixed_update(row, i, fixed_view['batch_real'])
                 else:

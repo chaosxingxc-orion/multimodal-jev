@@ -36,9 +36,14 @@ def probability_gap(logits, targets, gold, reference_rival, real, spec):
     return penalty, counts, diagnostics
 
 
-def verify_gap_update(row, step, batch_real):
+def verify_gap_update(row, step, batch_real, *, select=False):
     metrics = row["metrics"]
     base, penalty, total = (metrics[k] for k in ("jev/reward_projection_kl","jev/probability_gap","jev/tpo_loss"))
+    if select != ("jev/select_cost" in metrics):
+        raise ValueError("fixed-card Select credit missing or unexpected")
+    extra=metrics["jev/select_cost"] if select else 0.
+    if extra < 0:
+        raise ValueError("invalid paired Select cost")
     counts = row["gap_counts"]
     if "projected_tied" in counts or "projected_wrong" in counts:
         if (sum(counts[k] for k in ("projected_correct", "projected_tied", "projected_wrong")) != row["real"]
@@ -48,5 +53,5 @@ def verify_gap_update(row, step, batch_real):
             or any(not isinstance(n,int) or not 0 <= n <= row["real"] for n in counts.values())
             or not all(math.isfinite(v) for v in metrics.values()) or not base > 0 or penalty < 0
             or (counts["active"] > 0) != (penalty > 0) or metrics["actor/grad_norm"] <= 0
-            or not math.isclose(total,base+penalty,rel_tol=1e-6,abs_tol=1e-9)):
+            or not math.isclose(total,base+penalty+extra,rel_tol=1e-6,abs_tol=1e-9)):
         raise ValueError("invalid probability-gap update")

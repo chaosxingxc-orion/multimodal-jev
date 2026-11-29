@@ -94,6 +94,12 @@ def main(args):
             global_batch_info={},grad_clip=e['grad_clip'],jev_policy_id=c['source_policy_id'],
             jev_context_parity=c['behavior_bounds'],jev_context_objective=opts,jev_reward_projection=reward_only,
             jev_frozen_probability=m.get('frozen_probability'),jev_choice=m.get('choice'),jev_probability_gap=m.get('probability_gap'),jev_actor_pair_margin=pair_spec['loss'] if pair_spec is not None else None))
+        select=None
+        if 'fixed_card_select' in m:
+            if not args.optimizer_sha or not reward_only or m.get('frozen_probability') or not m.get('card_input'):
+                raise ValueError('paired Select needs the fixed-card, raw probability bucket actor')
+            select=read(data/'select-pairs.json')
+            cfg.jev_fixed_card_select=m['fixed_card_select']['objective']
         rows = read(data/'rows.json')
         targets = torch.load(data/'targets.pt',map_location='cpu',weights_only=True)
         scale = m.get('frozen_probability')
@@ -143,7 +149,7 @@ def main(args):
             acoustics = (model.backbone.audio_tower, model.backbone.multi_modal_projector)
             if any(p.requires_grad for part in acoustics for p in part.parameters()):
                 raise ValueError('Stage2 acoustic reuse requires frozen acoustic weights')
-            packed = PackedAcoustics(bucket_plan['cache'], rows, base.config.audio_token_id, allow_subset=True)
+            packed = PackedAcoustics(bucket_plan['cache'], {**rows, **(select['partners'] if select else {})}, base.config.audio_token_id, allow_subset=True)
             bucket_steps = bucket_plan['updates']
             if args.window == 'finite':
                 bucket_steps = [bucket_steps[i] for i in bucket_plan['finite']]
@@ -237,7 +243,7 @@ def main(args):
         if card_binding:
             from tools.reports.card_tpo_batches import CardTPOBatches
             batch_source = CardTPOBatches(batches, rows, cards, card_binding,
-                                         c['card_caches'], e['prefetch'], collate, end, start_step, packed=packed, optimizer=bucket_plan)
+                                         c['card_caches'], e['prefetch'], collate, end, start_step, packed=packed, optimizer=bucket_plan, select=select)
             forward = batch_source.forward
         else:
             batch_source = CachedContextBatches(batches,population,task,prep,start_update=0,
@@ -269,6 +275,7 @@ def main(args):
                              global_real=denominators[step],log_target=(targets[batches[step]['epoch'],row['index']] if reward_only else targets[row['index']]))
                     if scale is not None:
                         x['probability_target'] = probability_targets[batches[step]['epoch'],row['index']]
+                    if select: x['select_pairs']=select['anchors'].get(meta['id'], [])
                     if 'probability_gap' in m:
                         x['reference_rival'] = row['competitor']
                     if pair_spec is not None:
@@ -330,7 +337,11 @@ def main(args):
                     with torch.no_grad():
                         for group in range(2 if bucket_probe else 4):
                             probe_micro = width if bucket_plan else c['microbatch']
-                            start = (group % (len(items)//probe_micro))*probe_micro
+                            starts = list(range(0, len(items), probe_micro))
+                            if select:
+                                starts.sort(key=lambda i: -sum(len(x['select_pairs']) for x in
+                                    items[i:i+probe_micro] if x['real_request']))
+                            start = starts[group % len(starts)]
                             sample=items[start:start+probe_micro]
                             inputs=[{k:x[k] for k in ('request_id','policy_id','inputs','positions')} for x in sample]
                             z=forward(wrapped,inputs,device=torch.device('npu',local),
@@ -345,6 +356,9 @@ def main(args):
                                 prob, actual = prior.sigmoid().float().cpu(), z.sigmoid().float().cpu()
                             elif card_binding:
                                 prob=card_probs[[v['index'] for v in ids]]
+                                if select:
+                                    from tools.reports.fixed_card_batch_layout import expected_reference
+                                    prob=expected_reference(prob,sample)
                                 actual=z.sigmoid().float().cpu()
                             else:
                                 prob=torch.tensor([ref_records[v['request_key']]['prob'] for v in ids])
@@ -353,6 +367,8 @@ def main(args):
                             flips=int(((actual>=.5)!=(prob>=.5)).sum())
                             reports.append(dict(rows=len(prob),max_abs=error,threshold_flips=flips,
                                 passed=error<=c['behavior_bounds']['probability_max_abs'] and flips==0))
+                            if select:
+                                reports[-1]['select_pairs'] = sum(len(x['select_pairs']) for x in sample if x['real_request'])
                             if scale is not None:
                                 ref_logits = prior.float().cpu() if bucket_probe and step != 0 else reference_logits(prob, scale)
                                 calibrated_parity(reports[-1], z.float(), ref_logits, scale,
@@ -400,7 +416,7 @@ def main(args):
                     gathered, runtimes = zip(*gathered, strict=True)
                     count_prefix = 'jev/pair_count/'
                     names = ['actor/pg_loss', 'actor/grad_norm'] + [
-                        k for k in metrics if k.startswith('jev/') and not k.startswith((count_prefix, 'jev/gap_count/'))]
+                        k for k in metrics if k.startswith('jev/') and not k.startswith((count_prefix, 'jev/gap_count/', 'jev/select_count/'))]
                     reduced={k:sum(float(torch.as_tensor(r[k]).mean()) for r in gathered)/world for k in names}
                     if bucket_plan:
                         # Each TPO microbatch metric includes its accumulation scale.
@@ -436,12 +452,18 @@ def main(args):
                             for key in metrics if key.startswith(count_prefix)
                         }
                         verify_update(update, m['batch_real'], epochs, pair_spec['batch_eligible'])
+                    if select:
+                        counts = {k.split('/')[-1]: int(sum(sum(r[k]) for r in gathered))
+                                  for k in metrics if k.startswith('jev/select_count/')}
+                        update['select_cells'] = {k:v for k,v in counts.items() if v}
+                        if update['select_cells'] != bucket_steps[step]['select_cells']:
+                            raise ValueError('paired actor did not consume the frozen speaker cells')
                     if 'probability_gap' in m:
                         from multimodal_jev.context_tpo_probability_gap import verify_gap_update
                         update['epoch'] = epochs[step]
                         update['gap_counts'] = {k.split('/')[-1]: int(sum(sum(r[k]) for r in gathered))
                                                 for k in metrics if k.startswith('jev/gap_count/')}
-                        verify_gap_update(update, step+1, denominators)
+                        verify_gap_update(update, step+1, denominators, select=select is not None)
                     commit_json(root/f'update-{step+1:04d}.json', update)
                 if args.window == 'formal' and step+1 in m.get('intermediate_steps', []):
                     with FSDP.summon_full_params(wrapped,writeback=False,rank0_only=False):
