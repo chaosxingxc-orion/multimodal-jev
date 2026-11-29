@@ -145,3 +145,40 @@ def test_collect_each_finite_actor_step_without_overwriting_evidence(tmp_path):
     path.write_bytes((tmp_path/'parity-step-0001.json').read_bytes())
     with pytest.raises(ValueError, match='wrong actor batch'):
         verify_actor_parity(tmp_path, batches, 1)
+
+
+def test_independent_finite_select_audit_keeps_optimizer_and_parity_counts_separate(tmp_path):
+    from tools.reports.tpo_training_window import collect_updates
+
+    def write(path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value))
+
+    root = tmp_path
+    t = dict(window='finite', arm='tpo', world_size=2, optimizer_sha='opt')
+    manifest = dict(source_policy='stage1', schedule=dict(microbatch=1),
+                    fixed_card_select={}, probability_gap={}, candidate_ids=['a', 'b'])
+    write(root/'policy/MANIFEST.json', dict(policy_id='updated'))
+    write(root/'result.json', dict(updates=2, policy='updated'))
+    updates = []
+    for step, (real, comparison, cell) in enumerate([
+            (7, 'frozen_stage1', 'exact:different'), (4, 'current_native_actor', 'boundary:different')], 1):
+        bucket = dict(bucket=step, local_batch=4, microbatch=1, max_tokens=128*step, epoch_end=False)
+        cells = {cell: 1}
+        updates.append(dict(**bucket, real=real, epoch=0, select_cells=cells))
+        for rank in range(t['world_size']):
+            proof = dict(passed=True, rows=1, step=step, comparison=comparison, select_pairs=int(rank == 1))
+            write(root/f'rank-{rank}'/f'parity-step-{step:04d}.json', [proof, proof])
+        metrics = {'jev/reward_projection_kl': .1, 'jev/probability_gap': .05,
+                   'jev/select_cost': .01, 'jev/tpo_loss': .16, 'actor/grad_norm': 1.}
+        write(root/f'update-{step:04d}.json', dict(step=step, real=real, metrics=metrics,
+            gap_counts=dict(active=1, real=real), select_cells=cells, optimizer_sha='opt',
+            epoch=0, bucket=bucket, peak_bytes=1024, timing=dict(input_wait_seconds=0.,train_seconds=1.)))
+    plan = dict(updates=updates, finite=[0, 1])
+    assert collect_updates(t, root, manifest, plan, {'optimizer_sha':'opt'})['real_exposures'] == 11
+    path = root/'update-0002.json'
+    wrong = json.loads(path.read_text())
+    wrong['real'] = wrong['gap_counts']['real'] = 5
+    write(path, wrong)
+    with pytest.raises(ValueError, match='invalid probability-gap update'):
+        collect_updates(t, root, manifest, plan, {'optimizer_sha':'opt'})

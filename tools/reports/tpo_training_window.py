@@ -77,13 +77,23 @@ def run(c):
         receipt=dict(bound,rank_files=hashes,passed=True,window='reference')
         commit_json(root/'receipt.json',receipt)
         return receipt
-    result=read(root/'result.json')
     m=read(Path(t['targets'])/'MANIFEST.json')
+    receipt = collect_updates(t, root, m, plan, bound)
+    commit_json(root/'receipt.json',receipt)
+    return receipt
+
+
+def collect_updates(t, root, m, plan, bound):
+    def read(p):
+        return json.loads(p.read_bytes())
+
+    result=read(root/'result.json')
+    world=t['world_size']
     batches = None
     if plan:
         batches = plan['updates'] if t['window']=='formal' else [plan['updates'][i] for i in plan['finite']]
     steps = len(batches) if batches is not None else (m['updates'] if t['window']=='formal' else 2)
-    counts = m['batch_real'] if batches is None else [b['real'] for b in batches]
+    batch_real = m['batch_real'] if batches is None else [b['real'] for b in batches]
     if (result['updates']!=steps or result['policy']==m['source_policy'] or
             result['policy']!=read(root/'policy/MANIFEST.json')['policy_id']):
         raise ValueError('new endpoint not independently collected')
@@ -92,9 +102,9 @@ def run(c):
             verify_actor_parity(root/f'rank-{rank}', batches, m['schedule']['microbatch'])
         if 'fixed_card_select' in m:
             for step in range(1, steps+1):
-                counts = [p['select_pairs'] for rank in range(world)
-                          for p in read(root/f'rank-{rank}'/f'parity-step-{step:04d}.json')]
-                if not any(counts):
+                select_counts = [p['select_pairs'] for rank in range(world)
+                                 for p in read(root/f'rank-{rank}'/f'parity-step-{step:04d}.json')]
+                if not any(select_counts):
                     raise ValueError('finite parity did not exercise real fixed-card replacements')
     pair_spec = m.get('actor_pair_margin')
     pair_by_epoch = {}
@@ -113,7 +123,7 @@ def run(c):
             pair_by_epoch.setdefault(str(metric['epoch']), Counter()).update(metric['pair_margin'])
         elif 'probability_gap' in m:
             from multimodal_jev.context_tpo_probability_gap import verify_gap_update
-            verify_gap_update(metric, step, counts, select='fixed_card_select' in m)
+            verify_gap_update(metric, step, batch_real, select='fixed_card_select' in m)
         elif m['schema']=='jev-tpo-reward-view-v1':
             projection=metric['metrics'].get('jev/reward_projection_kl')
             if (projection is None or not projection>0 or projection!=metric['metrics']['jev/tpo_loss']
@@ -146,8 +156,7 @@ def run(c):
         for summary in bucket_timing.values():
             summary['recordings_per_train_second'] = summary['recordings']/summary['train_seconds']
             summary['pairs_per_train_second'] = summary['recordings_per_train_second']*len(m['candidate_ids'])
-        receipt.update(real_exposures=sum(counts), bucket_timing=bucket_timing)
+        receipt.update(real_exposures=sum(batch_real), bucket_timing=bucket_timing)
     if pair_spec is not None:
         receipt['pair_margin_by_epoch'] = pair_by_epoch
-    commit_json(root/'receipt.json',receipt)
     return receipt
