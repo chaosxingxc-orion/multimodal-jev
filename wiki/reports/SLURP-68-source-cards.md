@@ -81,4 +81,4 @@ TRAIN 共有 109,610 条准入录音、20,599 种规范化措辞。8 个仅 TRAI
 
 **如何读证据。** 成员定义覆盖所有类别；词面匹配是证据强度，不是录音级正确率。其中 `cooking_query`、`music_likeness`、`music_settings` 没有同时达到本版全类匹配的最低数量与精度。不把“缺乏全局词面支持”推成“成员定义错误”；也不把只对个别邻类有效的证据推成全局规则。例如 cooking_query 只有 5 种措辞，和食谱请求在 TRAIN 有重叠，本版不提供二者的硬判据。
 
-[TRAIN 构建协议](../../configs/tasks/slurp/train-card-recipe-v1.json) · [两模型对照协议与指标](../../experiments/stage1-card-comparison-211-212.md)
+[TRAIN 构建协议](../../configs/tasks/slurp/train-card-recipe-v1.json) · [两模型对照协议与指标](../../experiments/stage1-card-comparison-211-212.md) · [211 换卡后的实际上下文与错误方向](JEV-212-CARDS-context.md)
