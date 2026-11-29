@@ -1,0 +1,528 @@
+{
+  "abroad": {
+    "membership": [
+      {
+        "meaning": "Check whether a card can be used on a trip or in another country.",
+        "positive": 288,
+        "other": 3,
+        "peer": 0,
+        "locales": 14
+      },
+      {
+        "meaning": "The question is whether banking will work away from home.",
+        "positive": 223,
+        "other": 0,
+        "peer": 0,
+        "locales": 14
+      }
+    ],
+    "train_n": 393,
+    "semantic_peer": "card_issues",
+    "most_confused_on_train": "card_issues",
+    "outbound": 192,
+    "inbound": 2,
+    "boundaries": [
+      {
+        "criterion": "Does using the card in another country matter, or does the caller want an actual failed card payment fixed?",
+        "own_clause": 0,
+        "own_support": 288,
+        "peer": "card_issues",
+        "peer_clause": 0,
+        "peer_support": 115,
+        "shared": "A card is involved in both."
+      }
+    ],
+    "evaluated_text": "Banking or card use while abroad. Membership: Check whether a card can be used on a trip or in another country. The question is whether banking will work away from home. Distinguish from card issues: here the goal is card usability abroad; for card issues, it is fixing a card that fails at payment."
+  },
+  "address": {
+    "membership": [
+      {
+        "meaning": "Change the address held by the bank.",
+        "positive": 347,
+        "other": 1,
+        "peer": 0,
+        "locales": 14
+      },
+      {
+        "meaning": "Update the customer's details after moving home.",
+        "positive": 66,
+        "other": 1,
+        "peer": 0,
+        "locales": 14
+      }
+    ],
+    "train_n": 376,
+    "semantic_peer": "joint_account",
+    "most_confused_on_train": "app_error",
+    "outbound": 25,
+    "inbound": 0,
+    "boundaries": [
+      {
+        "criterion": "What should change: the address on file or who holds the account?",
+        "own_clause": 0,
+        "own_support": 347,
+        "peer": "joint_account",
+        "peer_clause": 0,
+        "peer_support": 252,
+        "shared": "Both change account details."
+      }
+    ],
+    "evaluated_text": "Changing or checking the address recorded for the customer by the bank. Membership: Change the address held by the bank. Update the customer's details after moving home. Distinguish from joint account: here the goal is changing the address on file; for joint account, it is sharing account ownership."
+  },
+  "app_error": {
+    "membership": [
+      {
+        "meaning": "Resolve a banking app that will not load or work properly.",
+        "positive": 160,
+        "other": 3,
+        "peer": 1,
+        "locales": 14
+      },
+      {
+        "meaning": "Restore access through the banking app.",
+        "positive": 73,
+        "other": 2,
+        "peer": 0,
+        "locales": 14
+      }
+    ],
+    "train_n": 304,
+    "semantic_peer": "card_issues",
+    "most_confused_on_train": "high_value_payment",
+    "outbound": 0,
+    "inbound": 84,
+    "boundaries": [
+      {
+        "criterion": "Which needs fixing: access to the app or use of the payment card?",
+        "own_clause": 1,
+        "own_support": 73,
+        "peer": "card_issues",
+        "peer_clause": 1,
+        "peer_support": 134,
+        "shared": "Both can be described as not working."
+      },
+      {
+        "criterion": "What failed: confirmation of a large payment or access to the app itself?",
+        "own_clause": 1,
+        "own_support": 73,
+        "peer": "high_value_payment",
+        "peer_clause": 1,
+        "peer_support": 155,
+        "shared": "Both can mention an online error."
+      }
+    ],
+    "evaluated_text": "Reporting or seeking help with an error in the banking application. Membership: Resolve a banking app that will not load or work properly. Restore access through the banking app. Distinguish from card issues: here the goal is restoring access to the app; for card issues, it is fixing a card that fails at payment. Distinguish from high value payment: here the goal is restoring access to the app; for high value payment, it is making or confirming a large payment."
+  },
+  "atm_limit": {
+    "membership": [
+      {
+        "meaning": "Find the maximum amount of cash one can withdraw.",
+        "positive": 263,
+        "other": 0,
+        "peer": 0,
+        "locales": 14
+      },
+      {
+        "meaning": "Raise the cash withdrawal limit.",
+        "positive": 42,
+        "other": 0,
+        "peer": 0,
+        "locales": 13
+      }
+    ],
+    "train_n": 360,
+    "semantic_peer": "cash_deposit",
+    "most_confused_on_train": "high_value_payment",
+    "outbound": 9,
+    "inbound": 33,
+    "boundaries": [
+      {
+        "criterion": "Is cash going out subject to a withdrawal limit, or going into the account?",
+        "own_clause": 0,
+        "own_support": 263,
+        "peer": "cash_deposit",
+        "peer_clause": 0,
+        "peer_support": 265,
+        "shared": "Both may involve an ATM."
+      },
+      {
+        "criterion": "Is the money being sent to make a payment or withdrawn as cash?",
+        "own_clause": 0,
+        "own_support": 263,
+        "peer": "high_value_payment",
+        "peer_clause": 0,
+        "peer_support": 165,
+        "shared": "Both mention an amount or a limit."
+      }
+    ],
+    "evaluated_text": "Asking about or changing the limit on cash withdrawals from an ATM. Membership: Find the maximum amount of cash one can withdraw. Raise the cash withdrawal limit. Distinguish from cash deposit: here the goal is the limit on cash taken out; for cash deposit, it is putting cash in. Distinguish from high value payment: here the goal is the limit on cash taken out; for high value payment, it is making or confirming a large payment."
+  },
+  "balance": {
+    "membership": [
+      {
+        "meaning": "Find how much money is in the account now.",
+        "positive": 199,
+        "other": 24,
+        "peer": 1,
+        "locales": 14
+      },
+      {
+        "meaning": "Ask how much money is left or available in the account.",
+        "positive": 13,
+        "other": 3,
+        "peer": 1,
+        "locales": 7
+      }
+    ],
+    "train_n": 357,
+    "semantic_peer": "latest_transactions",
+    "most_confused_on_train": "latest_transactions",
+    "outbound": 152,
+    "inbound": 4,
+    "boundaries": [
+      {
+        "criterion": "Does the caller want an amount now or the entries showing what happened?",
+        "own_clause": 0,
+        "own_support": 199,
+        "peer": "latest_transactions",
+        "peer_clause": 0,
+        "peer_support": 234,
+        "shared": "Both refer to money in the account."
+      }
+    ],
+    "evaluated_text": "Checking the available balance or amount of money in an account. Membership: Find how much money is in the account now. Ask how much money is left or available in the account. Distinguish from latest transactions: here the goal is the amount available now; for latest transactions, it is which entries or payments occurred."
+  },
+  "business_loan": {
+    "membership": [
+      {
+        "meaning": "Ask about borrowing for a business.",
+        "positive": 245,
+        "other": 0,
+        "peer": 0,
+        "locales": 14
+      },
+      {
+        "meaning": "Ask about a new or existing loan.",
+        "positive": 184,
+        "other": 0,
+        "peer": 0,
+        "locales": 14
+      }
+    ],
+    "train_n": 349,
+    "semantic_peer": "joint_account",
+    "most_confused_on_train": "abroad",
+    "outbound": 17,
+    "inbound": 32,
+    "boundaries": [
+      {
+        "criterion": "Is the goal to borrow funds for a business or to share account ownership?",
+        "own_clause": 0,
+        "own_support": 245,
+        "peer": "joint_account",
+        "peer_clause": 0,
+        "peer_support": 252,
+        "shared": "Both can involve opening a new banking arrangement."
+      }
+    ],
+    "evaluated_text": "Asking about or applying for a loan for a business. Membership: Ask about borrowing for a business. Ask about a new or existing loan. Distinguish from joint account: here the goal is borrowing for a business; for joint account, it is sharing account ownership."
+  },
+  "card_issues": {
+    "membership": [
+      {
+        "meaning": "Resolve a payment the card issuer or merchant has declined.",
+        "positive": 115,
+        "other": 1,
+        "peer": 0,
+        "locales": 14
+      },
+      {
+        "meaning": "Find out why a card will not work when paying.",
+        "positive": 134,
+        "other": 3,
+        "peer": 1,
+        "locales": 14
+      }
+    ],
+    "train_n": 361,
+    "semantic_peer": "freeze",
+    "most_confused_on_train": "freeze",
+    "outbound": 1,
+    "inbound": 258,
+    "boundaries": [
+      {
+        "criterion": "Does the caller want a declined card to work, or want further use stopped?",
+        "own_clause": 0,
+        "own_support": 115,
+        "peer": "freeze",
+        "peer_clause": 0,
+        "peer_support": 251,
+        "shared": "The card is involved in both."
+      }
+    ],
+    "evaluated_text": "Reporting or seeking help with a problem with a bank card. Membership: Resolve a payment the card issuer or merchant has declined. Find out why a card will not work when paying. Distinguish from freeze: here the goal is fixing a card that fails at payment; for freeze, it is stopping further card use."
+  },
+  "cash_deposit": {
+    "membership": [
+      {
+        "meaning": "Put money into an account.",
+        "positive": 265,
+        "other": 2,
+        "peer": 1,
+        "locales": 14
+      },
+      {
+        "meaning": "The requested direction is into the account.",
+        "positive": 160,
+        "other": 0,
+        "peer": 0,
+        "locales": 13
+      }
+    ],
+    "train_n": 364,
+    "semantic_peer": "atm_limit",
+    "most_confused_on_train": "direct_debit",
+    "outbound": 43,
+    "inbound": 4,
+    "boundaries": [
+      {
+        "criterion": "Is cash going out subject to a withdrawal limit, or going into the account?",
+        "own_clause": 0,
+        "own_support": 265,
+        "peer": "atm_limit",
+        "peer_clause": 0,
+        "peer_support": 263,
+        "shared": "Both may involve an ATM."
+      },
+      {
+        "criterion": "Is money being collected under a debit arrangement or put into the account?",
+        "own_clause": 0,
+        "own_support": 265,
+        "peer": "direct_debit",
+        "peer_clause": 0,
+        "peer_support": 264,
+        "shared": "Both involve money moving through an account."
+      }
+    ],
+    "evaluated_text": "Asking about or making a deposit of physical cash into an account. Membership: Put money into an account. The requested direction is into the account. Distinguish from atm limit: here the goal is putting cash in; for atm limit, it is the limit on cash taken out. Distinguish from direct debit: here the goal is putting cash in; for direct debit, it is managing the debit authorization."
+  },
+  "direct_debit": {
+    "membership": [
+      {
+        "meaning": "Ask how direct debits work or how to manage them.",
+        "positive": 264,
+        "other": 3,
+        "peer": 1,
+        "locales": 14
+      },
+      {
+        "meaning": "Cancel or return a debit made under that arrangement.",
+        "positive": 60,
+        "other": 2,
+        "peer": 0,
+        "locales": 14
+      }
+    ],
+    "train_n": 330,
+    "semantic_peer": "pay_bill",
+    "most_confused_on_train": "balance",
+    "outbound": 25,
+    "inbound": 40,
+    "boundaries": [
+      {
+        "criterion": "Is the caller managing the debit arrangement or trying to settle a particular bill?",
+        "own_clause": 0,
+        "own_support": 264,
+        "peer": "pay_bill",
+        "peer_clause": 0,
+        "peer_support": 271,
+        "shared": "A bill can appear in either request."
+      }
+    ],
+    "evaluated_text": "Asking about, arranging or managing a direct debit payment authorization. Membership: Ask how direct debits work or how to manage them. Cancel or return a debit made under that arrangement. Distinguish from pay bill: here the goal is managing the debit authorization; for pay bill, it is settling a particular bill."
+  },
+  "freeze": {
+    "membership": [
+      {
+        "meaning": "Stop further use by blocking or freezing the card.",
+        "positive": 251,
+        "other": 5,
+        "peer": 2,
+        "locales": 14
+      },
+      {
+        "meaning": "Prevent further transactions after loss or theft.",
+        "positive": 58,
+        "other": 0,
+        "peer": 0,
+        "locales": 14
+      }
+    ],
+    "train_n": 339,
+    "semantic_peer": "card_issues",
+    "most_confused_on_train": "card_issues",
+    "outbound": 258,
+    "inbound": 1,
+    "boundaries": [
+      {
+        "criterion": "Does the caller want a declined card to work, or want further use stopped?",
+        "own_clause": 0,
+        "own_support": 251,
+        "peer": "card_issues",
+        "peer_clause": 0,
+        "peer_support": 115,
+        "shared": "The card is involved in both."
+      }
+    ],
+    "evaluated_text": "Requesting or asking about freezing or blocking a banking facility. Membership: Stop further use by blocking or freezing the card. Prevent further transactions after loss or theft. Distinguish from card issues: here the goal is stopping further card use; for card issues, it is fixing a card that fails at payment."
+  },
+  "high_value_payment": {
+    "membership": [
+      {
+        "meaning": "Arrange a large payment or transfer.",
+        "positive": 165,
+        "other": 2,
+        "peer": 1,
+        "locales": 14
+      },
+      {
+        "meaning": "Resolve confirmation by SMS or code while making a large payment.",
+        "positive": 155,
+        "other": 0,
+        "peer": 0,
+        "locales": 14
+      }
+    ],
+    "train_n": 329,
+    "semantic_peer": "pay_bill",
+    "most_confused_on_train": "app_error",
+    "outbound": 84,
+    "inbound": 0,
+    "boundaries": [
+      {
+        "criterion": "Is the size or confirmation of the transfer the issue, or is the goal to settle an invoice?",
+        "own_clause": 1,
+        "own_support": 155,
+        "peer": "pay_bill",
+        "peer_clause": 0,
+        "peer_support": 271,
+        "shared": "Both involve making a payment."
+      },
+      {
+        "criterion": "What failed: confirmation of a large payment or access to the app itself?",
+        "own_clause": 1,
+        "own_support": 155,
+        "peer": "app_error",
+        "peer_clause": 1,
+        "peer_support": 73,
+        "shared": "Both can mention an online error."
+      }
+    ],
+    "evaluated_text": "Asking about or arranging a payment of a large monetary amount. Membership: Arrange a large payment or transfer. Resolve confirmation by SMS or code while making a large payment. Distinguish from pay bill: here the goal is making or confirming a large payment; for pay bill, it is settling a particular bill. Distinguish from app error: here the goal is making or confirming a large payment; for app error, it is restoring access to the app."
+  },
+  "joint_account": {
+    "membership": [
+      {
+        "meaning": "Open or set up an account with joint holders.",
+        "positive": 252,
+        "other": 1,
+        "peer": 0,
+        "locales": 14
+      },
+      {
+        "meaning": "Share account ownership with a partner or spouse.",
+        "positive": 119,
+        "other": 1,
+        "peer": 0,
+        "locales": 13
+      }
+    ],
+    "train_n": 357,
+    "semantic_peer": "address",
+    "most_confused_on_train": "balance",
+    "outbound": 14,
+    "inbound": 52,
+    "boundaries": [
+      {
+        "criterion": "What should change: the address on file or who holds the account?",
+        "own_clause": 0,
+        "own_support": 252,
+        "peer": "address",
+        "peer_clause": 0,
+        "peer_support": 347,
+        "shared": "Both change account details."
+      }
+    ],
+    "evaluated_text": "Asking about, opening or managing a bank account shared by multiple holders. Membership: Open or set up an account with joint holders. Share account ownership with a partner or spouse. Distinguish from address: here the goal is sharing account ownership; for address, it is changing the address on file."
+  },
+  "latest_transactions": {
+    "membership": [
+      {
+        "meaning": "See the most recent entries or transaction history.",
+        "positive": 234,
+        "other": 3,
+        "peer": 0,
+        "locales": 14
+      },
+      {
+        "meaning": "Identify an unfamiliar payment among account entries.",
+        "positive": 53,
+        "other": 0,
+        "peer": 0,
+        "locales": 11
+      }
+    ],
+    "train_n": 335,
+    "semantic_peer": "balance",
+    "most_confused_on_train": "balance",
+    "outbound": 4,
+    "inbound": 152,
+    "boundaries": [
+      {
+        "criterion": "Does the caller want an amount now or the entries showing what happened?",
+        "own_clause": 0,
+        "own_support": 234,
+        "peer": "balance",
+        "peer_clause": 0,
+        "peer_support": 199,
+        "shared": "Both refer to money in the account."
+      }
+    ],
+    "evaluated_text": "Requesting or checking recent account transactions or transaction history. Membership: See the most recent entries or transaction history. Identify an unfamiliar payment among account entries. Distinguish from balance: here the goal is which entries or payments occurred; for balance, it is the amount available now."
+  },
+  "pay_bill": {
+    "membership": [
+      {
+        "meaning": "Settle a bill or invoice.",
+        "positive": 271,
+        "other": 3,
+        "peer": 1,
+        "locales": 14
+      },
+      {
+        "meaning": "Ask how to pay a specific bill, such as a credit card or electricity bill.",
+        "positive": 79,
+        "other": 1,
+        "peer": 1,
+        "locales": 14
+      }
+    ],
+    "train_n": 344,
+    "semantic_peer": "direct_debit",
+    "most_confused_on_train": "direct_debit",
+    "outbound": 60,
+    "inbound": 1,
+    "boundaries": [
+      {
+        "criterion": "Is the caller managing the debit arrangement or trying to settle a particular bill?",
+        "own_clause": 0,
+        "own_support": 271,
+        "peer": "direct_debit",
+        "peer_clause": 0,
+        "peer_support": 264,
+        "shared": "A bill can appear in either request."
+      }
+    ],
+    "evaluated_text": "Asking about or making a payment to settle a bill. Membership: Settle a bill or invoice. Ask how to pay a specific bill, such as a credit card or electricity bill. Distinguish from direct debit: here the goal is settling a particular bill; for direct debit, it is managing the debit authorization."
+  }
+}

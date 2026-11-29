@@ -1,5 +1,7 @@
 # 2025 年起的语音语义判决参考集
 
+从 JEV-212 的 [TRAIN 规则与 TEST 留出复评](../../wiki/reports/JEV-212-HOLDOUT.md)起，区分历史全量和今后的项目 TEST：MINDS 4,898/3,270，MMSU 多义词 59/39；SLURP 与 SIB-FLEURS 保留官方划分。项目 TEST 不参与规约归纳、温度/阈值调整。只有在目标 TRAIN 开发过卡面的结果标为目标域辅助，不与零样本混报。
+
 SLURP 和 MINDS 分别用于源任务和同任务意图迁移。2026-11-21 评测范围收口：补充跨任务评测固定为 SIB-FLEURS 英语话题和 MMSU 多义词。FSC 与 WolBanking77 留在历史记录，YUE-PUB-Speech 不进入队列。已审核的分集结果见 [JEV-201](../../wiki/reports/JEV-201.md)。
 
 | 用途 | 官方出处与已核验事实 | 采用边界 |
