@@ -1,0 +1,46 @@
+{
+  "schema": "jev-stage2-counterfactual-reward-candidate-v1",
+  "experiment": "JEV-213",
+  "ordinary_recipe": "211/212 Stage2 A",
+  "dispatch": false,
+  "source": "admitted SLURP TRAIN",
+  "action_scope": "two independent Bernoulli member decisions per audited rule intervention",
+  "policy_update": "exact_expected_actor_reward",
+  "reward": {
+    "member": 1.0,
+    "both": 0.5,
+    "reference_kl": 0.2
+  },
+  "reference_space": "frozen endpoint raw logits for each actual audio and rendered rule",
+  "rollout_instances": 0,
+  "mining": {
+    "hard_fraction": 0.8,
+    "simple_replay_fraction": 0.2,
+    "unit": "unique_audio_anchor"
+  },
+  "valid_relations": [
+    "expansion",
+    "contraction",
+    "role_swap",
+    "equivalent_rewording",
+    "unaffected"
+  ],
+  "unknown": "exclude",
+  "actor_mixture": {
+    "ordinary_loss_weight": 1.0,
+    "counterfactual_loss_weight": 0.2,
+    "counterfactual_rendered_input_token_share": 0.2,
+    "counterfactual_share_unit": "sum of actual post-template tokens across both rule versions",
+    "ordinary_loss": "existing Stage2 A projection, normalized over its unique audio anchors",
+    "counterfactual_loss": "exact expected joint Bernoulli reward plus mean reverse-KL to Stage1",
+    "ordinary_hard_simple_split": "80:20 unique audio anchors within the ordinary view"
+  },
+  "actor_normalization": "separate global real ordinary anchors and counterfactual groups",
+  "formal_dispatch_requires": [
+    "audited_source_rule_pairs",
+    "actor_and_reference_input_parity",
+    "frozen_mix_weight_and_token_budget",
+    "finite_npu_receipt"
+  ],
+  "execution_profile": "inherit 211/212 Stage2 A shared actor, resolve device set from deployment config"
+}
