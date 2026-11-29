@@ -1,0 +1,60 @@
+{
+  "chosen_stage1_for_next_research": {
+    "experiment": "JEV-212",
+    "policy_id": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+    "protocol": {
+      "path": "experiments/stage1-instance-negatives-212.md",
+      "sha256": "131bdb28459c30d6043cd0055bb89758c0b4bd26c5cdace1892dd3a7ea250347"
+    },
+    "selected_by": "SLURP_clean_SELECTION60"
+  },
+  "criteria": {
+    "path": "configs/tasks/slurp/train-semantic-criteria-v1.json",
+    "sha256": "3acfaaf048ea81e12539bf5917d8927272618a06ccbdb6974163910c3c59a8de"
+  },
+  "decision_evidence": {
+    "path": "wiki/reports/JEV-212-CARDS-paired.json",
+    "sha256": "d56373254b8bd8d835d1d20b78b4a206229add8577541d592c2bff814a91bbe3"
+  },
+  "schema": "jev-evaluated-stage1-card-baseline-v1",
+  "source_inventory": {
+    "path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+    "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+  },
+  "source_native_menu": {
+    "path": "configs/tasks/slurp/native-clean-60-menu.json",
+    "sha256": "40090f77ad9fb3b010886a0b3200fc3ec3a93cc780522d86484ccded31a55676"
+  },
+  "source_serving": {
+    "card_mode": "frozen_training_rules",
+    "checkpoint": "JEV-212",
+    "original_rules_catalog_sha256": "8e56378d2fd084084bf969a36dfc2d3def1e01fdd9cf6efa6ecb78417cb06969",
+    "policy_id": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+  },
+  "stage2": {
+    "inherited_algorithm": "JEV-211-stage2-a",
+    "mining": "source_train_only_80_20",
+    "new_card_result": null,
+    "package_config": {
+      "path": "configs/portable/operations/card-tpo-package-sequential-parity.json",
+      "sha256": "8182a281c26bd93889dbec2311b45e6374af4fe0345582fb6df2ed85ea494332"
+    },
+    "reference": "actual_audited_stage1_endpoint",
+    "view_config": {
+      "path": "configs/portable/operations/card-tpo-calibrated-mining-212.json",
+      "sha256": "b50e511199e46e02d12ea87552b09a1730cd45631bd5d54471a7c415e59c90a0"
+    }
+  },
+  "study": "JEV-212-CARDS",
+  "target_evaluation": {
+    "dataset": "MINDS_native14",
+    "evaluated_policies": [
+      "7cc6c1cc7a627c9497cfcd9619e1ad339eaa6ebf59e878a2790ce90c7ac63634",
+      "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+    ],
+    "frozen_card_sha256": "e6166521d111a41a125f01a9bb36440c13bdd7f727d8d0f2ea6530155980848e",
+    "mode": "single_card_per_audio",
+    "status": "audited_frozen_target_train_rules",
+    "test_roster": "489f070c3813b355c885337ac8e931735f4251552ec87dd6963570dec3066682"
+  }
+}
