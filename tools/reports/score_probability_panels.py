@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from multimodal_jev.paired_event_decisions import compare
+from multimodal_jev.evaluation_holdout import selected
 from tools.reports.run_native_seal_endpoint import bound
 
 
@@ -37,9 +38,10 @@ def score_panel(cache, jobs, predictions, protocol, *, thresholds=None):
     rel = f"scoring/{dataset}/targets.json"
     targets = bound(dict(path=root / rel, sha256=seal["files"][rel]))
     ids = [q.id for q in jobs[0][2].questions]
-    if (seal["target_tuning_allowed"] is not False or len(jobs) != seal["datasets"][dataset]["recordings"]
+    if (seal["target_tuning_allowed"] is not False or len(targets) != seal["datasets"][dataset]["recordings"]
             or len(ids) != seal["datasets"][dataset]["candidates"]):
         raise ValueError("complete sealed scoring panel required")
+    targets = selected(targets, cache.get("test_roster"), key=lambda t:t["id"])
     for (name, row, request), target in zip(jobs, targets, strict=True):
         if (name != dataset or any(row[k] != target[k] for k in ("id", "audio_sha256"))
                 or [q.id for q in request.questions] != ids or target["gold"] not in ids):
@@ -135,6 +137,8 @@ def compare_history(history, cache, jobs, predictions, protocol, workers):
     rel = f'scoring/{dataset}/targets.json'
     targets = bound(dict(path=base/rel, sha256=seal['files'][rel]))
     ids = [q.id for q in jobs[0][2].questions]
+    full_targets = targets
+    targets = selected(targets, cache.get('test_roster'), key=lambda t:t['id'])
     if any((name,row['id'],row['audio_sha256']) != (dataset,t['id'],t['audio_sha256'])
            or [q.id for q in request.questions] != ids
            for (name,row,request),t in zip(jobs,targets,strict=True)):
@@ -143,16 +147,28 @@ def compare_history(history, cache, jobs, predictions, protocol, workers):
     for arm in predictions:
         chosen = [b for b in manifest['plan']['blocks'] if (b['dataset'],b['arm']) == (dataset,arm)]
         payloads, _ = map_io(partial(blocks.read_block,root,manifest),chosen,workers=workers)
-        old, old_policy = collect_predictions((),'',targets,publications=(v['prob'] for v in payloads))
+        old, old_policy = collect_predictions((),'',full_targets,publications=(v['prob'] for v in payloads))
         prior = archived['datasets'][dataset]['arms'][arm]
         new, new_policy = predictions[arm]
-        if old_policy != prior['policy_id'] or prior['queries'] != len(targets):
+        if old_policy != prior['policy_id'] or prior['queries'] != len(full_targets):
             raise ValueError('historical policy or population differs from the audited result')
         def aligned(records):
             return {uid:dict(zip(ids,row['prob'],strict=True)) for uid,row in records.items()}
-        proof = compare(ids, targets, aligned(old), aligned(new), interval=protocol['interval'],
+        if cache.get('test_roster'):
+            full = aligned(old)
+            checked = compare(ids, full_targets, full, full, interval=protocol['interval'], cluster=protocol['cluster'])
+            if any(abs(checked['left'][k]-prior[k]) > 1e-12 for k in ('top1_accuracy','top1_macro_f1')):
+                raise ValueError('full historical baseline does not reproduce audited scores')
+            old = {t['id']:old[t['id']] for t in targets}
+        old_aligned, new_aligned = aligned(old), aligned(new)
+        proof = compare(ids, targets, old_aligned, new_aligned, interval=protocol['interval'],
                         cluster=protocol['cluster'])
-        if any(not math.isclose(proof['left'][k],prior[k],abs_tol=1e-12,rel_tol=0)
+        if cache.get('test_roster'):
+            for side, records, policy in (('left',old,old_policy),('right',new,new_policy)):
+                metric = score_panel(cache,jobs,{arm:(records,policy)},dict(protocol,comparisons=[]))['arms'][arm]
+                proof[side].update({k:metric[k] for k in ('queries','policy_id','mean_top1_probability',
+                                                   'mean_gold_probability','mean_strongest_wrong_probability')})
+        if not cache.get('test_roster') and any(not math.isclose(proof['left'][k],prior[k],abs_tol=1e-12,rel_tol=0)
                for k in ('top1_macro_f1','top1_accuracy')):
             raise ValueError('historical winners do not reproduce audited metrics')
         lo,hi = proof['macro_f1_delta_ci95']

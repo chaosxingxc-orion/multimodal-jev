@@ -48,6 +48,42 @@ def evaluation_card_text(pin, dataset, seal):
     return result
 
 
+def train_card_port(entry, name, port, pins):
+    overlay, evidence, train, test = (read_pinned(pins[k]) for k in ('cards','support','train','test'))
+    seal = port['cache']['seal']
+    root = Path(seal['root'])
+    def member(key):
+        rel = f'inference/{name}/{key}.json'
+        manifest = read_pinned(dict(path=root/'MANIFEST.json',sha256=seal['sha256']))
+        return read_pinned(dict(path=root/rel,sha256=manifest['files'][rel]))
+    ids = {r['id'] for r in member('rows')}
+    labels = member('panel')['candidate_ids']
+    tr,te = set(train),set(test)
+    if (train != sorted(tr) or test != sorted(te) or not tr or not te or tr & te or tr|te != ids
+            or overlay['schema'] != 'jev-train-derived-cards-v1' or overlay['dataset'] != name
+            or overlay['seal_sha256'] != seal['sha256'] or overlay['evidence_sha256'] != pins['support']['sha256']
+            or read_pinned(pins['splits'])[name]['rosters'] != overlay['split_sha256']
+            or overlay['split_sha256'] != {k:pins[k]['sha256'] for k in ('train','test')}
+            or file_hash(pins['definition']) != overlay['definition_sha256']
+            or file_hash(pins['clauses']) != overlay['clause_sha256']
+            or set(evidence) != set(labels) or set(overlay['rules']) != set(labels)):
+        raise ValueError('unbound TRAIN rules or overlapping evaluation split')
+    for label in labels:
+        proof = evidence[label]
+        if not proof['boundaries'] or not proof['clauses'] or not overlay['rules'][label].strip():
+            raise ValueError('missing directional boundary')
+        for clause in proof['clauses']:
+            members = set(clause['support_ids'])
+            if not members or not members <= tr or clause['positive'] != len(members):
+                raise ValueError('rule witness outside TRAIN')
+    filename = 'test-roster-'+name+'.json'
+    shutil.copyfile(pins['test']['path'],entry/filename)
+    if file_hash(entry/filename) != pins['test']['sha256']:
+        raise ValueError('copied roster changed')
+    port['cache'] = dict(port['cache'],test_roster=dict(path='/jev-entry/'+filename,sha256=pins['test']['sha256']))
+    port['evaluation_cards'] = {k:overlay['rules'][k] for k in labels}
+
+
 def settings(pin):
     return read_pinned(pin)['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
 
@@ -355,12 +391,17 @@ def run(c):
         partitions = {name: partitions[name] for name in subset}
     ontologies = c.get('target_ontologies', {})
     overlays = c.get('evaluation_card_overlays', {})
+    derived = c.get('train_derived_overlays', {})
+    if set(derived) - ports.keys() or set(derived) & (set(overlays)|set(ontologies)|set(c['source_card_datasets'])):
+        raise ValueError('TRAIN rules require their own exclusive target panel')
     if set(overlays) & (set(ontologies) | set(c['source_card_datasets'])) or set(overlays) - ports.keys():
         raise ValueError('card overlays apply only to declared native target panels')
     if ontologies.keys() - ports.keys():
         raise ValueError('target ontology without registered dataset')
     for name, port in ports.items():
         port.pop('evaluation_cards', None)
+        if name in derived:
+            train_card_port(entry,name,port,derived[name])
         if name in overlays:
             port['evaluation_cards'] = evaluation_card_text(overlays[name], name, port['cache']['seal']['sha256'])
         port.pop('ontology_rules', None)

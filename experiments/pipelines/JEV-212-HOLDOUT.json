@@ -1,0 +1,412 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "protocol": "experiments/stage1-minds-holdout-212.md",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "train-rules-holdout-v1",
+  "stages": {
+    "data": [
+      {
+        "id": "sealed-minds",
+        "checks": [
+          {
+            "path": "${S212_AUDITED_EVAL_METRICS}",
+            "sha256": "d5c027e25b9b468858eecaaab3ccdacbabf560679eff698094050a24d67a9fb3",
+            "equals": [
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "seals",
+                  "MINDS_native14"
+                ],
+                "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea"
+              ]
+            ]
+          },
+          {
+            "path": "${HOLDOUT_ARTIFACTS}/cards.json",
+            "sha256": "e6166521d111a41a125f01a9bb36440c13bdd7f727d8d0f2ea6530155980848e",
+            "equals": [
+              [
+                [
+                  "split_sha256",
+                  "test"
+                ],
+                "489f070c3813b355c885337ac8e931735f4251552ec87dd6963570dec3066682"
+              ]
+            ]
+          },
+          {
+            "path": "${HOLDOUT_ARTIFACTS}/MINDS_native14-test.json",
+            "sha256": "489f070c3813b355c885337ac8e931735f4251552ec87dd6963570dec3066682"
+          },
+          {
+            "path": "${HOLDOUT_ARTIFACTS}/MINDS_native14-train.json",
+            "sha256": "f7e7301ab91448d02640081431e7e0e29c53a21876a1826bfcb5f376f9e2e942"
+          },
+          {
+            "path": "${HOLDOUT_ARTIFACTS}/rule-support.json",
+            "sha256": "40001f1d93a155bc13f58e5f53814fc805e84db74de487e6ab8e6c39dc4a80fb"
+          },
+          {
+            "path": "${HOLDOUT_ARTIFACTS}/splits.json",
+            "sha256": "9b92bfe1e6f809b2a1c9371ff927dad541abdb345634bf9d23da4956030df4c0"
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "reuse-stage1",
+        "checks": [
+          {
+            "path": "${S212_ENDPOINT_DIR}/receipt.json",
+            "sha256": "3b2cb37bdc00e279016ff7251d54441dfd322b47bf03df2b8c49d56df5edad8e",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "updates"
+                ],
+                1380
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "evaluate-minds-cards",
+        "config": "configs/portable/operations/card-stage1-minds-holdout-212.json",
+        "inputs": [
+          {
+            "path": "${S212_ENDPOINT_DIR}/receipt.json",
+            "sha256": "3b2cb37bdc00e279016ff7251d54441dfd322b47bf03df2b8c49d56df5edad8e",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "updates"
+                ],
+                1380
+              ]
+            ]
+          },
+          {
+            "path": "${S212_AUDITED_EVAL_METRICS}",
+            "sha256": "d5c027e25b9b468858eecaaab3ccdacbabf560679eff698094050a24d67a9fb3",
+            "equals": [
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "seals",
+                  "MINDS_native14"
+                ],
+                "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea"
+              ]
+            ]
+          }
+        ],
+        "run": [
+          [
+            "tools.reports.prepare_paired_card_evaluation",
+            "configs/portable/operations/card-stage1-minds-holdout-212.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ],
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${MINDS_CARD_EVAL_ROOT}/package/operations-local.json"
+          ]
+        ],
+        "requires_current_dispatch": true,
+        "dispatch_guards": [
+          "${MINDS_CARD_EVAL_ROOT}/package"
+        ],
+        "owned_checks": [
+          0,
+          3
+        ],
+        "checks": [
+          {
+            "path": "${MINDS_CARD_EVAL_ROOT}/ops/score-collected.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                3270
+              ],
+              [
+                [
+                  "replica_audit",
+                  "replicas_per_device"
+                ],
+                "${S212_EVAL_REPLICAS}"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "devices"
+                ],
+                "${S212_EVAL_DEVICES}"
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "versus_212",
+                  "stage1",
+                  "baseline"
+                ],
+                "JEV-212"
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "versus_212",
+                  "stage1",
+                  "baseline_policy"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "versus_212",
+                  "stage1",
+                  "target_policy"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "versus_212",
+                  "stage1",
+                  "recordings"
+                ],
+                3270
+              ]
+            ],
+            "report": {
+              "评测每卡评分进程": [
+                "replica_audit",
+                "replicas_per_device"
+              ],
+              "MINDS_native14 stage1 vs 212 ΔF1": [
+                "datasets",
+                "MINDS_native14",
+                "versus_212",
+                "stage1",
+                "macro_f1_delta"
+              ],
+              "MINDS_native14 stage1 vs 212 95% CI": [
+                "datasets",
+                "MINDS_native14",
+                "versus_212",
+                "stage1",
+                "macro_f1_delta_ci95"
+              ],
+              "MINDS_native14 stage1 vs 212 结论": [
+                "datasets",
+                "MINDS_native14",
+                "versus_212",
+                "stage1",
+                "direction"
+              ],
+              "原错转对": [
+                "datasets",
+                "MINDS_native14",
+                "versus_212",
+                "stage1",
+                "fixed"
+              ],
+              "原对转错": [
+                "datasets",
+                "MINDS_native14",
+                "versus_212",
+                "stage1",
+                "regressed"
+              ]
+            }
+          },
+          {
+            "path": "${S212_ENDPOINT_DIR}/receipt.json",
+            "sha256": "3b2cb37bdc00e279016ff7251d54441dfd322b47bf03df2b8c49d56df5edad8e",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "updates"
+                ],
+                1380
+              ]
+            ]
+          },
+          {
+            "path": "${S212_AUDITED_EVAL_METRICS}",
+            "sha256": "d5c027e25b9b468858eecaaab3ccdacbabf560679eff698094050a24d67a9fb3",
+            "equals": [
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "policy_id"
+                ],
+                "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684"
+              ],
+              [
+                [
+                  "seals",
+                  "MINDS_native14"
+                ],
+                "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea"
+              ]
+            ]
+          },
+          {
+            "path": "${MINDS_CARD_EVAL_ROOT}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ],
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ]
+            ]
+          }
+        ],
+        "panels": [
+          {
+            "id": "MINDS_native14",
+            "scope": "MINDS 训练集归纳规则，项目 TEST",
+            "population": 3270,
+            "primary": "Top-1 macro-F1",
+            "arms": [
+              {
+                "label": "TRAIN 语义规约",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": {
+                  "proof": 1,
+                  "path": [
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "平均最高概率": "mean_top1_probability",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均真类原始概率": "mean_gold_probability",
+                  "平均最强错类原始概率": "mean_strongest_wrong_probability",
+                  "Brier": "candidate_brier"
+                }
+              },
+              {
+                "label": "212 Stage1 原始描述",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "versus_212",
+                  "stage1",
+                  "left"
+                ],
+                "policy": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
+                "metrics": {
+                  "Top-1 准确率": "top1_accuracy",
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "平均最高概率": "mean_top1_probability",
+                  "平均真类原始概率": "mean_gold_probability",
+                  "平均最强错类原始概率": "mean_strongest_wrong_probability",
+                  "Brier": "brier"
+                }
+              }
+            ]
+          }
+        ],
+        "python": "${CARD_PYTHON}"
+      }
+    ]
+  }
+}

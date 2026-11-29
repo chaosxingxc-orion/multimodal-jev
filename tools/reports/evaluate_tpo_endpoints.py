@@ -221,7 +221,8 @@ def collect(spec):
         return collect_predictions((), filename, assets, publications=queued[(dataset, arm, kind)])
 
     for dataset,c in spec['endpoints'].items():
-        jobs=plan(c['cache'])
+        from multimodal_jev.evaluation_holdout import selected
+        jobs=selected(plan(c['cache']), c['cache'].get('test_roster'), key=lambda job:job[1]['id'])
         assets=[dict(id=r['id'],audio_sha256=r['audio_sha256']) for _,r,_ in jobs]
         candidates=[q.id for q in jobs[0][2].questions]
         if 'probability_panels' in spec:

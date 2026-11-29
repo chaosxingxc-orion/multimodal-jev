@@ -1,0 +1,116 @@
+{
+  "output": "${MINDS_CARD_EVAL_ROOT}/package",
+  "deployment": "${MINDS_CARD_EVAL_DEPLOYMENT}",
+  "fit_harness_thresholds": false,
+  "eval_single_validation": true,
+  "eval_plan": {
+    "path": "${CARD_PAIR_PRIOR}/entry/block-plan.json",
+    "sha256": "26da38f5b75ee629f4641e46a52a04f29aae0a2e2e5651be32ac0728c4db3bd0"
+  },
+  "eval_score": {
+    "path": "${CARD_PAIR_PRIOR}/entry/score.json",
+    "sha256": "476d315658fe601af2e201607ca8bda9ce6cde366c455c7c7ca034510592b5f1"
+  },
+  "eval_calibration": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-0.json",
+    "sha256": "729e2074afa2dcf70bdf164c5ac35ffa3e6056cc6861f952cebc34aeb45c4094"
+  },
+  "old_parent": {
+    "path": "${CARD_PAIR_PRIOR}/entry/parent.json",
+    "sha256": "6dca4fb5f8c63d7f62b7d3128ab32253fe4c4149637f9e406de2314e21dc01b7"
+  },
+  "old_cards_view": {
+    "path": "${CARD_PAIR_PRIOR}/entry/cards.json",
+    "sha256": "c514f0890f48f0213f066195426e87a6820ee144fac9f1b51130c70991485d0d"
+  },
+  "calibration_roster": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-roster.json",
+    "sha256": "11f979070100b1983e55abc1664c4a10c91fdd4cc70b040257f22dd482d906a9"
+  },
+  "training_labels": 68,
+  "source_card_datasets": [],
+  "batch": 8,
+  "pair_batch": 64,
+  "token_cache_entries": 1024,
+  "io_workers": 8,
+  "progress_interval": 16,
+  "sample_blocks": {
+    "devices": "${S212_EVAL_DEVICES}",
+    "batches_per_block": 4,
+    "prefetch": 16,
+    "replicas_per_device": "${S212_EVAL_REPLICAS}"
+  },
+  "cache_container": {
+    "cpus": 8,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "eval_container": {
+    "cpus": 12,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py"
+  ],
+  "max_batch_audio_chunks": 384,
+  "parity_pairs": 4,
+  "single_card_modes": {
+    "MINDS_native14": "${MINDS_MODE}"
+  },
+  "finite_policy_parity": {
+    "batches_per_block": 4,
+    "edge_and_middle": true,
+    "devices": "${S212_EPOCH1_EVAL_PARITY_DEVICES}"
+  },
+  "historical_comparison": {
+    "experiment": "JEV-212",
+    "datasets": [
+      "MINDS_native14"
+    ],
+    "archive_root": "${S212_PREDICTION_QUEUE}",
+    "plan_digest": "65f866bd6a1a61794b8b305ed5598eb5f591c4cc288f5630c176678d3aebc7d9",
+    "metrics": {
+      "path": "${S212_AUDITED_EVAL_METRICS}",
+      "sha256": "d5c027e25b9b468858eecaaab3ccdacbabf560679eff698094050a24d67a9fb3"
+    }
+  },
+  "require_concurrent_workers": "${S212_EVAL_REPLICAS}",
+  "stage1_only": {
+    "receipt": "${S212_ENDPOINT_DIR}/receipt.json",
+    "objective": "card_and_speech_infonce_v1"
+  },
+  "dataset_subset": [
+    "MINDS_native14"
+  ],
+  "train_derived_overlays": {
+    "MINDS_native14": {
+      "train": {
+        "path": "${HOLDOUT_ARTIFACTS}/MINDS_native14-train.json",
+        "sha256": "f7e7301ab91448d02640081431e7e0e29c53a21876a1826bfcb5f376f9e2e942"
+      },
+      "test": {
+        "path": "${HOLDOUT_ARTIFACTS}/MINDS_native14-test.json",
+        "sha256": "489f070c3813b355c885337ac8e931735f4251552ec87dd6963570dec3066682"
+      },
+      "cards": {
+        "path": "${HOLDOUT_ARTIFACTS}/cards.json",
+        "sha256": "e6166521d111a41a125f01a9bb36440c13bdd7f727d8d0f2ea6530155980848e"
+      },
+      "support": {
+        "path": "${HOLDOUT_ARTIFACTS}/rule-support.json",
+        "sha256": "40001f1d93a155bc13f58e5f53814fc805e84db74de487e6ab8e6c39dc4a80fb"
+      },
+      "clauses": "configs/tasks/minds14/train-semantic-rules-v1.json",
+      "definition": "configs/tasks/minds14/definitions-candidate-v1.json",
+      "splits": {
+        "path": "${HOLDOUT_ARTIFACTS}/splits.json",
+        "sha256": "9b92bfe1e6f809b2a1c9371ff927dad541abdb345634bf9d23da4956030df4c0"
+      }
+    }
+  }
+}

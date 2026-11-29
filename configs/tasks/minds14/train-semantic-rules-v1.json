@@ -1,0 +1,696 @@
+{
+  "abroad": {
+    "peer": "card_issues",
+    "clauses": [
+      {
+        "meaning": "Check whether a card can be used on a trip or in another country.",
+        "all_of": [
+          [
+            "card"
+          ],
+          [
+            "abroad",
+            "vacation",
+            "holiday",
+            "going to america",
+            "overseas",
+            "travel",
+            "another country"
+          ]
+        ]
+      },
+      {
+        "meaning": "The question is whether banking will work away from home.",
+        "all_of": [
+          [
+            "abroad",
+            "overseas",
+            "another country"
+          ],
+          [
+            "works",
+            "work",
+            "use",
+            "pay"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "card_issues",
+        "shared": "A card is involved in both.",
+        "criterion": "Does using the card in another country matter, or does the caller want an actual failed card payment fixed?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "card usability abroad"
+  },
+  "address": {
+    "peer": "joint_account",
+    "clauses": [
+      {
+        "meaning": "Change the address held by the bank.",
+        "all_of": [
+          [
+            "address"
+          ],
+          [
+            "change",
+            "update",
+            "changing",
+            "changed"
+          ]
+        ]
+      },
+      {
+        "meaning": "Update the customer's details after moving home.",
+        "all_of": [
+          [
+            "address",
+            "residence"
+          ],
+          [
+            "moved",
+            "moving",
+            "new address",
+            "old address"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "joint_account",
+        "shared": "Both change account details.",
+        "criterion": "What should change: the address on file or who holds the account?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "changing the address on file"
+  },
+  "app_error": {
+    "peer": "card_issues",
+    "clauses": [
+      {
+        "meaning": "Resolve a banking app that will not load or work properly.",
+        "all_of": [
+          [
+            "app",
+            "application"
+          ],
+          [
+            "load",
+            "loading",
+            "working properly",
+            "work properly",
+            "maintenance",
+            "error",
+            "doesn t work",
+            "not working"
+          ]
+        ]
+      },
+      {
+        "meaning": "Restore access through the banking app.",
+        "all_of": [
+          [
+            "app",
+            "application"
+          ],
+          [
+            "access",
+            "log in",
+            "login",
+            "sign in"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "card_issues",
+        "shared": "Both can be described as not working.",
+        "criterion": "Which needs fixing: access to the app or use of the payment card?",
+        "own_clause": 1,
+        "peer_clause": 1
+      },
+      {
+        "peer": "high_value_payment",
+        "shared": "Both can mention an online error.",
+        "criterion": "What failed: confirmation of a large payment or access to the app itself?",
+        "own_clause": 1,
+        "peer_clause": 1
+      }
+    ],
+    "outcome": "restoring access to the app"
+  },
+  "atm_limit": {
+    "peer": "cash_deposit",
+    "clauses": [
+      {
+        "meaning": "Find the maximum amount of cash one can withdraw.",
+        "all_of": [
+          [
+            "withdraw",
+            "withdrawal",
+            "withdrawing"
+          ],
+          [
+            "limit",
+            "maximum",
+            "how much",
+            "daily"
+          ]
+        ]
+      },
+      {
+        "meaning": "Raise the cash withdrawal limit.",
+        "all_of": [
+          [
+            "withdraw",
+            "withdrawal",
+            "atm"
+          ],
+          [
+            "increase",
+            "raise"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "cash_deposit",
+        "shared": "Both may involve an ATM.",
+        "criterion": "Is cash going out subject to a withdrawal limit, or going into the account?",
+        "own_clause": 0,
+        "peer_clause": 0
+      },
+      {
+        "peer": "high_value_payment",
+        "shared": "Both mention an amount or a limit.",
+        "criterion": "Is the money being sent to make a payment or withdrawn as cash?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "the limit on cash taken out"
+  },
+  "balance": {
+    "peer": "latest_transactions",
+    "clauses": [
+      {
+        "meaning": "Find how much money is in the account now.",
+        "all_of": [
+          [
+            "balance"
+          ],
+          [
+            "current",
+            "check",
+            "know",
+            "see",
+            "find out"
+          ]
+        ]
+      },
+      {
+        "meaning": "Ask how much money is left or available in the account.",
+        "all_of": [
+          [
+            "money",
+            "balance"
+          ],
+          [
+            "left",
+            "available"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "latest_transactions",
+        "shared": "Both refer to money in the account.",
+        "criterion": "Does the caller want an amount now or the entries showing what happened?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "the amount available now"
+  },
+  "business_loan": {
+    "peer": "joint_account",
+    "clauses": [
+      {
+        "meaning": "Ask about borrowing for a business.",
+        "all_of": [
+          [
+            "business",
+            "commercial",
+            "company",
+            "corporate"
+          ],
+          [
+            "loan",
+            "loans"
+          ]
+        ]
+      },
+      {
+        "meaning": "Ask about a new or existing loan.",
+        "all_of": [
+          [
+            "loan",
+            "loans"
+          ],
+          [
+            "new",
+            "existing",
+            "apply"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "joint_account",
+        "shared": "Both can involve opening a new banking arrangement.",
+        "criterion": "Is the goal to borrow funds for a business or to share account ownership?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "borrowing for a business"
+  },
+  "card_issues": {
+    "peer": "freeze",
+    "clauses": [
+      {
+        "meaning": "Resolve a payment the card issuer or merchant has declined.",
+        "all_of": [
+          [
+            "card",
+            "payment"
+          ],
+          [
+            "declined",
+            "refused",
+            "rejected",
+            "declining"
+          ]
+        ]
+      },
+      {
+        "meaning": "Find out why a card will not work when paying.",
+        "all_of": [
+          [
+            "card"
+          ],
+          [
+            "doesn t work",
+            "not working",
+            "t work",
+            "cannot use",
+            "t pay"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "abroad",
+        "shared": "A card is involved in both.",
+        "criterion": "Does using the card in another country matter, or does the caller want an actual failed card payment fixed?",
+        "own_clause": 0,
+        "peer_clause": 0
+      },
+      {
+        "peer": "app_error",
+        "shared": "Both can be described as not working.",
+        "criterion": "Which needs fixing: access to the app or use of the payment card?",
+        "own_clause": 1,
+        "peer_clause": 1
+      },
+      {
+        "peer": "freeze",
+        "shared": "The card is involved in both.",
+        "criterion": "Does the caller want a declined card to work, or want further use stopped?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "fixing a card that fails at payment"
+  },
+  "cash_deposit": {
+    "peer": "atm_limit",
+    "clauses": [
+      {
+        "meaning": "Put money into an account.",
+        "all_of": [
+          [
+            "deposit",
+            "put"
+          ],
+          [
+            "money",
+            "cash"
+          ]
+        ]
+      },
+      {
+        "meaning": "The requested direction is into the account.",
+        "all_of": [
+          [
+            "transfer",
+            "deposit",
+            "put"
+          ],
+          [
+            "money into",
+            "cash into",
+            "into my account"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "atm_limit",
+        "shared": "Both may involve an ATM.",
+        "criterion": "Is cash going out subject to a withdrawal limit, or going into the account?",
+        "own_clause": 0,
+        "peer_clause": 0
+      },
+      {
+        "peer": "direct_debit",
+        "shared": "Both involve money moving through an account.",
+        "criterion": "Is money being collected under a debit arrangement or put into the account?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "putting cash in"
+  },
+  "direct_debit": {
+    "peer": "pay_bill",
+    "clauses": [
+      {
+        "meaning": "Ask how direct debits work or how to manage them.",
+        "all_of": [
+          [
+            "direct debit",
+            "direct debits",
+            "automatic debit"
+          ]
+        ]
+      },
+      {
+        "meaning": "Cancel or return a debit made under that arrangement.",
+        "all_of": [
+          [
+            "debit",
+            "debits",
+            "direct payment"
+          ],
+          [
+            "cancel",
+            "return",
+            "refund"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "pay_bill",
+        "shared": "A bill can appear in either request.",
+        "criterion": "Is the caller managing the debit arrangement or trying to settle a particular bill?",
+        "own_clause": 0,
+        "peer_clause": 0
+      },
+      {
+        "peer": "cash_deposit",
+        "shared": "Both involve money moving through an account.",
+        "criterion": "Is money being collected under a debit arrangement or put into the account?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "managing the debit authorization"
+  },
+  "freeze": {
+    "peer": "card_issues",
+    "clauses": [
+      {
+        "meaning": "Stop further use by blocking or freezing the card.",
+        "all_of": [
+          [
+            "card",
+            "transactions"
+          ],
+          [
+            "freeze",
+            "block",
+            "stop",
+            "lock"
+          ]
+        ]
+      },
+      {
+        "meaning": "Prevent further transactions after loss or theft.",
+        "all_of": [
+          [
+            "lost",
+            "stolen"
+          ],
+          [
+            "block",
+            "freeze",
+            "stop",
+            "lock"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "card_issues",
+        "shared": "The card is involved in both.",
+        "criterion": "Does the caller want a declined card to work, or want further use stopped?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "stopping further card use"
+  },
+  "high_value_payment": {
+    "peer": "pay_bill",
+    "clauses": [
+      {
+        "meaning": "Arrange a large payment or transfer.",
+        "all_of": [
+          [
+            "payment",
+            "pay",
+            "transfer"
+          ],
+          [
+            "large",
+            "high value",
+            "high amount"
+          ]
+        ]
+      },
+      {
+        "meaning": "Resolve confirmation by SMS or code while making a large payment.",
+        "all_of": [
+          [
+            "large",
+            "high value",
+            "high amount"
+          ],
+          [
+            "sms",
+            "text message",
+            "confirmation",
+            "code"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "pay_bill",
+        "shared": "Both involve making a payment.",
+        "criterion": "Is the size or confirmation of the transfer the issue, or is the goal to settle an invoice?",
+        "own_clause": 1,
+        "peer_clause": 0
+      },
+      {
+        "peer": "app_error",
+        "shared": "Both can mention an online error.",
+        "criterion": "What failed: confirmation of a large payment or access to the app itself?",
+        "own_clause": 1,
+        "peer_clause": 1
+      },
+      {
+        "peer": "atm_limit",
+        "shared": "Both mention an amount or a limit.",
+        "criterion": "Is the money being sent to make a payment or withdrawn as cash?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "making or confirming a large payment"
+  },
+  "joint_account": {
+    "peer": "address",
+    "clauses": [
+      {
+        "meaning": "Open or set up an account with joint holders.",
+        "all_of": [
+          [
+            "joint"
+          ],
+          [
+            "open",
+            "create",
+            "set up",
+            "opening"
+          ]
+        ]
+      },
+      {
+        "meaning": "Share account ownership with a partner or spouse.",
+        "all_of": [
+          [
+            "joint",
+            "share"
+          ],
+          [
+            "partner",
+            "wife",
+            "husband",
+            "spouse"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "address",
+        "shared": "Both change account details.",
+        "criterion": "What should change: the address on file or who holds the account?",
+        "own_clause": 0,
+        "peer_clause": 0
+      },
+      {
+        "peer": "business_loan",
+        "shared": "Both can involve opening a new banking arrangement.",
+        "criterion": "Is the goal to borrow funds for a business or to share account ownership?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "sharing account ownership"
+  },
+  "latest_transactions": {
+    "peer": "balance",
+    "clauses": [
+      {
+        "meaning": "See the most recent entries or transaction history.",
+        "all_of": [
+          [
+            "transaction",
+            "transactions"
+          ],
+          [
+            "latest",
+            "recent",
+            "last",
+            "history",
+            "list"
+          ]
+        ]
+      },
+      {
+        "meaning": "Identify an unfamiliar payment among account entries.",
+        "all_of": [
+          [
+            "payment",
+            "transaction",
+            "transactions"
+          ],
+          [
+            "recognize",
+            "recognise"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "balance",
+        "shared": "Both refer to money in the account.",
+        "criterion": "Does the caller want an amount now or the entries showing what happened?",
+        "own_clause": 0,
+        "peer_clause": 0
+      }
+    ],
+    "outcome": "which entries or payments occurred"
+  },
+  "pay_bill": {
+    "peer": "direct_debit",
+    "clauses": [
+      {
+        "meaning": "Settle a bill or invoice.",
+        "all_of": [
+          [
+            "bill",
+            "invoice",
+            "bills"
+          ],
+          [
+            "pay",
+            "paying",
+            "payment"
+          ]
+        ]
+      },
+      {
+        "meaning": "Ask how to pay a specific bill, such as a credit card or electricity bill.",
+        "all_of": [
+          [
+            "bill"
+          ],
+          [
+            "credit card",
+            "electricity",
+            "due"
+          ]
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "peer": "direct_debit",
+        "shared": "A bill can appear in either request.",
+        "criterion": "Is the caller managing the debit arrangement or trying to settle a particular bill?",
+        "own_clause": 0,
+        "peer_clause": 0
+      },
+      {
+        "peer": "high_value_payment",
+        "shared": "Both involve making a payment.",
+        "criterion": "Is the size or confirmation of the transfer the issue, or is the goal to settle an invoice?",
+        "own_clause": 0,
+        "peer_clause": 1
+      }
+    ],
+    "outcome": "settling a particular bill"
+  }
+}

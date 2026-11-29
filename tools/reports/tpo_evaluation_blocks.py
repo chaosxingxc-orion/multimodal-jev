@@ -36,6 +36,8 @@ def roster(cache):
                                frames=shape(row, audio), width=len(request.questions)))
     if len(result) != manifest['recordings']:
         raise ValueError('incomplete block roster')
+    from multimodal_jev.evaluation_holdout import selected
+    result = selected(result, cache.get('test_roster'), key=lambda r:r['id'])
     return result, dict(inputs_sha256=manifest['inputs_sha256'], seal_sha256=manifest['seal_sha256'],
                         manifest_sha256=proof['manifest_sha256'])
 
@@ -84,10 +86,12 @@ def finite_parity_keys(plan, spec):
 
 def card_input_identity(spec, endpoint):
     single = spec.get('single_card', {})
-    if 'template_schema' not in single and 'evaluation_cards' not in endpoint:
+    if 'template_schema' not in single and 'evaluation_cards' not in endpoint and 'test_roster' not in endpoint.get('cache', {}):
         return {}
     identity = dict(card_catalog_sha256=single['cards']['sha256'],
                     use_source_cards=endpoint.get('use_source_cards', False))
+    if 'test_roster' in endpoint.get('cache', {}):
+        identity['test_roster_sha256'] = endpoint['cache']['test_roster']['sha256']
     if 'evaluation_cards' in endpoint:
         identity['evaluation_cards_digest'] = content_key(endpoint['evaluation_cards'])
     if 'ontology_rules' in endpoint:
@@ -97,7 +101,7 @@ def card_input_identity(spec, endpoint):
 
 def verify_card_inputs(plan_input, spec, endpoint):
     expected = card_input_identity(spec, endpoint)
-    keys = ('card_catalog_sha256', 'use_source_cards', 'ontology_rules_digest', 'evaluation_cards_digest')
+    keys = ('card_catalog_sha256', 'use_source_cards', 'ontology_rules_digest', 'evaluation_cards_digest', 'test_roster_sha256')
     if {k: plan_input[k] for k in keys if k in plan_input} != expected:
         raise ValueError('single-card catalog or source/target binding differs from the plan')
 
