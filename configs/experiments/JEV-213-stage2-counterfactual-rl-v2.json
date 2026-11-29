@@ -51,5 +51,13 @@
     "reference_policy": "0894bde5a971ff8c40be68a7c932b62f78ca029a3e267af9384908f9945fa9e1",
     "ordinary_scale_source": "289a06c1bfa44819c2cc7e19f920b8f173fd3a5bb11b6f6c038696b919476684",
     "interpretation": "initial output-gradient budget estimated across checkpoints; recheck on ordinary 213 scores when available"
+  },
+  "stage2_training": {
+    "formal_runs": 1,
+    "initialize_from": "audited_213_stage1_endpoint",
+    "fixed_reference": "audited_213_stage1_endpoint",
+    "reference_inputs": "actual_audio_and_rendered_rule",
+    "update": "ordinary_and_counterfactual_in_same_logical_update",
+    "ordinary_checkpoint_required": false
   }
 }

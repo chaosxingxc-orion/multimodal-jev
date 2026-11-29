@@ -1,6 +1,8 @@
 # JEV-213 Stage2：按联合 Bernoulli reward 做反事实策略优化
 
-**已按 reward 路线修订。** 本文早期版本提出用参考 KL 投影出成对目标概率，再做监督式 actor KL。按用户澄清的方向，这属于固定目标投影，不是本轮要探索的反事实强化学习；该思路已撤销。现行候选是直接最大化四种有限联合动作下的精确期望 reward，详见[Stage2 协议](../../experiments/stage2-counterfactual-rl-213.md)、[版本化配置](../../configs/experiments/JEV-213-stage2-counterfactual-rl-v1.json)和[reward 实现](../../src/multimodal_jev/context_counterfactual_rl.py)。无 rollout 服务、无抽样动作；当前尚未接入共享 actor 或派发。
+历史说明：本页记录 v1 的工程讨论。当前以[单一混合 Stage2 台账](../../experiments/stage2-counterfactual-rl-213.md)和 [v2 的 TRAIN 定权](JEV-213-stage2-cf-credit-train-v2.md)为准。
+
+**已按 reward 路线修订。** 本文早期版本提出用参考 KL 投影出成对目标概率，再做监督式 actor KL。按用户澄清的方向，这属于固定目标投影，不是本轮要探索的反事实强化学习；该思路已撤销。当时的候选是直接最大化四种有限联合动作下的精确期望 reward，详见[Stage2 协议](../../experiments/stage2-counterfactual-rl-213.md)、[版本化配置](../../configs/experiments/JEV-213-stage2-counterfactual-rl-v1.json)和[reward 实现](../../src/multimodal_jev/context_counterfactual_rl.py)。无 rollout 服务、无抽样动作；当前尚未接入共享 actor 或派发。
 
 2026-11-29，供方案讨论。213 已冻结的流水线只登记了 Stage1 和末点评测。本文是后续 Stage2 设计，不是新的实验编号、派发记录或模型结果。原始证据见[213 反事实审查](JEV-213-counterfactual-review.md)。
 
