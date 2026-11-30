@@ -20,4 +20,4 @@
 | JEV-210 | [0.6B 双向 InfoNCE Stage1](JEV-210.md) | 真实 TRAIN 1＋1＋3＋3，181 DP8 两步有限验收通过；正式训练暂停 |
 | JEV-210-CAL | [冻结校准与 8:2 回放](JEV-210-CAL.md) | 正式留出评测已审，含与 209、210 的评分耗时对比及同检查点并发对照 |
 | JEV-212 | [逐录音 Top‑5 Stage1 → 分层 TPO Stage2 A](JEV-212.md) | 两阶段及集中评测已登记，Stage1 工程验收待完成；依据 [211 EMA 覆盖复算](JEV-211-stage1-negative-sampling.md) |
-| JEV-213 | [新卡 Stage1 与固定卡替换 Stage2](JEV-213.md) | Stage1 两轮及同卡评测已审；[固定卡 Stage2 协议](../../experiments/stage2-fixed-card-select-213.md)与[多轮审查及 Stage1 配对基线](JEV-213-select-equivalence-review.md)已登记。未取得 Stage2 NPU 收据。 |
+| JEV-213 | [新卡 Stage1 与固定卡替换 Stage2](JEV-213.md) | 两阶段训练及末点评测已审。Stage2 提升 SLURP，MINDS 排名与真卡等价一致性退化。[逐样本复盘和两阶段目标建议](JEV-213-select-postmortem.md) |
