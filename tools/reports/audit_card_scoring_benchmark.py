@@ -337,7 +337,7 @@ def progress(root, entry):
 
 
 def audit_formal(root, entry, c, panel, receipt, cid):
-    from tools.reports.card_scoring_benchmark import concurrency, scoring_lineage
+    from tools.reports.card_scoring_benchmark import concurrency, scoring_lineage, scoring_offsets
 
     formal = c['formal']
     full = audit_roster(entry, c, panel)
@@ -370,13 +370,14 @@ def audit_formal(root, entry, c, panel, receipt, cid):
         directory = root/f'worker-{ordinal}'
         ids = roster[ordinal::replicas]
         lineage = scoring_lineage(c, ordinal)
-        if (worker['device'] != c['devices'][ordinal] or worker['rows'] != len(ids)
+        offsets = scoring_offsets(c, len(ids)) if 'block_stripe' in formal else range(0, len(ids), size)
+        expected_rows = sum(min(size, len(ids)-offset) for offset in offsets)
+        if (worker['device'] != c['devices'][ordinal] or worker['rows'] != expected_rows
                 or worker['lineage'] != lineage or read(directory/'lineage.json') != {'sha256': lineage}
                 or read(directory/'result.json') != worker):
             raise ValueError('worker identity or full TRAIN roster differs')
         settings = (c['io_workers'], c['prefetch_audio'])
-        offsets = range(0, len(ids), size)
-        names = [f'block-{index:06d}.json' for index in range(len(offsets))]
+        names = [f'block-{offset//size:06d}.json' for offset in offsets]
         if ([block['name'] for block in worker['blocks']] != names
                 or sorted(p.name for p in directory.glob('block-*.json')) != names):
             raise ValueError('missing, extra or out of order scoring blocks')
@@ -401,6 +402,7 @@ def audit_formal(root, entry, c, panel, receipt, cid):
     tasks = [task for group, _ in results for task in group]
     observations, _ = map_cpu(validate_block, tasks, workers=c['cpu_workers'],
                              min_parallel=c['audit_min_parallel_blocks'])
+    subset = 'block_stripe' in formal
     gold = {row['id']: row['intent'] for row in full['rows']}
     label_index = {label: i for i, label in enumerate(labels)}
     totals = [[0.] * len(labels) for _ in labels]
@@ -411,15 +413,15 @@ def audit_formal(root, entry, c, panel, receipt, cid):
             counts[i] += 1
             for j, value in enumerate(probs):
                 totals[i][j] += value
-    if counts != [Counter(gold.values())[label] for label in labels]:
+    if not subset and counts != [Counter(gold.values())[label] for label in labels]:
         raise ValueError('class denominator differs from the frozen TRAIN roster')
     import torch
     from multimodal_jev.intent_triplet_training import confusion_distribution
     mining = scoring_settings(read(entry/'training.json'), c.get('scoring_reference'))
-    distribution = confusion_distribution(labels, torch.tensor(totals, dtype=torch.float64),
-                                           torch.tensor(counts), mining['zipf_exponent'])
+    distribution = (None if subset else confusion_distribution(
+        labels, torch.tensor(totals, dtype=torch.float64), torch.tensor(counts), mining['zipf_exponent']))
     workers = [worker for _, worker in results]
-    recordings = len(roster)
+    recordings = sum(counts)
     reused = sum(worker['reused_records'] for worker in workers)
     pairs = recordings*len(labels)
     seconds = max(worker['seconds'] for worker in workers)

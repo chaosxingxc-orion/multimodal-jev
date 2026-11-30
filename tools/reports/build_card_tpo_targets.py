@@ -34,6 +34,34 @@ def score_spec(path):
 
 
 def load_scores(config):
+    if 'multihost_score' in config:
+        from tools.reports.card_scoring_multihost import block_tasks
+
+        root = Path(config['multihost_score'])
+        audit = root/'audit.json'
+        saved = read(audit)
+        spec = score_spec(root/'entry/score.json')
+        full = audit_roster(root/'entry', spec, read_pin(dict(
+            path=root/'entry/panel.json', sha256=spec['panel']['sha256'])))
+        if (saved['passed'] is not True or saved['container_exited'] is not True
+                or saved['recordings'] != len(full['rows'])
+                or saved['pairs'] != len(full['rows'])*len(full['labels'])
+                or saved['labels'] != full['labels']
+                or saved['policy_id'] != spec['formal']['policy_id']
+                or saved['checkpoint_sha256'] != spec['formal']['checkpoint_sha256']
+                or saved['full_sha256'] != spec['full']['sha256']
+                or saved['policy_sha256'] != spec['policy_sha256']):
+            raise ValueError('combined TRAIN score does not match the audited endpoint')
+        tasks = block_tasks(root, spec, full, saved)
+        map_io(lambda t: checked_file(t[1], t[0]), tasks, workers=config['execution']['io_workers'])
+        cpu = dict(config['execution'])
+        del cpu['io_workers']
+        values, _ = map_cpu(validate_block, [t[1:] for t in tasks],
+                            workers=cpu.pop('cpu_workers'), **cpu)
+        probabilities = {uid: p for task, rows in zip(tasks, values, strict=True)
+                         for uid, p in zip(task[3], rows, strict=True)}
+        config.update(merged=dict(path=str(audit), sha256=file_hash(audit)))
+        return spec, full, probabilities, root/'entry'
     if 'single_host_score' in config:
         path = Path(config['single_host_score'])
         ops = Path(config['single_host_operations'])

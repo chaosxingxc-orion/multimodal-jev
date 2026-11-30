@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage1-positive-select-214.md",
-  "revision": "positive-select-v2",
+  "revision": "positive-select-v2-multihost-score",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "operation_bindings": {
@@ -9,7 +9,6 @@
     "CARD_ENDPOINT_AUDIT": "${CARD_ENDPOINT_DIR}/receipt.json",
     "CARD_ENDPOINT_SCORE": "${S214_STAGE2_ROOT}/train-score",
     "CARD_SCORE_ENDPOINT_DEPLOYMENT": "${S214_TRAIN_SCORE_DEPLOYMENT}",
-    "CARD_SCORE_ENDPOINT_OPERATIONS": "${CARD_ENDPOINT_SCORE}/ops",
     "CARD_STRATIFIED_TARGETS": "${S214_SELECT_ROOT}/targets",
     "CARD_TPO_PARENT": "${S214_SELECT_ROOT}/parent.json",
     "CARD_STAGE2_RUN_ROOT": "${S214_SELECT_ROOT}/actor",
@@ -21,20 +20,13 @@
     },
     "S214_ENDPOINT_EVAL_ROOT": "${S214_SELECT_ROOT}/eval",
     "S214_ORDINARY": "${S214_STAGE2_ROOT}/stratified",
-    "S214_SELECT_POOL_ROOT": "${S214_STAGE2_ROOT}"
+    "S214_SELECT_POOL_ROOT": "${S214_STAGE2_ROOT}",
+    "CARD_SCORE_ADDITIONAL_HOSTS": "${S214_ADDITIONAL_SCORING_HOSTS}"
   },
   "stages": {
     "data": [
       {
         "id": "freeze-new-training-cards",
-        "python": "${CARD_PYTHON}",
-        "run": [
-          [
-            "tools.reports.prepare_card_instance_stage1",
-            "configs/portable/operations/card-stage1-all-positive-214.json",
-            "${EXPERIMENT_LOCAL_CONFIG}"
-          ]
-        ],
         "checks": [
           {
             "path": "${S214_ROOT}/package/operations-local.json",
@@ -45,7 +37,8 @@
                 ],
                 "jev-local-macros-v1"
               ]
-            ]
+            ],
+            "sha256": "4af7573dca3bfe69ecabd9090b10d8964a9275fd443eae8fa628f6bb569ea22c"
           },
           {
             "path": "${S214_ROOT}/package/entry/formal.json",
@@ -105,35 +98,19 @@
                 ],
                 "all_sampled_positives"
               ]
-            ]
+            ],
+            "sha256": "82800cddc78bdd7d20067944e9029a31ab35bc9e49b6ed5fd56845e85c507b9e"
           },
           {
             "path": "${S214_ROOT}/package/entry/train-derived-68-cards-v1.json",
             "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
           }
-        ],
-        "requires_current_dispatch": true,
-        "dispatch_guards": [
-          "${S214_ROOT}/package/entry"
-        ],
-        "config": "configs/portable/operations/card-stage1-all-positive-214.json"
+        ]
       }
     ],
     "train": [
       {
         "id": "train-stage1-two-epochs",
-        "python": "${CARD_PYTHON}",
-        "run": [
-          [
-            "tools.reports.native_seal_operations",
-            "--config",
-            "configs/portable/operations/native-seal-operations.json",
-            "--local",
-            "${S214_ROOT}/package/operations-local.json",
-            "--observe-card-stage1-package",
-            "${S214_ROOT}/package"
-          ]
-        ],
         "checks": [
           {
             "path": "${S214_ROOT}/ops/finite-collected.json",
@@ -192,7 +169,8 @@
                 ],
                 "all_sampled_positives"
               ]
-            ]
+            ],
+            "sha256": "4ac772d747f7d2336528e969fecc766b3e613fa3aec40972d36e22f76c452804"
           },
           {
             "path": "${S214_ROOT}/ops/formal-collected.json",
@@ -243,11 +221,15 @@
                 "declared_stages_finished"
               ]
             ]
+          },
+          {
+            "path": "${S214_ROOT}/ops/formal-launch.json",
+            "sha256": "04f18c036b9c23f0324b15532eb913a64579f1f6c87aba0391add9616c9e2599"
+          },
+          {
+            "path": "${S214_ROOT}/ops/first-updates.json",
+            "sha256": "f55805064a21af0ee4ce52650b9ac668d9c1e38199d6bbd9a9a1f1c1a6f98dbf"
           }
-        ],
-        "requires_current_dispatch": true,
-        "dispatch_guards": [
-          "${S214_ROOT}/ops"
         ],
         "inputs": [
           {
@@ -259,7 +241,8 @@
                 ],
                 "jev-local-macros-v1"
               ]
-            ]
+            ],
+            "sha256": "4af7573dca3bfe69ecabd9090b10d8964a9275fd443eae8fa628f6bb569ea22c"
           }
         ]
       },
@@ -416,18 +399,19 @@
               "每卡打分进程": [
                 "replicas_per_device"
               ],
-              "TRAIN 试点录音": [
-                "pilot",
-                "recordings"
+              "打分服务器": [
+                "hosts"
               ],
-              "TRAIN 首窗候选/秒": [
-                "pilot",
-                "new_pairs_per_second"
+              "打分 NPU": [
+                "devices"
+              ],
+              "全量用时（秒）": [
+                "wall_seconds"
               ]
             }
           }
         ],
-        "config": "configs/portable/operations/card-scoring-endpoint-concurrent-dp8.json",
+        "config": "configs/portable/operations/card-scoring-endpoint-multihost.json",
         "inputs": [
           {
             "path": "${CARD_ENDPOINT_AUDIT}",
@@ -489,7 +473,7 @@
         "run": [
           [
             "tools.reports.prepare_card_scoring_benchmark",
-            "configs/portable/operations/card-scoring-endpoint-concurrent-dp8.json",
+            "configs/portable/operations/card-scoring-endpoint-multihost.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],

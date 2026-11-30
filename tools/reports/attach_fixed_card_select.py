@@ -95,39 +95,47 @@ def build(c):
     from tools.reports.build_card_tpo_targets import score_spec
     score=Path(c['score']); s=score_spec(score/'entry/score.json')
     checked_file(score/'audit.json',m['reference_sha256'])
-    receipt=json.loads((score/'ops/score-collected.json').read_bytes())
+    from tools.reports.audit_card_scoring_benchmark import predictions
     audit=json.loads((score/'audit.json').read_bytes())
     identity=dict(full_sha256=p['roster_sha256'], policy_id=p['policy_id'],
                   policy_sha256=m['source_policy_sha256'])
-    if (receipt!=json.loads((score/'collected/score/receipt.json').read_bytes()) or
-        any(receipt[k]!=v or audit[k]!=v for k,v in identity.items()) or
+    if (any(audit[k]!=v for k,v in identity.items()) or
         audit['passed'] is not True or audit['container_exited'] is not True or
         audit['checkpoint_sha256']!=p['checkpoint_sha256'] or audit['labels']!=p['labels'] or
-        s['cards']['sha256']!=p['cards_sha256'] or audit['admission_sha256']!=receipt['admission_sha256'] or
-        len(receipt['workers'])!=len(s['devices'])):
+        s['cards']['sha256']!=p['cards_sha256']):
         raise ValueError('paired reference lineage differs')
-    # Audit pins each worker result; each result pins its ordered blocks. Reuse
-    # that chain, checking both exact UID coverage and the requested probabilities.
-    from tools.reports.audit_card_scoring_benchmark import predictions
-    from tools.reports.card_scoring_benchmark import scoring_lineage
     full=pinned(dict(path=score/'entry/full.json',sha256=p['roster_sha256']))
     roster=[r['id'] for r in full['rows']]
     if (len(set(roster))!=len(roster) or len(roster)!=audit['recordings'] or
             audit['pairs']!=len(roster)*len(p['labels']) or full['labels']!=p['labels']):
         raise ValueError('audited TRAIN roster differs')
-    jobs=[]
-    size=s['formal']['recordings_per_block']
-    for i,(worker,proof) in enumerate(zip(receipt['workers'],audit['workers'],strict=True)):
-        root=score/'collected/score'/f'worker-{i}'
-        if (worker!=pinned(dict(path=root/'result.json',sha256=proof['result_sha256'])) or
-                worker['device']!=s['devices'][i]):
-            raise ValueError('worker receipt is detached from score audit')
-        lineage=scoring_lineage(s,i)
-        if worker['lineage']!=lineage: raise ValueError('worker belongs to another score')
-        ids=roster[i::len(s['devices'])]
-        for offset,block in zip(range(0,len(ids),size), worker['blocks'], strict=True):
-            if block['name']!=f'block-{offset//size:06d}.json': raise ValueError('wrong score block order')
-            jobs.append((dict(path=root/block['name'],sha256=block['sha256']),ids[offset:offset+size],lineage))
+    if 'score_sha256' in audit:
+        from tools.reports.card_scoring_multihost import block_tasks
+        jobs=[(dict(path=path,sha256=digest),ids,lineage)
+              for digest,path,lineage,ids,_,_,_ in block_tasks(score,s,full,audit)]
+    else:
+        receipt=json.loads((score/'ops/score-collected.json').read_bytes())
+        if (receipt!=json.loads((score/'collected/score/receipt.json').read_bytes()) or
+            any(receipt[k]!=v for k,v in identity.items()) or
+            audit['admission_sha256']!=receipt['admission_sha256'] or
+            len(receipt['workers'])!=len(s['devices'])):
+            raise ValueError('paired reference receipt differs')
+        # Audit pins each worker result; each result pins its ordered blocks. Reuse
+        # that chain, checking both exact UID coverage and the requested probabilities.
+        from tools.reports.card_scoring_benchmark import scoring_lineage
+        jobs=[]
+        size=s['formal']['recordings_per_block']
+        for i,(worker,proof) in enumerate(zip(receipt['workers'],audit['workers'],strict=True)):
+            root=score/'collected/score'/f'worker-{i}'
+            if (worker!=pinned(dict(path=root/'result.json',sha256=proof['result_sha256'])) or
+                    worker['device']!=s['devices'][i]):
+                raise ValueError('worker receipt is detached from score audit')
+            lineage=scoring_lineage(s,i)
+            if worker['lineage']!=lineage: raise ValueError('worker belongs to another score')
+            ids=roster[i::len(s['devices'])]
+            for offset,block in zip(range(0,len(ids),size), worker['blocks'], strict=True):
+                if block['name']!=f'block-{offset//size:06d}.json': raise ValueError('wrong score block order')
+                jobs.append((dict(path=root/block['name'],sha256=block['sha256']),ids[offset:offset+size],lineage))
     def extract(job):
         pin,ids,lineage=job
         selected=pairs['partners'].keys() & ids

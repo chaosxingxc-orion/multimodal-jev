@@ -199,6 +199,7 @@ def scoring_lineage(c, ordinal):
                        c['prefetch_audio'], c['torch_threads'], c['max_model_len'], *layout,
                        *((c['seed'],) if c.get('bind_inference_seed') else ()),
                        *([formal['block_range']] if 'block_range' in formal else []),
+                       *([formal['block_stripe']] if 'block_stripe' in formal else []),
                        *([c['concurrent_scoring']] if 'concurrent_scoring' in c else []),
                        *([c['scoring_reference']] if 'scoring_reference' in c else []))
 
@@ -214,6 +215,14 @@ def scoring_offsets(c, rows):
         offsets = offsets[lower:upper]
         if not offsets:
             raise ValueError('empty frozen block assignment')
+    if 'block_stripe' in formal:
+        index, count = formal['block_stripe']
+        if ('block_range' in formal or type(index) is not int or type(count) is not int
+                or not 0 <= index < count):
+            raise ValueError('invalid scoring block stripe')
+        offsets = offsets[index::count]
+        if not offsets:
+            raise ValueError('empty frozen block stripe')
     return offsets
 
 

@@ -259,6 +259,9 @@ def package(c):
 
 
 def execute(config):
+    if 'multihost' in config:
+        from tools.reports.card_scoring_multihost import execute as execute_multihost
+        return execute_multihost(config)
     root = Path(config['output'])
     start = time.monotonic()
     deployment = package(config)

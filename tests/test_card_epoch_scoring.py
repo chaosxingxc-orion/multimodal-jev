@@ -349,3 +349,45 @@ def test_compact_roster_and_fsdp_gate_fail_closed(tmp_path):
     write(fsdp/'reference.json', reference)
     with pytest.raises(ValueError, match='FSDP reference parity failed'):
         audit.audit_admission(tmp_path, config, panel, 1)
+
+
+def test_multihost_score_partitions_and_pins_reference_blocks(tmp_path):
+    from tools.reports.card_scoring_multihost import block_tasks, validate_stripes
+
+    root = tmp_path
+    (root/'entry').mkdir()
+    full = dict(labels=['a'], rows=[dict(id=str(i)) for i in range(7)])
+    source = dict(devices=[0], widths=[2], io_workers=1, prefetch_audio=2,
+                  formal=dict(recordings_per_block=2, policy_id='p', checkpoint_sha256='ck',
+                              image='im'), full={'sha256': 'roster'}, policy_sha256='policy',
+                  cards={'sha256': 'cards'}, training={'sha256': 'train'}, source={'sha256': 'src'},
+                  streaming={}, torch_threads=1, max_model_len=10)
+    specs = [dict(source, formal=dict(source['formal'], block_stripe=[i, 2])) for i in range(2)]
+    validate_stripes(source, specs, len(full['rows']))
+    with pytest.raises(ValueError, match='TRAIN scoring stripes'):
+        validate_stripes(source, [specs[0], specs[0]], len(full['rows']))
+    with pytest.raises(ValueError, match='frozen source'):
+        validate_stripes(source, [specs[0], dict(specs[1], policy_sha256='other')], len(full['rows']))
+
+    primary_sha = write(root/'entry/score.json', source)
+    identity = dict(checkpoint_sha256='ck', policy_id='p', policy_sha256='policy',
+                    full_sha256='roster', labels=['a'], replicas_per_device=6)
+    score = dict(**identity, score_sha256=primary_sha, lanes=[])
+    for i, spec in enumerate(specs):
+        lane = root/f'lane-{i}'
+        (lane/'entry').mkdir(parents=True)
+        path = lane/'collected/score/worker-0'
+        path.mkdir(parents=True)
+        conf_sha = write(lane/'entry/score.json', {'macros': {'NATIVE_SEAL_CONTAINER_CONFIG': spec}})
+        blocks = [dict(name=f'block-{j:06d}.json', sha256=f'digest-{j}') for j in range(i, 4, 2)]
+        worker_sha = write(path/'result.json', dict(device=0, lineage=scoring_lineage(spec, 0), blocks=blocks))
+        audit_sha = write(lane/'audit.json', dict(**identity, passed=True, container_exited=True,
+            recordings=4-i, workers=[dict(result_sha256=worker_sha)]))
+        score['lanes'].append(dict(audit_sha256=audit_sha, score_sha256=conf_sha, recordings=4-i))
+
+    tasks = block_tasks(root, source, full, score)
+    assert [task[3] for task in tasks] == [['0', '1'], ['4', '5'], ['2', '3'], ['6']]
+    assert {task[0] for task in tasks} == {f'digest-{i}' for i in range(4)}
+    write(root/'lane-1/collected/score/worker-0/result.json', {'blocks': []})
+    with pytest.raises(ValueError, match='changed input'):
+        block_tasks(root, source, full, score)
