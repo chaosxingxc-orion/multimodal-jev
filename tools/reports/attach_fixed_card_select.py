@@ -150,7 +150,17 @@ def build(c):
     targets=torch.load(base/'targets.pt', map_location='cpu', weights_only=True)
     if targets.shape != (1, len(rows), len(p['labels'])):
         raise ValueError('Select credit requires the registered single ordinary target epoch')
-    credit = stage1_credit(original, targets[0], rows, pairs, spec, m['probability_gap'])
+    if spec.get('normalization')=='global_valid_edges':
+        if m['sampling'].get('select_pool_manifest_sha256') != file_hash(pool/'MANIFEST.json'):
+            raise ValueError('pair-mined anchors and actor replacements use different pools')
+        for uid, edges in pairs['anchors'].items():
+            for edge in edges:
+                edge['anchor_reference'] = [float(original[rows[uid]['index'],s['column']]) for s in edge['supervision']]
+        # Actual global edge denominators depend on the optimizer bucket schedule,
+        # which is published after this view. Do not publish the legacy gradient proxy.
+        credit = dict(normalization='global_valid_edges', measured_at='optimizer_updates')
+    else:
+        credit = stage1_credit(original, targets[0], rows, pairs, spec, m['probability_gap'])
     slices=defaultdict(list)
     for uid,qs in pairs['anchors'].items():
         for pair in qs:

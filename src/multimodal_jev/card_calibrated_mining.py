@@ -7,7 +7,7 @@ import math
 import numpy as np
 
 
-def mine(clean, probabilities, labels, policy):
+def mine(clean, probabilities, labels, policy, *, select_tails=None):
     a, b = policy['a'], policy['b']
     threshold, margin = policy['confidence'], policy['boundary_gap']
     replay_fraction = Fraction(str(policy['replay_fraction']))
@@ -36,8 +36,16 @@ def mine(clean, probabilities, labels, policy):
         [pos < neg, pos == neg, q_neg > threshold, gap < margin, q_pos <= threshold],
         ['error', 'tie', 'high_negative', 'boundary', 'low_positive'], default='replay',
     )
+    names = strata.tolist()
+    stable_ids = set()
+    if select_tails is not None:
+        high_ids, stable_ids = select_tails
+        if not (high_ids | stable_ids) <= clean.keys() or high_ids & stable_ids:
+            raise ValueError('Select candidates must be disjoint admitted TRAIN anchors')
+        names = ['select_gap' if uid in high_ids and tier in ('replay', 'low_positive') else tier
+                 for uid,tier in zip(ids,names,strict=True)]
     tiers = defaultdict(list)
-    for i, name in enumerate(strata.tolist()):
+    for i, name in enumerate(names):
         tiers[name].append(i)
 
     # Prefer source coverage within each tier, while cycling intent, rival and
@@ -72,7 +80,7 @@ def mine(clean, probabilities, labels, policy):
         selected.extend(deferred[:count-len(selected)])
         return selected
 
-    hard = [i for k in ('error', 'tie', 'high_negative', 'boundary') for i in tiers[k]]
+    hard = [i for k in ('error', 'tie', 'high_negative', 'boundary', 'select_gap') for i in tiers[k]]
     if not hard:
         raise ValueError('no ranking or competing-card hard examples')
     # Keep every primary hard example and add the minimum low-confidence
@@ -84,7 +92,18 @@ def mine(clean, probabilities, labels, policy):
     replay_budget = ratio_groups * replay_unit
     remaining = hard_budget - len(hard)
     groups.update(clean[ids[i]]['group'] for i in hard)
-    picked = sorted(hard + choose(tiers['low_positive'], remaining) + choose(tiers['replay'], replay_budget))
+    rounding = choose(tiers['low_positive'], remaining)
+    if select_tails is None:
+        replay = choose(tiers['replay'], replay_budget)
+    else:
+        share = policy['stable_share_of_replay']
+        if not 0 < share <= 1:
+            raise ValueError('invalid stable replay share')
+        stable = [i for i in tiers['replay'] if ids[i] in stable_ids]
+        reserved = choose(stable, min(len(stable), int(replay_budget * share)))
+        used = set(reserved)
+        replay = reserved + choose([i for i in tiers['replay'] if i not in used], replay_budget-len(used))
+    picked = sorted(hard + rounding + replay)
     if len(set(picked)) != hard_budget + replay_budget:
         raise ValueError('calibrated view does not cover the exact requested budget')
     rows = {}
@@ -93,13 +112,16 @@ def mine(clean, probabilities, labels, policy):
         row = clean[uid].copy()
         del row['text']
         rows[uid] = dict(row, index=n, gold=int(gold[i]), competitor=int(rival[i]),
-                         ref_gap=float(pos[i]-neg[i]), stratum=str(strata[i]),
+                         ref_gap=float(pos[i]-neg[i]), stratum=names[i],
                          calibrated_gold=float(q_pos[i]), calibrated_rival=float(q_neg[i]),
                          calibrated_gap=float(gap[i]))
-    evidence = dict(eligible_strata=dict(Counter(strata.tolist())), hard=hard_budget,
+    evidence = dict(eligible_strata=dict(Counter(names)), hard=hard_budget,
                     primary_hard=len(hard), low_positive_rounding=remaining,
                     replay_requested=replay_budget, replay_actual=replay_budget, replay_shortfall=0,
                     overlapping=dict(high_negative=int((q_neg > threshold).sum()),
                                      low_positive=int((q_pos <= threshold).sum()),
                                      boundary=int(((pos > neg) & (gap < margin)).sum())))
+    if select_tails is not None:
+        evidence['select_tail_anchors'] = dict(high=len(high_ids), promoted=len(tiers['select_gap']),
+                                              stable_replayed=sum(ids[i] in stable_ids for i in replay))
     return rows, evidence

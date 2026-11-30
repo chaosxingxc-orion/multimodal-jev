@@ -111,6 +111,33 @@ def package(c):
         interrupted['root'] = '/jev-interrupted'
     study = pinned(c['objective_study']) if 'objective_study' in c else None
     template = pinned(study['single_card_template']) if study and 'single_card_template' in study else None
+    select = c.get('positive_select')
+    if select:
+        if not online or not overlay:
+            raise ValueError('positive Select requires matched EMA and TRAIN-derived cards')
+        pool_pin = select['pool_manifest']
+        pool = pinned(pool_pin)
+        if (pool['schema'] != 'jev-fixed-card-replacement-pool-v1' or
+                pool['sources']['business_cards'] != overlay['bank']['sha256'] or
+                pool['cards_sha256'] != compiled['sha256'] or pool['population'] != c['population']):
+            raise ValueError('positive pool and training cards or roster differ')
+        src = Path(pool_pin['path']).with_name('pool.json')
+        shutil.copyfile(src, entry/'positive-pool.json')
+        if file_hash(entry/'positive-pool.json') != pool['files']['pool.json']:
+            raise ValueError('invalid frozen TRAIN pair pool')
+        select = {k:select[k] for k in ('member_weight','consistency_weight')}
+        select['pool'] = dict(path='/jev-entry/positive-pool.json', sha256=pool['files']['pool.json'])
+    if 'base_means' in c:
+        # The model-side EMA restore additionally checks label order, exact roster,
+        # policy, card tokens, acoustic identity, initialization config and tensor hash.
+        import json
+        proof = pinned(c['base_means']['receipt'])['matched_seed']
+        if not online or proof['seed']['binding']['settings'] != c['class_logit_ema']['initialization']:
+            raise ValueError('EMA seed settings differ')
+        shutil.copyfile(c['base_means']['weights'], entry/'base-means.pt')
+        if file_hash(entry/'base-means.pt') != proof['sha256']:
+            raise ValueError('audited step-zero EMA bytes differ')
+        commit_json(entry/'base-means.json', proof)
     from multimodal_jev.card_contrast import Directions
     for role in roles:
         name = role+'.json'
@@ -131,6 +158,12 @@ def package(c):
             if 'negative_ceiling' in ops['triplet_objective']:
                 raise ValueError('base layout already defines a negative ceiling')
             ops['triplet_objective'] = dict(ops['triplet_objective'], negative_ceiling=study['negative_ceiling'])
+        if select:
+            p, k, n = c['negative_manifest_slots']
+            ops['triplet_objective'].update(positive_recordings_per_anchor=p, negative_cards_per_anchor=k,
+                                           negative_recordings_per_anchor=n, positive_select=select)
+        if 'base_means' in c:
+            ops['base_means'] = dict(root='/jev-entry', sha256=file_hash(entry/'base-means.json'))
         objective = Directions.from_objective(ops['triplet_objective'])
         if (objective.positives, objective.cards, objective.recordings) != tuple(c['negative_manifest_slots']):
             raise ValueError('sampling manifest slot geometry differs from the admitted training objective')
@@ -155,6 +188,8 @@ def package(c):
     with tarfile.open(archive,'x') as f:
         f.add(entry,arcname='entry')
     pins = [*entry.glob('*.json'),entry/'source/FILES.json']
+    if 'base_means' in c:
+        pins.append(entry/'base-means.pt')
     config.update(archive=str(archive),entry_pins={str(p.relative_to(entry)):file_hash(p) for p in sorted(pins)},
                   entry_archive_sha256=file_hash(archive),chains=prior['chains'],device_group_lease=True,
                   wait_for_lease=True,idle_devices=config['devices'])

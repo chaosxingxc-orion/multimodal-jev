@@ -53,12 +53,22 @@ class Directions:
 
     speech: SpeechObjective | None = None
     ceiling: NegativeCeiling | None = None
+    positive_select: dict | None = None
 
     @classmethod
     def from_objective(cls, objective):
         keys = {'kind', 'temperature', 'negative_cards_per_anchor', 'fixed_audio_weight',
                 'fixed_card_weight', 'probability_coefficient', 'positive_recordings_per_anchor',
                 'negative_recordings_per_anchor', 'sample_with_replacement'}
+        select = objective.get('positive_select')
+        if select is not None:
+            keys.add('positive_select')
+            if (objective['kind'] != SPEECH_KIND or not isinstance(select, dict)
+                    or set(select) != {'member_weight', 'consistency_weight', 'pool'}
+                    or set(select['pool']) != {'path', 'sha256'} or any(
+                        type(select[k]) not in (int, float) or not math.isfinite(select[k]) or select[k] <= 0
+                        for k in ('member_weight', 'consistency_weight'))):
+                raise ValueError('invalid positive Select objective')
         ceiling = None
         speech = None
         if objective.get('kind') == SPEECH_KIND:
@@ -80,7 +90,7 @@ class Directions:
             raise ValueError('positive K and temperature; nonnegative direction weights must sum to one')
         if speech and min(a, c) <= 0:
             raise ValueError('speech objective needs both membership directions')
-        return cls(*counts, replacement, t, a, c, speech, ceiling)
+        return cls(*counts, replacement, t, a, c, speech, ceiling, select)
 
     @property
     def anchor_end(self):
@@ -100,7 +110,8 @@ class Directions:
         return ('actor/pg_loss', *(('jev/fixed_audio_nce',) if self.audio_weight else ()),
                 *(('jev/fixed_card_nce',) if self.card_weight else ()),
                 *(('jev/speech_nce', 'jev/probability_margin') if self.speech else ()),
-                *(('jev/negative_ceiling',) if self.ceiling else ()))
+                *(('jev/negative_ceiling',) if self.ceiling else ()),
+                *(('jev/member_brier', 'jev/positive_consistency') if self.positive_select else ()))
 
     def pairs(self, anchor, gold, positives, wrong, negatives):
         # One template assignment for the entire group, including its few-shot panel.
@@ -116,7 +127,7 @@ class Directions:
         return pairs, coords
 
 
-def components(logits, directions, speech_vectors=None):
+def components(logits, directions, speech_vectors=None, *, edge_weights=None):
     """Columns: A/a, [A/c_i], [C_i/a, B_j/a]. Return per-anchor loss terms."""
     import torch
     import torch.nn.functional as F
@@ -160,6 +171,14 @@ def components(logits, directions, speech_vectors=None):
             limit = math.log(ceiling.probability) - math.log1p(-ceiling.probability)
             terms.append((logits.float()[:, 1:split].amax(1) - limit).relu())
             weights.append(ceiling.weight)
+        if directions.positive_select:
+            if edge_weights is None or edge_weights.shape != true[:, 1:].shape:
+                raise ValueError('one equivalence weight required per extra positive')
+            # Equal member/nonmember risk on the sampled training population.
+            negative = p[:, 1:directions.observed]
+            terms.extend((.5*((1-true).square().mean(1) + negative.square().mean(1)),
+                          (edge_weights * (true[:, :1]-true[:, 1:]).square()).sum(1)))
+            weights.extend((directions.positive_select['member_weight'], directions.positive_select['consistency_weight']))
     elif speech_vectors is not None:
         raise ValueError('unexpected speech features for membership-only objective')
     return torch.stack([sum(w*term for w, term in zip(weights, terms, strict=True)), *terms], dim=1)

@@ -58,6 +58,10 @@ def prepare(config, stage1, data, entry, manifest, world):
         for batch in updates:
             batch['select_cells'] = dict(Counter(q['cell'] for slot in batch['slots'] if not slot['padding']
                 for q in pairs['anchors'].get(slot['id'], ())))
+            if manifest['fixed_card_select']['objective'].get('normalization')=='global_valid_edges':
+                from multimodal_jev.fixed_card_select import edge_counts
+                batch['select_denominators'] = edge_counts(q for slot in batch['slots'] if not slot['padding']
+                    for q in pairs['anchors'].get(slot['id'], ()))
         pressure = [i for i in pressure if updates[i]['select_cells']]
         if len(pressure) < 2:
             raise ValueError('two independently paired finite updates required')

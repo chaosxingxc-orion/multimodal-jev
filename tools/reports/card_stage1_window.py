@@ -240,6 +240,11 @@ def run(c):
             parent['class_scoring'] = c['class_scoring']
             if c['class_logit_ema'].get('kind') == 'matched-marker-ema-v1':
                 parent['matched_seed_dir'] = str(work/'finite')
+                if 'base_means' in c:
+                    seed = Path(c['base_means']['root'])
+                    if file_hash(seed/'base-means.json') != c['base_means']['sha256']:
+                        raise ValueError('frozen base means receipt changed')
+                    parent['matched_seed_dir'] = str(seed)
                 if not finite:
                     parent['matched_seed_proof'] = witness['matched_seed']
             parent.pop('epoch_mining', None)

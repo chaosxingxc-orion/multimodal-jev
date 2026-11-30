@@ -60,13 +60,77 @@ def bind_candidates(pool, ordinary, labels, spec, *, require_coverage=True):
 
 
 def validate_objective(c):
-    if set(c)!={'member','invariance','boundary','margin','weight_in_card_units','space','required_cells'} or c['space']!='raw_sigmoid':
+    edge_mode = c.get('normalization') == 'global_valid_edges'
+    shared = {'member','invariance','boundary','margin','space','required_cells'}
+    extra = {'normalization','regression','cell_weights'} if edge_mode else {'weight_in_card_units'}
+    if set(c)!=shared|extra or c['space']!='raw_sigmoid':
         raise ValueError('unsupported fixed-card Select objective')
     cells = {f'{rel}:{person}' for rel in ('exact','equivalent','boundary') for person in ('same','different')}
-    if not c['required_cells'] or not set(c['required_cells']) <= cells:
+    if (not c['required_cells'] or len(set(c['required_cells'])) != len(c['required_cells'])
+            or not set(c['required_cells']) <= cells):
         raise ValueError('invalid required speaker and semantic cells')
-    if any(not math.isfinite(c[k]) or c[k]<=0 for k in ('member','invariance','boundary','weight_in_card_units')) or not 0<c['margin']<1:
+    if edge_mode and (set(c['cell_weights']) != {k for k in c['required_cells'] if not k.startswith('boundary:')}
+            or not math.isclose(sum(c['cell_weights'].values()), 1.0) or any(
+            not math.isfinite(w) or w<=0 for w in c['cell_weights'].values())):
+        raise ValueError('invalid fixed cell weights')
+    if any(not math.isfinite(c[k]) or c[k]<=0 for k in ('member','invariance','boundary',
+            'regression' if edge_mode else 'weight_in_card_units')) or not 0<c['margin']<1:
         raise ValueError('invalid fixed-card reward coefficients')
+
+
+def edge_counts(pairs):
+    """Global optimizer update denominators, computed once before DP/microbatch splits."""
+    totals = Counter()
+    for pair in pairs:
+        for s in pair['supervision']:
+            totals['member'] += 1
+            if s['relation'] == 'boundary':
+                totals['boundary'] += 1
+            elif s['relation'] == 'equivalent':
+                totals[pair['cell']] += 1
+    return dict(totals)
+
+
+def edge_cost(logits, items, n, spec):
+    # The caller reduces row losses by global_real. Multiply here by global_real
+    # so the resulting derivative is a mean over the actual supervised edges.
+    if logits.ndim != 2 or logits.shape[0]!=len(items):
+        raise ValueError('invalid Select logit batch')
+    rows = []
+    for item in items:
+        counts, total = item['select_denominators'], item['global_real']
+        row = []
+        for q in item['select_pairs']:
+            cell = q['cell']
+            for s,a0,b0 in zip(q['supervision'], q['anchor_reference'], q['reference'], strict=True):
+                col, rel = s['column'], s['relation']
+                if not (0<=col<n and 0<=a0<=1 and 0<=b0<=1):
+                    raise ValueError('invalid Stage1 edge reference or card')
+                wm = we = wd = 0.
+                if item['real_request']:
+                    wm = total/counts['member']
+                    if rel=='boundary':
+                        wd = total/counts['boundary']
+                    if rel=='equivalent':
+                        we = total*spec['cell_weights'][cell]/counts[cell]
+                row.append((col,s['member'],s['partner_member'],wm,we,wd,(a0-b0)**2))
+        rows.append(row)
+    width = max(map(len,rows))
+    if logits.shape[1]!=n+width:
+        raise ValueError('Select edge geometry differs')
+    if width:
+        data=logits.new_tensor([r+[(0,)*7]*(width-len(r)) for r in rows],dtype=torch.float32)
+        col, y, other, wm, we, wd, reference_gap2 = data.unbind(-1)
+        p=logits.float().sigmoid()
+        a,b=p[:,:n].gather(1,col.long()),p[:,n:]
+        delta=a-b
+        terms=dict(member=(wm*((a-y).square()+(b-other).square())*.5).sum(1),
+                   invariance=(we*delta.square()).sum(1),
+                   regression=(we*(delta.square()-reference_gap2).relu()).sum(1),
+                   boundary=(wd*(spec['margin']-(2*y-1)*delta).relu().square()).sum(1))
+    else:
+        terms=dict.fromkeys(('member','invariance','regression','boundary'), logits[:,0].float()*0)
+    return sum(spec[k]*v for k,v in terms.items()),terms
 
 
 def pair_cost(logits, items, n, spec):
@@ -74,6 +138,8 @@ def pair_cost(logits, items, n, spec):
     Columns after the ordinary slate are real actor logits on replacement recordings.
     """
     validate_objective(spec)
+    if spec.get('normalization') == 'global_valid_edges':
+        return edge_cost(logits, items, n, spec)
     extra = logits.shape[1] - n
     names = ('member', 'invariance', 'boundary')
     # Build one small CPU layout per microbatch. The device computes the three

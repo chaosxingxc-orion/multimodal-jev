@@ -13,7 +13,7 @@ def extract(raw, vectors, groups, d):
     from torch.nn import functional as F
     offsets, panels, kinds, rivals, foils = [], [], [], [], []
     start = 0
-    for rows,weight,_,_,kind in groups:
+    for rows,weight,_,_,kind,*_ in groups:
         card, speech = 1, d.anchor_end
         if isinstance(kind, tuple):
             kind, card, speech = kind

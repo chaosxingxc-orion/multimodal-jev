@@ -71,6 +71,9 @@ def summarize(rows, step, config):
             if directions.speech:
                 rebuilt += (directions.speech.speech_weight * metrics['jev/speech_nce']
                             + directions.speech.margin_weight * metrics['jev/probability_margin'])
+            if directions.positive_select:
+                rebuilt += (directions.positive_select['member_weight'] * metrics['jev/member_brier']
+                            + directions.positive_select['consistency_weight'] * metrics['jev/positive_consistency'])
             if directions.ceiling:
                 rebuilt += directions.ceiling.weight * metrics['jev/negative_ceiling']
         else:
@@ -80,6 +83,9 @@ def summarize(rows, step, config):
         if (not math.isfinite(loss) or not math.isclose(loss, rebuilt, abs_tol=1e-6)
                 or len(rates) != 1 or not 0 < min(rates) < math.inf):
             raise ValueError('global triplet components or learning rate differ')
+        if obj.get('positive_select'):
+            geometry.update(positive_edges=metrics['jev/positive_edges'], member_brier=metrics['jev/member_brier'],
+                            positive_consistency=metrics['jev/positive_consistency'])
         return dict(**geometry, step=step, real_queries=n, ranks=world, loss=loss, recomputed_loss=rebuilt,
                     learning_rate=rates.pop(), grad_norm=metrics['actor/grad_norm'],
                     max_prepare_seconds=max(row['preparation_seconds'] for row in rows),

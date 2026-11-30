@@ -324,6 +324,8 @@ def build(config):
     if fresh_fit is not None and (mining is None or 'calibration_fit' in config):
         raise ValueError('register either a fresh calibration or a pinned fit for mining')
     fit = None
+    if 'select_mining' in config and mining is None:
+        raise ValueError('Select pair mining requires the calibrated ordinary TRAIN miner')
     if mining is None:
         rows, replay = select_rows(clean, probs, labels, config['selection'], loss['margin'], schedule['seed'],
                                    config['reward']['probability_epsilon'])
@@ -338,7 +340,31 @@ def build(config):
         mining = dict(mining, a=fit['affine_slope'], b=fit['affine_bias'])
         if fresh_fit is None:
             mining['calibration_report_sha256'] = config['calibration_fit']['sha256']
-        rows, replay = mine(clean, probs, labels, mining)
+        tails = None
+        if 'select_mining' in config:
+            from multimodal_jev.select_pair_mining import pair_tails
+            select = config['select_mining']
+            manifest_path = Path(select['pool_manifest'])
+            pool_sha = file_hash(manifest_path)
+            replacement = read_pin(dict(path=manifest_path, sha256=pool_sha))
+            if (replacement['policy_id'] != source['formal']['policy_id']
+                    or replacement['checkpoint_sha256'] != source['formal']['checkpoint_sha256']
+                    or replacement['cards_sha256'] != source['cards']['sha256']
+                    or replacement['labels'] != labels or replacement['roster_sha256'] != source['full']['sha256']
+                    or replacement['files']['pool.json'] != select['source_edges_sha256']
+                    or any(replacement['sources'][k] != config[k]['sha256'] for k in
+                           ('calibration', 'annotation', 'release', 'synthetic', 'native'))):
+                raise ValueError('Select pool does not belong to this TRAIN scoring endpoint')
+            pool = read_pin(dict(path=manifest_path.parent/'pool.json', sha256=replacement['files']['pool.json']))
+            high, stable, coverage = pair_tails(pool, clean, probs, labels, select)
+            tails = high, stable
+            mining['stable_share_of_replay'] = select['stable_share_of_replay']
+        rows, replay = mine(clean, probs, labels, mining, select_tails=tails)
+        if tails is not None:
+            replay['select_tail_population'] = coverage
+            mining['select_pool_manifest_sha256'] = pool_sha
+            mining['select_quantiles'] = {k:select[k] for k in ('hard_tail_fraction', 'stable_tail_fraction',
+                                                               'equivalent_cells')}
     batches = shuffled_batches(rows, schedule)
     target, batches, counts, audit, ordering = compile_schedule(
         dict(schedule=schedule, reward=config['reward'], updates=len(batches)), rows, batches, list(rows), probs)

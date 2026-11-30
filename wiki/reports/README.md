@@ -21,3 +21,4 @@
 | JEV-210-CAL | [冻结校准与 8:2 回放](JEV-210-CAL.md) | 正式留出评测已审，含与 209、210 的评分耗时对比及同检查点并发对照 |
 | JEV-212 | [逐录音 Top‑5 Stage1 → 分层 TPO Stage2 A](JEV-212.md) | 两阶段及集中评测已登记，Stage1 工程验收待完成；依据 [211 EMA 覆盖复算](JEV-211-stage1-negative-sampling.md) |
 | JEV-213 | [新卡 Stage1 与固定卡替换 Stage2](JEV-213.md) | 两阶段训练及末点评测已审。Stage2 提升 SLURP，MINDS 排名与真卡等价一致性退化。[逐样本复盘和两阶段目标建议](JEV-213-select-postmortem.md) |
+| JEV-214 | [两阶段同卡正语音概率一致性](JEV-214.md) | 1+3+3+3、真卡分差、普通 TPO 和等价回放 |

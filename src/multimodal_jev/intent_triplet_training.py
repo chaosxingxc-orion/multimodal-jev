@@ -47,6 +47,12 @@ class TripletStream:
         self.negative_cards = config['instruction_objective'].get('negative_cards_per_anchor')
         objective = config['instruction_objective']
         self.directions = Directions.from_objective(objective) if objective.get('kind') in CARD_KINDS else None
+        self.positive_edges = None
+        if self.directions and self.directions.positive_select:
+            from .card_positive_equivalence import PositiveEdges
+            if 'class_logit_ema' not in config or 'speech_partners' not in config:
+                raise ValueError('positive Select requires the matched EMA and TRAIN semantic panels')
+            self.positive_edges = PositiveEdges(self.directions.positive_select['pool'], population)
         if self.directions:
             if ('class_logit_ema' in config) == ('instance_negative_manifest' in config):
                 raise ValueError('card contrast requires exactly one registered negative source')
@@ -118,6 +124,10 @@ class TripletStream:
             positives,wrong,negatives = draws
             if p is not None:
                 positives = (p,*positives[1:])
+            if self.positive_edges is not None:
+                positives = self.positive_edges.fill(a, positives, epoch)
+                if p is not None:
+                    p = positives[0]
             if n is not None:
                 rival = self.population[n]['intent']
                 wrong,negatives = (rival,*wrong[1:]),((rival,n),*negatives[1:])
@@ -188,6 +198,9 @@ class TripletStream:
                         card_index, speech_index = self.frozen_manifest[slot['id']][3]
                         kind = (kind, 1 + card_index, self.directions.anchor_end + speech_index)
                 group += (kind,)
+            if self.positive_edges is not None:
+                positive_ids = [x[0] for x in pairs[self.directions.observed:self.directions.width]]
+                group += (self.positive_edges.mask(slot['id'], positive_ids),)
             groups.append(group)
         return groups
 
@@ -288,6 +301,11 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
             raise ValueError('speech contrast requires unique recording acoustics')
         from functools import partial
         collate = partial(collate, speech_features=True)
+    if directions and directions.positive_select:
+        local_edges = sum(sum(g[-1]) for g in groups if g[1])
+        global_edges = torch.tensor(local_edges, dtype=torch.int32, device=device)
+        dist.all_reduce(global_edges)
+        edge_count = int(global_edges.item())
     for start in range(0,len(groups),micro):
         chunk = groups[start:start+micro]
         rows = [dict(row,policy_id=policy) for group,*_ in chunk for row in group]
@@ -335,8 +353,12 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
             if 'tower_witness' in config:
                 digest = raw.detach().float().cpu().flatten().tolist()
             logits = (member_raw if directions.speech else raw).reshape(len(chunk), directions.width)
-            terms = (contrast_loss(logits, directions, speech) if directions.speech
-                     else contrast_loss(logits, directions))
+            if directions.positive_select:
+                mask = logits.new_tensor([g[-1] for g in chunk], dtype=torch.float32)
+                terms = contrast_loss(logits, directions, speech, edge_weights=mask*(global_count/max(1, edge_count)))
+            else:
+                terms = (contrast_loss(logits, directions, speech) if directions.speech
+                         else contrast_loss(logits, directions))
             if class_ema is not None and not matched:
                 pack_observations(slots[start:start+len(chunk)], logits[:, :fields], chunk, class_ema.label_index,
                                   paired_coordinates=True)
@@ -386,6 +408,8 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
                        (stats[:len(metric_names)]/global_count).tolist(),strict=True))
     if measured:
         metrics.update(dict(zip(counters,stats[len(metric_names):-1].long().tolist(),strict=True)))
+    if directions and directions.positive_select:
+        metrics['jev/positive_edges'] = edge_count
     metrics['actor/grad_norm'] = norm.item()
     if 'tower_witness' in config:
         parity['pair_logits'] = digest

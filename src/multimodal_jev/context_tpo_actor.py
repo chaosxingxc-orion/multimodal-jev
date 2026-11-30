@@ -154,6 +154,11 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
     metrics.update({f'jev/pair_count/{k}': int(v) for k, v in pair_counts.items()})
     metrics.update({f'jev/gap_count/{k}': int(v) for k, v in gap_counts.items()})
     if select_cost is not None:
+        if config.jev_fixed_card_select.get('normalization')=='global_valid_edges':
+            from .fixed_card_select import edge_counts
+            counts = edge_counts(q for x in items if x['real_request'] for q in x['select_pairs'])
+            for key in ('member','boundary',*config.jev_fixed_card_select.required_cells):
+                metrics['jev/select_den/'+key]=counts.get(key,0)
         for cell in config.jev_fixed_card_select.required_cells:
             metrics['jev/select_count/' + cell] = sum(
                 q['cell'] == cell for x in items if x['real_request'] for q in x['select_pairs'])

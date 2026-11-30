@@ -275,7 +275,10 @@ def main(args):
                              global_real=denominators[step],log_target=(targets[batches[step]['epoch'],row['index']] if reward_only else targets[row['index']]))
                     if scale is not None:
                         x['probability_target'] = probability_targets[batches[step]['epoch'],row['index']]
-                    if select: x['select_pairs']=select['anchors'].get(meta['id'], [])
+                    if select:
+                        x['select_pairs']=select['anchors'].get(meta['id'], [])
+                        if cfg.jev_fixed_card_select.get('normalization')=='global_valid_edges':
+                            x['select_denominators']=batches[step]['select_denominators']
                     if 'probability_gap' in m:
                         x['reference_rival'] = row['competitor']
                     if pair_spec is not None:
@@ -416,7 +419,7 @@ def main(args):
                     gathered, runtimes = zip(*gathered, strict=True)
                     count_prefix = 'jev/pair_count/'
                     names = ['actor/pg_loss', 'actor/grad_norm'] + [
-                        k for k in metrics if k.startswith('jev/') and not k.startswith((count_prefix, 'jev/gap_count/', 'jev/select_count/'))]
+                        k for k in metrics if k.startswith('jev/') and not k.startswith((count_prefix, 'jev/gap_count/', 'jev/select_count/', 'jev/select_den/'))]
                     reduced={k:sum(float(torch.as_tensor(r[k]).mean()) for r in gathered)/world for k in names}
                     if bucket_plan:
                         # Each TPO microbatch metric includes its accumulation scale.
@@ -456,6 +459,12 @@ def main(args):
                         counts = {k.split('/')[-1]: int(sum(sum(r[k]) for r in gathered))
                                   for k in metrics if k.startswith('jev/select_count/')}
                         update['select_cells'] = {k:v for k,v in counts.items() if v}
+                        if 'select_denominators' in bucket_steps[step]:
+                            actual = {k.split('/')[-1]: int(sum(sum(r[k]) for r in gathered))
+                                      for k in metrics if k.startswith('jev/select_den/')}
+                            update['select_denominators'] = {k:v for k,v in actual.items() if v}
+                            if update['select_denominators'] != bucket_steps[step]['select_denominators']:
+                                raise ValueError('global Select edge denominator differs from actual consumption')
                         if update['select_cells'] != bucket_steps[step]['select_cells']:
                             raise ValueError('paired actor did not consume the frozen speaker cells')
                     if 'probability_gap' in m:
