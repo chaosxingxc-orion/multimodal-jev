@@ -125,7 +125,7 @@ def package(c):
         shutil.copyfile(src, entry/'positive-pool.json')
         if file_hash(entry/'positive-pool.json') != pool['files']['pool.json']:
             raise ValueError('invalid frozen TRAIN pair pool')
-        select = {k:select[k] for k in ('member_weight','consistency_weight')}
+        select = {k:v for k,v in select.items() if k != 'pool_manifest'}
         select['pool'] = dict(path='/jev-entry/positive-pool.json', sha256=pool['files']['pool.json'])
     if 'base_means' in c:
         # The model-side EMA restore additionally checks label order, exact roster,

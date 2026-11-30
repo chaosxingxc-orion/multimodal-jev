@@ -31,6 +31,33 @@ def test_member_and_pair_credit_only_reaches_evidenced_positives():
     assert peers == ('z','x','x') and idx.mask('a', peers) == (True, True, False)
 
 
+def test_every_positive_slot_matches_oracle_value_and_gradients_under_padding():
+    cfg = json.loads(Path('configs/portable/operations/card-stage1-speech-alignment-211.json').read_bytes())
+    cfg['contrast_samples']['positive_recordings'] = 3
+    bind_sample_counts(cfg)
+    select = dict(member_weight=.25, consistency_weight=.25, scope='all_sampled_positives',
+                  pool={'path': 'unused', 'sha256': 'unused'})
+    d = Directions.from_objective(dict(cfg['window']['triplet_objective'], positive_select=select))
+    # Two ranks worth of rows; the final row is DP padding. Repeat one positive
+    # slot on the first anchor as can happen with replacement.
+    z = torch.tensor([[.2,-1,-2,-1,-1,-3,-1,1.5,1.5,-.7],
+                      [1.,-1,-2,-1,-1,-3,-1,.3,2.,-.5],
+                      [.1,-1,-2,-1,-1,-3,-1,.1,.1,.1],
+                      [4.,-1,-2,-1,-1,-3,-1,-4.,-4.,-4.]], requires_grad=True)
+    h = torch.ones(4,10,2)
+    per_anchor = components(z, d, h)[:,-1]
+    p = z.sigmoid()
+    expected = sum((p[i,0]-p[i,j])**2 for i in range(3) for j in (7,8,9))/9
+    actual = (per_anchor[:2].sum()+per_anchor[2])/3
+    torch.testing.assert_close(actual, expected)
+    grad, = torch.autograd.grad(actual,z)
+    torch.testing.assert_close(grad, torch.autograd.grad(expected,z)[0])
+    assert (grad[:2,7:] != 0).all() and not grad[:,1:7].any() and not grad[3].any()
+    assert per_anchor[2] == 0
+    with pytest.raises(ValueError, match='equal credit'):
+        components(z,d,h,edge_weights=torch.zeros(4,3))
+
+
 def test_partitioned_edge_gradient_matches_single_update_with_padding_and_empty_rank():
     spec = json.loads(Path('configs/portable/operations/fixed-card-select-view-214.json').read_bytes())['objective']
     def edge(cell, col, rel, y, peer):

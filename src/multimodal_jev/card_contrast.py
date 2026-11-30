@@ -64,7 +64,8 @@ class Directions:
         if select is not None:
             keys.add('positive_select')
             if (objective['kind'] != SPEECH_KIND or not isinstance(select, dict)
-                    or set(select) != {'member_weight', 'consistency_weight', 'pool'}
+                    or set(select) - {'scope'} != {'member_weight', 'consistency_weight', 'pool'}
+                    or select.get('scope', 'verified_pairs') not in ('verified_pairs', 'all_sampled_positives')
                     or set(select['pool']) != {'path', 'sha256'} or any(
                         type(select[k]) not in (int, float) or not math.isfinite(select[k]) or select[k] <= 0
                         for k in ('member_weight', 'consistency_weight'))):
@@ -99,6 +100,10 @@ class Directions:
     @property
     def width(self):
         return self.anchor_end + (self.positives + self.recordings if self.card_weight else 0)
+
+    @property
+    def all_positive_slots(self):
+        return bool(self.positive_select and self.positive_select.get('scope') == 'all_sampled_positives')
 
     @property
     def observed(self):
@@ -172,12 +177,19 @@ def components(logits, directions, speech_vectors=None, *, edge_weights=None):
             terms.append((logits.float()[:, 1:split].amax(1) - limit).relu())
             weights.append(ceiling.weight)
         if directions.positive_select:
-            if edge_weights is None or edge_weights.shape != true[:, 1:].shape:
-                raise ValueError('one equivalence weight required per extra positive')
+            squared_gap = (true[:, :1] - true[:, 1:]).square()
+            if directions.all_positive_slots:
+                if edge_weights is not None:
+                    raise ValueError('all sampled positive slots must receive equal credit')
+                consistency = squared_gap.mean(dim=1)
+            else:
+                if edge_weights is None or edge_weights.shape != squared_gap.shape:
+                    raise ValueError('one equivalence weight required per extra positive')
+                consistency = (edge_weights * squared_gap).sum(dim=1)
             # Equal member/nonmember risk on the sampled training population.
             negative = p[:, 1:directions.observed]
             terms.extend((.5*((1-true).square().mean(1) + negative.square().mean(1)),
-                          (edge_weights * (true[:, :1]-true[:, 1:]).square()).sum(1)))
+                          consistency))
             weights.extend((directions.positive_select['member_weight'], directions.positive_select['consistency_weight']))
     elif speech_vectors is not None:
         raise ValueError('unexpected speech features for membership-only objective')

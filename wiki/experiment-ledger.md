@@ -42,7 +42,7 @@ JEV-201 已审核 **34/34 步**训练、全部登记的末点评测及变长 Cho
 | JEV-212-HOLDOUT | 49 | complete | [212 Stage1：TRAIN 归纳知识卡后留出评测](../experiments/stage1-minds-holdout-212.md) | 全部登记步骤已审核。[执行报告](reports/JEV-212-HOLDOUT.md) |
 | JEV-212-CARDS | 49 | complete | [211 / 212 的 68 张 SLURP 知识卡对照](../experiments/stage1-card-comparison-211-212.md) | 新卡同口径选 JEV-212；SLURP clean TEST / MINDS 留出 macro-F1：211 73.22% / 76.45%，212 73.62% / 73.69%。[配对报告](reports/JEV-212-CARDS.md) |
 | JEV-213 | 50 | complete | [新卡 EMA Stage1 与固定卡语音替换 Stage2](../experiments/stage2-fixed-card-select-213.md) | 正式 85 步及末评已审核，181 租约已释放。SLURP clean TEST macro-F1 85.00%（+3.51 点），MINDS 75.02%（−2.60 点）；跨界错向减少，真卡等价分差扩大。[执行报告](reports/JEV-213.md) |
-| JEV-214 | 51 | in_progress | [两阶段同卡正语音概率一致性](../experiments/stage1-positive-select-214.md) | 181 八卡 Stage1 正式步 1–3 已审：2.330192 / 2.107731 / 1.978655；均有有效等价正边。两轮训练及后续 Stage2、评测待完成。[执行报告](reports/JEV-214.md) |
+| JEV-214 | 51 | in_progress | [两阶段同卡正语音概率一致性](../experiments/stage1-positive-select-214.md) | Stage1 v1 前三步计 34/960 个正槽；v2 已登记，同卡三个正槽全部进入一致性损失，待 NPU 核验。[执行报告](reports/JEV-214.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |

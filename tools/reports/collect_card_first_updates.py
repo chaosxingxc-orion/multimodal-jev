@@ -84,6 +84,8 @@ def summarize(rows, step, config):
                 or len(rates) != 1 or not 0 < min(rates) < math.inf):
             raise ValueError('global triplet components or learning rate differ')
         if obj.get('positive_select'):
+            if directions.all_positive_slots and metrics['jev/positive_edges'] != n * directions.positives:
+                raise ValueError('formal update did not consume all sampled positive slots')
             geometry.update(positive_edges=metrics['jev/positive_edges'], member_brier=metrics['jev/member_brier'],
                             positive_consistency=metrics['jev/positive_consistency'])
         return dict(**geometry, step=step, real_queries=n, ranks=world, loss=loss, recomputed_loss=rebuilt,

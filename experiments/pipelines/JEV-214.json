@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage1-positive-select-214.md",
-  "revision": "positive-select-v1",
+  "revision": "positive-select-v2",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "operation_bindings": {
@@ -31,7 +31,7 @@
         "run": [
           [
             "tools.reports.prepare_card_instance_stage1",
-            "configs/portable/operations/card-stage1-select-214.json",
+            "configs/portable/operations/card-stage1-all-positive-214.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
@@ -94,6 +94,16 @@
                   "positive_recordings_per_anchor"
                 ],
                 3
+              ],
+              [
+                [
+                  "macros",
+                  "NATIVE_SEAL_CONTAINER_CONFIG",
+                  "triplet_objective",
+                  "positive_select",
+                  "scope"
+                ],
+                "all_sampled_positives"
               ]
             ]
           },
@@ -106,7 +116,7 @@
         "dispatch_guards": [
           "${S214_ROOT}/package/entry"
         ],
-        "config": "configs/portable/operations/card-stage1-select-214.json"
+        "config": "configs/portable/operations/card-stage1-all-positive-214.json"
       }
     ],
     "train": [
@@ -173,6 +183,14 @@
                   "population"
                 ],
                 109610
+              ],
+              [
+                [
+                  "instruction_objective",
+                  "positive_select",
+                  "scope"
+                ],
+                "all_sampled_positives"
               ]
             ]
           },
@@ -198,6 +216,14 @@
                   "positive_recordings_per_anchor"
                 ],
                 3
+              ],
+              [
+                [
+                  "instruction_objective",
+                  "positive_select",
+                  "scope"
+                ],
+                "all_sampled_positives"
               ]
             ]
           },

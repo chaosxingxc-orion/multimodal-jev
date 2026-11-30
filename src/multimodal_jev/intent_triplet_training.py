@@ -198,7 +198,7 @@ class TripletStream:
                         card_index, speech_index = self.frozen_manifest[slot['id']][3]
                         kind = (kind, 1 + card_index, self.directions.anchor_end + speech_index)
                 group += (kind,)
-            if self.positive_edges is not None:
+            if self.positive_edges is not None and not self.directions.all_positive_slots:
                 positive_ids = [x[0] for x in pairs[self.directions.observed:self.directions.width]]
                 group += (self.positive_edges.mask(slot['id'], positive_ids),)
             groups.append(group)
@@ -273,7 +273,9 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
     from .speech_pair_readout import counter_names, extract
     measured = 'speech_partners' in config
     counters = counter_names() if measured else ()
-    stat_width = len(metric_names) + len(counters) + 1
+    paired_slots = bool(directions and directions.all_positive_slots)
+    count_end = len(metric_names) + len(counters)
+    stat_width = count_end + int(paired_slots) + 1
     from .paired_class_ema import PairedClassEMA
     matched = isinstance(class_ema, PairedClassEMA)
     if matched and not (directions and directions.speech):
@@ -301,7 +303,7 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
             raise ValueError('speech contrast requires unique recording acoustics')
         from functools import partial
         collate = partial(collate, speech_features=True)
-    if directions and directions.positive_select:
+    if directions and directions.positive_select and not directions.all_positive_slots:
         local_edges = sum(sum(g[-1]) for g in groups if g[1])
         global_edges = torch.tensor(local_edges, dtype=torch.int32, device=device)
         dist.all_reduce(global_edges)
@@ -344,7 +346,7 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
                     base,counts = extract(raw,speech,chunk,directions)
                     member_raw = raw.index_select(0,base)
                     speech = speech.index_select(0,base)
-                    stats[len(metric_names):-1] += counts
+                    stats[len(metric_names):count_end] += counts
                 else:
                     member_raw = raw
                 speech = speech.reshape(len(chunk), directions.width, -1)
@@ -353,7 +355,7 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
             if 'tower_witness' in config:
                 digest = raw.detach().float().cpu().flatten().tolist()
             logits = (member_raw if directions.speech else raw).reshape(len(chunk), directions.width)
-            if directions.positive_select:
+            if directions.positive_select and not directions.all_positive_slots:
                 mask = logits.new_tensor([g[-1] for g in chunk], dtype=torch.float32)
                 terms = contrast_loss(logits, directions, speech, edge_weights=mask*(global_count/max(1, edge_count)))
             else:
@@ -377,6 +379,8 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
             parity.update(inference_passes=parity['inference_passes']+probes,compared=parity['compared']+probes*len(chunk),
                           max_abs=max(error,parity['max_abs']))
         weight = terms.new_tensor([group[1] for group in chunk])
+        if paired_slots:
+            stats[count_end] += weight.sum() * logits[:, directions.observed:].size(1)
         sums = (terms*weight[:,None]).sum(0)
         (sums[0]*world/global_count).backward()
         stats[:len(metric_names)] += sums.detach()
@@ -400,6 +404,10 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
         class_ema.update(sums, counts)
     if stats[-1].item()!=global_count or not torch.isfinite(stats).all():
         raise ValueError('global count or objective invalid')
+    if paired_slots:
+        edge_count = int(stats[count_end].item())
+        if edge_count != global_count * directions.positives:
+            raise ValueError('sampled positive slot exposure differs from the real batch')
     norm = model.clip_grad_norm_(config['stage1_runtime']['grad_clip'])
     if not torch.isfinite(norm):
         raise ValueError('nonfinite gradient')
@@ -407,7 +415,7 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
     metrics = dict(zip(metric_names,
                        (stats[:len(metric_names)]/global_count).tolist(),strict=True))
     if measured:
-        metrics.update(dict(zip(counters,stats[len(metric_names):-1].long().tolist(),strict=True)))
+        metrics.update(dict(zip(counters,stats[len(metric_names):count_end].long().tolist(),strict=True)))
     if directions and directions.positive_select:
         metrics['jev/positive_edges'] = edge_count
     metrics['actor/grad_norm'] = norm.item()
