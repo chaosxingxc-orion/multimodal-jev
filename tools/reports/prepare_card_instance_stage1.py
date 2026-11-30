@@ -12,17 +12,85 @@ from tools.reports.card_scoring_benchmark import pinned
 from tools.reports.prepare_tpo_windows import macros
 
 
+def bind_fresh_model(c, old, entry, prior):
+    from multimodal_jev.card_token_buckets import validate
+    from multimodal_jev.context_model_profile import from_hf, validate_against_config
+    from multimodal_jev.context_stage_lora import transition
+    from multimodal_jev.context_topology_batch_plan import derive
+    from multimodal_jev.policy_identity import checkpoint_identity
+    from multimodal_jev.slurp_portable_release import load
+    from multimodal_jev.stage1_mixed_schedule import schedule
+
+    design = pinned(dict(path=old/'design.json', sha256=prior['entry_pins']['design.json']))
+    train = pinned(dict(path=old/'training.json', sha256=prior['entry_pins']['training.json']))
+    init = pinned(c['fresh_model']['initialization'])
+    target = pinned(c['fresh_model']['design'])
+    profile = from_hf(init['model'])
+    base_id, files = checkpoint_identity(init['model'], io_workers=c['io_workers'])
+    if (base_id != c['fresh_model']['base_id'] or base_id == train['base_id']
+            or files['model.safetensors'] != init['weights_sha256']):
+        raise ValueError('fresh checkpoint identity differs from the registered base')
+    design.update(model=target['model'], model_profile=target['model_profile'])
+    for stage in ('stage1', 'stage2'):
+        design[stage]['lora'] = target[stage]['lora']
+    validate_against_config(profile, design)
+    transition(design['stage1']['lora'], design['stage2']['lora'],
+               reuse_stage1_adapter=design['stage2']['reuse_stage1_adapter'])
+    buckets = c['fresh_model']['token_buckets']
+    validate(buckets)
+    if buckets['max_tokens'] != design['stage1']['optimizer_batching']['token_buckets']['max_tokens']:
+        raise ValueError('fresh capacity must preserve the source bucket boundaries')
+    design['stage1']['optimizer_batching']['token_buckets'] = buckets
+    width = max(buckets['max_anchors'])
+    design['stage1']['batch_config'].update(microbatch=width, per_dp_replica_batch=width)
+    train['batch_config'].update(microbatch=width, per_dp_replica_batch=width)
+    if train['batch_config'] != design['stage1']['batch_config']:
+        raise ValueError('source and design batch contracts differ')
+    layout = derive(train['batch_config'])
+    rows, _, _ = load(train['release'], train['mixed']['real_release_sha256'],
+                      'learning', purpose='optimize')
+    synthetic = pinned(dict(path=entry/'synthetic.json', sha256=prior['entry_pins']['synthetic.json']))
+    population = {r['id']: r for r in rows + synthetic}
+    if len(population) != c['population']:
+        raise ValueError('fresh schedule must cover the full admitted population')
+    _, manifest = schedule(population, train['batch_config'], train['mixed']['seed'])
+    commit_json(entry/'mixed-schedule.json', manifest)
+    train.update(schedule_sha256=file_hash(entry/'mixed-schedule.json'),
+                 global_batch=layout['global_batch'], microbatch=width)
+    design['stage1'].update(global_batch=layout['global_batch'], total_updates=layout['total_updates'],
+        updates_per_epoch=layout['updates_per_epoch'], reference_endpoint=layout['total_updates'],
+        tail_real=layout['tail_real_queries'], tail_padding=layout['tail_padding_slots'],
+        evaluation_steps=list(range(0, layout['total_updates']+1, layout['updates_per_epoch'])))
+    old_model = Path(train['model'])
+    train['pins'] = {p:h for p,h in train['pins'].items() if not Path(p).is_relative_to(old_model)}
+    train['pins'].update({str(Path(init['model'])/name): sha for name, sha in files.items()})
+    for key in ('source_policy', 'source_policy_id', 'source_contract', 'stage_lora_transition'):
+        train.pop(key, None)
+    train.update(model=init['model'], base_id=base_id)
+    # The pinned mixed schedule supplies source order; actual optimizer batches are planned by the buckets.
+    commit_json(entry/'design.json', design)
+    commit_json(entry/'training.json', train)
+    commit_json(entry/'init.json', dict(init, base_id=base_id))
+    return buckets
+
+
 def package(c):
     previous = Path(c['layout_package'])
     prior = pinned(dict(path=previous/'operations-local.json',sha256=c['layout_package_sha256']))
     prior = prior['macros']['NATIVE_SEAL_OPERATIONS_CONFIG']
     root = Path(c['output'])
     config = dict(c['deployment'])
-    if any(config[k] != prior[k] for k in ('host','image','lease','devices','prepared_input','read_only_mounts')):
+    fresh = 'fresh_model' in c
+    if any(config[k] != prior[k] for k in ('host','image','lease','devices','read_only_mounts')):
         raise ValueError('the new Stage1 must retain the admitted layout and environment')
+    if (fresh and config['prepared_input'] is not None
+            or not fresh and config['prepared_input'] != prior['prepared_input']):
+        raise ValueError('only a fresh model may replace the frozen initial policy')
     if config['remote_root'] == prior['remote_root'] or config['operations'] == prior['operations']:
         raise ValueError('the new Stage1 requires fresh output directories')
     online = 'class_logit_ema' in c
+    if fresh and (not online or 'base_means' in c or 'policy_id' in c['class_logit_ema']['initialization']):
+        raise ValueError('a fresh model requires new matched EMA means from its own initial policy')
     if online and ('audit' in c or 'epoch' in c or 'resume_receipt' in c or 'interrupted_window' in c):
         raise ValueError('EMA and frozen per-instance mining are exclusive')
     if not online:
@@ -41,6 +109,9 @@ def package(c):
     old = previous/'entry'
     roles = ('prepare','finite','formal')
     changed = {f'{r}.json' for r in roles}
+    if fresh:
+        changed.update({'design.json', 'training.json', 'init.json', 'mixed-schedule.json',
+                        'base-means.json', 'base-means.pt'})
     for rel, sha in prior['entry_pins'].items():
         if rel not in changed and rel != 'source/FILES.json':
             if Path(rel).parent != Path('.'):
@@ -48,6 +119,8 @@ def package(c):
             shutil.copyfile(old/rel,entry/rel)
             if file_hash(entry/rel) != sha:
                 raise ValueError(f'layout dependency changed: {rel}')
+    if fresh:
+        buckets = bind_fresh_model(c, old, entry, prior)
     if not online:
         shutil.copyfile(manifest,entry/'instance-negatives.json')
         if file_hash(entry/'instance-negatives.json') != audit['manifest_sha256']:
@@ -142,6 +215,13 @@ def package(c):
     for role in roles:
         name = role+'.json'
         ops = pinned(dict(path=old/name,sha256=prior['entry_pins'][name]))['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
+        if fresh:
+            ops['fresh_card_plan_sha256'] = ops.pop('cache_card_plan_sha256')
+            ops['prepared_input'] = None
+            ops.pop('base_means', None)
+            width = max(buckets['max_anchors'])
+            ops.update(token_buckets=buckets, execution_microbatch=width,
+                       effective_anchors_per_rank=width, capacity_widths=[width])
         if overlay:
             ops['single_card'] = dict(ops['single_card'],train_derived=overlay)
             ops.pop('reuse_single',None)

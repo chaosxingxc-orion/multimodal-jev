@@ -14,8 +14,11 @@ def read(path):
     return json.loads(Path(path).read_bytes())
 
 
-def verify_pack_inputs(previous, current, old_root, new_root, *, rebind_plan, rebuilt_card_config=None):
-    for key in ('population', 'policy_id'):
+def verify_pack_inputs(previous, current, old_root, new_root, *, rebind_plan,
+                       rebuilt_card_config=None, fresh_policy=False):
+    # The pack contains input features, not encoder states. Cross-policy reuse still
+    # requires the exact processor, acoustic encoding, release and recording view.
+    for key in (('population',) if fresh_policy else ('population', 'policy_id')):
         if previous[key] != current[key]:
             raise ValueError('previous acoustic pack population or policy differs')
     for name, key, field in [('card-cache.json', 'cache_sha256', 'layout_plan_sha256'),
@@ -170,7 +173,8 @@ def run(c):
                     raise ValueError('previous preparation receipt changed')
                 prev=read(receipt)
                 verify_pack_inputs(prev, proof, receipt.parent, root,
-                                   rebind_plan='token_buckets' in c and bool(c.get('cache_card_plan_sha256')),
+                                   rebind_plan='token_buckets' in c and bool(prior_plan),
+                                   fresh_policy=bool(c.get('fresh_card_plan_sha256')),
                                    rebuilt_card_config=c['single_card'] if not c.get('reuse_single') and
                                    {'boundary_template','train_derived'}.intersection(c.get('single_card', {})) else None)
                 pin=prev['packed_acoustics']
@@ -239,6 +243,12 @@ def run(c):
             parent['class_logit_ema'] = c['class_logit_ema']
             parent['class_scoring'] = c['class_scoring']
             if c['class_logit_ema'].get('kind') == 'matched-marker-ema-v1':
+                if c.get('fresh_card_plan_sha256') and 'policy_id' not in c['class_logit_ema']['initialization']:
+                    if (manifest['policy_id'] != proof['policy_id'] or
+                            manifest['contract']['base_id'] != parent['base_id']):
+                        raise ValueError('fresh EMA seed requires the verified initialization')
+                    parent['class_logit_ema'] = dict(c['class_logit_ema'], initialization=dict(
+                        c['class_logit_ema']['initialization'], policy_id=manifest['policy_id']))
                 parent['matched_seed_dir'] = str(work/'finite')
                 if 'base_means' in c:
                     seed = Path(c['base_means']['root'])
@@ -256,6 +266,8 @@ def run(c):
         else:
             parent['epoch_mining'] = c['epoch_mining']
         parent['batch_config']['per_dp_replica_batch'] = c['effective_anchors_per_rank']
+        if c.get('fresh_card_plan_sha256') and 'token_buckets' in c:
+            parent['batch_config']['microbatch'] = c['execution_microbatch']
         from multimodal_jev.context_topology_batch_plan import derive
         plan = derive(parent['batch_config'])
         budget = plan['total_updates']

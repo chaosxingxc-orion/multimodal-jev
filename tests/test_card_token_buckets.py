@@ -119,6 +119,19 @@ def test_rebudget_reuses_pack_only_for_same_authenticated_inputs(tmp_path):
             proof[key] = file_hash(path)
         receipts.append(proof)
     verify_pack_inputs(*receipts, *roots, rebind_plan=True)
+    receipts[1]['policy_id'] = 'fresh-1.7b'
+    with pytest.raises(ValueError, match='policy differs'):
+        verify_pack_inputs(*receipts, *roots, rebind_plan=True)
+    verify_pack_inputs(*receipts, *roots, rebind_plan=True, fresh_policy=True)
+    cache = roots[1]/'card-cache.json'
+    original = cache.read_text()
+    cache.write_text(json.dumps({'layout_plan_sha256': 'current', 'tokens': [17, 29],
+                                 'processor_sha256': 'different'}))
+    receipts[1]['cache_sha256'] = file_hash(cache)
+    with pytest.raises(ValueError, match='beyond its schedule'):
+        verify_pack_inputs(*receipts, *roots, rebind_plan=True, fresh_policy=True)
+    cache.write_text(original)
+    receipts[1].update(cache_sha256=file_hash(cache), policy_id='same')
     path = roots[1]/'single.json'
     path.write_text(json.dumps({'plan': 'current', 'tokens': [17, 30]}))
     with pytest.raises(ValueError, match='bytes differ'):

@@ -1,0 +1,86 @@
+{
+  "layout_package": "${S215_LAYOUT}",
+  "layout_package_sha256": "4af7573dca3bfe69ecabd9090b10d8964a9275fd443eae8fa628f6bb569ea22c",
+  "output": "${S215_ROOT}/package",
+  "deployment": "${S215_DEPLOYMENT}",
+  "population": 109610,
+  "negative_manifest_slots": [
+    3,
+    3,
+    3
+  ],
+  "io_workers": 8,
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py"
+  ],
+  "train_derived_cards": {
+    "bank": {
+      "path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+      "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+    },
+    "criteria": {
+      "path": "configs/tasks/slurp/train-semantic-criteria-v1.json",
+      "sha256": "3acfaaf048ea81e12539bf5917d8927272618a06ccbdb6974163910c3c59a8de"
+    }
+  },
+  "class_logit_ema": {
+    "kind": "matched-marker-ema-v1",
+    "decay": 0.95,
+    "temperature": 0.2,
+    "uniform_mix": 0.05,
+    "max_staleness_updates": 1,
+    "initialization": {
+      "per_rank_batch": 8,
+      "seed": 317,
+      "arm": "rules",
+      "representation": "post_audio_marker_pre_head",
+      "train_fraction_per_class": 1,
+      "prefetch": {
+        "workers": 2,
+        "ahead": 2
+      }
+    }
+  },
+  "compiled_single": {
+    "path": "${S215_TOKEN_FILE}",
+    "sha256": "954cee889190c12238f2c1a937f86231805713bd2e6fda6624a4b4635d7cdb7f"
+  },
+  "positive_select": {
+    "member_weight": 0.25,
+    "consistency_weight": 0.25,
+    "pool_manifest": {
+      "path": "${S215_TRAIN_POOL}",
+      "sha256": "b63ffc5f41af7fcb8153ff2ff7c5cb217a8833b658cc9d0b13f69de2fe9dab1a"
+    },
+    "scope": "all_sampled_positives"
+  },
+  "fresh_model": {
+    "base_id": "feecbef15963f282a2eeb36165f4b8ca127911b30330b62e23e87bc2c7e8c436",
+    "initialization": {
+      "path": "${S215_SCALE_INIT}",
+      "sha256": "8d96479ce2c21492e11e2e24c0ae1d6f30b245af6452a22b0f57603e9d89c732"
+    },
+    "design": {
+      "path": "${S215_SCALE_DESIGN}",
+      "sha256": "d321993fa7e3b31d50b0160d9ee0ce012d7be191628e03eb73696ca63b637fc9"
+    },
+    "token_buckets": {
+      "max_tokens": [
+        116,
+        136,
+        165
+      ],
+      "max_anchors": [
+        8,
+        6,
+        4,
+        2
+      ],
+      "lookahead_batches": 2
+    }
+  }
+}

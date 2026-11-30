@@ -1,0 +1,2043 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "protocol": "experiments/stage1-select-scale-215.md",
+  "revision": "select-scale-1p7b-v1",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "ordered_steps": true,
+  "operation_bindings": {
+    "CARD_ENDPOINT_DIR": "${S215_ROOT}/endpoint",
+    "CARD_ENDPOINT_AUDIT": "${CARD_ENDPOINT_DIR}/receipt.json",
+    "CARD_ENDPOINT_SCORE": "${S214_STAGE2_ROOT}/train-score",
+    "CARD_SCORE_ENDPOINT_DEPLOYMENT": "${S214_TRAIN_SCORE_DEPLOYMENT}",
+    "CARD_STRATIFIED_TARGETS": "${S214_SELECT_ROOT}/targets",
+    "CARD_TPO_PARENT": "${S214_SELECT_ROOT}/parent.json",
+    "CARD_STAGE2_RUN_ROOT": "${S214_SELECT_ROOT}/actor",
+    "CARD_TPO_DEPLOYMENT": "${S214_TPO_DEPLOYMENT}",
+    "CARD_STAGE2_INFERENCE_DEVICES": "${S214_INFERENCE_DEVICES}",
+    "CARD_TPO_RUNTIME": {
+      "path": "${S214_TPO_RUNTIME_PATH}",
+      "sha256": "d4788d0fe1f6f1868d73a6b1e60015983526b58d9244c0eadc5dd29a2da6f9e8"
+    },
+    "S214_ENDPOINT_EVAL_ROOT": "${S214_SELECT_ROOT}/eval",
+    "S214_ORDINARY": "${S214_STAGE2_ROOT}/stratified",
+    "S214_SELECT_POOL_ROOT": "${S214_STAGE2_ROOT}",
+    "CARD_SCORE_ADDITIONAL_HOSTS": [],
+    "S214_STAGE2_ROOT": "${S215_STAGE2_ROOT}",
+    "S214_SELECT_ROOT": "${S215_SELECT_ROOT}",
+    "S214_TRAIN_SCORE_DEPLOYMENT": "${S215_TRAIN_SCORE_DEPLOYMENT}",
+    "S214_TPO_DEPLOYMENT": "${S215_TPO_DEPLOYMENT}",
+    "S214_INFERENCE_DEVICES": "${S215_INFERENCE_DEVICES}",
+    "S214_PROJECTION_ROWS_PER_RANK": "${S215_PROJECTION_ROWS_PER_RANK}",
+    "S214_TRAIN_DEVICES": "${S215_TRAIN_DEVICES}",
+    "S214_INFER_0": "${S215_INFER_0}",
+    "S214_INFER_1": "${S215_INFER_1}",
+    "S214_ENDPOINT_EVAL_DEPLOY": "${S215_ENDPOINT_EVAL_DEPLOY}",
+    "S214_SELECT_HOLDOUT": "${S215_SELECT_HOLDOUT}",
+    "S214_TPO_RUNTIME_PATH": "${S215_TPO_RUNTIME_PATH}",
+    "S214_SPEAKER_METADATA": "${S215_SPEAKER_METADATA}",
+    "S215_SCORE_REPLICAS": "${CARD_SCALE_SCORE_REPLICAS}"
+  },
+  "stages": {
+    "data": [
+      {
+        "id": "freeze-new-training-cards",
+        "config": "configs/portable/operations/card-stage1-select-scale-215.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_card_instance_stage1",
+            "configs/portable/operations/card-stage1-select-scale-215.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "dispatch_guards": [
+          "${S215_ROOT}/package"
+        ],
+        "requires_current_dispatch": true,
+        "checks": [
+          {
+            "path": "${S215_ROOT}/package/operations-local.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-local-macros-v1"
+              ]
+            ]
+          },
+          {
+            "path": "${S215_ROOT}/package/entry/design.json",
+            "equals": [
+              [
+                [
+                  "model_profile",
+                  "hidden_size"
+                ],
+                2048
+              ],
+              [
+                [
+                  "stage1",
+                  "lora",
+                  "rank"
+                ],
+                256
+              ],
+              [
+                [
+                  "stage1",
+                  "lora",
+                  "alpha"
+                ],
+                512
+              ],
+              [
+                [
+                  "stage2",
+                  "lora",
+                  "rank"
+                ],
+                256
+              ],
+              [
+                [
+                  "stage2",
+                  "lora",
+                  "alpha"
+                ],
+                512
+              ]
+            ]
+          },
+          {
+            "path": "${S215_ROOT}/package/entry/train-derived-68-cards-v1.json",
+            "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "train-stage1-two-epochs",
+        "checks": [
+          {
+            "path": "${S215_ROOT}/ops/finite-collected.json",
+            "equals": [
+              [
+                [
+                  "engineering_prefix"
+                ],
+                true
+              ],
+              [
+                [
+                  "updates"
+                ],
+                2
+              ],
+              [
+                [
+                  "sampler",
+                  "kind"
+                ],
+                "matched-marker-ema-v1"
+              ],
+              [
+                [
+                  "matched_seed",
+                  "seed",
+                  "binding",
+                  "selected"
+                ],
+                109610
+              ],
+              [
+                [
+                  "matched_seed",
+                  "seed",
+                  "binding",
+                  "population"
+                ],
+                109610
+              ],
+              [
+                [
+                  "instruction_objective",
+                  "positive_select",
+                  "scope"
+                ],
+                "all_sampled_positives"
+              ],
+              [
+                [
+                  "matched_seed",
+                  "seed",
+                  "binding",
+                  "base"
+                ],
+                "feecbef15963f282a2eeb36165f4b8ca127911b30330b62e23e87bc2c7e8c436"
+              ]
+            ]
+          },
+          {
+            "path": "${S215_ROOT}/ops/formal-collected.json",
+            "equals": [
+              [
+                [
+                  "engineering_prefix"
+                ],
+                false
+              ],
+              [
+                [
+                  "sampler",
+                  "kind"
+                ],
+                "matched-marker-ema-v1"
+              ],
+              [
+                [
+                  "instruction_objective",
+                  "positive_recordings_per_anchor"
+                ],
+                3
+              ],
+              [
+                [
+                  "instruction_objective",
+                  "positive_select",
+                  "scope"
+                ],
+                "all_sampled_positives"
+              ]
+            ]
+          },
+          {
+            "path": "${S215_ROOT}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ],
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ]
+            ]
+          },
+          {
+            "path": "${S215_ROOT}/ops/first-updates.json",
+            "equals": [
+              [
+                [
+                  "state"
+                ],
+              "running"
+              ],
+              [
+                [
+                  "updates",
+                  0,
+                  "step"
+                ],
+                1
+              ],
+              [
+                [
+                  "updates",
+                  1,
+                  "step"
+                ],
+                2
+              ],
+              [
+                [
+                  "updates",
+                  2,
+                  "step"
+                ],
+                3
+              ]
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "path": "${S215_214_EVAL_SCORE}",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                12991
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                3270
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "tpo",
+                  "queries"
+                ],
+                12991
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "tpo",
+                  "queries"
+                ],
+                3270
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "fixed_card_select",
+                  "pair_sha256"
+                ],
+                "76883440ebb2d7c1443fcc629a5a766d2a2f730143cfa692348889dccd9aae7c"
+              ]
+            ]
+          },
+          {
+            "path": "${S215_214_EVAL_TERMINAL}",
+            "equals": [
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ],
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ]
+            ]
+          }
+        ],
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${S215_ROOT}/package/operations-local.json",
+            "--observe-card-stage1-package",
+            "${S215_ROOT}/package"
+          ]
+        ],
+        "requires_current_dispatch": true,
+        "dispatch_guards": [
+          "${S215_ROOT}/ops/formal-launch.json"
+        ]
+      },
+      {
+        "id": "audit-trained-policy",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.audit_card_training_endpoint",
+            "configs/portable/operations/card-stage1-endpoint-211.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${S215_ROOT}/endpoint/receipt.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "completed_window"
+                ],
+                true
+              ],
+              [
+                [
+                  "container_exited"
+                ],
+                true
+              ],
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ],
+              [
+                [
+                  "sampler_state",
+                  "kind"
+                ],
+                "matched-marker-ema-v1"
+              ]
+            ]
+          }
+        ],
+        "requires_current_dispatch": true,
+        "dispatch_guards": [
+          "${S215_ROOT}/endpoint"
+        ],
+        "config": "configs/portable/operations/card-stage1-endpoint-211.json",
+        "bindings": {
+          "S211_ROOT": "${S215_ROOT}"
+        },
+        "inputs": [
+          {
+            "path": "${S215_ROOT}/ops/formal-collected.json",
+            "equals": [
+              [
+                [
+                  "engineering_prefix"
+                ],
+                false
+              ],
+              [
+                [
+                  "sampler",
+                  "kind"
+                ],
+                "matched-marker-ema-v1"
+              ]
+            ]
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "config_sha256"
+            ],
+            [
+              0,
+              "value",
+              "config_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "epoch_end_updates"
+            ],
+            [
+              0,
+              "value",
+              "epoch_end_updates"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "score-stage1-endpoint-train",
+        "checks": [
+          {
+            "path": "${CARD_ENDPOINT_SCORE}/audit.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "container_exited"
+                ],
+                true
+              ],
+              [
+                [
+                  "recordings"
+                ],
+                109610
+              ],
+              [
+                [
+                  "pairs"
+                ],
+                7453480
+              ],
+              [
+                [
+                  "replicas_per_device"
+                ],
+                "${S215_SCORE_REPLICAS}"
+              ]
+            ],
+            "report": {
+              "updates": [
+                "updates"
+              ],
+              "recordings": [
+                "recordings"
+              ],
+              "pairs": [
+                "pairs"
+              ],
+              "每卡打分进程": [
+                "replicas_per_device"
+              ],
+              "打分服务器": [
+                "hosts"
+              ],
+              "打分 NPU": [
+                "devices"
+              ],
+              "全量用时（秒）": [
+                "wall_seconds"
+              ]
+            }
+          }
+        ],
+        "config": "configs/portable/operations/card-scoring-endpoint-215.json",
+        "inputs": [
+          {
+            "path": "${CARD_ENDPOINT_AUDIT}",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "completed_window"
+                ],
+                true
+              ],
+              [
+                [
+                  "container_exited"
+                ],
+                true
+              ],
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ]
+            ]
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "checkpoint_sha256"
+            ],
+            [
+              0,
+              "value",
+              "checkpoint_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "policy_id"
+            ],
+            [
+              0,
+              "value",
+              "policy_id"
+            ]
+          ]
+        ],
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_card_scoring_benchmark",
+            "configs/portable/operations/card-scoring-endpoint-215.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "requires_current_dispatch": true,
+        "dispatch_guards": [
+          "${CARD_ENDPOINT_SCORE}/entry.tar"
+        ]
+      },
+      {
+        "id": "sample-speaker-replacements",
+        "config": "configs/portable/operations/fixed-card-select-pool-214.json",
+        "python": "${CARD_PYTHON}",
+        "inputs": [
+          {
+            "path": "${CARD_ENDPOINT_AUDIT}"
+          }
+        ],
+        "checks": [
+          {
+            "path": "${S214_SELECT_POOL_ROOT}/pool/MANIFEST.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-fixed-card-replacement-pool-v1"
+              ],
+              [
+                [
+                  "files",
+                  "pool.json"
+                ],
+                "645ed7a875e8f271eeb78212cb7c349d81ed870351eb1f707e574f1260bdaaae"
+              ]
+            ],
+            "verify_files": [
+              "pool.json"
+            ],
+            "hash_workers": [
+              "execution",
+              "io_workers"
+            ],
+            "report": {
+              "可采样锚点": [
+                "anchors"
+              ],
+              "有说话人标注的合格录音": [
+                "eligible"
+              ]
+            }
+          }
+        ],
+        "run": [
+          [
+            "tools.reports.build_fixed_card_pool",
+            "configs/portable/operations/fixed-card-select-pool-214.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "policy_id"
+            ],
+            [
+              0,
+              "value",
+              "policy_id"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "publish-stratified-stage2-view",
+        "config": "configs/portable/operations/card-select-mining-214.json",
+        "inputs": [
+          {
+            "path": "${CARD_ENDPOINT_SCORE}/audit.json"
+          }
+        ],
+        "checks": [
+          {
+            "path": "${S214_ORDINARY}/MANIFEST.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-tpo-reward-view-v1"
+              ],
+              [
+                [
+                  "schedule",
+                  "global_batch"
+                ],
+                384
+              ],
+              [
+                [
+                  "schedule",
+                  "epochs"
+                ],
+                1
+              ],
+              [
+                [
+                  "probability_gap",
+                  "gate"
+                ],
+                "strict_target_top1"
+              ],
+              [
+                [
+                  "bidirectional_contrast",
+                  "reward"
+                ],
+                {
+                  "temperature": 1,
+                  "probability_epsilon": 0.000001,
+                  "max_displacement": 1,
+                  "audio_to_label": 0.5,
+                  "label_to_audio": 0.5,
+                  "brier": 1
+                }
+              ],
+              [
+                [
+                  "probability_gap"
+                ],
+                {
+                  "margin": 0.1,
+                  "weight": 0.014705882352941176,
+                  "gate": "strict_target_top1"
+                }
+              ],
+              [
+                [
+                  "sampling",
+                  "replay_fraction"
+                ],
+                0.2
+              ],
+              [
+                [
+                  "realized_replay_fraction"
+                ],
+                0.2
+              ],
+              [
+                [
+                  "sampling",
+                  "confidence"
+                ],
+                0.9
+              ],
+              [
+                [
+                  "sampling",
+                  "boundary_gap"
+                ],
+                0.1
+              ]
+            ],
+            "report": {
+              "recordings": [
+                "recordings"
+              ],
+              "updates": [
+                "updates"
+              ],
+              "strata": [
+                "strata"
+              ],
+              "挖掘校准 a": [
+                "sampling",
+                "a"
+              ],
+              "挖掘校准 b": [
+                "sampling",
+                "b"
+              ]
+            },
+            "verify_files": [
+              "rows.json",
+              "batches.json",
+              "population-audit.json",
+              "reference.pt",
+              "targets.pt",
+              "calibration.json",
+              "cards.json",
+              "mining-calibration.json"
+            ],
+            "hash_workers": [
+              "execution",
+              "io_workers"
+            ]
+          },
+          {
+            "path": "${S214_ORDINARY}/mining-calibration.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-card-source-train-mining-fit-v1"
+              ]
+            ],
+            "report": {
+              "TRAIN 校准录音": [
+                "calibration_recordings"
+              ],
+              "TRAIN 校准来源组": [
+                "groups"
+              ],
+              "原始逐卡 Brier": [
+                "raw",
+                "brier"
+              ],
+              "五折逐卡 Brier": [
+                "affine_out_of_fold",
+                "brier"
+              ]
+            }
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "source_policy"
+            ],
+            [
+              0,
+              "value",
+              "policy_id"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "source_policy_sha256"
+            ],
+            [
+              0,
+              "value",
+              "policy_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "full_score_roster_sha256"
+            ],
+            [
+              0,
+              "value",
+              "full_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "candidate_ids"
+            ],
+            [
+              0,
+              "value",
+              "labels"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "reference_sha256"
+            ],
+            [
+              0,
+              "sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "card_input",
+              "checkpoint_sha256"
+            ],
+            [
+              0,
+              "value",
+              "checkpoint_sha256"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "audit_sha256"
+            ],
+            [
+              0,
+              "sha256"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "policy_id"
+            ],
+            [
+              0,
+              "value",
+              "policy_id"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "checkpoint"
+            ],
+            [
+              0,
+              "value",
+              "checkpoint_sha256"
+            ]
+          ]
+        ],
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.build_card_tpo_targets",
+            "configs/portable/operations/card-select-mining-214.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "requires_current_dispatch": true,
+        "dispatch_guards": [
+          "${S214_ORDINARY}"
+        ]
+      },
+      {
+        "id": "attach-fixed-card-replacements",
+        "config": "configs/portable/operations/fixed-card-select-view-214.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.attach_fixed_card_select",
+            "configs/portable/operations/fixed-card-select-view-214.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "inputs": [
+          {
+            "path": "${S214_SELECT_POOL_ROOT}/pool/MANIFEST.json"
+          },
+          {
+            "path": "${S214_STAGE2_ROOT}/stratified/MANIFEST.json"
+          }
+        ],
+        "checks": [
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json",
+            "equals": [
+              [
+                [
+                  "fixed_card_select",
+                  "supervision_schema"
+                ],
+                "jev-select-per-card-v1"
+              ],
+              [
+                [
+                  "fixed_card_select",
+                  "objective"
+                ],
+                {
+                  "member": 0.25,
+                  "invariance": 0.25,
+                  "boundary": 0.25,
+                  "margin": 0.3,
+                  "space": "raw_sigmoid",
+                  "required_cells": [
+                    "exact:same",
+                    "exact:different",
+                    "equivalent:different",
+                    "boundary:different"
+                  ],
+                  "regression": 0.25,
+                  "normalization": "global_valid_edges",
+                  "cell_weights": {
+                    "exact:different": 0.5,
+                    "exact:same": 0.25,
+                    "equivalent:different": 0.25
+                  }
+                }
+              ]
+            ],
+            "verify_files": [
+              "rows.json",
+              "batches.json",
+              "population-audit.json",
+              "reference.pt",
+              "targets.pt",
+              "calibration.json",
+              "cards.json",
+              "mining-calibration.json",
+              "select-pairs.json"
+            ],
+            "hash_workers": [
+              "execution",
+              "io_workers"
+            ],
+            "report": {
+              "普通锚点": [
+                "recordings"
+              ],
+              "配对锚点": [
+                "fixed_card_select",
+                "anchors"
+              ],
+              "说话人分层": [
+                "fixed_card_select",
+                "cells"
+              ]
+            }
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "fixed_card_select",
+              "ordinary_sha256"
+            ],
+            [
+              1,
+              "sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "fixed_card_select",
+              "pool_sha256"
+            ],
+            [
+              0,
+              "sha256"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "bind-fused-stage2-parent",
+        "config": "configs/portable/operations/card-tpo-parent-select-214.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.bind_card_tpo_parent",
+            "configs/portable/operations/card-tpo-parent-select-214.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "inputs": [
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json"
+          },
+          {
+            "path": "${CARD_ENDPOINT_AUDIT}"
+          }
+        ],
+        "dispatch_guards": [
+          "${CARD_TPO_PARENT}"
+        ],
+        "checks": [
+          {
+            "path": "${CARD_TPO_PARENT}",
+            "equals": [
+              [
+                [
+                  "physical_devices"
+                ],
+                "${S214_TRAIN_DEVICES}"
+              ],
+              [
+                [
+                  "source_policy"
+                ],
+                "/jev-endpoint"
+              ]
+            ]
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "source_policy_id"
+            ],
+            [
+              0,
+              "value",
+              "source_policy"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "reference_dataset",
+              "manifest_sha256"
+            ],
+            [
+              0,
+              "value",
+              "reference_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "training_dataset",
+              "manifest_sha256"
+            ],
+            [
+              0,
+              "value",
+              "view_sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "source_policy_id"
+            ],
+            [
+              1,
+              "value",
+              "policy_id"
+            ]
+          ]
+        ],
+        "requires_current_dispatch": true
+      },
+      {
+        "id": "freeze-fused-stage2",
+        "config": "configs/portable/operations/card-tpo-package-sequential-parity.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_tpo_windows",
+            "configs/portable/operations/card-tpo-package-sequential-parity.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "inputs": [
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json"
+          },
+          {
+            "path": "${CARD_TPO_PARENT}"
+          }
+        ],
+        "dispatch_guards": [
+          "${CARD_STAGE2_RUN_ROOT}/package/entry.tar"
+        ],
+        "checks": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-local-macros-v1"
+              ],
+              [
+                [
+                  "macros",
+                  "NATIVE_SEAL_OPERATIONS_CONFIG",
+                  "device_group_lease"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "requires_current_dispatch": true,
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ],
+            [
+              0,
+              "sha256"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ],
+            [
+              1,
+              "sha256"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "train-fused-tpo",
+        "python": "${CARD_PYTHON}",
+        "inputs": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json"
+          },
+          {
+            "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json"
+          }
+        ],
+        "dispatch_guards": [
+          "${CARD_STAGE2_RUN_ROOT}/ops"
+        ],
+        "run": [
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${CARD_STAGE2_RUN_ROOT}/package/operations-local.json",
+            "--observe-tpo-package",
+            "${CARD_STAGE2_RUN_ROOT}/package"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-0-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "physical_device"
+                ],
+                "${S214_INFER_0}"
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/infer-1-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "physical_device"
+                ],
+                "${S214_INFER_1}"
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/finite-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "window"
+                ],
+                "finite"
+              ],
+              [
+                [
+                  "updates"
+                ],
+                2
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/tpo-collected.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "window"
+                ],
+                "formal"
+              ],
+              [
+                [
+                  "arm"
+                ],
+                "tpo"
+              ]
+            ],
+            "report": {
+              "updates": [
+                "updates"
+              ],
+              "endpoint": [
+                "endpoint"
+              ]
+            }
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ],
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ]
+            ]
+          },
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/first-three.json",
+            "equals": [
+              [
+                [
+                  "updates",
+                  0,
+                  "step"
+                ],
+                1
+              ],
+              [
+                [
+                  "updates",
+                  1,
+                  "step"
+                ],
+                2
+              ],
+              [
+                [
+                  "updates",
+                  2,
+                  "step"
+                ],
+                3
+              ]
+            ],
+            "report": {
+              "正式 step 1 loss": [
+                "updates",
+                0,
+                "metrics",
+                "jev/tpo_loss"
+              ],
+              "正式 step 2 loss": [
+                "updates",
+                1,
+                "metrics",
+                "jev/tpo_loss"
+              ],
+              "正式 step 3 loss": [
+                "updates",
+                2,
+                "metrics",
+                "jev/tpo_loss"
+              ]
+            }
+          }
+        ],
+        "requires_current_dispatch": true,
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              1,
+              "value",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              2,
+              "value",
+              "binding",
+              "optimizer_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "optimizer-buckets.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "target_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "targets/MANIFEST.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "parent_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "parent.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "source"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "source/FILES.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "binding",
+              "optimizer_sha"
+            ],
+            [
+              0,
+              "value",
+              "macros",
+              "NATIVE_SEAL_OPERATIONS_CONFIG",
+              "entry_pins",
+              "optimizer-buckets.json"
+            ]
+          ],
+          [
+            [
+              3,
+              "value",
+              "real_exposures"
+            ],
+            [
+              1,
+              "value",
+              "recordings"
+            ]
+          ]
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "evaluate-mixed-endpoint",
+        "python": "${CARD_PYTHON}",
+        "config": "configs/portable/operations/card-select-evaluation-214.json",
+        "run": [
+          [
+            "tools.reports.prepare_paired_card_evaluation",
+            "configs/portable/operations/card-select-evaluation-214.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ],
+          [
+            "tools.reports.native_seal_operations",
+            "--config",
+            "configs/portable/operations/native-seal-operations.json",
+            "--local",
+            "${S214_ENDPOINT_EVAL_ROOT}/package/operations-local.json"
+          ]
+        ],
+        "dispatch_guards": [
+          "${S214_ENDPOINT_EVAL_ROOT}/package"
+        ],
+        "requires_current_dispatch": true,
+        "inputs": [
+          {
+            "path": "${CARD_STAGE2_RUN_ROOT}/ops/tpo-collected.json"
+          },
+          {
+            "path": "${CARD_ENDPOINT_AUDIT}"
+          },
+          {
+            "path": "${S214_SELECT_HOLDOUT}",
+            "sha256": "76883440ebb2d7c1443fcc629a5a766d2a2f730143cfa692348889dccd9aae7c"
+          }
+        ],
+        "checks": [
+          {
+            "path": "${S214_ENDPOINT_EVAL_ROOT}/ops/score-collected.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "fixed_card_select",
+                  "pair_sha256"
+                ],
+                "76883440ebb2d7c1443fcc629a5a766d2a2f730143cfa692348889dccd9aae7c"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "fixed_card_select",
+                  "schema"
+                ],
+                "jev-audited-fixed-card-probability-v1"
+              ],
+              [
+                [
+                  "replica_audit",
+                  "replicas_per_device"
+                ],
+                "${S212_EVAL_REPLICAS}"
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                12991
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "tpo",
+                  "queries"
+                ],
+                12991
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                9226
+              ],
+              [
+                [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "tpo",
+                  "queries"
+                ],
+                9226
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1",
+                  "queries"
+                ],
+                3270
+              ],
+              [
+                [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "tpo",
+                  "queries"
+                ],
+                3270
+              ]
+            ],
+            "report": {
+              "配对留出分母": [
+                "datasets",
+                "SLURP_clean_TEST60",
+                "fixed_card_select",
+                "cells"
+              ],
+              "配对端点结果": [
+                "datasets",
+                "SLURP_clean_TEST60",
+                "fixed_card_select",
+                "arms"
+              ]
+            }
+          },
+          {
+            "path": "${S214_ENDPOINT_EVAL_ROOT}/ops/terminal.json",
+            "equals": [
+              [
+                [
+                  "exit_code"
+                ],
+                0
+              ],
+              [
+                [
+                  "status"
+                ],
+                "declared_stages_finished"
+              ]
+            ]
+          }
+        ],
+        "lineage": [
+          [
+            [
+              0,
+              "value",
+              "datasets",
+              "SLURP_clean_TEST60",
+              "arms",
+              "tpo",
+              "policy_id"
+            ],
+            [
+              0,
+              "value",
+              "endpoint"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "datasets",
+              "SLURP_clean_TEST60",
+              "arms",
+              "stage1",
+              "policy_id"
+            ],
+            [
+              1,
+              "value",
+              "policy_id"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "datasets",
+              "SLURP_clean_SELECTION60",
+              "arms",
+              "tpo",
+              "policy_id"
+            ],
+            [
+              0,
+              "value",
+              "endpoint"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "datasets",
+              "SLURP_clean_SELECTION60",
+              "arms",
+              "stage1",
+              "policy_id"
+            ],
+            [
+              1,
+              "value",
+              "policy_id"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "datasets",
+              "MINDS_native14",
+              "arms",
+              "tpo",
+              "policy_id"
+            ],
+            [
+              0,
+              "value",
+              "endpoint"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "datasets",
+              "MINDS_native14",
+              "arms",
+              "stage1",
+              "policy_id"
+            ],
+            [
+              1,
+              "value",
+              "policy_id"
+            ]
+          ],
+          [
+            [
+              0,
+              "value",
+              "datasets",
+              "SLURP_clean_TEST60",
+              "fixed_card_select",
+              "pair_sha256"
+            ],
+            [
+              2,
+              "sha256"
+            ]
+          ]
+        ],
+        "panels": [
+          {
+            "id": "slurp-clean-test60",
+            "scope": "SLURP 官方 clean TEST，源任务",
+            "population": 12991,
+            "primary": "Top-1 macro-F1",
+            "arms": [
+              {
+                "label": "215 Stage2",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "tpo"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_TEST60",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "Top-1 准确率": "top1_accuracy",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              },
+              {
+                "label": "215 Stage1",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_TEST60",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "Top-1 准确率": "top1_accuracy",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              }
+            ]
+          },
+          {
+            "id": "minds-native14",
+            "scope": "MINDS 独立 TEST，跨数据集",
+            "population": 3270,
+            "primary": "Top-1 macro-F1",
+            "arms": [
+              {
+                "label": "215 Stage2",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "tpo"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MINDS_native14",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "Top-1 准确率": "top1_accuracy",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              },
+              {
+                "label": "215 Stage1",
+                "proof": 0,
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MINDS_native14",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "Top-1 macro-F1": "top1_macro_f1",
+                  "Top-1 准确率": "top1_accuracy",
+                  "平均最高概率": "mean_top1_probability",
+                  "Brier": "candidate_brier"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
