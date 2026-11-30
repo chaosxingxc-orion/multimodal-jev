@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage1-select-scale-215.md",
-  "revision": "select-scale-1p7b-v1",
+  "revision": "select-scale-1p7b-v2",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "operation_bindings": {
@@ -9,6 +9,7 @@
     "CARD_ENDPOINT_AUDIT": "${CARD_ENDPOINT_DIR}/receipt.json",
     "CARD_ENDPOINT_SCORE": "${S214_STAGE2_ROOT}/train-score",
     "CARD_SCORE_ENDPOINT_DEPLOYMENT": "${S214_TRAIN_SCORE_DEPLOYMENT}",
+    "CARD_SCORE_ENDPOINT_OPERATIONS": "${CARD_ENDPOINT_SCORE}/ops",
     "CARD_STRATIFIED_TARGETS": "${S214_SELECT_ROOT}/targets",
     "CARD_TPO_PARENT": "${S214_SELECT_ROOT}/parent.json",
     "CARD_STAGE2_RUN_ROOT": "${S214_SELECT_ROOT}/actor",
@@ -515,11 +516,8 @@
               "每卡打分进程": [
                 "replicas_per_device"
               ],
-              "打分服务器": [
-                "hosts"
-              ],
-              "打分 NPU": [
-                "devices"
+              "打分 NPU 数": [
+                "replicas"
               ],
               "全量用时（秒）": [
                 "wall_seconds"
@@ -666,7 +664,7 @@
       },
       {
         "id": "publish-stratified-stage2-view",
-        "config": "configs/portable/operations/card-select-mining-214.json",
+        "config": "configs/portable/operations/card-select-mining-215.json",
         "inputs": [
           {
             "path": "${CARD_ENDPOINT_SCORE}/audit.json"
@@ -930,7 +928,7 @@
         "run": [
           [
             "tools.reports.build_card_tpo_targets",
-            "configs/portable/operations/card-select-mining-214.json",
+            "configs/portable/operations/card-select-mining-215.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
