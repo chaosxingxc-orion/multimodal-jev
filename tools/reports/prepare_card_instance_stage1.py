@@ -121,6 +121,11 @@ def package(c):
                 raise ValueError(f'layout dependency changed: {rel}')
     if fresh:
         buckets = bind_fresh_model(c, old, entry, prior)
+        # The immutable card plan names the design that compiled it. The fresh
+        # design controls policy initialization and optimization independently.
+        shutil.copyfile(old/'design.json', entry/'card-layout-design.json')
+        if file_hash(entry/'card-layout-design.json') != prior['entry_pins']['design.json']:
+            raise ValueError('card layout design changed during assembly')
     if not online:
         shutil.copyfile(manifest,entry/'instance-negatives.json')
         if file_hash(entry/'instance-negatives.json') != audit['manifest_sha256']:
@@ -219,6 +224,8 @@ def package(c):
             ops['fresh_card_plan_sha256'] = ops.pop('cache_card_plan_sha256')
             ops['prepared_input'] = None
             ops.pop('base_means', None)
+            ops['card_layout_design'] = dict(path='/jev-entry/card-layout-design.json',
+                                             sha256=prior['entry_pins']['design.json'])
             width = max(buckets['max_anchors'])
             ops.update(token_buckets=buckets, execution_microbatch=width,
                        effective_anchors_per_rank=width, capacity_widths=[width])

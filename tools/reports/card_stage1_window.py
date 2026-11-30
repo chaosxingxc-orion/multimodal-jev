@@ -14,6 +14,20 @@ def read(path):
     return json.loads(Path(path).read_bytes())
 
 
+def layout_pins(c, entry, design):
+    plan = entry/'card-plan.json'
+    declared = c.get('card_layout_design')
+    if declared is not None:
+        if not c.get('fresh_card_plan_sha256') or declared['path'] != str(entry/'card-layout-design.json'):
+            raise ValueError('separate card layout design requires a fresh policy and a frozen entry')
+        design = Path(declared['path'])
+    sha = file_hash(design)
+    if (declared is not None and sha != declared['sha256']) or read(plan)['design_sha256'] != sha:
+        raise ValueError('card plan provenance differs from its design')
+    return dict(design=dict(path=str(design), sha256=sha),
+                plan=dict(path=str(plan), sha256=file_hash(plan)))
+
+
 def verify_pack_inputs(previous, current, old_root, new_root, *, rebind_plan,
                        rebuilt_card_config=None, fresh_policy=False):
     # The pack contains input features, not encoder states. Cross-policy reuse still
@@ -223,8 +237,7 @@ def run(c):
             raise ValueError('finite window did not admit this contrastive configuration')
     parent.update(source_root=str(entry/'source'),source_policy=str(init/'policy'),source_policy_id=proof['policy_id'],
         source_contract=manifest['contract'],stage_lora_transition=bind_design(design,manifest['contract']),
-        stage1_layout={k:dict(path=str(entry/name),sha256=file_hash(entry/name))
-                       for k,name in [('design','design.json'),('plan','card-plan.json')]},
+        stage1_layout=layout_pins(c, entry, entry/'design.json'),
         layout_cache=dict(path=str((work/'prepare' if prior_plan else acoustic if c.get('mixed') else init)/'card-cache.json'),sha256=proof['cache_sha256']),
         stop_update=c['finite_updates'] if finite else budget,engineering_prefix=finite,training_dispatch_allowed=not finite,
         checkpoint_interval=c['finite_updates'] if finite else c['checkpoint_interval'],evaluation_steps=c['evaluation_steps'],
