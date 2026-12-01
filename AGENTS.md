@@ -5,7 +5,7 @@
 ## 维护入口
 
 - 模型输入中定义候选成员资格与邻类边界的内容统一称为「[语义规约](wiki/reports/semantic-specification.md)」；接收阈值和转交规则称 Harness 策略。历史字段 `card` 继续标识规约的载体。
-- [README](README.md) 只发布研究目标、方法、已证实的收益和验证入口；只有结论或复现方式改变时才更新。[Wiki 综述](wiki/reports/research-synthesis.md)按研究问题提炼可复用结论，注明适用人口与证据边界，不逐轮搬运对比表或运行日志。
+- [README](README.md) 只发布研究目标、方法、已证实的收益和验证入口；只有结论或复现方式改变时才更新。[Wiki 综述](wiki/reports/research-synthesis.md)按研究问题提炼可复用结论，注明适用人口与证据边界，以当前两阶段方案组织叙述。前序实验只作为设计依据或效果证据引用；指标保留原端点和人口，不移记为最新端点的成绩。
 - 开展新实验，或调整模型、数据版本、目标、预算、设备布局和评测口径时，先在 [experiments/](experiments/README.md) 登记或修订协议与版本化配置入口。
 - 领取实验、通过验收、遇到阻塞、结束训练或完成评测时，更新 [Wiki 台账](wiki/experiment-ledger.md) 同一行。进展、失败原因、成本和结论写入 [Wiki 报告](wiki/reports/README.md)，经核验后同步主线。
 - 使用根目录 [run_experiment.py](run_experiment.py) 驱动实验包：**读取一行台账 → 构建或复用数据 → 训练 → 评测 → 回填台账**。修复和续跑沿用研究 ID，另记包版本和运行句柄。[五步规约](wiki/experiment-package.md)

@@ -10,7 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [JEV-216 路由机制预登记](harness-risk-coverage-216.md) | 复用 206 预测，在相同接收比例下区分改答、接收排序与分数校准 |
+| [JEV-216 路由机制预登记](harness-risk-coverage-216.md) | 以当前 Select 端点为主，复用双端点评分区分改答、接收排序与分数校准 |
 | [语义规约执行参数](card-execution-config.md) | 参数来源、操作配置覆盖、断点兼容性与自检 |
 | [JEV-209 预登记](stage1-cards-tpo-209.md) | 0.6B r128 语义规约 Stage1 与融合 206、208 的单次 Stage2 |
 | [JEV-210 预登记](stage1-cards-tpo-210.md) | 与 209 同一 0.6B、r128 和数据，Stage1 每条录音对比 K 张错卡 |
