@@ -60,7 +60,7 @@ def compare(c,full):
             for tag,ix in [('pooled',slice(None)),('real',slice(0,c['real_confirm'])),('synthetic',slice(c['real_confirm'],None))]:
                 report=full if tag=='pooled' else full['strata']['real' if tag=='real' else 'unseen_synthetic']
                 m=report['results'][right][0];checks={}
-                for name in (left,'baseline'):
+                for name in dict.fromkeys((left,'baseline')):
                     l=data['baseline'] if name=='baseline' else data[f'{name}_{r}']
                     a,b=l[ix],data[f'{right}_{r}'][ix]
                     v=evaluate(ids[ix],g[ix],np.stack([a.max(1),b.max(1)]),np.stack([a.argmax(1)!=y[ix],b.argmax(1)!=y[ix]]),**c['statistics'])

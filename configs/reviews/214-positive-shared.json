@@ -1,0 +1,58 @@
+{
+  "output": "${SHARED_OUTPUT}",
+  "source_root": "${ROUTE_OUTPUT}",
+  "deployment": "${ROUTE_DEPLOY}",
+  "run_sha256": "277e803478f5c1bd2ddbe4e7ec584d3aa28b428bb5cd34744fb212c31be2fa62",
+  "cids": "${FOCUS_CIDS}",
+  "pairs": [
+    [
+      [
+        0,
+        "positive"
+      ],
+      [
+        1,
+        "select"
+      ]
+    ],
+    [
+      [
+        2,
+        "margin"
+      ],
+      [
+        3,
+        "margin_select"
+      ]
+    ],
+    [
+      [
+        4,
+        "equiv"
+      ],
+      [
+        5,
+        "equiv_margin"
+      ]
+    ],
+    [
+      [
+        6,
+        "select_equiv"
+      ],
+      [
+        7,
+        "all_three"
+      ]
+    ]
+  ],
+  "candidate": "all_three",
+  "risk_controls": [
+    "baseline",
+    "select_equiv"
+  ],
+  "shared_baseline": {
+    "root": "${HISTORICAL_SCREEN}",
+    "audit_sha256": "d54a055479fd5ff3b6885aea01904f76a1850760bbb27e8429ba8ae6b320fa2a"
+  }
+}

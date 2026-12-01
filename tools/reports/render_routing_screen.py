@@ -13,6 +13,28 @@ def render(audit):
     if audit['audited'] is not True or candidates != audit['validation_candidates']:
         raise ValueError('inconsistent screen decision')
     base = audit['results']['baseline'][0]
+    if 'shared_baseline' in audit:
+        names = [r['candidate'] for r in rows]
+        if len(set(names)) != len(names) or set(names) != set(audit['results']) - {'baseline'}:
+            raise ValueError('missing or duplicate shared-baseline candidate')
+        lines = ['## 单折探索结论', '',
+                 f"历史 Stage1：{base['queries']} 条中答对 {base['correct']} 条；固定接收 {base['accepted']} 条，误接 {base['errors']} 条。"
+                 '下表均与同一历史预测逐条比较。', '',
+                 '| 方案 | 误接 | 少误接 | 全菜单答对 | 修回 / 新错 | 真规约 Brier 变化 | 同规约等价正对概率差变化 | 三折 |',
+                 '| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |']
+        for row in rows:
+            name = row['candidate']
+            m = row['pooled']['metrics']
+            fewer = base['errors'] - m['errors']
+            qualify = fewer >= audit['shared_baseline']['minimum_fewer_errors'] and m['correct'] >= base['correct']
+            if (m != audit['results'][name][0] or row['control'] != 'baseline' or qualify != row['try_three_folds']
+                    or m['accepted'] != base['accepted'] or m['correct']-base['correct'] != m['fixed']-m['lost']):
+                raise ValueError('shared comparison disagrees with endpoints')
+            gap = '—' if m['positive_gap'] is None else f"{m['positive_gap']-base['positive_gap']:+.5f}"
+            lines.append(f"| {name} | {m['errors']} | {fewer:+d} | {m['correct']} | {m['fixed']} / {m['lost']} | "
+                         f"{m['gold_brier']-base['gold_brier']:+.5f} | {gap} | {'入围' if qualify else '未入围'} |")
+        lines += ['', '进入三折验证：' + ('、'.join(candidates) if candidates else '无') + '。单折仅筛选，不证明跨任务收益。']
+        return '\n'.join(lines)
     names = [name for r in rows for name in (r['control'], r['candidate'])]
     if len(names) != len(set(names)) or set(names) != set(audit['results']) - {'baseline'}:
         raise ValueError('incomplete or repeated screen arms')
