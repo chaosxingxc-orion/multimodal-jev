@@ -13,6 +13,7 @@ import numpy as np
 
 from multimodal_jev.baseline import file_hash
 from multimodal_jev.equal_coverage import evaluate
+from multimodal_jev.probe_transfer_shards import enabled_arms, assemble
 from multimodal_jev.evaluation_blocks import content_key
 from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.local_config import load_config
@@ -106,6 +107,16 @@ def prepare(c):
                                  layer_count=frozen['layer_count'])
     if set(plan['arms'])!=set(audit['results'])-{'baseline'}:
         raise ValueError('missing probe policy')
+    if 'source_admission' in c:
+        names = enabled_arms(audit,c['source_admission'])
+        plan['arms'] = {name:plan['arms'][name] for name in names}
+        width = c['shards_per_endpoint']
+        if type(width) is not int or width < 1 or width > len(c['deployment']['devices']):
+            raise ValueError('invalid devices per endpoint')
+        plan['shards_per_endpoint'] = width
+        plan['source_admission'] = c['source_admission']
+        if not names:
+            return dict(prepared=True,plan=plan,source_audit=file_hash(source/'audit.json'))
     for spec in arch['panels']:
         name=spec['dataset']
         manifest, targets, labels, _, _, _ = read_endpoints(arch,spec)
@@ -116,12 +127,17 @@ def prepare(c):
         plan['panels'][name]=dict(inputs=manifest['plan']['inputs'][name], ids=[t['id'] for t in targets],
                                   reference=arch['policies']['stage1'], labels=labels,
                                   worker_sha256=resource['worker_sha256'], entry=resource['entry'])
+        if 'shards_per_endpoint' in plan:
+            spec_at_runtime=read(worker)['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
+            plan['panels'][name]['block_width']=spec_at_runtime['batch']*spec_at_runtime['queue']['batches_per_block']
     return dict(prepared=True,plan=plan, source_audit=file_hash(source/'audit.json'))
 
 
 def measure(c):
     root=Path(c['output'])
     plan=read(root/'prepare.json')['plan']
+    if not plan['arms'] and plan.get('source_admission')=='probability_candidates':
+        return dict(completed=True,receipts=[],npu_executed=False,reason='no_source_candidate')
     d=c['deployment']
     remote_root=d['remote']
     def remote(*args):
@@ -133,10 +149,11 @@ def measure(c):
     subprocess.run(['scp','-q',str(root/'prepare.json'),str(root/'source.tgz'),d['host']+':'+remote_root+'/'],check=True)
     remote('mkdir','-p',remote_root+'/code')
     remote('tar','-xzf',remote_root+'/source.tgz','-C',remote_root+'/code')
-    def one(pair):
-        arm,info=pair
-        dev=d['devices'][info['lane']]
-        name=f"{d['tag']}-{arm}"
+    width=plan.get('shards_per_endpoint',1)
+    def one(job):
+        arm,shard,dev=job
+        part=f'-part-{shard}' if 'shards_per_endpoint' in plan else ''
+        name=f"{d['tag']}-{arm}{part}"
         args=['docker','create','--network','none','--name',name,'--cpus',str(d['cpus']),'--memory',d['memory'],
               '--shm-size',d['shm'],'-e','ASCEND_RT_VISIBLE_DEVICES=0','-e','PYTHONPATH=/code/src:/code',
               '-e','PYTHONDONTWRITEBYTECODE=1','-w','/code']
@@ -144,23 +161,45 @@ def measure(c):
             args+=['--device',node+':'+node]
         for path in [*d['mounts'],remote_root+':/work',remote_root+'/code:/code:ro']:
             args+=['-v',path]
-        cid=remote(*args,d['image'],'python','-u','-m','tools.reports.transfer_probe_worker',arm,dev)
+        cid=remote(*args,d['image'],'python','-u','-m','tools.reports.transfer_probe_worker',arm,dev,shard)
         print(arm,cid,flush=True)
         remote('docker','start',cid)
         if remote('docker','wait',cid)!='0' or remote('docker','inspect','--format','{{.Id}} {{.State.Status}} {{.State.ExitCode}}',cid)!=f'{cid} exited 0':
             raise RuntimeError(f'{name}: '+remote('docker','logs','--tail','10',cid))
-        subprocess.run(['scp','-q',f"{d['host']}:{remote_root}/{arm}.json",str(root)],check=True)
-        return dict(arm=arm,cid=cid,sha256=file_hash(root/(arm+'.json')))
+        path=arm+part+'.json'
+        subprocess.run(['scp','-q',f"{d['host']}:{remote_root}/{path}",str(root)],check=True)
+        return dict(arm=arm,cid=cid,sha256=file_hash(root/path))
     with ExitStack() as locks:
         for lease in sorted(d['leases']):
             fcntl.flock(locks.enter_context(open(lease,'a')),fcntl.LOCK_EX)
-        if len(set(d['devices']))!=len(plan['arms']) or len(d['devices'])!=len(plan['arms']):
-            raise ValueError('distinct transfer devices required')
+        devices=d['devices']
+        sharded='shards_per_endpoint' in plan
+        if (len(set(devices))!=len(devices) or len(devices)%width or
+                (not sharded and len(devices)!=len(plan['arms']))):
+            raise ValueError('distinct and complete device groups required')
+        used=devices[:min(len(devices),width*len(plan['arms']))]
         status=remote('npu-smi','info')
-        if any(f'No running processes found in NPU {i} ' not in status for i in d['devices']):
+        if any(f'No running processes found in NPU {i} ' not in status for i in used):
             raise RuntimeError('requested inference devices occupied')
-        with ThreadPoolExecutor(max_workers=len(d['devices'])) as pool:
-            receipts=list(pool.map(one,plan['arms'].items()))
+        receipts=[]
+        arms=list(plan['arms'])
+        per_wave=len(used)//width
+        with ThreadPoolExecutor(max_workers=len(used)) as pool:
+            for start in range(0,len(arms),per_wave):
+                wave=arms[start:start+per_wave]
+                jobs=[(arm,shard,used[pos*width+shard] if sharded else devices[plan['arms'][arm]['lane']])
+                      for pos,arm in enumerate(wave) for shard in range(width)]
+                rows=list(pool.map(one,jobs))
+                if sharded:
+                    for pos,arm in enumerate(wave):
+                        parts=[root/f'{arm}-part-{shard}.json' for shard in range(width)]
+                        rec=rows[pos*width:(pos+1)*width]
+                        if any(file_hash(p)!=r['sha256'] for p,r in zip(parts,rec,strict=True)):
+                            raise ValueError('inference partition changed before collection')
+                        commit_json(root/(arm+'.json'),assemble(plan,arm,[read(p) for p in parts]))
+                        receipts.append(dict(arm=arm,parts=rec,sha256=file_hash(root/(arm+'.json'))))
+                else:
+                    receipts.extend(rows)
     return dict(completed=True,receipts=receipts)
 
 
@@ -180,6 +219,9 @@ def audit(c):
         outputs[name]=data
     if set(outputs)!=set(plan['arms']):
         raise ValueError('incomplete transfer screen')
+    if not outputs and plan.get('source_admission')=='probability_candidates':
+        return dict(audited=True,panels={},source_audit=read(root/'prepare.json')['source_audit'],
+                    transfer_evaluated=False,reason='no_source_candidate')
     panels={}
     for spec in arch['panels']:
         name=spec['dataset']

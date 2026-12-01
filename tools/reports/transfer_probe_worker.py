@@ -10,12 +10,13 @@ from multimodal_jev.baseline import file_hash
 from multimodal_jev.evaluation_blocks import content_key
 from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.ordered_prefetch import OrderedPrefetch
+from multimodal_jev.probe_transfer_shards import partition
 from tools.reports.evaluate_single_cards import SingleCardScorer
 from tools.reports.evaluate_tpo_endpoints import start_model, endpoint_config, read_parent, read, load
 from tools.reports.tpo_evaluation_blocks import verify_card_inputs
 
 
-def run(root, arm, device):
+def run(root, arm, device, shard=0):
     plan=read(root/'prepare.json')['plan']
     bind=plan['arms'][arm]
     path=Path('/training')/f"probe-{bind['lane']}"/'weights.pt'
@@ -83,8 +84,10 @@ def run(root, arm, device):
             return by_id[uid],encode(by_id[uid])[0]
         product=[]
         width=spec['batch']*spec['queue']['batches_per_block']
-        for i in range(0,len(ids),width):
-            chunk=ids[i:i+width]
+        if 'block_width' in info and width!=info['block_width']:
+            raise ValueError('frozen block width differs')
+        assigned = partition(ids,width,shard,plan.get('shards_per_endpoint',1))
+        for i,chunk in assigned:
             dest=block_root/f'{name}-{i}.json'
             binding=content_key([plan_id,pid,name,chunk])
             if dest.exists():
@@ -94,16 +97,19 @@ def run(root, arm, device):
                 rows=saved['records']
             else:
                 with OrderedPrefetch(encoded,chunk,workers=spec['io_workers'],ahead=spec['queue']['prefetch']) as stream:
-                    rows=single.score(model,dev,provider,pid,stream,check_batch=i==0)['records']
+                    rows=single.score(model,dev,provider,pid,stream,check_batch=i==assigned[0][0])['records']
                 commit_json(dest,dict(binding=binding,records=rows,digest=content_key(rows)))
             if [v['id'] for v in rows]!=chunk:
                 raise ValueError('row order differs')
             product.extend(v['prob'] for v in rows)
-        result[name]=dict(ids=ids,labels=candidates,prob=product,policy_id=pid)
+        result[name]=dict(ids=[uid for _,chunk in assigned for uid in chunk],labels=candidates,prob=product,policy_id=pid)
         print(arm,name,len(product),flush=True)
     hook.remove()
-    commit_json(root/(arm+'.json'),dict(arm=arm,plan=content_key(plan),panels=result))
+    if 'shards_per_endpoint' in plan:
+        commit_json(root/f'{arm}-part-{shard}.json',dict(arm=arm,shard=shard,plan=plan_id,panels=result))
+    else:
+        commit_json(root/(arm+'.json'),dict(arm=arm,plan=plan_id,panels=result))
 
 
 if __name__=='__main__':
-    run(Path('/work'),sys.argv[1],int(sys.argv[2]))
+    run(Path('/work'),sys.argv[1],int(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 0)
