@@ -1,0 +1,71 @@
+{
+  "choice_temperature": 1.0,
+  "routing_temperature": 0.1,
+  "normalized_utility_weight": 0.25,
+  "gradient_tolerance": 1e-10,
+  "finite_difference_step": 1e-05,
+  "finite_difference_tolerance": 1e-08,
+  "threads": 2,
+  "choice_weight": 0.25,
+  "hard_choice_share": 0.5,
+  "edge_weight": 0.25,
+  "protection_weight": 2.0,
+  "guard_margin": 0.3,
+  "arms": {
+    "member": {
+      "choice": false,
+      "edge": null,
+      "protect": false,
+      "route": null
+    },
+    "choice": {
+      "choice": true,
+      "edge": null,
+      "protect": false,
+      "route": null
+    },
+    "edge_guard": {
+      "choice": true,
+      "edge": "conditional",
+      "protect": true,
+      "route": null
+    },
+    "business": {
+      "choice": true,
+      "edge": "conditional",
+      "protect": true,
+      "route": "greedy"
+    },
+    "stochastic": {
+      "choice": true,
+      "edge": "conditional",
+      "protect": true,
+      "route": "stochastic"
+    },
+    "independent": {
+      "choice": true,
+      "edge": "independent",
+      "protect": true,
+      "route": "greedy"
+    }
+  },
+  "probe_pairs": [
+    [
+      "member",
+      "choice"
+    ],
+    [
+      "edge_guard",
+      "business"
+    ],
+    [
+      "stochastic",
+      "business"
+    ],
+    [
+      "independent",
+      "business"
+    ]
+  ],
+  "io_workers": 4
+}

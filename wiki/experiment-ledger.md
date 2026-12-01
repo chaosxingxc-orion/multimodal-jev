@@ -37,7 +37,7 @@
 | JEV-212-HOLDOUT | 49 | complete | [212 Stage1：TRAIN 归纳知识卡后留出评测](../experiments/stage1-minds-holdout-212.md) | 全部登记步骤已审核。[执行报告](reports/JEV-212-HOLDOUT.md) |
 | JEV-212-CARDS | 49 | complete | [211 / 212 的 68 张 SLURP 知识卡对照](../experiments/stage1-card-comparison-211-212.md) | 新卡同口径选 JEV-212；SLURP clean TEST / MINDS 留出 macro-F1：211 73.22% / 76.45%，212 73.62% / 73.69%。[配对报告](reports/JEV-212-CARDS.md) |
 | JEV-213 | 50 | complete | [新卡 EMA Stage1 与固定卡语音替换 Stage2](../experiments/stage2-fixed-card-select-213.md) | 正式 85 步及末评已审核，181 租约已释放。SLURP clean TEST macro-F1 85.00%（+3.51 点），MINDS 75.02%（−2.60 点）；跨界错向减少，真卡等价分差扩大。[执行报告](reports/JEV-213.md) |
-| JEV-214 | 51 | planned | [真实错排与正确边保护的 LoRA 小试](../experiments/214-active-edge-lora.md) | [前轮末层投影不晋级](reports/JEV-214-native-boundary.md)。四组双卡同时对照，新确认集验收后再判断是否扩容。 |
+| JEV-214 | 51 | in_progress | [真实错排与正确边保护的 LoRA 小试](../experiments/214-active-edge-lora.md) | claim claimed。[执行报告](reports/JEV-214.md) |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
@@ -87,6 +87,8 @@ SLURP 和 MINDS 的 Noul macro-F1 均下降；完整 Choice 的误拒下降，�
 | `tpo-single-stage-full/v0.0.202` / `203` / `204` | 202 已有旧包；203 的看护加载配置失败；204 参考已审，正式训练保留四步收据后停止 | `package-202/`、`custody-203/driver.log`；`ops-204/{finite-collected,anchor-collected,tpo-inspect,tpo-wait}.json` |
 
 ## 后续实验怎样调整
+
+JEV-214 的[业务奖励后续方案](../experiments/214-business-routing-credit.md)已生成 480 个源 TRAIN 单元与 CPU 信用验证；外域错例只用于研究设计，扩展集尚未用于 NPU 拟合。
 
 1. **短对照先回答一个问题。** 194 的同起点、同数据、等预算开关对照可归因；195–197
    同时变更多个目标或输入，只能评价组合。201 也是组合验证。先按原协议评第 34 步：
