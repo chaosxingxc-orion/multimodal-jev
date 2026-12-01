@@ -156,7 +156,7 @@ def fit(data,gold,panel,weights,cfg,rev,arm,tol):
 
 
 
-def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol, reward_fn=step_rewards):
+def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol, reward_fn=step_rewards, choice_enabled=None, actor_device=None):
     prob,x,h=data
     model=BoundedActor(x.shape[1],h.shape[1],rev)
     params=list(model.parameters())
@@ -166,8 +166,16 @@ def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol, reward_fn=
     def flat(tensors):
         return torch.cat([v.reshape(-1) for v in tensors])
     mask=flat([torch.full_like(v,0. if v is model.shared else 1.) for v in params])
+    def actor_forward():
+        if actor_device is None:
+            return model(z,x,h)
+        parameters = {name: parameter.to(actor_device) for name, parameter in model.named_parameters()}
+        return torch.func.functional_call(model, parameters, actor_inputs).cpu()
+
+    if actor_device is not None:
+        actor_inputs = tuple(t.to(actor_device) for t in (z,x,h))
     for step in range(1,cfg['iterations']+1):
-        logits=model(z,x,h)
+        logits=actor_forward()
         def credit(branch):
             p=logits.detach().sigmoid().requires_grad_()
             cost,rho=reward_fn(p,gold,panel,tol,weights,rev,branch)
@@ -187,7 +195,8 @@ def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol, reward_fn=
             # BoundedActor.shared stores the global offset followed by the slope.
             scale_mask = flat([torch.tensor([0., 1.]) if v is model.shared else torch.zeros_like(v) for v in params])
             g = g * scale_mask
-        choice=credit('choice')[0] if arm=='joint' else None
+        use_choice = arm == 'joint' and (choice_enabled is None or choice_enabled(logits.detach().sigmoid()))
+        choice=credit('choice')[0] if use_choice else None
         before=flat([v.detach() for v in params])
         for v,part in zip(params,g.split([v.numel() for v in params]),strict=True):
             v.grad=part.reshape_as(v).clone()
@@ -216,7 +225,7 @@ def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol, reward_fn=
                     select_gradient_dot_base=float(actual.dot(ds))))
     with torch.no_grad():
         scale=(1+model.scale_limit*torch.tanh(model.shared[1])).item()
-        return model(z,x,h).sigmoid().numpy(),scale,model,history
+        return actor_forward().sigmoid().numpy(),scale,model,history
 
 def run(args):
     cfg=load(args.config); rev=load(args.revision); weights=load(args.reward)
