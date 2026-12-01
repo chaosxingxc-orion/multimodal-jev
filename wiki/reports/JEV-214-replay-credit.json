@@ -1,0 +1,465 @@
+{
+  "run": "f883dbe4d250af62727e094c945e0ce33f7b48d94afaa372b43f7f729be1b3de",
+  "panel": "d9f798c02b4599e049bb1cc0abf343c1ba999dad6edd00f0df425d50c61431a0",
+  "steps": 32,
+  "replay_intercept_only": {
+    "rows": 32,
+    "shift": -1.847241281649946,
+    "initial": {
+      "member_nll": 2.4825459125412763,
+      "mean_menu_mass": 2.7344000705779763,
+      "correct": 30,
+      "true_accept": 28,
+      "strongest_false_accept": 1
+    },
+    "train_fitted": {
+      "member_nll": 1.1075628879071862,
+      "mean_menu_mass": 1.0,
+      "correct": 30,
+      "true_accept": 0,
+      "strongest_false_accept": 0
+    }
+  },
+  "unit": "role occurrence per TRAIN macro; gradients combine duplicate cells before reading role effects",
+  "endpoints": {
+    "member": {
+      "roles": {
+        "replay_member/anchor/correct": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/anchor/incorrect": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/reverse/correct": {
+          "n": 102,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/reverse/incorrect": {
+          "n": 26,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/guard/correct": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/guard/incorrect": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/replay/correct": {
+          "n": 30,
+          "gold_up": 30,
+          "rival_down": 30,
+          "gap_up": 30,
+          "gap_down": 0
+        },
+        "replay_member/replay/incorrect": {
+          "n": 2,
+          "gold_up": 2,
+          "rival_down": 2,
+          "gap_up": 2,
+          "gap_down": 0
+        },
+        "total/anchor/correct": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/anchor/incorrect": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/reverse/correct": {
+          "n": 102,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/reverse/incorrect": {
+          "n": 26,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/guard/correct": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/guard/incorrect": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/replay/correct": {
+          "n": 30,
+          "gold_up": 30,
+          "rival_down": 30,
+          "gap_up": 30,
+          "gap_down": 0
+        },
+        "total/replay/incorrect": {
+          "n": 2,
+          "gold_up": 2,
+          "rival_down": 2,
+          "gap_up": 2,
+          "gap_down": 0
+        }
+      },
+      "common_offset": {
+        "replay_member": {
+          "mean_derivative": 1.7344000705779763,
+          "prefer_increase": 0,
+          "prefer_decrease": 32
+        },
+        "total": {
+          "mean_derivative": 1.7344000705779763,
+          "prefer_increase": 0,
+          "prefer_decrease": 32
+        }
+      }
+    },
+    "member_cf": {
+      "roles": {
+        "replay_member/anchor/correct": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/anchor/incorrect": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/reverse/correct": {
+          "n": 102,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/reverse/incorrect": {
+          "n": 26,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/guard/correct": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/guard/incorrect": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "replay_member/replay/correct": {
+          "n": 30,
+          "gold_up": 30,
+          "rival_down": 30,
+          "gap_up": 30,
+          "gap_down": 0
+        },
+        "replay_member/replay/incorrect": {
+          "n": 2,
+          "gold_up": 2,
+          "rival_down": 2,
+          "gap_up": 2,
+          "gap_down": 0
+        },
+        "select/anchor/correct": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "select/anchor/incorrect": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 128,
+          "gap_up": 128,
+          "gap_down": 0
+        },
+        "select/reverse/correct": {
+          "n": 102,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "select/reverse/incorrect": {
+          "n": 26,
+          "gold_up": 0,
+          "rival_down": 2,
+          "gap_up": 2,
+          "gap_down": 0
+        },
+        "select/guard/correct": {
+          "n": 128,
+          "gold_up": 128,
+          "rival_down": 0,
+          "gap_up": 128,
+          "gap_down": 0
+        },
+        "select/guard/incorrect": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "select/replay/correct": {
+          "n": 30,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "select/replay/incorrect": {
+          "n": 2,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/anchor/correct": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/anchor/incorrect": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/reverse/correct": {
+          "n": 102,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/reverse/incorrect": {
+          "n": 26,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/guard/correct": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/guard/incorrect": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/replay/correct": {
+          "n": 30,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "equivalence/replay/incorrect": {
+          "n": 2,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "crossed_margin/anchor/correct": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "crossed_margin/anchor/incorrect": {
+          "n": 128,
+          "gold_up": 128,
+          "rival_down": 128,
+          "gap_up": 128,
+          "gap_down": 0
+        },
+        "crossed_margin/reverse/correct": {
+          "n": 102,
+          "gold_up": 101,
+          "rival_down": 64,
+          "gap_up": 101,
+          "gap_down": 0
+        },
+        "crossed_margin/reverse/incorrect": {
+          "n": 26,
+          "gold_up": 26,
+          "rival_down": 26,
+          "gap_up": 26,
+          "gap_down": 0
+        },
+        "crossed_margin/guard/correct": {
+          "n": 128,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "crossed_margin/guard/incorrect": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "crossed_margin/replay/correct": {
+          "n": 30,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "crossed_margin/replay/incorrect": {
+          "n": 2,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/anchor/correct": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/anchor/incorrect": {
+          "n": 128,
+          "gold_up": 128,
+          "rival_down": 128,
+          "gap_up": 128,
+          "gap_down": 0
+        },
+        "total/reverse/correct": {
+          "n": 102,
+          "gold_up": 101,
+          "rival_down": 64,
+          "gap_up": 101,
+          "gap_down": 0
+        },
+        "total/reverse/incorrect": {
+          "n": 26,
+          "gold_up": 26,
+          "rival_down": 26,
+          "gap_up": 26,
+          "gap_down": 0
+        },
+        "total/guard/correct": {
+          "n": 128,
+          "gold_up": 128,
+          "rival_down": 0,
+          "gap_up": 128,
+          "gap_down": 0
+        },
+        "total/guard/incorrect": {
+          "n": 0,
+          "gold_up": 0,
+          "rival_down": 0,
+          "gap_up": 0,
+          "gap_down": 0
+        },
+        "total/replay/correct": {
+          "n": 30,
+          "gold_up": 30,
+          "rival_down": 30,
+          "gap_up": 30,
+          "gap_down": 0
+        },
+        "total/replay/incorrect": {
+          "n": 2,
+          "gold_up": 2,
+          "rival_down": 2,
+          "gap_up": 2,
+          "gap_down": 0
+        }
+      },
+      "common_offset": {
+        "replay_member": {
+          "mean_derivative": 1.7344000705779763,
+          "prefer_increase": 0,
+          "prefer_decrease": 32
+        },
+        "select": {
+          "mean_derivative": 0.009712337088603614,
+          "prefer_increase": 6,
+          "prefer_decrease": 26
+        },
+        "equivalence": {
+          "mean_derivative": 0.008935547859282642,
+          "prefer_increase": 15,
+          "prefer_decrease": 17
+        },
+        "crossed_margin": {
+          "mean_derivative": 0.06650931442127167,
+          "prefer_increase": 1,
+          "prefer_decrease": 31
+        },
+        "total": {
+          "mean_derivative": 1.819557269947134,
+          "prefer_increase": 0,
+          "prefer_decrease": 32
+        }
+      }
+    }
+  }
+}
