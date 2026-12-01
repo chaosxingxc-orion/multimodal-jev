@@ -121,6 +121,9 @@ def collect_updates(t, root, m, plan, bound):
         if pair_spec is not None:
             verify_update(metric, m['batch_real'], pair_spec['epochs'], pair_spec['batch_eligible'])
             pair_by_epoch.setdefault(str(metric['epoch']), Counter()).update(metric['pair_margin'])
+        elif 'business_select' in m:
+            from multimodal_jev.select_mirror import verify
+            verify(metric,step,batch_real[step-1])
         elif 'probability_gap' in m:
             from multimodal_jev.context_tpo_probability_gap import verify_gap_update
             verify_gap_update(metric, step, batch_real, select='fixed_card_select' in m)

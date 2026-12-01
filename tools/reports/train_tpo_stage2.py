@@ -100,6 +100,10 @@ def main(args):
                 raise ValueError('paired Select needs the fixed-card, raw probability bucket actor')
             select=read(data/'select-pairs.json')
             cfg.jev_fixed_card_select=m['fixed_card_select']['objective']
+            if 'business_select' in m:
+                from multimodal_jev.select_mirror import validate
+                validate(m['business_select'])
+                cfg.jev_business_select=m['business_select']
         rows = read(data/'rows.json')
         targets = torch.load(data/'targets.pt',map_location='cpu',weights_only=True)
         scale = m.get('frozen_probability')
@@ -277,6 +281,8 @@ def main(args):
                         x['probability_target'] = probability_targets[batches[step]['epoch'],row['index']]
                     if select:
                         x['select_pairs']=select['anchors'].get(meta['id'], [])
+                        if 'business_select' in m:
+                            x['business_counts']=batches[step]['business_counts']
                         if cfg.jev_fixed_card_select.get('normalization')=='global_valid_edges':
                             x['select_denominators']=batches[step]['select_denominators']
                     if 'probability_gap' in m:
@@ -467,7 +473,10 @@ def main(args):
                                 raise ValueError('global Select edge denominator differs from actual consumption')
                         if update['select_cells'] != bucket_steps[step]['select_cells']:
                             raise ValueError('paired actor did not consume the frozen speaker cells')
-                    if 'probability_gap' in m:
+                    if 'business_select' in m:
+                        from multimodal_jev.select_mirror import verify
+                        verify(update,step+1,denominators[step])
+                    elif 'probability_gap' in m:
                         from multimodal_jev.context_tpo_probability_gap import verify_gap_update
                         update['epoch'] = epochs[step]
                         update['gap_counts'] = {k.split('/')[-1]: int(sum(sum(r[k]) for r in gathered))

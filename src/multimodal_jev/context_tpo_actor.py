@@ -84,7 +84,8 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
     weights = logits.new_tensor([x['request_weight'] for x in items],dtype=torch.float32)
     targets = torch.stack([x['log_target'] for x in items]).to(device)
     select_cost = None
-    if config.get('jev_fixed_card_select'):
+    business = config.get('jev_business_select')
+    if config.get('jev_fixed_card_select') and not business:
         from .fixed_card_select import pair_cost
         n=targets.shape[-1]
         select_cost, select_terms = pair_cost(logits,items,n,config.jev_fixed_card_select)
@@ -94,7 +95,10 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
     joint = config.get('jev_joint_tpo')
     pair_counts = {}
     gap_counts = {}
-    if joint:
+    if business:
+        from .select_mirror import objective
+        value, terms = objective(logits,items,targets.shape[-1],business)
+    elif joint:
         from .context_joint_tpo import view_loss
         value = view_loss(logits, targets, mode, joint)
         terms = {mode+'_joint_kl':value}
@@ -153,7 +157,7 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
                for k, v in dict(terms, tpo_loss=value).items()}
     metrics.update({f'jev/pair_count/{k}': int(v) for k, v in pair_counts.items()})
     metrics.update({f'jev/gap_count/{k}': int(v) for k, v in gap_counts.items()})
-    if select_cost is not None:
+    if select_cost is not None or business:
         if config.jev_fixed_card_select.get('normalization')=='global_valid_edges':
             from .fixed_card_select import edge_counts
             counts = edge_counts(q for x in items if x['real_request'] for q in x['select_pairs'])

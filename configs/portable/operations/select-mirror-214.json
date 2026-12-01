@@ -1,0 +1,14 @@
+{
+  "source": "${S214_STAGE2_ROOT}/targets",
+  "receipt": "${S214_STAGE2_ROOT}/actor/ops/tpo-collected.json",
+  "buckets": "${S214_STAGE2_ROOT}/actor/package/entry/optimizer-buckets.json",
+  "destination": "${CARD_STRATIFIED_TARGETS}",
+  "threads": 2,
+  "objective": {
+    "beta": 1.0, "step_limit": 1.0, "member_share": 0.5,
+    "pair_shares": {"positive": 0.70, "negative": 0.15, "boundary": 0.15},
+    "minimum_edges": 4
+  },
+  "probe_variants": [{"minimum_edges": 1}, {"minimum_edges": 4}, {"member_share": 0.75}],
+  "max_single_edge_mass": 0.09
+}

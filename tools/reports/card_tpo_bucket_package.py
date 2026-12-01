@@ -59,6 +59,10 @@ def prepare(config, stage1, data, entry, manifest, world):
             batch['select_cells'] = dict(Counter(q['cell'] for slot in batch['slots'] if not slot['padding']
                 for q in pairs['anchors'].get(slot['id'], ())))
             if manifest['fixed_card_select']['objective'].get('normalization')=='global_valid_edges':
+                if 'business_select' in manifest:
+                    from multimodal_jev.select_mirror import counts as business_counts
+                    batch['business_counts'] = business_counts(q for slot in batch['slots'] if not slot['padding']
+                        for q in pairs['anchors'].get(slot['id'], ()))
                 from multimodal_jev.fixed_card_select import edge_counts
                 batch['select_denominators'] = edge_counts(q for slot in batch['slots'] if not slot['padding']
                     for q in pairs['anchors'].get(slot['id'], ()))
