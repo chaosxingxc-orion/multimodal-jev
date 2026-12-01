@@ -1,0 +1,22 @@
+{
+  "margin_log_odds": 0.20,
+  "choice_temperature": 0.35,
+  "class_mixture_uniform": 0.5,
+  "wrong_card_share": 0.5,
+  "weak_pair_share": 0.5,
+  "tail_gap_share": 0.5,
+  "select_multiplier": 1.0,
+  "tail_probability_tolerance": 0.9,
+  "max_interaction_logit": 0.5,
+  "max_scale_increment": 1.0,
+  "initial_scale_parameter": 0.0,
+  "selection_score_floor": 0.000001,
+  "final_source_calibration_folds": [0,1,2],
+  "unused_source_calibration_folds": [3,4],
+  "max_confirm_choice": 2600,
+  "max_confirm_member": 2000,
+  "max_confirm_pairs_per_cell": 1000,
+  "training_protocol": "stage2-business-reward-pilot.json",
+  "feature_and_optimizer": "as_preregistered_pilot",
+  "mode": "cpu_shared_readout"
+}
