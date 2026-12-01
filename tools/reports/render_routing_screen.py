@@ -30,6 +30,18 @@ def render(audit):
         lines.append(f"| {r['control']} → {r['candidate']} | {left['errors']} → {m['errors']} | "
                      f"{left['correct']} → {m['correct']} | {m['fixed']} / {m['lost']} | "
                      f"{'入围' if r['try_three_folds'] else '未入围'} |")
+    lines += ['', '固定接收名额时，先在对照名单上替换答案，再按候选置信度更换名单。'
+              '两步少错的条数之和等于端到端少错数。正数表示少错，负数表示新增错误。', '',
+              '| 候选 | 比较对象 | 换答案少错 | 换名单少错 | 总计少错 | 各换入换出 |',
+              '| --- | --- | ---: | ---: | ---: | ---: |']
+    for row in rows:
+        for name in (row['control'], 'baseline'):
+            check = row['pooled']['checks'][name]
+            old, new_on_old, new = check['errors']
+            if old - new != check['fewer_accepted_errors']:
+                raise ValueError('paired error counts differ from endpoint change')
+            lines.append(f"| {row['candidate']} | {name} | {old-new_on_old:+d} | "
+                         f"{new_on_old-new:+d} | {old-new:+d} | {check['swaps']} |")
     lines += ['', '以下比较均为候选减组内对照。误接按各分层自己的相同接收名额计算，'
               '分层名额的名单可能与全体联合排序不同。真规约 Brier 越低越好；'
               '真收、难负误收用冻结的成员阈值计算。', '',
