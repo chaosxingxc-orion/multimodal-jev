@@ -61,6 +61,11 @@ def run(c):
         parent = read(Path(t['parent']))
         if 'recovery' in parent:
             command[3:3] = ['--max-restarts',str(parent['recovery']['max_restarts'])]
+        if 'resume_formal' in t:
+            pin = Path('/jev-entry/resume-formal.json')
+            if read(pin) != t['resume_formal']:
+                raise ValueError('external recovery config mismatch')
+            command.extend(['--resume-formal',str(pin)])
     for k in ('parent','targets','output','parent_sha','target_sha','arm','window'):
         command.extend(('--'+k.replace('_','-'),str(t[k])))
     if 'next_macro_sha' in t: command.extend(('--next-macro-sha',t['next_macro_sha']))

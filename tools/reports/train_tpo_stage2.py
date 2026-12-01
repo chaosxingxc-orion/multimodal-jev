@@ -231,7 +231,39 @@ def main(args):
         named = [(n,p) for n,p in wrapped.named_parameters() if p.requires_grad]
         if options and not card_binding:
             raise ValueError('window recovery requires fixed card targets')
-        if restart:
+        if args.resume_formal and (not restart or not recovery.latest(root, contract, 0, end, world)):
+            from hashlib import sha256
+            from multimodal_jev.local_checkpoint import commit_file
+            pin = read(args.resume_formal)
+            previous = Path('/jev-previous-tpo')
+            start_step = pin['step']
+            cursor = previous/'recovery'/f'step-{start_step}.json'
+            if (args.window != 'formal' or not options or not bucket_plan or file_hash(cursor) != pin['cursor_sha256']):
+                raise ValueError('wrong external recovery cursor')
+            recovered = recovery.latest(previous, contract, 0, end, world)
+            if not recovered or recovered['step'] != start_step:
+                raise ValueError('external recovery does not match the optimizer plan')
+            recovery.recover(previous,recovered,named,opt,dict(rank=rank,world_size=world,
+                             completed_updates=start_step,contract=contract))
+            if rank == 0:
+                files = [previous/f'update-{i:04d}.json' for i in range(1,start_step+1)]
+                hashes = [file_hash(p) for p in files]
+                if sha256(b''.join(bytes.fromhex(h) for h in hashes)).hexdigest()!=pin['prefix_sha256']:
+                    raise ValueError('external recovery prefix differs')
+                for i,(p,h) in enumerate(zip(files,hashes,strict=True),1):
+                    dest = root/p.name
+                    if read(p)['step']!=i or read(p)['optimizer_sha']!=args.optimizer_sha:
+                        raise ValueError('prior update refers to another schedule')
+                    if not dest.exists():
+                        commit_file(dest,lambda stream:stream.write(p.read_bytes()))
+                    if file_hash(dest)!=h:
+                        raise ValueError('copied prior update differs')
+                if restart:
+                    recovery.preserve_tail(root,[root/f'update-{i:04d}.json' for i in range(start_step+1,end+1)]+[root/'result.json',root/'policy'])
+                if not (root/'resumed.json').exists():
+                    commit_json(root/'resumed.json',dict(pin,world_size=world,first_new_step=start_step+1))
+            dist.barrier()
+        elif restart:
             recovered = recovery.latest(root, contract, 0, end, world)
             if recovered:
                 start_step = recovered['step']
@@ -539,6 +571,7 @@ if __name__=='__main__':
         p.add_argument('--'+key,required=True)
     p.add_argument('--next-macro-sha')
     p.add_argument('--optimizer-sha')
+    p.add_argument('--resume-formal',type=Path)
     p.add_argument('--arm',choices=['direct','tpo'],required=True)
     p.add_argument('--window',choices=['reference','finite','formal'],required=True)
     main(p.parse_args())

@@ -89,6 +89,8 @@ def collect(package, controller_terminal=None):
         observer = Path(__file__).with_name('watch_stage2_first_losses.py').read_text()
         remote = dict(format='tpo', remote_root=str(path), container_id=handle['container_id'],
                       name=config['tag']+'-tpo', image=config['image'])
+        first = 1+training.get('resume_formal',{}).get('step',0)
+        remote['first_update'] = first
         if joint:
             remote.update(config_files={name:file_hash(package/'entry'/name) for name in
                 ('tpo.json','joint.json','targets/MANIFEST.json','source/FILES.json')},
@@ -109,7 +111,7 @@ def collect(package, controller_terminal=None):
         if len(data['updates'])!=3:
             raise ValueError('exactly three committed optimizer updates required')
         previous=expected.get('initial_policy')
-        for i,row in enumerate(data['updates'],1):
+        for i,row in enumerate(data['updates'],first):
             if joint:
                 from tools.reports.joint_tpo_window import check_update
                 check_update(row,i,plan,expected,previous)

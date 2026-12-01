@@ -1,0 +1,58 @@
+{
+  "repository": "${PROJECT_ROOT}",
+  "package": "${CARD_STAGE2_RUN_ROOT}/package",
+  "targets": "${CARD_STRATIFIED_TARGETS}",
+  "parent_config": "${CARD_TPO_PARENT}",
+  "deployment": "${CARD_TPO_DEPLOYMENT}",
+  "card_input": {
+    "inference_devices": "${CARD_STAGE2_INFERENCE_DEVICES}",
+    "inference_cpus": 12,
+    "endpoint_receipt": "${CARD_ENDPOINT_AUDIT}",
+    "parity_placement": "reuse_actor_devices"
+  },
+  "io_workers": 8,
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py"
+  ],
+  "freeze_committed_repository": true,
+  "optimizer_bucketing": {
+    "lookahead_batches": 2,
+    "buckets": [
+      {
+        "max_tokens": 116,
+        "batch_size_per_rank": 32,
+        "microbatch_per_rank": 1
+      },
+      {
+        "max_tokens": 136,
+        "batch_size_per_rank": 24,
+        "microbatch_per_rank": 1
+      },
+      {
+        "max_tokens": 165,
+        "batch_size_per_rank": 16,
+        "microbatch_per_rank": 1
+      },
+      {
+        "max_tokens": null,
+        "batch_size_per_rank": 8,
+        "microbatch_per_rank": 1
+      }
+    ],
+    "acoustic_engine": "unique_recording_v1",
+    "acoustic_mount": "${CARD_TPO_ACOUSTIC_MOUNT}",
+    "acoustic_index": "${CARD_TPO_ACOUSTIC_INDEX}",
+    "finite_updates": [
+      0,
+      1
+    ]
+  },
+  "resume_formal": {
+    "remote_root": "${S214_SELECT_PRIOR_TPO}",
+    "step": 32,
+    "cursor_sha256": "9f88706a7477624e7e9aefd73f6c73a5a809d7236231943d328b8069aab83e51",
+    "prefix_sha256": "7198d0e670fcaa8b5e7977750572242338917c882f58ba3a9cf96bf83f41ece4"
+  }
+}

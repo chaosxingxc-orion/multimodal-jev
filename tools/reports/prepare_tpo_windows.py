@@ -198,6 +198,14 @@ def prepare(c):
             opts['training']['card_inference_parity'] = parity
         if optimizer:
             opts['training']['optimizer_sha'] = optimizer
+        if window == 'formal' and 'resume_formal' in c:
+            if not optimizer or not cards or not parent.get('recovery'):
+                raise ValueError('external recovery requires a fixed bucket actor')
+            pin = dict(c['resume_formal'])
+            readonly = pin.pop('remote_root')
+            ctl['read_only_mounts'].append(readonly+':/jev-previous-tpo')
+            opts['training']['resume_formal'] = pin
+            commit_json(entry/'resume-formal.json',pin)
         if dynamic:
             opts['training']['next_macro_sha']=file_hash(entry/'next-macro.json')
         commit_json(entry/(name+'.json'),macros('NATIVE_SEAL_CONTAINER_CONFIG',opts))
@@ -214,6 +222,8 @@ def prepare(c):
                  *(f'targets/{name}' for name in m['files'])]
         if optimizer:
             names.append('optimizer-buckets.json')
+        if 'resume_formal' in c:
+            names.append('resume-formal.json')
         if cards:
             names += ['parent.json', *(j['name']+'.json' for j in groups[0])]
             ctl.pop('idle_devices', None)

@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage2-select-mirror-214.md",
-  "revision": "select-mirror-v2-bind",
+  "revision": "select-mirror-resume32-v1",
   "capacity_variants": {
     "bucket-throughput": "configs/portable/operations/select-bucket-throughput-214.json",
     "bucket-latency": "configs/portable/operations/select-bucket-latency-214.json"
@@ -167,12 +167,12 @@
       },
       {
         "id": "freeze-fused-stage2",
-        "config": "configs/portable/operations/card-tpo-package-select-mirror.json",
+        "config": "configs/portable/operations/card-tpo-package-select-resume-214.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_tpo_windows",
-            "configs/portable/operations/card-tpo-package-select-mirror.json",
+            "configs/portable/operations/card-tpo-package-select-resume-214.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],
@@ -380,7 +380,7 @@
                   0,
                   "step"
                 ],
-                1
+                33
               ],
               [
                 [
@@ -388,7 +388,7 @@
                   1,
                   "step"
                 ],
-                2
+                34
               ],
               [
                 [
@@ -396,23 +396,23 @@
                   2,
                   "step"
                 ],
-                3
+                35
               ]
             ],
             "report": {
-              "正式 step 1 loss": [
+              "正式 恢复 step 33 loss": [
                 "updates",
                 0,
                 "metrics",
                 "jev/tpo_loss"
               ],
-              "正式 step 2 loss": [
+              "正式 恢复 step 34 loss": [
                 "updates",
                 1,
                 "metrics",
                 "jev/tpo_loss"
               ],
-              "正式 step 3 loss": [
+              "正式 恢复 step 35 loss": [
                 "updates",
                 2,
                 "metrics",

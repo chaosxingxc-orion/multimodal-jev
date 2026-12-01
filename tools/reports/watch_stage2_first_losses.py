@@ -123,9 +123,10 @@ def tpo_watch(c):
         # the first output directory event before arming the termination fd.
         while True:
             watch.add(root)
-            if (root/'update-0003.json').is_file():
+            first = c.get('first_update',1)
+            if (root/f'update-{first+2:04d}.json').is_file():
                 state=inspect()
-                updates=[json.loads((root/f'update-{i:04d}.json').read_bytes()) for i in range(1,4)]
+                updates=[json.loads((root/f'update-{i:04d}.json').read_bytes()) for i in range(first,first+3)]
                 return dict(status=state['State']['Status'],updates=updates,observed_unix=time.time(),
                             state=state['State'])
             if waiter is None and (root.is_dir() or state['State']['Running']):
