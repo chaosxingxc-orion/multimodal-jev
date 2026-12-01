@@ -96,6 +96,7 @@ def execute(c):
         archive = dst/'entry.tar'
         with tarfile.open(parent['archive']) as src, tarfile.open(archive, 'x') as dest:
             seen = set()
+            members = set(src.getnames())
             for member in src:
                 local = member.name.removeprefix('entry/')
                 seen.add(local)
@@ -105,10 +106,16 @@ def execute(c):
                     dest.addfile(member, io.BytesIO(body))
                 else:
                     dest.addfile(member, src.extractfile(member) if member.isfile() else None)
-            for name in changes.keys()-seen:
-                member = tarfile.TarInfo('entry/'+name)
-                member.size = len(changes[name])
-                dest.addfile(member, io.BytesIO(changes[name]))
+                if member.isdir():
+                    for name, raw in changes.items():
+                        target = 'entry/'+name
+                        if target not in members and str(Path(target).parent) == member.name:
+                            added = tarfile.TarInfo(target)
+                            added.size = len(raw)
+                            dest.addfile(added, io.BytesIO(raw))
+                            seen.add(name)
+            if changes.keys()-seen:
+                raise ValueError('diagnostic file has no source directory')
         pins = dict(parent['entry_pins'], **{n:sha256(raw).hexdigest() for n,raw in changes.items()})
         ctl = dict(parent, tag=tag, remote_root=str(Path(parent['remote_root']).with_name(tag)),
                    operations=str(dst/'ops'), archive=str(archive), entry_archive_sha256=file_hash(archive),
