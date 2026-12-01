@@ -74,6 +74,9 @@ def main():
     elif c['phase'] == 'model_provider_probe':
         from tools.reports.probe_audio_model_provider import run
         result = run(c['probe'])
+        if not result['passed']:
+            print(json.dumps(result))
+            raise SystemExit(1)
     elif c['phase'] in {'tpo_eval_block_plan', 'tpo_eval_block_worker', 'tpo_eval_block_parity'}:
         from tools.reports import tpo_evaluation_blocks
         from tools.reports.card_evaluation_replicas import run as run_card_replicas
