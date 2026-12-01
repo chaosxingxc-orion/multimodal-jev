@@ -1,0 +1,67 @@
+{
+  "arms": {
+    "member": {
+      "choice": false,
+      "pair": false,
+      "hard": false,
+      "joint": false
+    },
+    "choice": {
+      "choice": true,
+      "pair": false,
+      "hard": false,
+      "joint": false
+    },
+    "independent": {
+      "choice": true,
+      "pair": true,
+      "hard": true,
+      "joint": false
+    },
+    "uniform_cf": {
+      "choice": true,
+      "pair": true,
+      "hard": false,
+      "joint": true
+    },
+    "counterfactual": {
+      "choice": true,
+      "pair": true,
+      "hard": true,
+      "joint": true
+    }
+  },
+  "rounds": [
+    0,
+    1,
+    2
+  ],
+  "seed": 317,
+  "confirmation_seed": 318,
+  "confirmation_population": 3395,
+  "invariance_cell": "exact:different",
+  "hard_fraction": 0.8,
+  "sampling_power": 3,
+  "steps": 24,
+  "learning_rate": 0.008,
+  "max_scale_increment": 1.0,
+  "max_interaction_logit": 0.5,
+  "max_step_kl": 0.001,
+  "max_backtracks": 12,
+  "threads": 2,
+  "choice_weight": 0.25,
+  "pair_weight": 0.25,
+  "cross_share": 0.5,
+  "equiv_gap_cost": 1,
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "factors": "${CF_INPUT}/npu-input/inputs.npz",
+  "panels": "${CF_INPUT}/predictions.npz",
+  "output": "${CF_OUTPUT}",
+  "factors_sha": "8cc0d4f559a7e035ef2778fbf468df7c65b00a7dd04d3c9f64b261f635887ffa",
+  "panels_sha": "ad2da553646f9b1be36ea904486f92e5e8085bbbb9f05d72b1361c9cdac4b216"
+}

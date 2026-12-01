@@ -1,195 +1,215 @@
 {
   "schema": "jev-experiment-package-v1",
-  "protocol": "experiments/stage1-positive-select-214.md",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "counterfactual-readout-v1",
+  "protocol": "experiments/214-counterfactual-readout.md",
   "stages": {
     "data": [
       {
-        "id": "frozen-predictions",
+        "id": "reuse-source-features",
         "checks": [
           {
-            "path": "${PRIOR_RUN}/eval/ops/score-collected.json",
-            "sha256": "4913d63239530d15e485ef26df585504d1c49f650f79ac9e2c2c2dedb6493d0a"
+            "path": "${CF_INPUT}/npu-input/manifest.json",
+            "sha256": "b991ade328ad821f0a74c89b120aefa0e99ebffd0202d7ef3f7d9963a270cc13"
           }
         ]
       }
     ],
     "train": [
       {
-        "id": "reuse-frozen-policy",
+        "id": "fit",
+        "config": "configs/reviews/214-counterfactual-readout.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.counterfactual_readout_trial",
+            "configs/reviews/214-counterfactual-readout.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "fit"
+          ]
+        ],
         "checks": [
           {
-            "path": "${PRIOR_RUN}/actor/ops/tpo-collected.json",
-            "sha256": "760943a471b19e848269c45564b9ca695334abe2380abdd3b09bf2bc7ed62c25"
+            "path": "${CF_OUTPUT}/fit.json",
+            "equals": [
+              [
+                [
+                  "traces",
+                  "counterfactual_0",
+                  "steps"
+                ],
+                24
+              ]
+            ]
           }
         ]
       }
     ],
     "evaluate": [
       {
-        "id": "cross-task-heldout",
-        "config": "configs/portable/operations/card-transfer-tail-214.json",
+        "id": "assess",
+        "config": "configs/reviews/214-counterfactual-readout.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
-            "tools.reports.prepare_paired_card_evaluation",
-            "configs/portable/operations/card-transfer-tail-214.json",
-            "${EXPERIMENT_LOCAL_CONFIG}"
-          ],
-          [
-            "tools.reports.native_seal_operations",
-            "--config",
-            "configs/portable/operations/native-seal-operations.json",
-            "--local",
-            "${TRANSFER_RUN}/package/operations-local.json"
+            "tools.reports.counterfactual_readout_trial",
+            "configs/reviews/214-counterfactual-readout.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "assess"
           ]
         ],
         "checks": [
           {
-            "path": "${TRANSFER_RUN}/ops/score-collected.json",
+            "path": "${CF_OUTPUT}/audit.json",
             "equals": [
               [
                 [
-                  "schema"
-                ],
-                "jev-audited-probability-panels-v1"
-              ],
-              [
-                [
-                  "datasets",
-                  "SIB_FLEURS_eng_topic7",
-                  "routing",
                   "audited"
                 ],
                 true
               ],
               [
                 [
-                  "datasets",
-                  "SIB_FLEURS_eng_topic7",
-                  "routing",
-                  "accepted"
+                  "cross_pairs"
                 ],
-                304
-              ],
-              [
-                [
-                  "datasets",
-                  "MMSU_polysemy",
-                  "routing",
-                  "audited"
-                ],
-                true
-              ],
-              [
-                [
-                  "datasets",
-                  "MMSU_polysemy",
-                  "routing",
-                  "accepted"
-                ],
-                37
-              ]
-            ]
-          },
-          {
-            "path": "${TRANSFER_RUN}/ops/terminal.json",
-            "equals": [
-              [
-                [
-                  "exit_code"
-                ],
-                0
-              ],
-              [
-                [
-                  "status"
-                ],
-                "declared_stages_finished"
+                3395
               ]
             ]
           }
         ],
         "panels": [
           {
-            "id": "SIB_FLEURS_eng_topic7",
-            "scope": "官方 TEST 英语话题",
-            "population": 320,
-            "primary": "Top-1 macro-F1",
+            "id": "source-train-confirm",
+            "scope": "源 TRAIN 同一确认人口；三次独立拟合的均值",
+            "population": 3395,
+            "primary": "接收正确率",
             "arms": [
               {
-                "label": "214-SELECT",
+                "label": "counterfactual",
                 "proof": 0,
                 "path": [
-                  "datasets",
-                  "SIB_FLEURS_eng_topic7",
                   "arms",
-                  "tpo"
+                  "counterfactual"
                 ],
-                "policy": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "counterfactual",
+                    "policy_id"
+                  ]
+                },
                 "metrics": {
-                  "Top-1 准确率": "top1_accuracy",
-                  "平均最高概率": "mean_top1_probability",
-                  "候选 Brier": "candidate_brier",
-                  "Top-1 macro-F1": "top1_macro_f1"
+                  "接收正确率": "accepted_accuracy",
+                  "四格严格区分": "cross",
+                  "Top-1": "accuracy"
                 }
               },
               {
-                "label": "214 Stage1",
+                "label": "independent",
                 "proof": 0,
                 "path": [
-                  "datasets",
-                  "SIB_FLEURS_eng_topic7",
                   "arms",
-                  "stage1"
+                  "independent"
                 ],
-                "policy": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "independent",
+                    "policy_id"
+                  ]
+                },
                 "metrics": {
-                  "Top-1 准确率": "top1_accuracy",
-                  "平均最高概率": "mean_top1_probability",
-                  "候选 Brier": "candidate_brier",
-                  "Top-1 macro-F1": "top1_macro_f1"
-                }
-              }
-            ]
-          },
-          {
-            "id": "MMSU_polysemy",
-            "scope": "项目 TEST 多义词",
-            "population": 39,
-            "primary": "Top-1 准确率",
-            "arms": [
-              {
-                "label": "214-SELECT",
-                "proof": 0,
-                "path": [
-                  "datasets",
-                  "MMSU_polysemy",
-                  "arms",
-                  "tpo"
-                ],
-                "policy": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
-                "metrics": {
-                  "Top-1 准确率": "top1_accuracy",
-                  "平均最高概率": "mean_top1_probability",
-                  "候选 Brier": "candidate_brier"
+                  "接收正确率": "accepted_accuracy",
+                  "四格严格区分": "cross",
+                  "Top-1": "accuracy"
                 }
               },
               {
-                "label": "214 Stage1",
+                "label": "choice",
                 "proof": 0,
                 "path": [
-                  "datasets",
-                  "MMSU_polysemy",
                   "arms",
-                  "stage1"
+                  "choice"
                 ],
-                "policy": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "choice",
+                    "policy_id"
+                  ]
+                },
                 "metrics": {
-                  "Top-1 准确率": "top1_accuracy",
-                  "平均最高概率": "mean_top1_probability",
-                  "候选 Brier": "candidate_brier"
+                  "接收正确率": "accepted_accuracy",
+                  "四格严格区分": "cross",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "member",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "member"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "member",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "四格严格区分": "cross",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "uniform_cf",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "uniform_cf"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "uniform_cf",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "四格严格区分": "cross",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "四格严格区分": "cross",
+                  "Top-1": "accuracy"
                 }
               }
             ]
@@ -197,6 +217,5 @@
         ]
       }
     ]
-  },
-  "revision": "frozen-transfer-tail-v1"
+  }
 }
