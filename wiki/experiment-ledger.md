@@ -39,7 +39,8 @@
 | JEV-213 | 50 | complete | [新卡 EMA Stage1 与固定卡语音替换 Stage2](../experiments/stage2-fixed-card-select-213.md) | 正式 85 步及末评已审核，181 租约已释放。SLURP clean TEST macro-F1 85.00%（+3.51 点），MINDS 75.02%（−2.60 点）；跨界错向减少，真卡等价分差扩大。[执行报告](reports/JEV-213.md) |
 | JEV-214 | 51 | stopped | [真实错排与正确边保护](../experiments/214-active-edge-lora.md) | 第一折已收齐；按探索节奏主动停止其余折，八个容器已退出。 |
 | JEV-214-ROUTING | 51 | complete | [四条业务奖励路径的单折探索](../experiments/214-four-paths.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ROUTING.md) |
-| JEV-214-POSITIVE | 51 | planned | [三个业务奖励与真规约监督](../experiments/214-positive-three-rewards.md) | 在同一源 TRAIN 面板测量各奖励的实际增量。 |
+| JEV-214-POSITIVE | 51 | stopped | [三个业务奖励与真规约监督](../experiments/214-positive-three-rewards.md) | 八臂协议已收窄，保留的四臂由 JEV-214-FOCUS 归集。 |
+| JEV-214-FOCUS | 51 | planned | [两条 Stage2 路径](../experiments/214-positive-focus.md) | 收齐 0、1、6、7 卡单折端点，由同名额业务收益决定复验。 |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |

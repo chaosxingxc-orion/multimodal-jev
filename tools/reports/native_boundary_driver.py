@@ -109,50 +109,55 @@ def execute(cfg):
         if not paired:
             receipts.append(one('fit',0,devices[0]))
     if paired:
-        import numpy as np
-        import torch
-        from multimodal_jev.local_checkpoint import commit_file
-        preds,weights,traces={}, {}, {}
-        reports=[]
-        for lane,arm in enumerate(a for group in cfg['probe_pairs'] for a in group):
-            dest=root/f'probe-{lane}'
-            dest.mkdir()
-            for name in ('fit.json','weights.pt','predictions.npz'):
-                copy(f'probe-{lane}/{name}',False)
-            result=json.loads((dest/'fit.json').read_bytes())
-            if result['predictions']!=file_hash(dest/'predictions.npz') or result['weights']!=file_hash(dest/'weights.pt') or result['peak_bytes']<=0:
-                raise ValueError('invalid NPU output')
-            if cfg.get('run_mode')=='business':
-                expected={f'{arm}_{r}' for r in cfg['rounds']}|{'initial'}
-                native=result['paired_parity']
-                if (set(native)!=expected or any(not np.isfinite(x) or x<0 or x>cfg['projection_parity'] for x in native.values())
-                        or len(set(result['parity_examples']))!=2*cfg['parity_samples_per_stratum']):
-                    raise ValueError('missing trained forward parity or mismatched representative menu')
-            keys={f'{arm}_{r}' for r in cfg['rounds']}
-            updates=torch.load(dest/'weights.pt',weights_only=True)
-            with np.load(dest/'predictions.npz',allow_pickle=False) as values:
-                if set(values)!=keys|{'baseline'} or set(updates)!=keys or set(result['trace'])!=keys:
-                    raise ValueError('wrong arm or fold')
-                for k in values:
-                    if k in preds and not np.array_equal(preds[k],values[k]):
-                        raise ValueError('independent duplicate prediction differs: '+k)
-                    preds[k]=values[k]
-                for k in keys:
-                    if k in weights and any(not torch.equal(t,weights[k][n]) for n,t in updates[k].items()):
-                        raise ValueError('replicated projection differs')
-                    weights[k]=updates[k]
-                    traces[k]=result['trace'][k]
-                    if len(traces[k])!=cfg['steps'] or not np.isfinite(traces[k]).all():
-                        raise ValueError('incomplete fit')
-            reports.append(result)
-        commit_file(root/'predictions.npz',lambda f:np.savez(f,**preds))
-        commit_file(root/'weights.pt',lambda f:torch.save(weights,f))
-        commit_json(root/'fit.json',dict(trace=traces,predictions=file_hash(root/'predictions.npz'),weights=file_hash(root/'weights.pt'),
-                    replay_max=max(r['replay_max'] for r in reports),initial_head=reports[0]['initial_head'],device=reports[0]['device']))
+        lanes = enumerate(a for group in cfg['probe_pairs'] for a in group)
+        collect_lanes(cfg, root, lanes, lambda name: copy(name, False))
     else:
         for name in ('fit.json','weights.pt','predictions.npz'):
             copy(name,False)
     return dict(containers=receipts,image=d['image'],fit=file_hash(root/'fit.json'),completed=True)
+
+
+def collect_lanes(cfg, root, lanes, fetch):
+    import numpy as np
+    import torch
+    from multimodal_jev.local_checkpoint import commit_file
+    preds,weights,traces={}, {}, {}
+    reports=[]
+    for lane,arm in lanes:
+        dest=root/f'probe-{lane}'
+        dest.mkdir()
+        for name in ('fit.json','weights.pt','predictions.npz'):
+            fetch(f'probe-{lane}/{name}')
+        result=json.loads((dest/'fit.json').read_bytes())
+        if result['predictions']!=file_hash(dest/'predictions.npz') or result['weights']!=file_hash(dest/'weights.pt') or result['peak_bytes']<=0:
+            raise ValueError('invalid NPU output')
+        if cfg.get('run_mode')=='business':
+            expected={f'{arm}_{r}' for r in cfg['rounds']}|{'initial'}
+            native=result['paired_parity']
+            if (set(native)!=expected or any(not np.isfinite(x) or x<0 or x>cfg['projection_parity'] for x in native.values())
+                    or len(set(result['parity_examples']))!=2*cfg['parity_samples_per_stratum']):
+                raise ValueError('missing trained forward parity or mismatched representative menu')
+        keys={f'{arm}_{r}' for r in cfg['rounds']}
+        updates=torch.load(dest/'weights.pt',weights_only=True)
+        with np.load(dest/'predictions.npz',allow_pickle=False) as values:
+            if set(values)!=keys|{'baseline'} or set(updates)!=keys or set(result['trace'])!=keys:
+                raise ValueError('wrong arm or fold')
+            for k in values:
+                if k in preds and not np.array_equal(preds[k],values[k]):
+                    raise ValueError('independent duplicate prediction differs: '+k)
+                preds[k]=values[k]
+            for k in keys:
+                if k in weights and any(not torch.equal(t,weights[k][n]) for n,t in updates[k].items()):
+                    raise ValueError('replicated projection differs')
+                weights[k]=updates[k]
+                traces[k]=result['trace'][k]
+                if len(traces[k])!=cfg['steps'] or not np.isfinite(traces[k]).all():
+                    raise ValueError('incomplete fit')
+        reports.append(result)
+    commit_file(root/'predictions.npz',lambda f:np.savez(f,**preds))
+    commit_file(root/'weights.pt',lambda f:torch.save(weights,f))
+    commit_json(root/'fit.json',dict(trace=traces,predictions=file_hash(root/'predictions.npz'),weights=file_hash(root/'weights.pt'),
+                replay_max=max(r['replay_max'] for r in reports),initial_head=reports[0]['initial_head'],device=reports[0]['device']))
 
 
 if __name__=='__main__':
