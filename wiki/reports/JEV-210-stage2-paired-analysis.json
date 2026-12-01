@@ -1,0 +1,3458 @@
+{
+  "SLURP_clean_TEST60": {
+    "arms": {
+      "S": {
+        "policy": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+        "n": 12991,
+        "correct": 11111,
+        "wrong": 1880,
+        "wrong_rank2": 968,
+        "wrong_rank3": 343,
+        "wrong_rank4plus": 569,
+        "wrong_tied_top": 28,
+        "raw_top1_mean": 0.9669494543612559,
+        "raw_margin": 0.04011238571971864,
+        "raw_brier": 0.6261211312096195,
+        "postmap_brier": 0.004826591856940942,
+        "postmap_positive_brier": 0.16579597312221986,
+        "postmap_negative_brier": 0.00209829725922435,
+        "postmap_high_pairs": 8627,
+        "postmap_high_true": 8018,
+        "classes": {
+          "alarm_query": {
+            "n": 225,
+            "pred": 219,
+            "hits": 211,
+            "auc": 0.9987901892178878
+          },
+          "alarm_remove": {
+            "n": 164,
+            "pred": 173,
+            "hits": 152,
+            "auc": 0.9993515963849121
+          },
+          "alarm_set": {
+            "n": 297,
+            "pred": 307,
+            "hits": 273,
+            "auc": 0.997168391015878
+          },
+          "audio_volume_down": {
+            "n": 67,
+            "pred": 67,
+            "hits": 47,
+            "auc": 0.985650323129016
+          },
+          "audio_volume_mute": {
+            "n": 263,
+            "pred": 289,
+            "hits": 241,
+            "auc": 0.9986192532615735
+          },
+          "audio_volume_other": {
+            "n": 28,
+            "pred": 27,
+            "hits": 16,
+            "auc": 0.9918766048423536
+          },
+          "audio_volume_up": {
+            "n": 117,
+            "pred": 179,
+            "hits": 93,
+            "auc": 0.9792648404191048
+          },
+          "calendar_query": {
+            "n": 527,
+            "pred": 573,
+            "hits": 423,
+            "auc": 0.9827556493631451
+          },
+          "calendar_remove": {
+            "n": 291,
+            "pred": 293,
+            "hits": 272,
+            "auc": 0.9983988148388668
+          },
+          "calendar_set": {
+            "n": 813,
+            "pred": 785,
+            "hits": 727,
+            "auc": 0.9969190100835151
+          },
+          "cooking_query": {
+            "n": 0,
+            "pred": 3,
+            "hits": 0,
+            "auc": null
+          },
+          "cooking_recipe": {
+            "n": 289,
+            "pred": 292,
+            "hits": 258,
+            "auc": 0.9970820332356455
+          },
+          "datetime_convert": {
+            "n": 55,
+            "pred": 67,
+            "hits": 49,
+            "auc": 0.9981299544611233
+          },
+          "datetime_query": {
+            "n": 516,
+            "pred": 539,
+            "hits": 487,
+            "auc": 0.9966491121778441
+          },
+          "email_addcontact": {
+            "n": 47,
+            "pred": 52,
+            "hits": 43,
+            "auc": 0.9995126305131105
+          },
+          "email_query": {
+            "n": 437,
+            "pred": 414,
+            "hits": 407,
+            "auc": 0.9990448584768263
+          },
+          "email_querycontact": {
+            "n": 101,
+            "pred": 113,
+            "hits": 83,
+            "auc": 0.9905829217522217
+          },
+          "email_sendemail": {
+            "n": 400,
+            "pred": 408,
+            "hits": 381,
+            "auc": 0.996567290127869
+          },
+          "general_greet": {
+            "n": 15,
+            "pred": 32,
+            "hits": 13,
+            "auc": 0.9987592478421702
+          },
+          "general_joke": {
+            "n": 121,
+            "pred": 115,
+            "hits": 112,
+            "auc": 0.9994904544491321
+          },
+          "general_quirky": {
+            "n": 619,
+            "pred": 403,
+            "hits": 303,
+            "auc": 0.9598795706809948
+          },
+          "iot_cleaning": {
+            "n": 203,
+            "pred": 175,
+            "hits": 171,
+            "auc": 0.9985876152365749
+          },
+          "iot_coffee": {
+            "n": 156,
+            "pred": 152,
+            "hits": 147,
+            "auc": 0.999145465623845
+          },
+          "iot_hue_lightchange": {
+            "n": 136,
+            "pred": 146,
+            "hits": 116,
+            "auc": 0.9941614043517056
+          },
+          "iot_hue_lightdim": {
+            "n": 125,
+            "pred": 127,
+            "hits": 117,
+            "auc": 0.9991683506917456
+          },
+          "iot_hue_lightoff": {
+            "n": 227,
+            "pred": 208,
+            "hits": 202,
+            "auc": 0.9993238831128849
+          },
+          "iot_hue_lighton": {
+            "n": 20,
+            "pred": 9,
+            "hits": 6,
+            "auc": 0.992812813198674
+          },
+          "iot_hue_lightup": {
+            "n": 108,
+            "pred": 118,
+            "hits": 99,
+            "auc": 0.9984450510434365
+          },
+          "iot_wemo_off": {
+            "n": 67,
+            "pred": 46,
+            "hits": 44,
+            "auc": 0.998404564919137
+          },
+          "iot_wemo_on": {
+            "n": 37,
+            "pred": 15,
+            "hits": 15,
+            "auc": 0.9860577344366135
+          },
+          "lists_createoradd": {
+            "n": 186,
+            "pred": 198,
+            "hits": 157,
+            "auc": 0.9920160975425426
+          },
+          "lists_query": {
+            "n": 228,
+            "pred": 252,
+            "hits": 197,
+            "auc": 0.9950391138859449
+          },
+          "lists_remove": {
+            "n": 228,
+            "pred": 204,
+            "hits": 200,
+            "auc": 0.9981839981525545
+          },
+          "music_dislikeness": {
+            "n": 20,
+            "pred": 20,
+            "hits": 18,
+            "auc": 0.9999614524708966
+          },
+          "music_likeness": {
+            "n": 161,
+            "pred": 134,
+            "hits": 126,
+            "auc": 0.9929072486360093
+          },
+          "music_query": {
+            "n": 136,
+            "pred": 131,
+            "hits": 116,
+            "auc": 0.9987464822568467
+          },
+          "music_settings": {
+            "n": 21,
+            "pred": 14,
+            "hits": 4,
+            "auc": 0.9621746154128574
+          },
+          "news_query": {
+            "n": 525,
+            "pred": 421,
+            "hits": 398,
+            "auc": 0.9899981664412917
+          },
+          "play_audiobook": {
+            "n": 307,
+            "pred": 299,
+            "hits": 235,
+            "auc": 0.9912643541788007
+          },
+          "play_game": {
+            "n": 138,
+            "pred": 131,
+            "hits": 112,
+            "auc": 0.9976605585793425
+          },
+          "play_music": {
+            "n": 742,
+            "pred": 883,
+            "hits": 676,
+            "auc": 0.9901568509140632
+          },
+          "play_podcasts": {
+            "n": 308,
+            "pred": 256,
+            "hits": 254,
+            "auc": 0.9944488020061623
+          },
+          "play_radio": {
+            "n": 298,
+            "pred": 299,
+            "hits": 246,
+            "auc": 0.9966255247171589
+          },
+          "qa_currency": {
+            "n": 170,
+            "pred": 184,
+            "hits": 168,
+            "auc": 0.9997809200897424
+          },
+          "qa_definition": {
+            "n": 210,
+            "pred": 198,
+            "hits": 181,
+            "auc": 0.9973245256165215
+          },
+          "qa_factoid": {
+            "n": 520,
+            "pred": 619,
+            "hits": 437,
+            "auc": 0.9909094483817843
+          },
+          "qa_maths": {
+            "n": 80,
+            "pred": 90,
+            "hits": 73,
+            "auc": 0.9990482921539772
+          },
+          "qa_stock": {
+            "n": 87,
+            "pred": 125,
+            "hits": 84,
+            "auc": 0.9983280600865098
+          },
+          "recommendation_events": {
+            "n": 141,
+            "pred": 134,
+            "hits": 97,
+            "auc": 0.9937420316251346
+          },
+          "recommendation_locations": {
+            "n": 102,
+            "pred": 97,
+            "hits": 77,
+            "auc": 0.9985524972654901
+          },
+          "recommendation_movies": {
+            "n": 83,
+            "pred": 87,
+            "hits": 78,
+            "auc": 0.9984739080275239
+          },
+          "social_post": {
+            "n": 260,
+            "pred": 266,
+            "hits": 245,
+            "auc": 0.997148239004731
+          },
+          "social_query": {
+            "n": 125,
+            "pred": 127,
+            "hits": 112,
+            "auc": 0.9981053940618685
+          },
+          "takeaway_order": {
+            "n": 100,
+            "pred": 114,
+            "hits": 89,
+            "auc": 0.9965689240555426
+          },
+          "takeaway_query": {
+            "n": 201,
+            "pred": 205,
+            "hits": 189,
+            "auc": 0.9980809401001249
+          },
+          "transport_query": {
+            "n": 167,
+            "pred": 172,
+            "hits": 134,
+            "auc": 0.9967578100193872
+          },
+          "transport_taxi": {
+            "n": 85,
+            "pred": 108,
+            "hits": 81,
+            "auc": 0.9988486887083983
+          },
+          "transport_ticket": {
+            "n": 155,
+            "pred": 175,
+            "hits": 154,
+            "auc": 0.9995441248906805
+          },
+          "transport_traffic": {
+            "n": 58,
+            "pred": 73,
+            "hits": 58,
+            "auc": 0.9999360097265215
+          },
+          "weather_query": {
+            "n": 678,
+            "pred": 629,
+            "hits": 607,
+            "auc": 0.9928574543010037
+          }
+        }
+      },
+      "A": {
+        "policy": "c95143b522e5b502941bd4a5330a2890fda93ea3e11b9af4f0e10ceacf27934a",
+        "n": 12991,
+        "correct": 11353,
+        "wrong": 1638,
+        "wrong_rank2": 873,
+        "wrong_rank3": 292,
+        "wrong_rank4plus": 473,
+        "wrong_tied_top": 3,
+        "raw_top1_mean": 0.9751413446101844,
+        "raw_margin": 0.12729369360730183,
+        "raw_brier": 0.3494678248857039,
+        "postmap_brier": 0.004453772311717644,
+        "postmap_positive_brier": 0.1917030058768153,
+        "postmap_negative_brier": 0.0012800564885803944,
+        "postmap_high_pairs": 10567,
+        "postmap_high_true": 9781,
+        "classes": {
+          "alarm_query": {
+            "n": 225,
+            "pred": 221,
+            "hits": 211,
+            "auc": 0.9992008285898306
+          },
+          "alarm_remove": {
+            "n": 164,
+            "pred": 163,
+            "hits": 151,
+            "auc": 0.9996451368778131
+          },
+          "alarm_set": {
+            "n": 297,
+            "pred": 310,
+            "hits": 277,
+            "auc": 0.9978094850081615
+          },
+          "audio_volume_down": {
+            "n": 67,
+            "pred": 58,
+            "hits": 50,
+            "auc": 0.9873162044928561
+          },
+          "audio_volume_mute": {
+            "n": 263,
+            "pred": 286,
+            "hits": 249,
+            "auc": 0.9988761641648722
+          },
+          "audio_volume_other": {
+            "n": 28,
+            "pred": 19,
+            "hits": 15,
+            "auc": 0.996064347979414
+          },
+          "audio_volume_up": {
+            "n": 117,
+            "pred": 126,
+            "hits": 90,
+            "auc": 0.9759689243144268
+          },
+          "calendar_query": {
+            "n": 527,
+            "pred": 549,
+            "hits": 430,
+            "auc": 0.9850359928434499
+          },
+          "calendar_remove": {
+            "n": 291,
+            "pred": 293,
+            "hits": 271,
+            "auc": 0.9985711773141759
+          },
+          "calendar_set": {
+            "n": 813,
+            "pred": 791,
+            "hits": 735,
+            "auc": 0.9972780245949939
+          },
+          "cooking_query": {
+            "n": 0,
+            "pred": 6,
+            "hits": 0,
+            "auc": null
+          },
+          "cooking_recipe": {
+            "n": 289,
+            "pred": 291,
+            "hits": 263,
+            "auc": 0.9975170790203325
+          },
+          "datetime_convert": {
+            "n": 55,
+            "pred": 63,
+            "hits": 51,
+            "auc": 0.9981728228481475
+          },
+          "datetime_query": {
+            "n": 516,
+            "pred": 528,
+            "hits": 486,
+            "auc": 0.9973222413819887
+          },
+          "email_addcontact": {
+            "n": 47,
+            "pred": 47,
+            "hits": 40,
+            "auc": 0.9996548141914106
+          },
+          "email_query": {
+            "n": 437,
+            "pred": 418,
+            "hits": 414,
+            "auc": 0.9992819122079117
+          },
+          "email_querycontact": {
+            "n": 101,
+            "pred": 113,
+            "hits": 84,
+            "auc": 0.991188579680311
+          },
+          "email_sendemail": {
+            "n": 400,
+            "pred": 394,
+            "hits": 379,
+            "auc": 0.9955264673179255
+          },
+          "general_greet": {
+            "n": 15,
+            "pred": 28,
+            "hits": 14,
+            "auc": 0.9992087957254419
+          },
+          "general_joke": {
+            "n": 121,
+            "pred": 119,
+            "hits": 114,
+            "auc": 0.9995819607389855
+          },
+          "general_quirky": {
+            "n": 619,
+            "pred": 545,
+            "hits": 361,
+            "auc": 0.965697204642094
+          },
+          "iot_cleaning": {
+            "n": 203,
+            "pred": 169,
+            "hits": 166,
+            "auc": 0.9982869562135686
+          },
+          "iot_coffee": {
+            "n": 156,
+            "pred": 155,
+            "hits": 150,
+            "auc": 0.9995994526185411
+          },
+          "iot_hue_lightchange": {
+            "n": 136,
+            "pred": 152,
+            "hits": 122,
+            "auc": 0.995853925000572
+          },
+          "iot_hue_lightdim": {
+            "n": 125,
+            "pred": 119,
+            "hits": 117,
+            "auc": 0.9995799782372143
+          },
+          "iot_hue_lightoff": {
+            "n": 227,
+            "pred": 224,
+            "hits": 214,
+            "auc": 0.9995373482964892
+          },
+          "iot_hue_lighton": {
+            "n": 20,
+            "pred": 7,
+            "hits": 3,
+            "auc": 0.9914193200215867
+          },
+          "iot_hue_lightup": {
+            "n": 108,
+            "pred": 113,
+            "hits": 98,
+            "auc": 0.9989503106304317
+          },
+          "iot_wemo_off": {
+            "n": 67,
+            "pred": 60,
+            "hits": 58,
+            "auc": 0.9982850372094958
+          },
+          "iot_wemo_on": {
+            "n": 37,
+            "pred": 23,
+            "hits": 23,
+            "auc": 0.9869600958067841
+          },
+          "lists_createoradd": {
+            "n": 186,
+            "pred": 188,
+            "hits": 156,
+            "auc": 0.99123347314767
+          },
+          "lists_query": {
+            "n": 228,
+            "pred": 229,
+            "hits": 193,
+            "auc": 0.995293412564554
+          },
+          "lists_remove": {
+            "n": 228,
+            "pred": 204,
+            "hits": 199,
+            "auc": 0.9987585757074657
+          },
+          "music_dislikeness": {
+            "n": 20,
+            "pred": 20,
+            "hits": 19,
+            "auc": 0.9998593015187726
+          },
+          "music_likeness": {
+            "n": 161,
+            "pred": 140,
+            "hits": 134,
+            "auc": 0.9949526294641345
+          },
+          "music_query": {
+            "n": 136,
+            "pred": 134,
+            "hits": 121,
+            "auc": 0.9985754570206146
+          },
+          "music_settings": {
+            "n": 21,
+            "pred": 13,
+            "hits": 4,
+            "auc": 0.95053236406359
+          },
+          "news_query": {
+            "n": 525,
+            "pred": 498,
+            "hits": 449,
+            "auc": 0.9887319413566807
+          },
+          "play_audiobook": {
+            "n": 307,
+            "pred": 289,
+            "hits": 248,
+            "auc": 0.9937528056070024
+          },
+          "play_game": {
+            "n": 138,
+            "pred": 186,
+            "hits": 133,
+            "auc": 0.9982077155618099
+          },
+          "play_music": {
+            "n": 742,
+            "pred": 774,
+            "hits": 650,
+            "auc": 0.9905954146870232
+          },
+          "play_podcasts": {
+            "n": 308,
+            "pred": 275,
+            "hits": 273,
+            "auc": 0.9951612292146865
+          },
+          "play_radio": {
+            "n": 298,
+            "pred": 297,
+            "hits": 253,
+            "auc": 0.9969024569373702
+          },
+          "qa_currency": {
+            "n": 170,
+            "pred": 177,
+            "hits": 168,
+            "auc": 0.9998031721853393
+          },
+          "qa_definition": {
+            "n": 210,
+            "pred": 202,
+            "hits": 183,
+            "auc": 0.9969491544368314
+          },
+          "qa_factoid": {
+            "n": 520,
+            "pred": 557,
+            "hits": 433,
+            "auc": 0.9916750707795933
+          },
+          "qa_maths": {
+            "n": 80,
+            "pred": 95,
+            "hits": 77,
+            "auc": 0.9996746959956626
+          },
+          "qa_stock": {
+            "n": 87,
+            "pred": 112,
+            "hits": 83,
+            "auc": 0.998723108222702
+          },
+          "recommendation_events": {
+            "n": 141,
+            "pred": 139,
+            "hits": 90,
+            "auc": 0.9936931865220631
+          },
+          "recommendation_locations": {
+            "n": 102,
+            "pred": 125,
+            "hits": 90,
+            "auc": 0.998970090014437
+          },
+          "recommendation_movies": {
+            "n": 83,
+            "pred": 86,
+            "hits": 79,
+            "auc": 0.9985789143559052
+          },
+          "social_post": {
+            "n": 260,
+            "pred": 258,
+            "hits": 247,
+            "auc": 0.9988223778420935
+          },
+          "social_query": {
+            "n": 125,
+            "pred": 132,
+            "hits": 116,
+            "auc": 0.9987293642157625
+          },
+          "takeaway_order": {
+            "n": 100,
+            "pred": 105,
+            "hits": 83,
+            "auc": 0.9966860600418898
+          },
+          "takeaway_query": {
+            "n": 201,
+            "pred": 207,
+            "hits": 188,
+            "auc": 0.9982299215416273
+          },
+          "transport_query": {
+            "n": 167,
+            "pred": 166,
+            "hits": 137,
+            "auc": 0.9953789395631694
+          },
+          "transport_taxi": {
+            "n": 85,
+            "pred": 98,
+            "hits": 78,
+            "auc": 0.9990483222577734
+          },
+          "transport_ticket": {
+            "n": 155,
+            "pred": 162,
+            "hits": 149,
+            "auc": 0.9997735703012696
+          },
+          "transport_traffic": {
+            "n": 58,
+            "pred": 73,
+            "hits": 58,
+            "auc": 0.9997140434653933
+          },
+          "weather_query": {
+            "n": 678,
+            "pred": 660,
+            "hits": 626,
+            "auc": 0.9949336468854296
+          }
+        }
+      },
+      "B": {
+        "policy": "d1aeb45dfd39cd4b50b4f5f10f2a2db3df0b626259acbb36a6b5b62551079b5e",
+        "n": 12991,
+        "correct": 11159,
+        "wrong": 1832,
+        "wrong_rank2": 912,
+        "wrong_rank3": 347,
+        "wrong_rank4plus": 573,
+        "wrong_tied_top": 40,
+        "raw_top1_mean": 0.9682407713626459,
+        "raw_margin": 0.029393475060833306,
+        "raw_brier": 0.6605857682000645,
+        "postmap_brier": 0.0056209124046495374,
+        "postmap_positive_brier": 0.10581654028960219,
+        "postmap_negative_brier": 0.003922681423548645,
+        "postmap_high_pairs": 10267,
+        "postmap_high_true": 9277,
+        "classes": {
+          "alarm_query": {
+            "n": 225,
+            "pred": 223,
+            "hits": 212,
+            "auc": 0.999143558410361
+          },
+          "alarm_remove": {
+            "n": 164,
+            "pred": 171,
+            "hits": 152,
+            "auc": 0.999460218251516
+          },
+          "alarm_set": {
+            "n": 297,
+            "pred": 294,
+            "hits": 272,
+            "auc": 0.9968760924724372
+          },
+          "audio_volume_down": {
+            "n": 67,
+            "pred": 77,
+            "hits": 50,
+            "auc": 0.9928491248492912
+          },
+          "audio_volume_mute": {
+            "n": 263,
+            "pred": 293,
+            "hits": 243,
+            "auc": 0.9988675008902261
+          },
+          "audio_volume_other": {
+            "n": 28,
+            "pred": 21,
+            "hits": 17,
+            "auc": 0.9974983744944402
+          },
+          "audio_volume_up": {
+            "n": 117,
+            "pred": 141,
+            "hits": 90,
+            "auc": 0.9798756255568435
+          },
+          "calendar_query": {
+            "n": 527,
+            "pred": 574,
+            "hits": 421,
+            "auc": 0.9859342153980314
+          },
+          "calendar_remove": {
+            "n": 291,
+            "pred": 293,
+            "hits": 271,
+            "auc": 0.998168682522932
+          },
+          "calendar_set": {
+            "n": 813,
+            "pred": 784,
+            "hits": 737,
+            "auc": 0.9961362887565482
+          },
+          "cooking_query": {
+            "n": 0,
+            "pred": 1,
+            "hits": 0,
+            "auc": null
+          },
+          "cooking_recipe": {
+            "n": 289,
+            "pred": 296,
+            "hits": 261,
+            "auc": 0.9974459788639122
+          },
+          "datetime_convert": {
+            "n": 55,
+            "pred": 69,
+            "hits": 48,
+            "auc": 0.9977343003317029
+          },
+          "datetime_query": {
+            "n": 516,
+            "pred": 537,
+            "hits": 488,
+            "auc": 0.9964174084603316
+          },
+          "email_addcontact": {
+            "n": 47,
+            "pred": 53,
+            "hits": 43,
+            "auc": 0.998716237540436
+          },
+          "email_query": {
+            "n": 437,
+            "pred": 417,
+            "hits": 409,
+            "auc": 0.9992736185172048
+          },
+          "email_querycontact": {
+            "n": 101,
+            "pred": 112,
+            "hits": 83,
+            "auc": 0.9922769972885573
+          },
+          "email_sendemail": {
+            "n": 400,
+            "pred": 395,
+            "hits": 379,
+            "auc": 0.9959213922643158
+          },
+          "general_greet": {
+            "n": 15,
+            "pred": 31,
+            "hits": 14,
+            "auc": 0.9984766748869708
+          },
+          "general_joke": {
+            "n": 121,
+            "pred": 116,
+            "hits": 113,
+            "auc": 0.9995858136354003
+          },
+          "general_quirky": {
+            "n": 619,
+            "pred": 384,
+            "hits": 298,
+            "auc": 0.9572542381645562
+          },
+          "iot_cleaning": {
+            "n": 203,
+            "pred": 177,
+            "hits": 172,
+            "auc": 0.9981536723929916
+          },
+          "iot_coffee": {
+            "n": 156,
+            "pred": 160,
+            "hits": 153,
+            "auc": 0.9993360003196389
+          },
+          "iot_hue_lightchange": {
+            "n": 136,
+            "pred": 138,
+            "hits": 118,
+            "auc": 0.9916638067128835
+          },
+          "iot_hue_lightdim": {
+            "n": 125,
+            "pred": 128,
+            "hits": 120,
+            "auc": 0.9989933157158403
+          },
+          "iot_hue_lightoff": {
+            "n": 227,
+            "pred": 213,
+            "hits": 210,
+            "auc": 0.9995642687238475
+          },
+          "iot_hue_lighton": {
+            "n": 20,
+            "pred": 15,
+            "hits": 13,
+            "auc": 0.9911533420707732
+          },
+          "iot_hue_lightup": {
+            "n": 108,
+            "pred": 116,
+            "hits": 98,
+            "auc": 0.9986365897062163
+          },
+          "iot_wemo_off": {
+            "n": 67,
+            "pred": 50,
+            "hits": 47,
+            "auc": 0.9973727001020893
+          },
+          "iot_wemo_on": {
+            "n": 37,
+            "pred": 27,
+            "hits": 22,
+            "auc": 0.956794103042366
+          },
+          "lists_createoradd": {
+            "n": 186,
+            "pred": 180,
+            "hits": 150,
+            "auc": 0.9928478458935311
+          },
+          "lists_query": {
+            "n": 228,
+            "pred": 227,
+            "hits": 186,
+            "auc": 0.9938466592713863
+          },
+          "lists_remove": {
+            "n": 228,
+            "pred": 199,
+            "hits": 194,
+            "auc": 0.9986235224903125
+          },
+          "music_dislikeness": {
+            "n": 20,
+            "pred": 21,
+            "hits": 19,
+            "auc": 0.9998978490478759
+          },
+          "music_likeness": {
+            "n": 161,
+            "pred": 137,
+            "hits": 128,
+            "auc": 0.9942252484714106
+          },
+          "music_query": {
+            "n": 136,
+            "pred": 142,
+            "hits": 120,
+            "auc": 0.9982774498364106
+          },
+          "music_settings": {
+            "n": 21,
+            "pred": 12,
+            "hits": 5,
+            "auc": 0.9705896390938796
+          },
+          "news_query": {
+            "n": 525,
+            "pred": 433,
+            "hits": 411,
+            "auc": 0.9892983582009733
+          },
+          "play_audiobook": {
+            "n": 307,
+            "pred": 285,
+            "hits": 230,
+            "auc": 0.9924136900267797
+          },
+          "play_game": {
+            "n": 138,
+            "pred": 150,
+            "hits": 117,
+            "auc": 0.9971040990824902
+          },
+          "play_music": {
+            "n": 742,
+            "pred": 864,
+            "hits": 669,
+            "auc": 0.9905931041403017
+          },
+          "play_podcasts": {
+            "n": 308,
+            "pred": 245,
+            "hits": 245,
+            "auc": 0.9941327792289709
+          },
+          "play_radio": {
+            "n": 298,
+            "pred": 297,
+            "hits": 251,
+            "auc": 0.9963639262141528
+          },
+          "qa_currency": {
+            "n": 170,
+            "pred": 183,
+            "hits": 170,
+            "auc": 0.9997889491964012
+          },
+          "qa_definition": {
+            "n": 210,
+            "pred": 199,
+            "hits": 181,
+            "auc": 0.9970201303273832
+          },
+          "qa_factoid": {
+            "n": 520,
+            "pred": 693,
+            "hits": 456,
+            "auc": 0.9924274316414081
+          },
+          "qa_maths": {
+            "n": 80,
+            "pred": 91,
+            "hits": 76,
+            "auc": 0.9992627410735033
+          },
+          "qa_stock": {
+            "n": 87,
+            "pred": 125,
+            "hits": 84,
+            "auc": 0.9983285054620861
+          },
+          "recommendation_events": {
+            "n": 141,
+            "pred": 119,
+            "hits": 87,
+            "auc": 0.9940204763087452
+          },
+          "recommendation_locations": {
+            "n": 102,
+            "pred": 107,
+            "hits": 80,
+            "auc": 0.9985931916408428
+          },
+          "recommendation_movies": {
+            "n": 83,
+            "pred": 91,
+            "hits": 77,
+            "auc": 0.9990404755059905
+          },
+          "social_post": {
+            "n": 260,
+            "pred": 264,
+            "hits": 238,
+            "auc": 0.994833175229452
+          },
+          "social_query": {
+            "n": 125,
+            "pred": 134,
+            "hits": 118,
+            "auc": 0.998222913104306
+          },
+          "takeaway_order": {
+            "n": 100,
+            "pred": 109,
+            "hits": 85,
+            "auc": 0.9971534403847646
+          },
+          "takeaway_query": {
+            "n": 201,
+            "pred": 208,
+            "hits": 181,
+            "auc": 0.9986066539857399
+          },
+          "transport_query": {
+            "n": 167,
+            "pred": 168,
+            "hits": 135,
+            "auc": 0.9961192711271156
+          },
+          "transport_taxi": {
+            "n": 85,
+            "pred": 102,
+            "hits": 78,
+            "auc": 0.9976581799618963
+          },
+          "transport_ticket": {
+            "n": 155,
+            "pred": 165,
+            "hits": 149,
+            "auc": 0.9994988892127986
+          },
+          "transport_traffic": {
+            "n": 58,
+            "pred": 80,
+            "hits": 58,
+            "auc": 0.9998826844986229
+          },
+          "weather_query": {
+            "n": 678,
+            "pred": 655,
+            "hits": 627,
+            "auc": 0.9945491335032858
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "SA": {
+        "fixed": 418,
+        "lost": 176,
+        "lost_gold_down": 153,
+        "lost_wrong_up": 81,
+        "lost_wrong_up_gold_not_down": 23,
+        "lost_tie": 2,
+        "top_lost_pairs": [
+          [
+            "play_music -> play_game",
+            19
+          ],
+          [
+            "iot_cleaning -> general_quirky",
+            8
+          ],
+          [
+            "calendar_set -> general_quirky",
+            7
+          ],
+          [
+            "takeaway_order -> takeaway_query",
+            6
+          ],
+          [
+            "recommendation_events -> recommendation_locations",
+            5
+          ],
+          [
+            "transport_ticket -> transport_query",
+            5
+          ]
+        ]
+      },
+      "SB": {
+        "fixed": 279,
+        "lost": 231,
+        "lost_gold_down": 115,
+        "lost_wrong_up": 218,
+        "lost_wrong_up_gold_not_down": 116,
+        "lost_tie": 18,
+        "top_lost_pairs": [
+          [
+            "play_music -> play_game",
+            9
+          ],
+          [
+            "general_quirky -> qa_factoid",
+            8
+          ],
+          [
+            "lists_query -> calendar_query",
+            6
+          ],
+          [
+            "iot_cleaning -> audio_volume_up",
+            5
+          ],
+          [
+            "news_query -> calendar_query",
+            5
+          ],
+          [
+            "calendar_query -> recommendation_movies",
+            4
+          ]
+        ]
+      },
+      "AB": {
+        "fixed": 213,
+        "lost": 407,
+        "lost_gold_down": 182,
+        "lost_wrong_up": 363,
+        "lost_wrong_up_gold_not_down": 225,
+        "lost_tie": 25,
+        "top_lost_pairs": [
+          [
+            "play_podcasts -> play_audiobook",
+            19
+          ],
+          [
+            "general_quirky -> qa_factoid",
+            18
+          ],
+          [
+            "news_query -> qa_factoid",
+            14
+          ],
+          [
+            "play_game -> play_music",
+            14
+          ],
+          [
+            "general_quirky -> calendar_query",
+            13
+          ],
+          [
+            "play_audiobook -> play_music",
+            13
+          ]
+        ]
+      }
+    },
+    "both_wrong": 1425,
+    "all_wrong": 1360,
+    "parent_errors_fixed_by_both": 177,
+    "parent_correct_lost_by_both": 65,
+    "peers": {
+      "all_three_wrong": {
+        "all_peers_wrong": 614,
+        "correct_peer": 717,
+        "no_peer": 29
+      },
+      "A_regressed": {
+        "correct_peer": 136,
+        "no_peer": 6,
+        "all_peers_wrong": 34
+      },
+      "B_regressed": {
+        "no_peer": 5,
+        "all_peers_wrong": 44,
+        "correct_peer": 182
+      }
+    }
+  },
+  "SLURP_clean_SELECTION60": {
+    "arms": {
+      "S": {
+        "policy": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+        "n": 9226,
+        "correct": 8012,
+        "wrong": 1214,
+        "wrong_rank2": 565,
+        "wrong_rank3": 232,
+        "wrong_rank4plus": 417,
+        "wrong_tied_top": 6,
+        "raw_top1_mean": 0.9667256059019679,
+        "raw_margin": 0.04041604667662954,
+        "raw_brier": 0.6280047155853222,
+        "postmap_brier": 0.004552333667577541,
+        "postmap_positive_brier": 0.16526697510121274,
+        "postmap_negative_brier": 0.0018283566941260953,
+        "postmap_high_pairs": 6050,
+        "postmap_high_true": 5698,
+        "classes": {
+          "alarm_query": {
+            "n": 138,
+            "pred": 133,
+            "hits": 129,
+            "auc": 0.9977953089916309
+          },
+          "alarm_remove": {
+            "n": 83,
+            "pred": 79,
+            "hits": 70,
+            "auc": 0.994844301190324
+          },
+          "alarm_set": {
+            "n": 229,
+            "pred": 242,
+            "hits": 212,
+            "auc": 0.9984429550267362
+          },
+          "audio_volume_down": {
+            "n": 59,
+            "pred": 78,
+            "hits": 47,
+            "auc": 0.9961801080885193
+          },
+          "audio_volume_mute": {
+            "n": 212,
+            "pred": 194,
+            "hits": 180,
+            "auc": 0.9988189231844804
+          },
+          "audio_volume_other": {
+            "n": 39,
+            "pred": 34,
+            "hits": 28,
+            "auc": 0.9967624262824002
+          },
+          "audio_volume_up": {
+            "n": 157,
+            "pred": 204,
+            "hits": 147,
+            "auc": 0.9939065887642722
+          },
+          "calendar_query": {
+            "n": 528,
+            "pred": 548,
+            "hits": 450,
+            "auc": 0.9790174029905866
+          },
+          "calendar_remove": {
+            "n": 260,
+            "pred": 245,
+            "hits": 234,
+            "auc": 0.9941381114981384
+          },
+          "calendar_set": {
+            "n": 641,
+            "pred": 658,
+            "hits": 602,
+            "auc": 0.9965950297883786
+          },
+          "cooking_query": {
+            "n": 2,
+            "pred": 3,
+            "hits": 0,
+            "auc": 0.9846053772766695
+          },
+          "cooking_recipe": {
+            "n": 122,
+            "pred": 133,
+            "hits": 107,
+            "auc": 0.997955321386384
+          },
+          "datetime_convert": {
+            "n": 29,
+            "pred": 37,
+            "hits": 27,
+            "auc": 0.995354557145696
+          },
+          "datetime_query": {
+            "n": 271,
+            "pred": 285,
+            "hits": 258,
+            "auc": 0.9985079147273885
+          },
+          "email_addcontact": {
+            "n": 51,
+            "pred": 48,
+            "hits": 47,
+            "auc": 0.9995266335417
+          },
+          "email_query": {
+            "n": 288,
+            "pred": 282,
+            "hits": 260,
+            "auc": 0.99870656031675
+          },
+          "email_querycontact": {
+            "n": 97,
+            "pred": 92,
+            "hits": 78,
+            "auc": 0.9953439418732418
+          },
+          "email_sendemail": {
+            "n": 256,
+            "pred": 271,
+            "hits": 245,
+            "auc": 0.9976555967809364
+          },
+          "general_greet": {
+            "n": 48,
+            "pred": 52,
+            "hits": 47,
+            "auc": 0.9995323963100168
+          },
+          "general_joke": {
+            "n": 135,
+            "pred": 118,
+            "hits": 117,
+            "auc": 0.9988360486765502
+          },
+          "general_quirky": {
+            "n": 353,
+            "pred": 310,
+            "hits": 222,
+            "auc": 0.967476531438757
+          },
+          "iot_cleaning": {
+            "n": 70,
+            "pred": 64,
+            "hits": 63,
+            "auc": 0.9993899394620233
+          },
+          "iot_coffee": {
+            "n": 148,
+            "pred": 141,
+            "hits": 137,
+            "auc": 0.9995020632000143
+          },
+          "iot_hue_lightchange": {
+            "n": 67,
+            "pred": 78,
+            "hits": 65,
+            "auc": 0.9988641789415191
+          },
+          "iot_hue_lightdim": {
+            "n": 112,
+            "pred": 114,
+            "hits": 110,
+            "auc": 0.9996306702404465
+          },
+          "iot_hue_lightoff": {
+            "n": 99,
+            "pred": 87,
+            "hits": 84,
+            "auc": 0.9977550236671525
+          },
+          "iot_hue_lighton": {
+            "n": 10,
+            "pred": 10,
+            "hits": 8,
+            "auc": 0.9988498263888889
+          },
+          "iot_hue_lightup": {
+            "n": 68,
+            "pred": 68,
+            "hits": 62,
+            "auc": 0.9990598062767365
+          },
+          "iot_wemo_off": {
+            "n": 24,
+            "pred": 20,
+            "hits": 20,
+            "auc": 0.9996128559008911
+          },
+          "iot_wemo_on": {
+            "n": 15,
+            "pred": 9,
+            "hits": 8,
+            "auc": 0.9988274888720009
+          },
+          "lists_createoradd": {
+            "n": 129,
+            "pred": 130,
+            "hits": 121,
+            "auc": 0.9979484675499974
+          },
+          "lists_query": {
+            "n": 215,
+            "pred": 223,
+            "hits": 195,
+            "auc": 0.992186036188328
+          },
+          "lists_remove": {
+            "n": 170,
+            "pred": 168,
+            "hits": 158,
+            "auc": 0.9978720640199542
+          },
+          "music_dislikeness": {
+            "n": 13,
+            "pred": 15,
+            "hits": 11,
+            "auc": 0.999031468910987
+          },
+          "music_likeness": {
+            "n": 71,
+            "pred": 68,
+            "hits": 63,
+            "auc": 0.9971184837039715
+          },
+          "music_query": {
+            "n": 116,
+            "pred": 120,
+            "hits": 105,
+            "auc": 0.9968597410954236
+          },
+          "music_settings": {
+            "n": 32,
+            "pred": 10,
+            "hits": 6,
+            "auc": 0.9829219463780726
+          },
+          "news_query": {
+            "n": 384,
+            "pred": 308,
+            "hits": 301,
+            "auc": 0.995244200265777
+          },
+          "play_audiobook": {
+            "n": 221,
+            "pred": 206,
+            "hits": 188,
+            "auc": 0.9950673456928152
+          },
+          "play_game": {
+            "n": 59,
+            "pred": 70,
+            "hits": 55,
+            "auc": 0.9978080920324006
+          },
+          "play_music": {
+            "n": 440,
+            "pred": 525,
+            "hits": 406,
+            "auc": 0.9936736905821245
+          },
+          "play_podcasts": {
+            "n": 236,
+            "pred": 175,
+            "hits": 174,
+            "auc": 0.9811657491374598
+          },
+          "play_radio": {
+            "n": 221,
+            "pred": 213,
+            "hits": 177,
+            "auc": 0.9944696385366601
+          },
+          "qa_currency": {
+            "n": 101,
+            "pred": 109,
+            "hits": 100,
+            "auc": 0.9997292825172929
+          },
+          "qa_definition": {
+            "n": 154,
+            "pred": 170,
+            "hits": 134,
+            "auc": 0.9964128959664673
+          },
+          "qa_factoid": {
+            "n": 336,
+            "pred": 397,
+            "hits": 280,
+            "auc": 0.9835092600032138
+          },
+          "qa_maths": {
+            "n": 81,
+            "pred": 72,
+            "hits": 71,
+            "auc": 0.9997576763933608
+          },
+          "qa_stock": {
+            "n": 73,
+            "pred": 83,
+            "hits": 66,
+            "auc": 0.9986350758565572
+          },
+          "recommendation_events": {
+            "n": 162,
+            "pred": 144,
+            "hits": 137,
+            "auc": 0.9972605641092697
+          },
+          "recommendation_locations": {
+            "n": 80,
+            "pred": 77,
+            "hits": 70,
+            "auc": 0.9986216652088343
+          },
+          "recommendation_movies": {
+            "n": 40,
+            "pred": 32,
+            "hits": 24,
+            "auc": 0.9805655345090355
+          },
+          "social_post": {
+            "n": 181,
+            "pred": 182,
+            "hits": 175,
+            "auc": 0.9987991289714716
+          },
+          "social_query": {
+            "n": 84,
+            "pred": 71,
+            "hits": 63,
+            "auc": 0.9784244095800648
+          },
+          "takeaway_order": {
+            "n": 94,
+            "pred": 107,
+            "hits": 89,
+            "auc": 0.9987505941230743
+          },
+          "takeaway_query": {
+            "n": 105,
+            "pred": 95,
+            "hits": 78,
+            "auc": 0.9908902010535603
+          },
+          "transport_query": {
+            "n": 151,
+            "pred": 188,
+            "hits": 129,
+            "auc": 0.994616240672833
+          },
+          "transport_taxi": {
+            "n": 47,
+            "pred": 49,
+            "hits": 39,
+            "auc": 0.996812798872542
+          },
+          "transport_ticket": {
+            "n": 76,
+            "pred": 96,
+            "hits": 70,
+            "auc": 0.9908800690250215
+          },
+          "transport_traffic": {
+            "n": 72,
+            "pred": 52,
+            "hits": 47,
+            "auc": 0.9898898174447115
+          },
+          "weather_query": {
+            "n": 471,
+            "pred": 434,
+            "hits": 416,
+            "auc": 0.9941056429992688
+          }
+        }
+      },
+      "A": {
+        "policy": "c95143b522e5b502941bd4a5330a2890fda93ea3e11b9af4f0e10ceacf27934a",
+        "n": 9226,
+        "correct": 8112,
+        "wrong": 1114,
+        "wrong_rank2": 548,
+        "wrong_rank3": 223,
+        "wrong_rank4plus": 343,
+        "wrong_tied_top": 7,
+        "raw_top1_mean": 0.9746266237029847,
+        "raw_margin": 0.12782034866468214,
+        "raw_brier": 0.35122560695799393,
+        "postmap_brier": 0.00436116564233411,
+        "postmap_positive_brier": 0.1893341786766484,
+        "postmap_negative_brier": 0.00122602982819319,
+        "postmap_high_pairs": 7520,
+        "postmap_high_true": 6999,
+        "classes": {
+          "alarm_query": {
+            "n": 138,
+            "pred": 139,
+            "hits": 132,
+            "auc": 0.9979715248009797
+          },
+          "alarm_remove": {
+            "n": 83,
+            "pred": 78,
+            "hits": 70,
+            "auc": 0.9942084865767346
+          },
+          "alarm_set": {
+            "n": 229,
+            "pred": 239,
+            "hits": 212,
+            "auc": 0.9982937058592555
+          },
+          "audio_volume_down": {
+            "n": 59,
+            "pred": 66,
+            "hits": 49,
+            "auc": 0.9952990923596614
+          },
+          "audio_volume_mute": {
+            "n": 212,
+            "pred": 203,
+            "hits": 190,
+            "auc": 0.9993343687597072
+          },
+          "audio_volume_other": {
+            "n": 39,
+            "pred": 27,
+            "hits": 23,
+            "auc": 0.9975983343241425
+          },
+          "audio_volume_up": {
+            "n": 157,
+            "pred": 178,
+            "hits": 146,
+            "auc": 0.9947571098576868
+          },
+          "calendar_query": {
+            "n": 528,
+            "pred": 556,
+            "hits": 458,
+            "auc": 0.9810628923751193
+          },
+          "calendar_remove": {
+            "n": 260,
+            "pred": 242,
+            "hits": 232,
+            "auc": 0.9950423823332589
+          },
+          "calendar_set": {
+            "n": 641,
+            "pred": 645,
+            "hits": 595,
+            "auc": 0.9973987753919008
+          },
+          "cooking_query": {
+            "n": 2,
+            "pred": 0,
+            "hits": 0,
+            "auc": 0.9795641803989592
+          },
+          "cooking_recipe": {
+            "n": 122,
+            "pred": 134,
+            "hits": 110,
+            "auc": 0.9978675379584546
+          },
+          "datetime_convert": {
+            "n": 29,
+            "pred": 36,
+            "hits": 28,
+            "auc": 0.9975835448590807
+          },
+          "datetime_query": {
+            "n": 271,
+            "pred": 279,
+            "hits": 258,
+            "auc": 0.9986496648886087
+          },
+          "email_addcontact": {
+            "n": 51,
+            "pred": 45,
+            "hits": 44,
+            "auc": 0.9997777421595341
+          },
+          "email_query": {
+            "n": 288,
+            "pred": 286,
+            "hits": 271,
+            "auc": 0.9991401024962084
+          },
+          "email_querycontact": {
+            "n": 97,
+            "pred": 84,
+            "hits": 71,
+            "auc": 0.9928532952085402
+          },
+          "email_sendemail": {
+            "n": 256,
+            "pred": 259,
+            "hits": 243,
+            "auc": 0.9982561228400223
+          },
+          "general_greet": {
+            "n": 48,
+            "pred": 52,
+            "hits": 48,
+            "auc": 0.9999012584441055
+          },
+          "general_joke": {
+            "n": 135,
+            "pred": 122,
+            "hits": 119,
+            "auc": 0.9989692695665636
+          },
+          "general_quirky": {
+            "n": 353,
+            "pred": 388,
+            "hits": 250,
+            "auc": 0.9677672245654687
+          },
+          "iot_cleaning": {
+            "n": 70,
+            "pred": 66,
+            "hits": 64,
+            "auc": 0.9994375273044999
+          },
+          "iot_coffee": {
+            "n": 148,
+            "pred": 150,
+            "hits": 140,
+            "auc": 0.9997592189016512
+          },
+          "iot_hue_lightchange": {
+            "n": 67,
+            "pred": 75,
+            "hits": 65,
+            "auc": 0.9994850509978767
+          },
+          "iot_hue_lightdim": {
+            "n": 112,
+            "pred": 111,
+            "hits": 107,
+            "auc": 0.9996012806044076
+          },
+          "iot_hue_lightoff": {
+            "n": 99,
+            "pred": 92,
+            "hits": 84,
+            "auc": 0.9985485400736852
+          },
+          "iot_hue_lighton": {
+            "n": 10,
+            "pred": 11,
+            "hits": 7,
+            "auc": 0.9984483506944445
+          },
+          "iot_hue_lightup": {
+            "n": 68,
+            "pred": 65,
+            "hits": 61,
+            "auc": 0.9992733771822772
+          },
+          "iot_wemo_off": {
+            "n": 24,
+            "pred": 24,
+            "hits": 23,
+            "auc": 0.9998483119611677
+          },
+          "iot_wemo_on": {
+            "n": 15,
+            "pred": 11,
+            "hits": 10,
+            "auc": 0.9989107226866428
+          },
+          "lists_createoradd": {
+            "n": 129,
+            "pred": 132,
+            "hits": 121,
+            "auc": 0.9988973279375686
+          },
+          "lists_query": {
+            "n": 215,
+            "pred": 210,
+            "hits": 193,
+            "auc": 0.9944749698688683
+          },
+          "lists_remove": {
+            "n": 170,
+            "pred": 163,
+            "hits": 157,
+            "auc": 0.9982572490126793
+          },
+          "music_dislikeness": {
+            "n": 13,
+            "pred": 19,
+            "hits": 12,
+            "auc": 0.9989730230694086
+          },
+          "music_likeness": {
+            "n": 71,
+            "pred": 71,
+            "hits": 63,
+            "auc": 0.9981053991892369
+          },
+          "music_query": {
+            "n": 116,
+            "pred": 123,
+            "hits": 105,
+            "auc": 0.9977710170710473
+          },
+          "music_settings": {
+            "n": 32,
+            "pred": 23,
+            "hits": 17,
+            "auc": 0.9920923292364585
+          },
+          "news_query": {
+            "n": 384,
+            "pred": 361,
+            "hits": 334,
+            "auc": 0.9969948411464223
+          },
+          "play_audiobook": {
+            "n": 221,
+            "pred": 205,
+            "hits": 193,
+            "auc": 0.996596159499122
+          },
+          "play_game": {
+            "n": 59,
+            "pred": 81,
+            "hits": 56,
+            "auc": 0.998339659759676
+          },
+          "play_music": {
+            "n": 440,
+            "pred": 469,
+            "hits": 392,
+            "auc": 0.993861748028889
+          },
+          "play_podcasts": {
+            "n": 236,
+            "pred": 189,
+            "hits": 180,
+            "auc": 0.9872169642352143
+          },
+          "play_radio": {
+            "n": 221,
+            "pred": 212,
+            "hits": 175,
+            "auc": 0.9942766838935635
+          },
+          "qa_currency": {
+            "n": 101,
+            "pred": 106,
+            "hits": 99,
+            "auc": 0.9998052353180523
+          },
+          "qa_definition": {
+            "n": 154,
+            "pred": 179,
+            "hits": 141,
+            "auc": 0.9973913597425502
+          },
+          "qa_factoid": {
+            "n": 336,
+            "pred": 329,
+            "hits": 270,
+            "auc": 0.9860877323370293
+          },
+          "qa_maths": {
+            "n": 81,
+            "pred": 73,
+            "hits": 72,
+            "auc": 0.9997320265408475
+          },
+          "qa_stock": {
+            "n": 73,
+            "pred": 78,
+            "hits": 69,
+            "auc": 0.9987922217283353
+          },
+          "recommendation_events": {
+            "n": 162,
+            "pred": 148,
+            "hits": 134,
+            "auc": 0.9968917873448618
+          },
+          "recommendation_locations": {
+            "n": 80,
+            "pred": 95,
+            "hits": 74,
+            "auc": 0.9989838453968948
+          },
+          "recommendation_movies": {
+            "n": 40,
+            "pred": 27,
+            "hits": 25,
+            "auc": 0.979436098410625
+          },
+          "social_post": {
+            "n": 181,
+            "pred": 181,
+            "hits": 172,
+            "auc": 0.9987075060547478
+          },
+          "social_query": {
+            "n": 84,
+            "pred": 69,
+            "hits": 60,
+            "auc": 0.9848625131522747
+          },
+          "takeaway_order": {
+            "n": 94,
+            "pred": 81,
+            "hits": 76,
+            "auc": 0.9981599658903458
+          },
+          "takeaway_query": {
+            "n": 105,
+            "pred": 103,
+            "hits": 84,
+            "auc": 0.9939903206102086
+          },
+          "transport_query": {
+            "n": 151,
+            "pred": 199,
+            "hits": 139,
+            "auc": 0.9951241493806214
+          },
+          "transport_taxi": {
+            "n": 47,
+            "pred": 47,
+            "hits": 38,
+            "auc": 0.9974734187425971
+          },
+          "transport_ticket": {
+            "n": 76,
+            "pred": 83,
+            "hits": 68,
+            "auc": 0.9918370721886683
+          },
+          "transport_traffic": {
+            "n": 72,
+            "pred": 54,
+            "hits": 52,
+            "auc": 0.9922483795790547
+          },
+          "weather_query": {
+            "n": 471,
+            "pred": 453,
+            "hits": 431,
+            "auc": 0.9963359730139041
+          }
+        }
+      },
+      "B": {
+        "policy": "d1aeb45dfd39cd4b50b4f5f10f2a2db3df0b626259acbb36a6b5b62551079b5e",
+        "n": 9226,
+        "correct": 7992,
+        "wrong": 1234,
+        "wrong_rank2": 599,
+        "wrong_rank3": 202,
+        "wrong_rank4plus": 433,
+        "wrong_tied_top": 22,
+        "raw_top1_mean": 0.9682282356566729,
+        "raw_margin": 0.029339298945095543,
+        "raw_brier": 0.6620646057711965,
+        "postmap_brier": 0.005086482722670742,
+        "postmap_positive_brier": 0.1027950251561957,
+        "postmap_negative_brier": 0.0034304057322720144,
+        "postmap_high_pairs": 7100,
+        "postmap_high_true": 6585,
+        "classes": {
+          "alarm_query": {
+            "n": 138,
+            "pred": 138,
+            "hits": 130,
+            "auc": 0.9985611700091855
+          },
+          "alarm_remove": {
+            "n": 83,
+            "pred": 79,
+            "hits": 71,
+            "auc": 0.9929724366129068
+          },
+          "alarm_set": {
+            "n": 229,
+            "pred": 233,
+            "hits": 211,
+            "auc": 0.9976615203612267
+          },
+          "audio_volume_down": {
+            "n": 59,
+            "pred": 91,
+            "hits": 52,
+            "auc": 0.9971997936592754
+          },
+          "audio_volume_mute": {
+            "n": 212,
+            "pred": 189,
+            "hits": 177,
+            "auc": 0.9993325372272063
+          },
+          "audio_volume_other": {
+            "n": 39,
+            "pred": 27,
+            "hits": 18,
+            "auc": 0.9958204597912882
+          },
+          "audio_volume_up": {
+            "n": 157,
+            "pred": 182,
+            "hits": 146,
+            "auc": 0.9936832479651757
+          },
+          "calendar_query": {
+            "n": 528,
+            "pred": 572,
+            "hits": 464,
+            "auc": 0.9818721388406949
+          },
+          "calendar_remove": {
+            "n": 260,
+            "pred": 244,
+            "hits": 231,
+            "auc": 0.9956090530036549
+          },
+          "calendar_set": {
+            "n": 641,
+            "pred": 623,
+            "hits": 581,
+            "auc": 0.9958868686721843
+          },
+          "cooking_query": {
+            "n": 2,
+            "pred": 5,
+            "hits": 0,
+            "auc": 0.9873156981786644
+          },
+          "cooking_recipe": {
+            "n": 122,
+            "pred": 128,
+            "hits": 105,
+            "auc": 0.9974380744187387
+          },
+          "datetime_convert": {
+            "n": 29,
+            "pred": 40,
+            "hits": 28,
+            "auc": 0.9984871378597969
+          },
+          "datetime_query": {
+            "n": 271,
+            "pred": 289,
+            "hits": 255,
+            "auc": 0.9986329762795116
+          },
+          "email_addcontact": {
+            "n": 51,
+            "pred": 49,
+            "hits": 48,
+            "auc": 0.9998397179035102
+          },
+          "email_query": {
+            "n": 288,
+            "pred": 281,
+            "hits": 264,
+            "auc": 0.998983934076726
+          },
+          "email_querycontact": {
+            "n": 97,
+            "pred": 86,
+            "hits": 71,
+            "auc": 0.9941011594409117
+          },
+          "email_sendemail": {
+            "n": 256,
+            "pred": 268,
+            "hits": 242,
+            "auc": 0.9974398167502787
+          },
+          "general_greet": {
+            "n": 48,
+            "pred": 51,
+            "hits": 48,
+            "auc": 0.9999636812667974
+          },
+          "general_joke": {
+            "n": 135,
+            "pred": 123,
+            "hits": 121,
+            "auc": 0.999005528463234
+          },
+          "general_quirky": {
+            "n": 353,
+            "pred": 253,
+            "hits": 186,
+            "auc": 0.96615939305957
+          },
+          "iot_cleaning": {
+            "n": 70,
+            "pred": 65,
+            "hits": 64,
+            "auc": 0.9997347562878364
+          },
+          "iot_coffee": {
+            "n": 148,
+            "pred": 150,
+            "hits": 141,
+            "auc": 0.9993174767629492
+          },
+          "iot_hue_lightchange": {
+            "n": 67,
+            "pred": 75,
+            "hits": 65,
+            "auc": 0.9994247563362356
+          },
+          "iot_hue_lightdim": {
+            "n": 112,
+            "pred": 116,
+            "hits": 111,
+            "auc": 0.9994396376061945
+          },
+          "iot_hue_lightoff": {
+            "n": 99,
+            "pred": 87,
+            "hits": 85,
+            "auc": 0.9979730470033965
+          },
+          "iot_hue_lighton": {
+            "n": 10,
+            "pred": 10,
+            "hits": 9,
+            "auc": 0.9994791666666667
+          },
+          "iot_hue_lightup": {
+            "n": 68,
+            "pred": 66,
+            "hits": 61,
+            "auc": 0.9990678352581478
+          },
+          "iot_wemo_off": {
+            "n": 24,
+            "pred": 21,
+            "hits": 20,
+            "auc": 0.999150999782656
+          },
+          "iot_wemo_on": {
+            "n": 15,
+            "pred": 20,
+            "hits": 8,
+            "auc": 0.9938226034089676
+          },
+          "lists_createoradd": {
+            "n": 129,
+            "pred": 122,
+            "hits": 116,
+            "auc": 0.998138069199063
+          },
+          "lists_query": {
+            "n": 215,
+            "pred": 203,
+            "hits": 191,
+            "auc": 0.9919034358523046
+          },
+          "lists_remove": {
+            "n": 170,
+            "pred": 163,
+            "hits": 155,
+            "auc": 0.9983472121180628
+          },
+          "music_dislikeness": {
+            "n": 13,
+            "pred": 16,
+            "hits": 12,
+            "auc": 0.9994364150990656
+          },
+          "music_likeness": {
+            "n": 71,
+            "pred": 67,
+            "hits": 63,
+            "auc": 0.9968531011299913
+          },
+          "music_query": {
+            "n": 116,
+            "pred": 120,
+            "hits": 102,
+            "auc": 0.9979645331011773
+          },
+          "music_settings": {
+            "n": 32,
+            "pred": 15,
+            "hits": 6,
+            "auc": 0.985049692734392
+          },
+          "news_query": {
+            "n": 384,
+            "pred": 323,
+            "hits": 314,
+            "auc": 0.9962592715637487
+          },
+          "play_audiobook": {
+            "n": 221,
+            "pred": 204,
+            "hits": 189,
+            "auc": 0.9948015305725074
+          },
+          "play_game": {
+            "n": 59,
+            "pred": 73,
+            "hits": 56,
+            "auc": 0.9991809234671899
+          },
+          "play_music": {
+            "n": 440,
+            "pred": 532,
+            "hits": 413,
+            "auc": 0.9953330970759267
+          },
+          "play_podcasts": {
+            "n": 236,
+            "pred": 175,
+            "hits": 171,
+            "auc": 0.9460773269734734
+          },
+          "play_radio": {
+            "n": 221,
+            "pred": 212,
+            "hits": 178,
+            "auc": 0.9932465874916148
+          },
+          "qa_currency": {
+            "n": 101,
+            "pred": 107,
+            "hits": 101,
+            "auc": 0.9999077715990777
+          },
+          "qa_definition": {
+            "n": 154,
+            "pred": 183,
+            "hits": 137,
+            "auc": 0.9966333545202593
+          },
+          "qa_factoid": {
+            "n": 336,
+            "pred": 440,
+            "hits": 285,
+            "auc": 0.9845303377256415
+          },
+          "qa_maths": {
+            "n": 81,
+            "pred": 77,
+            "hits": 76,
+            "auc": 0.9998474508771574
+          },
+          "qa_stock": {
+            "n": 73,
+            "pred": 89,
+            "hits": 68,
+            "auc": 0.9995023714060366
+          },
+          "recommendation_events": {
+            "n": 162,
+            "pred": 134,
+            "hits": 127,
+            "auc": 0.9963507104486069
+          },
+          "recommendation_locations": {
+            "n": 80,
+            "pred": 83,
+            "hits": 68,
+            "auc": 0.998445358626722
+          },
+          "recommendation_movies": {
+            "n": 40,
+            "pred": 33,
+            "hits": 27,
+            "auc": 0.9824229806226867
+          },
+          "social_post": {
+            "n": 181,
+            "pred": 179,
+            "hits": 170,
+            "auc": 0.9970366094634258
+          },
+          "social_query": {
+            "n": 84,
+            "pred": 83,
+            "hits": 64,
+            "auc": 0.9849543186340387
+          },
+          "takeaway_order": {
+            "n": 94,
+            "pred": 82,
+            "hits": 79,
+            "auc": 0.998861846581113
+          },
+          "takeaway_query": {
+            "n": 105,
+            "pred": 113,
+            "hits": 89,
+            "auc": 0.9915104337974638
+          },
+          "transport_query": {
+            "n": 151,
+            "pred": 194,
+            "hits": 135,
+            "auc": 0.995649937058727
+          },
+          "transport_taxi": {
+            "n": 47,
+            "pred": 46,
+            "hits": 39,
+            "auc": 0.9955668929772632
+          },
+          "transport_ticket": {
+            "n": 76,
+            "pred": 81,
+            "hits": 67,
+            "auc": 0.995472389991372
+          },
+          "transport_traffic": {
+            "n": 72,
+            "pred": 58,
+            "hits": 54,
+            "auc": 0.9911552023402035
+          },
+          "weather_query": {
+            "n": 471,
+            "pred": 458,
+            "hits": 427,
+            "auc": 0.9955308522518526
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "SA": {
+        "fixed": 267,
+        "lost": 167,
+        "lost_gold_down": 140,
+        "lost_wrong_up": 80,
+        "lost_wrong_up_gold_not_down": 27,
+        "lost_tie": 3,
+        "top_lost_pairs": [
+          [
+            "takeaway_order -> takeaway_query",
+            8
+          ],
+          [
+            "general_quirky -> qa_definition",
+            8
+          ],
+          [
+            "recommendation_events -> calendar_query",
+            6
+          ],
+          [
+            "qa_factoid -> general_quirky",
+            6
+          ],
+          [
+            "email_querycontact -> calendar_query",
+            5
+          ],
+          [
+            "calendar_set -> calendar_query",
+            5
+          ]
+        ]
+      },
+      "SB": {
+        "fixed": 196,
+        "lost": 216,
+        "lost_gold_down": 92,
+        "lost_wrong_up": 211,
+        "lost_wrong_up_gold_not_down": 124,
+        "lost_tie": 13,
+        "top_lost_pairs": [
+          [
+            "general_quirky -> qa_definition",
+            17
+          ],
+          [
+            "calendar_set -> calendar_query",
+            14
+          ],
+          [
+            "audio_volume_other -> iot_wemo_on",
+            9
+          ],
+          [
+            "recommendation_events -> calendar_query",
+            8
+          ],
+          [
+            "takeaway_order -> takeaway_query",
+            6
+          ],
+          [
+            "general_quirky -> qa_factoid",
+            5
+          ]
+        ]
+      },
+      "AB": {
+        "fixed": 182,
+        "lost": 302,
+        "lost_gold_down": 127,
+        "lost_wrong_up": 267,
+        "lost_wrong_up_gold_not_down": 175,
+        "lost_tie": 12,
+        "top_lost_pairs": [
+          [
+            "general_quirky -> qa_factoid",
+            21
+          ],
+          [
+            "audio_volume_mute -> audio_volume_down",
+            17
+          ],
+          [
+            "calendar_set -> calendar_query",
+            13
+          ],
+          [
+            "music_settings -> play_music",
+            11
+          ],
+          [
+            "audio_volume_other -> iot_wemo_on",
+            9
+          ],
+          [
+            "general_quirky -> qa_definition",
+            9
+          ]
+        ]
+      }
+    },
+    "both_wrong": 932,
+    "all_wrong": 869,
+    "parent_errors_fixed_by_both": 118,
+    "parent_correct_lost_by_both": 63,
+    "peers": {
+      "all_three_wrong": {
+        "correct_peer": 486,
+        "all_peers_wrong": 367,
+        "no_peer": 16
+      },
+      "A_regressed": {
+        "correct_peer": 117,
+        "no_peer": 5,
+        "all_peers_wrong": 45
+      },
+      "B_regressed": {
+        "correct_peer": 145,
+        "all_peers_wrong": 67,
+        "no_peer": 4
+      }
+    }
+  },
+  "MINDS_native14": {
+    "arms": {
+      "S": {
+        "policy": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+        "n": 8168,
+        "correct": 4723,
+        "wrong": 3445,
+        "wrong_rank2": 872,
+        "wrong_rank3": 568,
+        "wrong_rank4plus": 2005,
+        "wrong_tied_top": 75,
+        "raw_top1_mean": 0.951287757025176,
+        "raw_margin": 0.0006842420789450553,
+        "raw_brier": 0.7731540468624406,
+        "postmap_brier": 0.07242083369441271,
+        "postmap_positive_brier": 0.49436832311715917,
+        "postmap_negative_brier": 0.0399633345080476,
+        "postmap_high_pairs": 1648,
+        "postmap_high_true": 1096,
+        "classes": {
+          "abroad": {
+            "n": 654,
+            "pred": 206,
+            "hits": 116,
+            "auc": 0.8560927858212072
+          },
+          "address": {
+            "n": 627,
+            "pred": 534,
+            "hits": 520,
+            "auc": 0.7819006232172153
+          },
+          "app_error": {
+            "n": 507,
+            "pred": 603,
+            "hits": 416,
+            "auc": 0.9328649655379445
+          },
+          "atm_limit": {
+            "n": 596,
+            "pred": 502,
+            "hits": 466,
+            "auc": 0.9311289473404312
+          },
+          "balance": {
+            "n": 598,
+            "pred": 28,
+            "hits": 5,
+            "auc": 0.4958725253266061
+          },
+          "business_loan": {
+            "n": 580,
+            "pred": 552,
+            "hits": 462,
+            "auc": 0.8345920509697708
+          },
+          "card_issues": {
+            "n": 601,
+            "pred": 1185,
+            "hits": 497,
+            "auc": 0.9176596998043215
+          },
+          "cash_deposit": {
+            "n": 608,
+            "pred": 863,
+            "hits": 444,
+            "auc": 0.8617749886869953
+          },
+          "direct_debit": {
+            "n": 551,
+            "pred": 973,
+            "hits": 207,
+            "auc": 0.5191389400965031
+          },
+          "freeze": {
+            "n": 562,
+            "pred": 105,
+            "hits": 66,
+            "auc": 0.8770406721421465
+          },
+          "high_value_payment": {
+            "n": 549,
+            "pred": 272,
+            "hits": 174,
+            "auc": 0.6881891714009004
+          },
+          "joint_account": {
+            "n": 596,
+            "pred": 1240,
+            "hits": 519,
+            "auc": 0.8336167423605867
+          },
+          "latest_transactions": {
+            "n": 562,
+            "pred": 576,
+            "hits": 461,
+            "auc": 0.8931288325474457
+          },
+          "pay_bill": {
+            "n": 577,
+            "pred": 529,
+            "hits": 370,
+            "auc": 0.9174881455668906
+          }
+        }
+      },
+      "A": {
+        "policy": "c95143b522e5b502941bd4a5330a2890fda93ea3e11b9af4f0e10ceacf27934a",
+        "n": 8168,
+        "correct": 4750,
+        "wrong": 3418,
+        "wrong_rank2": 772,
+        "wrong_rank3": 472,
+        "wrong_rank4plus": 2174,
+        "wrong_tied_top": 23,
+        "raw_top1_mean": 0.9208056045063095,
+        "raw_margin": 0.00039804766974416465,
+        "raw_brier": 0.6239084626168641,
+        "postmap_brier": 0.06279331394227551,
+        "postmap_positive_brier": 0.7118934599235347,
+        "postmap_negative_brier": 0.012862533482178655,
+        "postmap_high_pairs": 2407,
+        "postmap_high_true": 1560,
+        "classes": {
+          "abroad": {
+            "n": 654,
+            "pred": 291,
+            "hits": 138,
+            "auc": 0.8799550726513363
+          },
+          "address": {
+            "n": 627,
+            "pred": 525,
+            "hits": 509,
+            "auc": 0.786250898067703
+          },
+          "app_error": {
+            "n": 507,
+            "pred": 482,
+            "hits": 399,
+            "auc": 0.956283870223605
+          },
+          "atm_limit": {
+            "n": 596,
+            "pred": 532,
+            "hits": 470,
+            "auc": 0.9272610456397111
+          },
+          "balance": {
+            "n": 598,
+            "pred": 40,
+            "hits": 8,
+            "auc": 0.49181794886521785
+          },
+          "business_loan": {
+            "n": 580,
+            "pred": 682,
+            "hits": 474,
+            "auc": 0.8488648137712904
+          },
+          "card_issues": {
+            "n": 601,
+            "pred": 1335,
+            "hits": 544,
+            "auc": 0.9270671738459776
+          },
+          "cash_deposit": {
+            "n": 608,
+            "pred": 708,
+            "hits": 407,
+            "auc": 0.8717117228835979
+          },
+          "direct_debit": {
+            "n": 551,
+            "pred": 563,
+            "hits": 157,
+            "auc": 0.5530220990539121
+          },
+          "freeze": {
+            "n": 562,
+            "pred": 46,
+            "hits": 28,
+            "auc": 0.8298410928626304
+          },
+          "high_value_payment": {
+            "n": 549,
+            "pred": 287,
+            "hits": 206,
+            "auc": 0.5645064311706594
+          },
+          "joint_account": {
+            "n": 596,
+            "pred": 1466,
+            "hits": 525,
+            "auc": 0.8062210164966656
+          },
+          "latest_transactions": {
+            "n": 562,
+            "pred": 561,
+            "hits": 457,
+            "auc": 0.9261069880212569
+          },
+          "pay_bill": {
+            "n": 577,
+            "pred": 650,
+            "hits": 428,
+            "auc": 0.9054752652221788
+          }
+        }
+      },
+      "B": {
+        "policy": "d1aeb45dfd39cd4b50b4f5f10f2a2db3df0b626259acbb36a6b5b62551079b5e",
+        "n": 8168,
+        "correct": 4517,
+        "wrong": 3651,
+        "wrong_rank2": 751,
+        "wrong_rank3": 422,
+        "wrong_rank4plus": 2478,
+        "wrong_tied_top": 99,
+        "raw_top1_mean": 0.9558697411905424,
+        "raw_margin": -0.00143320776748377,
+        "raw_brier": 0.7920336411700482,
+        "postmap_brier": 0.10145241007503436,
+        "postmap_positive_brier": 0.38469330904658455,
+        "postmap_negative_brier": 0.07966464861568437,
+        "postmap_high_pairs": 1619,
+        "postmap_high_true": 1126,
+        "classes": {
+          "abroad": {
+            "n": 654,
+            "pred": 122,
+            "hits": 72,
+            "auc": 0.8836630338963599
+          },
+          "address": {
+            "n": 627,
+            "pred": 512,
+            "hits": 494,
+            "auc": 0.7736598672604647
+          },
+          "app_error": {
+            "n": 507,
+            "pred": 533,
+            "hits": 416,
+            "auc": 0.9593034676775503
+          },
+          "atm_limit": {
+            "n": 596,
+            "pred": 533,
+            "hits": 457,
+            "auc": 0.90495515977267
+          },
+          "balance": {
+            "n": 598,
+            "pred": 46,
+            "hits": 13,
+            "auc": 0.4545349314977711
+          },
+          "business_loan": {
+            "n": 580,
+            "pred": 872,
+            "hits": 506,
+            "auc": 0.8409172604657081
+          },
+          "card_issues": {
+            "n": 601,
+            "pred": 1330,
+            "hits": 523,
+            "auc": 0.9199965609495825
+          },
+          "cash_deposit": {
+            "n": 608,
+            "pred": 1318,
+            "hits": 502,
+            "auc": 0.8572236798593708
+          },
+          "direct_debit": {
+            "n": 551,
+            "pred": 341,
+            "hits": 126,
+            "auc": 0.5005123938310689
+          },
+          "freeze": {
+            "n": 562,
+            "pred": 31,
+            "hits": 12,
+            "auc": 0.7936146589646871
+          },
+          "high_value_payment": {
+            "n": 549,
+            "pred": 105,
+            "hits": 63,
+            "auc": 0.6964973005124998
+          },
+          "joint_account": {
+            "n": 596,
+            "pred": 1224,
+            "hits": 501,
+            "auc": 0.8554708135235076
+          },
+          "latest_transactions": {
+            "n": 562,
+            "pred": 460,
+            "hits": 410,
+            "auc": 0.9127304441239965
+          },
+          "pay_bill": {
+            "n": 577,
+            "pred": 741,
+            "hits": 422,
+            "auc": 0.9222801470408609
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "SA": {
+        "fixed": 436,
+        "lost": 409,
+        "lost_gold_down": 384,
+        "lost_wrong_up": 47,
+        "lost_wrong_up_gold_not_down": 25,
+        "lost_tie": 12,
+        "top_lost_pairs": [
+          [
+            "cash_deposit -> joint_account",
+            38
+          ],
+          [
+            "direct_debit -> joint_account",
+            38
+          ],
+          [
+            "freeze -> card_issues",
+            27
+          ],
+          [
+            "app_error -> card_issues",
+            21
+          ],
+          [
+            "high_value_payment -> pay_bill",
+            14
+          ],
+          [
+            "latest_transactions -> joint_account",
+            11
+          ]
+        ]
+      },
+      "SB": {
+        "fixed": 331,
+        "lost": 537,
+        "lost_gold_down": 166,
+        "lost_wrong_up": 495,
+        "lost_wrong_up_gold_not_down": 370,
+        "lost_tie": 59,
+        "top_lost_pairs": [
+          [
+            "high_value_payment -> pay_bill",
+            55
+          ],
+          [
+            "high_value_payment -> cash_deposit",
+            39
+          ],
+          [
+            "direct_debit -> joint_account",
+            29
+          ],
+          [
+            "latest_transactions -> joint_account",
+            27
+          ],
+          [
+            "freeze -> card_issues",
+            26
+          ],
+          [
+            "direct_debit -> cash_deposit",
+            25
+          ]
+        ]
+      },
+      "AB": {
+        "fixed": 348,
+        "lost": 581,
+        "lost_gold_down": 77,
+        "lost_wrong_up": 545,
+        "lost_wrong_up_gold_not_down": 504,
+        "lost_tie": 67,
+        "top_lost_pairs": [
+          [
+            "high_value_payment -> cash_deposit",
+            65
+          ],
+          [
+            "high_value_payment -> pay_bill",
+            51
+          ],
+          [
+            "abroad -> card_issues",
+            30
+          ],
+          [
+            "latest_transactions -> joint_account",
+            28
+          ],
+          [
+            "pay_bill -> cash_deposit",
+            28
+          ],
+          [
+            "direct_debit -> cash_deposit",
+            23
+          ]
+        ]
+      }
+    },
+    "both_wrong": 3070,
+    "all_wrong": 2855,
+    "parent_errors_fixed_by_both": 177,
+    "parent_correct_lost_by_both": 215
+  },
+  "SIB_FLEURS_eng_topic7": {
+    "arms": {
+      "S": {
+        "policy": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+        "n": 320,
+        "correct": 247,
+        "wrong": 73,
+        "wrong_rank2": 38,
+        "wrong_rank3": 14,
+        "wrong_rank4plus": 21,
+        "wrong_tied_top": 4,
+        "raw_top1_mean": 0.9521531358361244,
+        "raw_margin": 0.007294764369726181,
+        "raw_brier": 0.7363814529906726,
+        "postmap_brier": 0.1173172341831837,
+        "postmap_positive_brier": 0.4066796733333559,
+        "postmap_negative_brier": 0.06909016099148836,
+        "postmap_high_pairs": 39,
+        "postmap_high_true": 34,
+        "classes": {
+          "science/technology": {
+            "n": 99,
+            "pred": 96,
+            "hits": 81,
+            "auc": 0.8068010420951598
+          },
+          "travel": {
+            "n": 49,
+            "pred": 54,
+            "hits": 40,
+            "auc": 0.7028767226447775
+          },
+          "politics": {
+            "n": 50,
+            "pred": 45,
+            "hits": 41,
+            "auc": 0.8804444444444445
+          },
+          "sports": {
+            "n": 33,
+            "pred": 42,
+            "hits": 26,
+            "auc": 0.7772146552634358
+          },
+          "health": {
+            "n": 29,
+            "pred": 13,
+            "hits": 12,
+            "auc": 0.863846427301813
+          },
+          "entertainment": {
+            "n": 27,
+            "pred": 27,
+            "hits": 18,
+            "auc": 0.7305018328909114
+          },
+          "geography": {
+            "n": 33,
+            "pred": 43,
+            "hits": 29,
+            "auc": 0.8725055432372505
+          }
+        }
+      },
+      "A": {
+        "policy": "c95143b522e5b502941bd4a5330a2890fda93ea3e11b9af4f0e10ceacf27934a",
+        "n": 320,
+        "correct": 243,
+        "wrong": 77,
+        "wrong_rank2": 38,
+        "wrong_rank3": 15,
+        "wrong_rank4plus": 24,
+        "wrong_tied_top": 2,
+        "raw_top1_mean": 0.8980899605900049,
+        "raw_margin": 0.026519739627838136,
+        "raw_brier": 0.5663567057775397,
+        "postmap_brier": 0.1265148944585348,
+        "postmap_positive_brier": 0.8769245845828424,
+        "postmap_negative_brier": 0.001446612771150198,
+        "postmap_high_pairs": 12,
+        "postmap_high_true": 12,
+        "classes": {
+          "science/technology": {
+            "n": 99,
+            "pred": 90,
+            "hits": 77,
+            "auc": 0.8108460167283696
+          },
+          "travel": {
+            "n": 49,
+            "pred": 69,
+            "hits": 40,
+            "auc": 0.7760750056480157
+          },
+          "politics": {
+            "n": 50,
+            "pred": 39,
+            "hits": 37,
+            "auc": 0.9349259259259259
+          },
+          "sports": {
+            "n": 33,
+            "pred": 46,
+            "hits": 29,
+            "auc": 0.8986379474184353
+          },
+          "health": {
+            "n": 29,
+            "pred": 13,
+            "hits": 13,
+            "auc": 0.889501125725797
+          },
+          "entertainment": {
+            "n": 27,
+            "pred": 22,
+            "hits": 18,
+            "auc": 0.7801162937681709
+          },
+          "geography": {
+            "n": 33,
+            "pred": 41,
+            "hits": 29,
+            "auc": 0.906662443247809
+          }
+        }
+      },
+      "B": {
+        "policy": "d1aeb45dfd39cd4b50b4f5f10f2a2db3df0b626259acbb36a6b5b62551079b5e",
+        "n": 320,
+        "correct": 253,
+        "wrong": 67,
+        "wrong_rank2": 35,
+        "wrong_rank3": 20,
+        "wrong_rank4plus": 12,
+        "wrong_tied_top": 4,
+        "raw_top1_mean": 0.9584733737632632,
+        "raw_margin": 0.0040277732536196705,
+        "raw_brier": 0.7637100787949441,
+        "postmap_brier": 0.17907913470995312,
+        "postmap_positive_brier": 0.19194186737737332,
+        "postmap_negative_brier": 0.17693534593204976,
+        "postmap_high_pairs": 51,
+        "postmap_high_true": 45,
+        "classes": {
+          "science/technology": {
+            "n": 99,
+            "pred": 94,
+            "hits": 79,
+            "auc": 0.8257232963115316
+          },
+          "travel": {
+            "n": 49,
+            "pred": 54,
+            "hits": 41,
+            "auc": 0.7259206265532043
+          },
+          "politics": {
+            "n": 50,
+            "pred": 43,
+            "hits": 43,
+            "auc": 0.8675185185185185
+          },
+          "sports": {
+            "n": 33,
+            "pred": 51,
+            "hits": 30,
+            "auc": 0.7895153626860945
+          },
+          "health": {
+            "n": 29,
+            "pred": 13,
+            "hits": 12,
+            "auc": 0.8600545088280602
+          },
+          "entertainment": {
+            "n": 27,
+            "pred": 22,
+            "hits": 18,
+            "auc": 0.7009859689040576
+          },
+          "geography": {
+            "n": 33,
+            "pred": 43,
+            "hits": 30,
+            "auc": 0.8739309471016788
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "SA": {
+        "fixed": 14,
+        "lost": 18,
+        "lost_gold_down": 18,
+        "lost_wrong_up": 0,
+        "lost_wrong_up_gold_not_down": 0,
+        "lost_tie": 1,
+        "top_lost_pairs": [
+          [
+            "science/technology -> travel",
+            5
+          ],
+          [
+            "health -> travel",
+            3
+          ],
+          [
+            "politics -> travel",
+            3
+          ],
+          [
+            "sports -> travel",
+            1
+          ],
+          [
+            "science/technology -> sports",
+            1
+          ],
+          [
+            "travel -> geography",
+            1
+          ]
+        ]
+      },
+      "SB": {
+        "fixed": 17,
+        "lost": 11,
+        "lost_gold_down": 1,
+        "lost_wrong_up": 10,
+        "lost_wrong_up_gold_not_down": 10,
+        "lost_tie": 2,
+        "top_lost_pairs": [
+          [
+            "geography -> science/technology",
+            2
+          ],
+          [
+            "health -> travel",
+            2
+          ],
+          [
+            "science/technology -> geography",
+            1
+          ],
+          [
+            "science/technology -> travel",
+            1
+          ],
+          [
+            "health -> sports",
+            1
+          ],
+          [
+            "science/technology -> sports",
+            1
+          ]
+        ]
+      },
+      "AB": {
+        "fixed": 19,
+        "lost": 9,
+        "lost_gold_down": 0,
+        "lost_wrong_up": 9,
+        "lost_wrong_up_gold_not_down": 9,
+        "lost_tie": 2,
+        "top_lost_pairs": [
+          [
+            "health -> geography",
+            1
+          ],
+          [
+            "geography -> entertainment",
+            1
+          ],
+          [
+            "health -> sports",
+            1
+          ],
+          [
+            "sports -> entertainment",
+            1
+          ],
+          [
+            "geography -> science/technology",
+            1
+          ],
+          [
+            "health -> science/technology",
+            1
+          ]
+        ]
+      }
+    },
+    "both_wrong": 58,
+    "all_wrong": 51,
+    "parent_errors_fixed_by_both": 9,
+    "parent_correct_lost_by_both": 7
+  },
+  "MMSU_polysemy": {
+    "arms": {
+      "S": {
+        "policy": "a7d03e3d7172a3a72ec12052029f8dfa2313f2318d65a1b6664be175401ef3d4",
+        "n": 98,
+        "correct": 90,
+        "wrong": 8,
+        "wrong_rank2": 5,
+        "wrong_rank3": 2,
+        "wrong_rank4plus": 1,
+        "wrong_tied_top": 0,
+        "raw_top1_mean": 0.965476989137883,
+        "raw_margin": 0.01800107104437692,
+        "raw_brier": 0.6552847968467068,
+        "postmap_brier": 0.1631249132954656,
+        "postmap_positive_brier": 0.13325208927529716,
+        "postmap_negative_brier": 0.17308252130218846,
+        "postmap_high_pairs": 76,
+        "postmap_high_true": 55,
+        "classes": {
+          "A": {
+            "n": 30,
+            "pred": 30,
+            "hits": 28,
+            "auc": 0.8946078431372549
+          },
+          "B": {
+            "n": 24,
+            "pred": 23,
+            "hits": 20,
+            "auc": 0.8341779279279279
+          },
+          "C": {
+            "n": 25,
+            "pred": 24,
+            "hits": 24,
+            "auc": 0.9032876712328767
+          },
+          "D": {
+            "n": 19,
+            "pred": 21,
+            "hits": 18,
+            "auc": 0.871419053964024
+          }
+        }
+      },
+      "A": {
+        "policy": "c95143b522e5b502941bd4a5330a2890fda93ea3e11b9af4f0e10ceacf27934a",
+        "n": 98,
+        "correct": 90,
+        "wrong": 8,
+        "wrong_rank2": 6,
+        "wrong_rank3": 1,
+        "wrong_rank4plus": 1,
+        "wrong_tied_top": 0,
+        "raw_top1_mean": 0.9637621592502205,
+        "raw_margin": 0.06689266221863883,
+        "raw_brier": 0.5534464712606223,
+        "postmap_brier": 0.12794389374510984,
+        "postmap_positive_brier": 0.24208479281032444,
+        "postmap_negative_brier": 0.08989692739003831,
+        "postmap_high_pairs": 83,
+        "postmap_high_true": 62,
+        "classes": {
+          "A": {
+            "n": 30,
+            "pred": 29,
+            "hits": 28,
+            "auc": 0.896078431372549
+          },
+          "B": {
+            "n": 24,
+            "pred": 23,
+            "hits": 20,
+            "auc": 0.8662725225225226
+          },
+          "C": {
+            "n": 25,
+            "pred": 24,
+            "hits": 24,
+            "auc": 0.9276712328767123
+          },
+          "D": {
+            "n": 19,
+            "pred": 22,
+            "hits": 18,
+            "auc": 0.8997335109926716
+          }
+        }
+      },
+      "B": {
+        "policy": "d1aeb45dfd39cd4b50b4f5f10f2a2db3df0b626259acbb36a6b5b62551079b5e",
+        "n": 98,
+        "correct": 91,
+        "wrong": 7,
+        "wrong_rank2": 5,
+        "wrong_rank3": 2,
+        "wrong_rank4plus": 0,
+        "wrong_tied_top": 0,
+        "raw_top1_mean": 0.9656135585843301,
+        "raw_margin": 0.011535972965006925,
+        "raw_brier": 0.6723122072798473,
+        "postmap_brier": 0.20992186071941155,
+        "postmap_positive_brier": 0.06033364779327324,
+        "postmap_negative_brier": 0.2597845983614576,
+        "postmap_high_pairs": 73,
+        "postmap_high_true": 53,
+        "classes": {
+          "A": {
+            "n": 30,
+            "pred": 29,
+            "hits": 28,
+            "auc": 0.9017156862745098
+          },
+          "B": {
+            "n": 24,
+            "pred": 26,
+            "hits": 22,
+            "auc": 0.8592342342342343
+          },
+          "C": {
+            "n": 25,
+            "pred": 24,
+            "hits": 24,
+            "auc": 0.9060273972602739
+          },
+          "D": {
+            "n": 19,
+            "pred": 19,
+            "hits": 17,
+            "auc": 0.8917388407728181
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "SA": {
+        "fixed": 2,
+        "lost": 2,
+        "lost_gold_down": 2,
+        "lost_wrong_up": 1,
+        "lost_wrong_up_gold_not_down": 0,
+        "lost_tie": 0,
+        "top_lost_pairs": [
+          [
+            "C -> B",
+            1
+          ],
+          [
+            "B -> D",
+            1
+          ]
+        ]
+      },
+      "SB": {
+        "fixed": 3,
+        "lost": 2,
+        "lost_gold_down": 0,
+        "lost_wrong_up": 2,
+        "lost_wrong_up_gold_not_down": 2,
+        "lost_tie": 0,
+        "top_lost_pairs": [
+          [
+            "C -> B",
+            1
+          ],
+          [
+            "D -> B",
+            1
+          ]
+        ]
+      },
+      "AB": {
+        "fixed": 3,
+        "lost": 2,
+        "lost_gold_down": 0,
+        "lost_wrong_up": 2,
+        "lost_wrong_up_gold_not_down": 2,
+        "lost_tie": 0,
+        "top_lost_pairs": [
+          [
+            "D -> B",
+            1
+          ],
+          [
+            "B -> A",
+            1
+          ]
+        ]
+      }
+    },
+    "both_wrong": 5,
+    "all_wrong": 4,
+    "parent_errors_fixed_by_both": 1,
+    "parent_correct_lost_by_both": 1
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "manifest_sha256": "cd9c257f8f8110d314c352931b4ae4d6b9181dcc4740a5d4b067c82ca2a3c2f4",
+  "view_sha256": "49d28d1984e95a3011ad6e6f5b2e2e8a9119db056ba33ff9f5204b5630829e25",
+  "classes": 68,
+  "rank_certificate": {
+    "minimum": 0.00024404155657657174,
+    "median": 0.0015926964630084148,
+    "maximum": 0.00468690276692228,
+    "target_probability_gap_min": 0.042452991008758545,
+    "reference_certified": 0,
+    "reference_wrong_or_tied_certified": 0,
+    "tie_witness_residual": 0.0
+  },
+  "rows": 32768,
+  "replay_quantile": 0.1,
+  "raw_logit_margin": 1.7421882267976943,
+  "source_reference_wrong": 5674,
+  "base_target_wrong_or_tie": 0,
+  "aligned_target_wrong_or_tie": 0,
+  "corrected_margin": 1811,
+  "unchanged": 30957,
+  "strata": {
+    "boundary": {
+      "rows": 19572,
+      "active": 0
+    },
+    "error": {
+      "rows": 5674,
+      "active": 1811
+    },
+    "negative_overconfidence": {
+      "rows": 384,
+      "active": 0
+    },
+    "positive_underconfidence": {
+      "rows": 384,
+      "active": 0
+    },
+    "replay": {
+      "rows": 6554,
+      "active": 0
+    },
+    "tie": {
+      "rows": 200,
+      "active": 0
+    }
+  },
+  "median_active_gold_increment": 0.10421002488261166,
+  "median_active_gold_probability_increment": 0.0021390130533056606,
+  "several_wrong_cards_decreased": 122,
+  "largest_extra_gold_shift": 0.8100537119401068,
+  "extra_gold_shift_p95": 0.016789883185681108,
+  "worst_residual": {
+    "shortfall": 6.661338147750939e-16,
+    "complementarity": 2.0736137872552947e-16,
+    "stationarity_gold": 2.220446049250313e-16,
+    "stationarity_wrong": 0.0,
+    "logit_sum_drift": 2.220446049250313e-16,
+    "common_shift_equivariance": 1.7763568394002505e-15
+  }
+}

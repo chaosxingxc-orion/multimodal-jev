@@ -1,0 +1,266 @@
+{
+  "score_audit_sha256": "308df1295a6e789f9fb92534521309d04ebaea21503548371623ff8031918312",
+  "full_scored": 109610,
+  "excluded": {
+    "heldout_group_or_audio": 21244,
+    "heldout_synthetic_source_or_text": 20063
+  },
+  "eligible": 68303,
+  "raw": {
+    "eligible_strata": {
+      "boundary": 48616,
+      "error": 5674,
+      "clear": 13813,
+      "tie": 200
+    },
+    "first_pool": {
+      "boundary": 48616,
+      "error": 5674,
+      "replay": 13045,
+      "tie": 200,
+      "negative_overconfidence": 384,
+      "positive_underconfidence": 384
+    },
+    "pool_size": 68303,
+    "first_replay": {
+      "replay_requested": 18420,
+      "replay_actual": 13045,
+      "replay_shortfall": 5375
+    },
+    "high_negative_recordings": 42896,
+    "many_high_negatives": 7528,
+    "low_true_by_gap": {
+      "boundary": 3
+    },
+    "low_true_outside_pool": 0,
+    "top_strict_true_at_most_threshold": 3,
+    "selected_pool_vs_published": {
+      "retained": 32768,
+      "removed": 0,
+      "added": 35535,
+      "relabeled": 0,
+      "transitions": {
+        "boundary -> boundary": 19572,
+        "error -> error": 5674,
+        "negative_overconfidence -> negative_overconfidence": 384,
+        "outside -> boundary": 29044,
+        "outside -> replay": 6491,
+        "positive_underconfidence -> positive_underconfidence": 384,
+        "replay -> replay": 6554,
+        "tie -> tie": 200
+      }
+    },
+    "groups": 16030,
+    "gold_labels": 68,
+    "confusion_directions": 787,
+    "final_ids_vs_published": {
+      "retained": 32768,
+      "removed": 0,
+      "added": 0,
+      "relabeled": 0,
+      "transitions": {
+        "boundary -> boundary": 19572,
+        "error -> error": 5674,
+        "negative_overconfidence -> negative_overconfidence": 384,
+        "positive_underconfidence -> positive_underconfidence": 384,
+        "replay -> replay": 6554,
+        "tie -> tie": 200
+      }
+    }
+  },
+  "calibrated": {
+    "eligible_strata": {
+      "clear": 60170,
+      "error": 5674,
+      "boundary": 2259,
+      "tie": 200
+    },
+    "first_pool": {
+      "replay": 2967,
+      "error": 5674,
+      "negative_overconfidence": 384,
+      "boundary": 2259,
+      "positive_underconfidence": 384,
+      "tie": 200
+    },
+    "pool_size": 11868,
+    "first_replay": {
+      "replay_requested": 2967,
+      "replay_actual": 2967,
+      "replay_shortfall": 0
+    },
+    "high_negative_recordings": 1958,
+    "many_high_negatives": 0,
+    "low_true_by_gap": {
+      "clear": 10399,
+      "boundary": 1429
+    },
+    "low_true_outside_pool": 8834,
+    "top_strict_true_at_most_threshold": 11828,
+    "selected_pool_vs_published": {
+      "retained": 8453,
+      "removed": 24315,
+      "added": 3415,
+      "relabeled": 1374,
+      "transitions": {
+        "boundary -> boundary": 1133,
+        "boundary -> negative_overconfidence": 169,
+        "boundary -> outside": 17081,
+        "boundary -> positive_underconfidence": 212,
+        "boundary -> replay": 977,
+        "error -> error": 5674,
+        "negative_overconfidence -> outside": 383,
+        "negative_overconfidence -> replay": 1,
+        "outside -> boundary": 1125,
+        "outside -> negative_overconfidence": 215,
+        "outside -> positive_underconfidence": 170,
+        "outside -> replay": 1905,
+        "positive_underconfidence -> boundary": 1,
+        "positive_underconfidence -> outside": 367,
+        "positive_underconfidence -> positive_underconfidence": 2,
+        "positive_underconfidence -> replay": 14,
+        "replay -> outside": 6484,
+        "replay -> replay": 70,
+        "tie -> tie": 200
+      }
+    },
+    "groups": 3871,
+    "gold_labels": 68,
+    "confusion_directions": 787,
+    "strict_replay_failure": "invalid sampling population or budget"
+  },
+  "sampling": {
+    "budget": 32768,
+    "seed": 317,
+    "replay_recordings": 6554,
+    "retain_all": [
+      "error",
+      "tie",
+      "positive_underconfidence",
+      "negative_overconfidence"
+    ],
+    "high_probability": 0.9,
+    "many_rivals": 5
+  },
+  "strata_transitions": {
+    "boundary -> clear": 46358,
+    "error -> error": 5674,
+    "clear -> clear": 13812,
+    "boundary -> boundary": 2258,
+    "tie -> tie": 200,
+    "clear -> boundary": 1
+  },
+  "checkpoint": "23d36e03166140a34fcf1c417094a44890686bffa921b02f06a0abe6221c71f6",
+  "pool_sha256": "206eb23c2cf09dc0f7e94a77fe228f2382767be6ff294df505a8b78fa7711111",
+  "view_sha256": "cd9c257f8f8110d314c352931b4ae4d6b9181dcc4740a5d4b067c82ca2a3c2f4",
+  "slope": 7.923954630228387,
+  "bias": -24.07403783306528,
+  "candidate": {
+    "policy": {
+      "probability": 0.9,
+      "boundary_gap": 0.1,
+      "recording_budget": 32768,
+      "replay_seed": 317,
+      "priority": [
+        "rank_error",
+        "top_tie",
+        "high_negative",
+        "low_positive",
+        "near_rival"
+      ]
+    },
+    "selected": 32768,
+    "strata": {
+      "replay": 14236,
+      "rank_error": 5674,
+      "low_positive": 11828,
+      "near_rival": 188,
+      "high_negative": 642,
+      "top_tie": 200
+    },
+    "multitag_population": {
+      "rank_error": 5674,
+      "top_tie": 200,
+      "high_negative": 1958,
+      "low_positive": 17475,
+      "near_rival": 2259
+    },
+    "all_strata": {
+      "replay": 49771,
+      "rank_error": 5674,
+      "low_positive": 11828,
+      "near_rival": 188,
+      "high_negative": 642,
+      "top_tie": 200
+    },
+    "groups": 16030,
+    "gold_labels": 68,
+    "synthetic": 20488,
+    "retained": 19078,
+    "new": 13690,
+    "removed": 13690,
+    "directions": 787,
+    "transitions": {
+      "boundary -> replay": 4917,
+      "outside -> replay": 7699,
+      "boundary -> outside": 8390,
+      "error -> rank_error": 5674,
+      "boundary -> low_positive": 5981,
+      "outside -> low_positive": 5445,
+      "replay -> replay": 1524,
+      "outside -> near_rival": 117,
+      "replay -> outside": 5012,
+      "boundary -> high_negative": 213,
+      "outside -> high_negative": 429,
+      "tie -> top_tie": 200,
+      "boundary -> near_rival": 71,
+      "negative_overconfidence -> outside": 288,
+      "negative_overconfidence -> replay": 96,
+      "positive_underconfidence -> low_positive": 384,
+      "replay -> low_positive": 18
+    },
+    "error_gold_rank": {
+      "2": 3776,
+      "3": 988,
+      "4": 362,
+      "5": 174,
+      "6": 106,
+      "7": 65,
+      "8": 43,
+      "9": 34,
+      "10": 17,
+      "11": 14,
+      "12": 11,
+      "13": 10,
+      "14": 4,
+      "15": 10,
+      "16": 10,
+      "17": 7,
+      "18": 4,
+      "19": 2,
+      "20": 3,
+      "21": 3,
+      "22": 4,
+      "23": 4,
+      "24": 4,
+      "25": 4,
+      "26": 3,
+      "27": 1,
+      "28": 1,
+      "29": 1,
+      "30": 1,
+      "36": 1,
+      "38": 1,
+      "40": 1,
+      "41": 1,
+      "43": 1,
+      "44": 1,
+      "51": 1,
+      "58": 1
+    },
+    "files": {
+      "training.jsonl": "9886ea9613055443e776d28481d5546e7c2c0ac12c7293fc6ded93fbd5dc36b2",
+      "mining.jsonl": "a07a966a52d4e788b5209916d71f20c0065985da2a2f82d34623a9eaa702dea7"
+    }
+  }
+}

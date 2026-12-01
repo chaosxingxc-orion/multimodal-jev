@@ -1,0 +1,131 @@
+{
+  "audit_sha256": "308df1295a6e789f9fb92534521309d04ebaea21503548371623ff8031918312",
+  "view_sha256": "cd9c257f8f8110d314c352931b4ae4d6b9181dcc4740a5d4b067c82ca2a3c2f4",
+  "checkpoint": "23d36e03166140a34fcf1c417094a44890686bffa921b02f06a0abe6221c71f6",
+  "affine_slope": 7.923954630228387,
+  "affine_bias": -24.07403783306528,
+  "affine_out_of_fold": {
+    "brier": 0.0019705501618438367,
+    "log_loss": 0.0069122611559633,
+    "true_card_mean": 0.8671324470178003,
+    "strongest_negative_mean": 0.10035318589988733,
+    "top1": 0.960600640180757,
+    "top1_mean_probability": 0.8764261307011562,
+    "macro_f1_supported_gold": 0.9339716277577541
+  },
+  "affine_top1_changed": 0,
+  "calibration_recordings": 21244,
+  "groups": 5854,
+  "candidate_cards": 68,
+  "supported_gold_cards": 59,
+  "folds": [
+    {
+      "recordings": 4579,
+      "bias": -5.7232164598580635,
+      "affine_slope": 7.806614230307989,
+      "affine_bias": -23.711589963345915
+    },
+    {
+      "recordings": 4267,
+      "bias": -5.724559155335928,
+      "affine_slope": 7.919746903236388,
+      "affine_bias": -24.046958775678167
+    },
+    {
+      "recordings": 4225,
+      "bias": -5.723956900229961,
+      "affine_slope": 7.9788338543420165,
+      "affine_bias": -24.26715199883616
+    },
+    {
+      "recordings": 4349,
+      "bias": -5.725646877487739,
+      "affine_slope": 7.938723892462696,
+      "affine_bias": -24.110085530608654
+    },
+    {
+      "recordings": 3824,
+      "bias": -5.724221827136546,
+      "affine_slope": 7.979077200534288,
+      "affine_bias": -24.244478826220845
+    }
+  ],
+  "fitted_bias": -5.724322628266178,
+  "raw": {
+    "brier": 0.6177312287838091,
+    "log_loss": 1.5734407659015166,
+    "true_card_mean": 0.9689005330454672,
+    "strongest_negative_mean": 0.9169426225146833,
+    "top1": 0.960600640180757,
+    "top1_mean_probability": 0.9693725615307742,
+    "macro_f1_supported_gold": 0.9339716277577541
+  },
+  "out_of_fold": {
+    "brier": 0.012111811722794682,
+    "log_loss": 0.04768001551053951,
+    "true_card_mean": 0.10103353941401871,
+    "strongest_negative_mean": 0.03921845347891314,
+    "top1": 0.960600640180757,
+    "top1_mean_probability": 0.10153421601191934,
+    "macro_f1_supported_gold": 0.9339716277577541
+  },
+  "margin": 0.1,
+  "top1_changed": 0,
+  "source_view": {
+    "rows": 32768,
+    "wrong": 5674,
+    "tied": 200,
+    "sign_changes": 0,
+    "boundary": 19572,
+    "boundary_leaving": 3167,
+    "affine_boundary_leaving": 18439,
+    "affine_correct_entering": 1,
+    "correct_entering": 2651
+  },
+  "constant_prior": {
+    "brier": 0.01448961937716263,
+    "log_loss": 0.07664880077618426
+  },
+  "high_probability": {
+    "strictly_above": 0.9,
+    "raw": {
+      "recordings": 21244,
+      "high_pairs": 66653,
+      "true_high": 21222,
+      "true_coverage": 0.9989644134814536,
+      "high_pair_precision": 0.31839527103056126,
+      "high_pair_mean_probability": 0.9360478994651504,
+      "recordings_with_high_negative": 15679,
+      "top1_high": 21244,
+      "top1_high_correct": 20407,
+      "top1_high_accuracy": 0.960600640180757,
+      "top1_correct_true_not_high": 0
+    },
+    "affine_out_of_fold": {
+      "recordings": 21244,
+      "high_pairs": 15669,
+      "true_high": 15388,
+      "true_coverage": 0.7243456976087366,
+      "high_pair_precision": 0.9820665007339332,
+      "high_pair_mean_probability": 0.9811521861610415,
+      "recordings_with_high_negative": 276,
+      "top1_high": 15487,
+      "top1_high_correct": 15364,
+      "top1_high_accuracy": 0.9920578549751404,
+      "top1_correct_true_not_high": 5043
+    },
+    "selected_train_frozen_affine": {
+      "recordings": 32768,
+      "high_pairs": 22301,
+      "true_high": 20738,
+      "true_coverage": 0.63287353515625,
+      "high_pair_precision": 0.9299134567956594,
+      "high_pair_mean_probability": 0.9840322312798442,
+      "recordings_with_high_negative": 1529,
+      "top1_high": 21827,
+      "top1_high_correct": 20524,
+      "top1_high_accuracy": 0.9403032940853072,
+      "top1_correct_true_not_high": 6473
+    }
+  }
+}
