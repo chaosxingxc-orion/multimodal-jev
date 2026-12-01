@@ -45,7 +45,7 @@
 | JEV-214-TRANSFER | 51 | complete | [八组冻结权重的跨库与跨任务观察](../experiments/214-probe-transfer.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-TRANSFER.md) |
 | JEV-214-CONFIRM | 51 | complete | [Select 的三折独立复验](../experiments/214-confirm-select.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-CONFIRM.md) |
 | JEV-214-ACOUSTIC | 51 | complete | [以音频反事实分离高置信业务规约](../experiments/214-acoustic-rule.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC.md) |
-| JEV-214-REPLAY | 51 | planned | [代表性回放与业务反事实信用](../experiments/214-replay-member.md) | 对比代表性概率监督及其加业务奖励两条路径。 |
+| JEV-214-REPLAY | 51 | complete | [代表性回放与业务反事实信用](../experiments/214-replay-member.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-REPLAY.md) |
 | JEV-214-ACOUSTIC-TRANSFER | 51 | complete | [反事实入围端点的四卡外域评测](../experiments/214-acoustic-transfer.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC-TRANSFER.md) |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
