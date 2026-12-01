@@ -1,0 +1,81 @@
+"""Independently score the fixed operating point, routing budget and four crossed comparisons."""
+import json
+from pathlib import Path
+
+import numpy as np
+
+from multimodal_jev.baseline import file_hash
+from multimodal_jev.equal_coverage import evaluate
+from tools.reports.counterfactual_readout_trial import partners
+
+
+def audit(cfg):
+    out=Path(cfg['output'])
+    fit=json.loads((out/'fit.json').read_bytes())
+    if file_hash(out/'predictions.npz')!=fit['predictions'] or file_hash(out/'weights.pt')!=fit['weights']:
+        raise ValueError('fitted predictions or checkpoint changed')
+    panel=json.loads((out/'panel.json').read_bytes())
+    t=panel['threshold']['threshold']
+    hold=cfg['train_per_fold']*len(cfg['rounds'])
+    with np.load(out/'panel.npz',allow_pickle=False) as f:
+        y,ids,groups,ref=[f[k][hold:] for k in ('gold','ids','groups','baseline')]
+        equiv=[f[f'confirm_{k}'] for k in (0,1)]
+    n=len(y)
+    ix=np.arange(n)
+    base_hit=ref.argmax(1)==y
+    neg=y[:,None]!=np.arange(ref.shape[1])
+    rival=np.where(neg,ref,-1).argmax(1)
+    i,j=partners(ref,y,groups,cfg,cfg['confirmation_seed'],True).numpy().T
+    a,b=y[i],y[j]
+    def metrics(p):
+        if p.shape!=ref.shape or not np.isfinite(p).all() or np.any((p<0)|(p>1)):
+            raise ValueError('invalid predictions')
+        hit=p.argmax(1)==y
+        accepted=np.lexsort((ids,-p.max(1)))[:n*cfg['statistics']['percent']//100]
+        mask=p.astype(float)>=t
+        aa,bb,ab,ba=p[i,a],p[j,b],p[i,b],p[j,a]
+        gaps=np.stack([aa-ab,bb-ba,aa-ba,bb-ab],axis=1)
+        eq=[float(np.mean(abs(p[u,c]-p[v,c]))) for u,v,c in (m.T for m in equiv)]
+        return dict(queries=n,correct=int(hit.sum()),errors=int((~hit[accepted]).sum()),accepted=len(accepted),
+                    fixed=int((~base_hit&hit).sum()),lost=int((base_hit&~hit).sum()),
+                    gold_brier=float(np.mean((1-p[ix,y])**2)),wrong_brier=float(np.mean(p[neg]**2)),
+                    true_accept=int(mask[ix,y].sum()),hard_false=int(mask[ix,rival].sum()),all_false=int((mask&neg).sum()),
+                    rows=int((gaps[:,:2]>0).all(1).sum()),columns=int((gaps[:,2:]>0).all(1).sum()),
+                    four=int((gaps>0).all(1).sum()),tie=int((gaps==0).any(1).sum()),
+                    worst_p10=float(np.quantile(gaps.min(1),.1)),negative_gap=eq[0],positive_gap=eq[1])
+    by_arm={}
+    diffs={}
+    with np.load(out/'predictions.npz',allow_pickle=False) as f:
+        if not np.array_equal(ref,f['baseline']):
+            raise ValueError('wrong baseline')
+        by_arm['baseline']=[metrics(ref)]
+        for arm in cfg['arms']:
+            by_arm[arm]=[metrics(f[f'{arm}_{r}']) for r in cfg['rounds']]
+        for arm in ['baseline',*cfg['arms']]:
+            if arm=='counterfactual':
+                continue
+            diffs[arm]=[]
+            for r in cfg['rounds']:
+                left=ref if arm=='baseline' else f[f'{arm}_{r}']
+                right=f[f'counterfactual_{r}']
+                v=evaluate(ids,groups,np.stack([m.max(1) for m in (left,right)]),
+                           np.stack([m.argmax(1)!=y for m in (left,right)]),**cfg['statistics'])
+                diffs[arm].append(v['differences'])
+    gates={arm:all(v['system']['ci'][1]<0 for v in diffs[arm]) for arm in cfg['risk_controls']}
+    avg=lambda arm,k:np.mean([v[k] for v in by_arm[arm]])
+    guards={}
+    for arm in cfg['guard_controls']:
+        guards[arm]={k:bool(avg('counterfactual',k)>=avg(arm,k)) for k in ('correct','true_accept')}
+        guards[arm].update({k:bool(avg('counterfactual',k)<=avg(arm,k)) for k in ('gold_brier','hard_false','positive_gap')})
+        guards[arm]['four']=bool(avg('counterfactual','four')>avg(arm,'four'))
+    import hashlib
+    summaries={}
+    with np.load(out/'predictions.npz',allow_pickle=False) as f:
+        for arm,metrics_list in by_arm.items():
+            matrices=[ref] if arm=='baseline' else [f[f'{arm}_{r}'] for r in cfg['rounds']]
+            summaries[arm]=dict(queries=n,policy_id=hashlib.sha256(b''.join(m.tobytes() for m in matrices)).hexdigest(),
+                      accuracy=float(np.mean([v['correct']/n for v in metrics_list])),
+                      accepted_accuracy=float(np.mean([1-v['errors']/v['accepted'] for v in metrics_list])))
+    return dict(arms=summaries,audited=True,pass_pilot=all(gates.values()) and all(all(d.values()) for d in guards.values()),
+                n=n,groups=len(np.unique(groups)),risk_gates=gates,guards=guards,results=by_arm,
+                comparisons=diffs,predictions=fit['predictions'],threshold=t)

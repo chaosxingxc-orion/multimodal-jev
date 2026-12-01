@@ -1,45 +1,61 @@
 {
   "schema": "jev-experiment-package-v1",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
-  "revision": "counterfactual-readout-v1",
-  "protocol": "experiments/214-counterfactual-readout.md",
+  "revision": "native-boundary-v1",
+  "protocol": "experiments/214-stage2-npu-boundary.md",
   "stages": {
     "data": [
       {
-        "id": "reuse-source-features",
+        "id": "prepare",
+        "config": "configs/reviews/214-native-boundary.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-native-boundary.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
         "checks": [
           {
-            "path": "${CF_INPUT}/npu-input/manifest.json",
-            "sha256": "b991ade328ad821f0a74c89b120aefa0e99ebffd0202d7ef3f7d9963a270cc13"
+            "path": "${BOUND_OUTPUT}/prepare.json",
+            "equals": [
+              [
+                [
+                  "confirm"
+                ],
+                3395
+              ]
+            ]
           }
         ]
       }
     ],
     "train": [
       {
-        "id": "fit",
-        "config": "configs/reviews/214-counterfactual-readout.json",
+        "id": "npu",
+        "config": "configs/reviews/214-native-boundary.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
-            "tools.reports.counterfactual_readout_trial",
-            "configs/reviews/214-counterfactual-readout.json",
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-native-boundary.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
-            "fit"
+            "npu"
           ]
         ],
         "checks": [
           {
-            "path": "${CF_OUTPUT}/fit.json",
+            "path": "${BOUND_OUTPUT}/npu.json",
             "equals": [
               [
                 [
-                  "traces",
-                  "counterfactual_0",
-                  "steps"
+                  "completed"
                 ],
-                24
+                true
               ]
             ]
           }
@@ -48,33 +64,27 @@
     ],
     "evaluate": [
       {
-        "id": "assess",
-        "config": "configs/reviews/214-counterfactual-readout.json",
+        "id": "audit",
+        "config": "configs/reviews/214-native-boundary.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
-            "tools.reports.counterfactual_readout_trial",
-            "configs/reviews/214-counterfactual-readout.json",
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-native-boundary.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
-            "assess"
+            "audit"
           ]
         ],
         "checks": [
           {
-            "path": "${CF_OUTPUT}/audit.json",
+            "path": "${BOUND_OUTPUT}/audit.json",
             "equals": [
               [
                 [
                   "audited"
                 ],
                 true
-              ],
-              [
-                [
-                  "cross_pairs"
-                ],
-                3395
               ]
             ]
           }
@@ -82,7 +92,7 @@
         "panels": [
           {
             "id": "source-train-confirm",
-            "scope": "源 TRAIN 同一确认人口；三次独立拟合的均值",
+            "scope": "源 TRAIN 隔离确认；三次原生投影拟合的均值",
             "population": 3395,
             "primary": "接收正确率",
             "arms": [
@@ -103,7 +113,6 @@
                 },
                 "metrics": {
                   "接收正确率": "accepted_accuracy",
-                  "四格严格区分": "cross",
                   "Top-1": "accuracy"
                 }
               },
@@ -124,7 +133,6 @@
                 },
                 "metrics": {
                   "接收正确率": "accepted_accuracy",
-                  "四格严格区分": "cross",
                   "Top-1": "accuracy"
                 }
               },
@@ -145,7 +153,6 @@
                 },
                 "metrics": {
                   "接收正确率": "accepted_accuracy",
-                  "四格严格区分": "cross",
                   "Top-1": "accuracy"
                 }
               },
@@ -166,7 +173,6 @@
                 },
                 "metrics": {
                   "接收正确率": "accepted_accuracy",
-                  "四格严格区分": "cross",
                   "Top-1": "accuracy"
                 }
               },
@@ -187,7 +193,26 @@
                 },
                 "metrics": {
                   "接收正确率": "accepted_accuracy",
-                  "四格严格区分": "cross",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "threshold",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "threshold"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "threshold",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
                   "Top-1": "accuracy"
                 }
               },
@@ -208,7 +233,6 @@
                 },
                 "metrics": {
                   "接收正确率": "accepted_accuracy",
-                  "四格严格区分": "cross",
                   "Top-1": "accuracy"
                 }
               }

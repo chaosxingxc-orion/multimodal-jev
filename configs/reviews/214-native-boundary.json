@@ -1,0 +1,108 @@
+{
+  "arms": {
+    "member": {
+      "choice": false,
+      "operating": false,
+      "pair": null,
+      "hard": false
+    },
+    "choice": {
+      "choice": true,
+      "operating": false,
+      "pair": null,
+      "hard": false
+    },
+    "threshold": {
+      "choice": true,
+      "operating": true,
+      "pair": null,
+      "hard": false
+    },
+    "independent": {
+      "choice": true,
+      "operating": true,
+      "pair": "independent",
+      "hard": true
+    },
+    "uniform_cf": {
+      "choice": true,
+      "operating": true,
+      "pair": "conditional",
+      "hard": false
+    },
+    "counterfactual": {
+      "choice": true,
+      "operating": true,
+      "pair": "conditional",
+      "hard": true
+    }
+  },
+  "rounds": [
+    0,
+    1,
+    2
+  ],
+  "seed": 317,
+  "confirmation_seed": 318,
+  "confirmation_population": 3395,
+  "invariance_cell": "exact:different",
+  "hard_fraction": 0.8,
+  "sampling_power": 3,
+  "steps": 24,
+  "learning_rate": 0.0006,
+  "max_step_kl": 0.001,
+  "max_backtracks": 12,
+  "threads": 2,
+  "choice_weight": 0.25,
+  "pair_weight": 0.25,
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "factors": "${CF_INPUT}/npu-input/inputs.npz",
+  "panels": "${CF_INPUT}/predictions.npz",
+  "output": "${BOUND_OUTPUT}",
+  "factors_sha": "8cc0d4f559a7e035ef2778fbf468df7c65b00a7dd04d3c9f64b261f635887ffa",
+  "panels_sha": "ad2da553646f9b1be36ea904486f92e5e8085bbbb9f05d72b1361c9cdac4b216",
+  "train_per_fold": 384,
+  "subset_seed": 2142026,
+  "work_temperature": 0.75,
+  "work_weight": 0.25,
+  "edge_temperature": 0.4,
+  "equiv_weight": 1,
+  "work_top": 2,
+  "negative_budget": 0.001,
+  "projection_parity": 1e-06,
+  "recordings_per_block": 8,
+  "feature_workers": 8,
+  "full": "${CF_FULL}",
+  "full_sha": "7dd90cbecf555503860e6ea5ac769f2090b448e3848b98df4386ab27f3c1c407",
+  "deployment": "${BOUND_DEPLOY}",
+  "parent_sha": "e4bd40674e8d653ff172808839195b579da748b011e8658ae6bbf7d914644bcd",
+  "cards_sha": "954cee889190c12238f2c1a937f86231805713bd2e6fda6624a4b4635d7cdb7f",
+  "buckets_sha": "5bdf82c784c894a2f97c2ae75ddec425a5c114d3a9592fe27350af0fe4e05c8c",
+  "card_arm": "rules",
+  "projections": [
+    "self_attn.q_proj.base_layer",
+    "self_attn.q_proj.lora_A.default",
+    "self_attn.q_proj.lora_B.default",
+    "self_attn.k_proj",
+    "self_attn.v_proj.base_layer",
+    "self_attn.v_proj.lora_A.default",
+    "self_attn.v_proj.lora_B.default",
+    "mlp.gate_proj",
+    "mlp.up_proj"
+  ],
+  "risk_controls": [
+    "baseline",
+    "member",
+    "choice",
+    "independent"
+  ],
+  "guard_controls": [
+    "baseline",
+    "independent"
+  ]
+}

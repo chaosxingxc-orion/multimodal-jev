@@ -37,7 +37,7 @@
 | JEV-212-HOLDOUT | 49 | complete | [212 Stage1：TRAIN 归纳知识卡后留出评测](../experiments/stage1-minds-holdout-212.md) | 全部登记步骤已审核。[执行报告](reports/JEV-212-HOLDOUT.md) |
 | JEV-212-CARDS | 49 | complete | [211 / 212 的 68 张 SLURP 知识卡对照](../experiments/stage1-card-comparison-211-212.md) | 新卡同口径选 JEV-212；SLURP clean TEST / MINDS 留出 macro-F1：211 73.22% / 76.45%，212 73.62% / 73.69%。[配对报告](reports/JEV-212-CARDS.md) |
 | JEV-213 | 50 | complete | [新卡 EMA Stage1 与固定卡语音替换 Stage2](../experiments/stage2-fixed-card-select-213.md) | 正式 85 步及末评已审核，181 租约已释放。SLURP clean TEST macro-F1 85.00%（+3.51 点），MINDS 75.02%（−2.60 点）；跨界错向减少，真卡等价分差扩大。[执行报告](reports/JEV-213.md) |
-| JEV-214 | 51 | complete | [源 TRAIN 反事实信用小试](../experiments/214-counterfactual-readout.md) | [两阶段与迁移结果](reports/JEV-214-results.md)。[反事实小试](reports/JEV-214-counterfactual-pilot.md)未晋级：同难对联合信用三轮少错 1/0/0 条，不扩大训练。 |
+| JEV-214 | 51 | planned | [原生概率头与反事实边界奖励](../experiments/214-stage2-npu-boundary.md) | [两阶段结果](reports/JEV-214-results.md)及[上轮小试](reports/JEV-214-counterfactual-pilot.md)。三组源 TRAIN 原生 NPU 小试，按固定接收预算与难负误收验收。 |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
