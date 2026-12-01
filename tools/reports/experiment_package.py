@@ -284,6 +284,29 @@ def run_commands(step, state, lock, selection, binding, resources):
         return code == 0
 
 
+def evaluate_panels(panels, proofs):
+    results = []
+    for panel in panels:
+        gate = panel.get('admitted_labels')
+        if gate is None:
+            results.append(evaluate_panel(panel, proofs))
+            continue
+        names = lookup(proofs[gate['proof']]['value'], gate['path'])
+        if (not isinstance(names,list) or not all(isinstance(n,str) and n in gate['allowed'] for n in names)
+                or len(names)!=len(set(names))):
+            raise ValueError('invalid audited endpoint list')
+        template, baseline = panel['arms']
+        if template['label'] != '{arm}' or baseline['label'] in names:
+            raise ValueError('invalid candidate panel definition')
+        for name in names:
+            def bound(path):
+                return [name if k=='{arm}' else k for k in path]
+            arm = dict(template, label=name, path=bound(template['path']),
+                       policy=dict(template['policy'], path=bound(template['policy']['path'])))
+            results.append(evaluate_panel(dict(panel,id=f"{panel['id']}/{name}", arms=[arm,baseline]),proofs))
+    return results
+
+
 def evaluate_panel(panel, proofs):
     rows = []
     for arm in panel["arms"]:
@@ -444,7 +467,7 @@ def step_result(template, macros, state, selection, lock, upstream, resume=False
                                   for label, path in check["report"].items()}
     result = dict(id=name, status="audited", evidence=evidence,
                   mode="executed" if intent.exists() else "reused",
-                  panels=[evaluate_panel(p, proofs) for p in step.get("panels", [])])
+                  panels=evaluate_panels(step.get("panels", []), proofs))
     receipt = dict(binding_sha256=binding, result=result)
     if pinned is not None and pinned != receipt:
         raise ValueError(f"Previously audited stage changed: {name}")

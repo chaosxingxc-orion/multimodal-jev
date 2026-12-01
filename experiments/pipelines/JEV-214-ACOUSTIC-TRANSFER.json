@@ -1,0 +1,319 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "source-gated-four-device-v1",
+  "protocol": "experiments/214-acoustic-transfer.md",
+  "stages": {
+    "data": [
+      {
+        "id": "prepare",
+        "config": "configs/reviews/214-acoustic-transfer.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.transfer_probe_observation",
+            "configs/reviews/214-acoustic-transfer.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${OBS_OUTPUT}/prepare.json",
+            "equals": [
+              [
+                [
+                  "prepared"
+                ],
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "npu",
+        "config": "configs/reviews/214-acoustic-transfer.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.transfer_probe_observation",
+            "configs/reviews/214-acoustic-transfer.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "npu"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${OBS_OUTPUT}/npu.json",
+            "equals": [
+              [
+                [
+                  "completed"
+                ],
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "audit",
+        "config": "configs/reviews/214-acoustic-transfer.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.transfer_probe_observation",
+            "configs/reviews/214-acoustic-transfer.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "audit"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${OBS_OUTPUT}/audit.json",
+            "equals": [
+              [
+                [
+                  "audited"
+                ],
+                true
+              ]
+            ],
+            "report": {
+              "源域入围端点": [
+                "admitted"
+              ],
+              "已完成外域实测": [
+                "transfer_evaluated"
+              ]
+            }
+          }
+        ],
+        "panels": [
+          {
+            "id": "MINDS_native14",
+            "scope": "封存外域诊断，不参与选模",
+            "population": 3270,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "{arm}",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "{arm}"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "{arm}",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              }
+            ],
+            "admitted_labels": {
+              "proof": 0,
+              "path": [
+                "admitted"
+              ],
+              "allowed": [
+                "rows",
+                "cross",
+                "rows_guard",
+                "cross_guard",
+                "rows_equiv",
+                "cross_equiv",
+                "rows_guard_equiv",
+                "cross_guard_equiv"
+              ]
+            }
+          },
+          {
+            "id": "SIB_FLEURS_eng_topic7",
+            "scope": "封存外域诊断，不参与选模",
+            "population": 320,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "{arm}",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "{arm}"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "{arm}",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              }
+            ],
+            "admitted_labels": {
+              "proof": 0,
+              "path": [
+                "admitted"
+              ],
+              "allowed": [
+                "rows",
+                "cross",
+                "rows_guard",
+                "cross_guard",
+                "rows_equiv",
+                "cross_equiv",
+                "rows_guard_equiv",
+                "cross_guard_equiv"
+              ]
+            }
+          },
+          {
+            "id": "MMSU_polysemy",
+            "scope": "封存外域诊断，不参与选模",
+            "population": 39,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "{arm}",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "{arm}"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "{arm}",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              }
+            ],
+            "admitted_labels": {
+              "proof": 0,
+              "path": [
+                "admitted"
+              ],
+              "allowed": [
+                "rows",
+                "cross",
+                "rows_guard",
+                "cross_guard",
+                "rows_equiv",
+                "cross_equiv",
+                "rows_guard_equiv",
+                "cross_guard_equiv"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

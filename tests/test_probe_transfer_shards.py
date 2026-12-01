@@ -37,3 +37,22 @@ def test_four_devices_preserve_input_blocks_and_reject_wrong_parts():
         invalid[0]['panels']['test'][field]=invalid[0]['panels']['test'][field][::-1]
         with pytest.raises(ValueError):
             assemble(plan,'arm',invalid)
+
+
+def test_ledger_reports_only_admitted_endpoints_and_validates_actual_population():
+    import json
+    from pathlib import Path
+    from tools.reports.experiment_package import evaluate_panels
+    spec=json.loads(Path('experiments/pipelines/JEV-214-ACOUSTIC-TRANSFER.json').read_bytes())
+    panels=spec['stages']['evaluate'][0]['panels']
+    assert evaluate_panels(panels,[{'value':{'admitted':[]}}]) == []
+    p=panels[0]
+    dataset=p['id']
+    gold=dict(queries=p['population'],policy_id='base',macro_f1=.8,accuracy=.9,
+              top1_probability=.9,accepted_accuracy=.91)
+    result={'admitted':['cross'], 'panels':{dataset:{'baseline':gold,'cross':dict(gold,policy_id='probe')}}}
+    row,=evaluate_panels([p],[{'value':result}])
+    assert [r['label'] for r in row['rows']]==['cross','baseline']
+    result['panels'][dataset]['cross']['queries']-=1
+    with pytest.raises(ValueError):
+        evaluate_panels([p],[{'value':result}])

@@ -149,6 +149,22 @@ def measure(c):
     subprocess.run(['scp','-q',str(root/'prepare.json'),str(root/'source.tgz'),d['host']+':'+remote_root+'/'],check=True)
     remote('mkdir','-p',remote_root+'/code')
     remote('tar','-xzf',remote_root+'/source.tgz','-C',remote_root+'/code')
+    mounts=list(d['mounts'])
+    if 'shards_per_endpoint' in plan:
+        # Only the source-audited trainable tensors cross hosts; models and test caches stay put.
+        if any(m.split(':')[1]=='/training' for m in mounts):
+            raise ValueError('ambiguous transfer checkpoint mount')
+        for info in plan['arms'].values():
+            relative=f"probe-{info['lane']}/weights.pt"
+            path=Path(c['source'])/relative
+            target=remote_root+'/checkpoints/'+relative
+            if file_hash(path)!=info['sha256']:
+                raise ValueError('audited checkpoint changed before staging')
+            remote('mkdir','-p',str(Path(target).parent))
+            subprocess.run(['scp','-q',str(path),d['host']+':'+target],check=True)
+            if remote('sha256sum',target).split()[0]!=info['sha256']:
+                raise ValueError('transferred checkpoint differs')
+        mounts.append(remote_root+'/checkpoints:/training:ro')
     width=plan.get('shards_per_endpoint',1)
     def one(job):
         arm,shard,dev=job
@@ -159,7 +175,7 @@ def measure(c):
               '-e','PYTHONDONTWRITEBYTECODE=1','-w','/code']
         for node in [f'/dev/davinci{dev}','/dev/davinci_manager','/dev/devmm_svm','/dev/hisi_hdc']:
             args+=['--device',node+':'+node]
-        for path in [*d['mounts'],remote_root+':/work',remote_root+'/code:/code:ro']:
+        for path in [*mounts,remote_root+':/work',remote_root+'/code:/code:ro']:
             args+=['-v',path]
         cid=remote(*args,d['image'],'python','-u','-m','tools.reports.transfer_probe_worker',arm,dev,shard)
         print(arm,cid,flush=True)
@@ -207,11 +223,19 @@ def audit(c):
     root=Path(c['output'])
     plan=read(root/'prepare.json')['plan']
     arch=historical(c)
+    prep=read(root/'prepare.json')
+    if 'source_admission' in plan:
+        source_audit=Path(c['source'])/'audit.json'
+        proof=read(c['source_receipt'])['result']
+        if (proof['status']!='audited' or prep['source_audit']!=file_hash(source_audit)
+                or {'file':'audit.json','sha256':prep['source_audit']} not in proof['evidence']
+                or set(enabled_arms(read(source_audit),plan['source_admission']))!=set(plan['arms'])):
+            raise ValueError('transfer plan differs from source admission')
     outputs={}
     for r in read(root/'npu.json')['receipts']:
         name=r['arm']
         path=root/(name+'.json')
-        if file_hash(path)!=r['sha256']:
+        if name in outputs or file_hash(path)!=r['sha256']:
             raise ValueError('changed inference output')
         data=read(path)
         if data['arm']!=name or data['plan']!=content_key(plan) or set(data['panels'])!=set(plan['panels']):
@@ -221,7 +245,7 @@ def audit(c):
         raise ValueError('incomplete transfer screen')
     if not outputs and plan.get('source_admission')=='probability_candidates':
         return dict(audited=True,panels={},source_audit=read(root/'prepare.json')['source_audit'],
-                    transfer_evaluated=False,reason='no_source_candidate')
+                    transfer_evaluated=False,admitted=[],reason='no_source_candidate')
     panels={}
     for spec in arch['panels']:
         name=spec['dataset']
@@ -251,7 +275,8 @@ def audit(c):
                     raise ValueError('reference macro-F1 differs')
             arms[arm]=dict(m,policy_id=pid)
         panels[name]=arms
-    return dict(audited=True,panels=panels,source_audit=read(root/'prepare.json')['source_audit'])
+    return dict(audited=True,panels=panels,source_audit=prep['source_audit'],
+                **(dict(admitted=list(plan['arms']),transfer_evaluated=True) if 'source_admission' in plan else {}))
 
 
 if __name__=='__main__':
