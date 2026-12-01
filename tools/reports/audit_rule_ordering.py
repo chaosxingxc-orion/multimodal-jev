@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from multimodal_jev.baseline import file_hash
+from tools.reports.audit_reward_toggle import toggle_contrasts
 from multimodal_jev.local_config import load_config
 from tools.reports.audit_transfer_reversals import read_endpoints
 
@@ -55,6 +56,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('config', type=Path)
     parser.add_argument('local', type=Path)
+    parser.add_argument('--contrast', help='audit all matched pairs differing only by this reward switch')
     args = parser.parse_args()
     cfg, _ = load_config(args.config, args.local)
     objective = json.loads(Path(cfg['objective']).read_bytes())
@@ -75,7 +77,13 @@ def main():
         base, gold = panel['baseline'][h:], panel['gold'][h:]
         if not np.array_equal(base, pred['baseline']):
             raise ValueError('different Stage1 anchor predictions')
-        result = {'SLURP_source_screen': {k:describe(base, pred[k], gold, *settings) for k in pred.files}}
+        if args.contrast:
+            fold, = frozen['rounds']
+            result = {'SLURP_source_screen':toggle_contrasts(frozen['arms'], args.contrast,
+                      {a:pred[f'{a}_{fold}'] for a in frozen['arms']}, gold, panel['ids'][h:],panel['groups'][h:],
+                      frozen['statistics'])}
+        else:
+            result = {'SLURP_source_screen': {k:describe(base, pred[k], gold, *settings) for k in pred.files}}
     remote = Path(cfg['transfer_output'])
     transfer = json.loads((remote/'audit.json').read_bytes())
     transfer_proof = json.loads(Path(cfg['transfer_receipt']).read_bytes())['result']
@@ -112,7 +120,12 @@ def main():
             if arm in outputs and m['correct'] != table[arm]['correct']:
                 raise ValueError('recomputed accuracy differs')
             result[dataset][arm] = m
-    print(json.dumps(dict(confidence=settings[0], margin=settings[1], source_audit_sha256=file_hash(root/'audit.json'),
+        if args.contrast:
+            result[dataset] = toggle_contrasts(frozen['arms'],args.contrast,
+                    {arm:scores[arm] for arm in outputs},gold,[t['id'] for t in targets],
+                    [t['group'] for t in targets],frozen['statistics'])
+    metadata = {'contrast':args.contrast,'statistics':frozen['statistics']} if args.contrast else {}
+    print(json.dumps(dict(**metadata,confidence=settings[0], margin=settings[1], source_audit_sha256=file_hash(root/'audit.json'),
                           transfer_audit_sha256=file_hash(remote/'audit.json'), data=result), indent=2, allow_nan=False))
 
 

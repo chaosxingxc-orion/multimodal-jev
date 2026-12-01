@@ -1,0 +1,775 @@
+{
+  "contrast": "select",
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "confidence": 0.9,
+  "margin": 0.3,
+  "source_audit_sha256": "3ad85b78bdf2fc7993071acce2faa6e61111807144a9d92619c9f5b1e8a64b0e",
+  "transfer_audit_sha256": "ff4a3e07dc9f3430928ed092f143741a177e7c105b41cb915866b880437c3865",
+  "data": {
+    "SLURP_source_screen": {
+      "positive->select": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 1024,
+        "accepted": 972,
+        "correct": [
+          994,
+          994
+        ],
+        "repaired": 0,
+        "lost": 0,
+        "errors": [
+          23,
+          22
+        ],
+        "answer_delta": 0,
+        "membership_delta": -1,
+        "risk": {
+          "ranking": {
+            "delta": -0.00102880658436214,
+            "ci": [
+              -0.0010627275193886086,
+              0.0010256673511293633
+            ]
+          },
+          "system": {
+            "delta": -0.00102880658436214,
+            "ci": [
+              -0.0010627275193886086,
+              0.0010256673511293633
+            ]
+          },
+          "answer": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "groups": 675
+      },
+      "margin->margin_select": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 1024,
+        "accepted": 972,
+        "correct": [
+          994,
+          994
+        ],
+        "repaired": 0,
+        "lost": 0,
+        "errors": [
+          23,
+          23
+        ],
+        "answer_delta": 0,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              -0.0021119882303301174,
+              0.0010245901639344263
+            ]
+          },
+          "system": {
+            "delta": 0.0,
+            "ci": [
+              -0.0021119882303301174,
+              0.0010245901639344263
+            ]
+          },
+          "answer": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "groups": 675
+      },
+      "equiv->select_equiv": {
+        "regressions": {
+          "gold_down_rival_not_up": 1,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 1024,
+        "accepted": 972,
+        "correct": [
+          994,
+          993
+        ],
+        "repaired": 0,
+        "lost": 1,
+        "errors": [
+          23,
+          24
+        ],
+        "answer_delta": 1,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              -0.0010706638115631692,
+              0.001096551474840948
+            ]
+          },
+          "system": {
+            "delta": 0.00102880658436214,
+            "ci": [
+              -0.0010194200535402474,
+              0.003910548542654504
+            ]
+          },
+          "answer": {
+            "delta": 0.00102880658436214,
+            "ci": [
+              0.0,
+              0.0032017930930684393
+            ]
+          }
+        },
+        "groups": 675
+      },
+      "equiv_margin->all_three": {
+        "regressions": {
+          "gold_down_rival_not_up": 1,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 1024,
+        "accepted": 972,
+        "correct": [
+          994,
+          993
+        ],
+        "repaired": 0,
+        "lost": 1,
+        "errors": [
+          23,
+          24
+        ],
+        "answer_delta": 1,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              -0.001143466879724114,
+              0.0010341797450584306
+            ]
+          },
+          "system": {
+            "delta": 0.00102880658436214,
+            "ci": [
+              -0.0010395010395010396,
+              0.0032085561497326204
+            ]
+          },
+          "answer": {
+            "delta": 0.00102880658436214,
+            "ci": [
+              0.0,
+              0.0032017930930684393
+            ]
+          }
+        },
+        "groups": 675
+      }
+    },
+    "MINDS_native14": {
+      "positive->select": {
+        "regressions": {
+          "gold_down_rival_not_up": 26,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 10
+        },
+        "population": 3270,
+        "accepted": 3106,
+        "correct": [
+          2514,
+          2496
+        ],
+        "repaired": 8,
+        "lost": 26,
+        "errors": [
+          639,
+          654
+        ],
+        "answer_delta": 14,
+        "membership_delta": 1,
+        "risk": {
+          "ranking": {
+            "delta": 0.0003219575016097875,
+            "ci": [
+              -0.0009674845802186127,
+              0.0006404149905138519
+            ]
+          },
+          "system": {
+            "delta": 0.004829362524146813,
+            "ci": [
+              0.0006293266205160479,
+              0.009149181356329054
+            ]
+          },
+          "answer": {
+            "delta": 0.004507405022537025,
+            "ci": [
+              0.0006717891043495325,
+              0.00944025437155528
+            ]
+          }
+        },
+        "groups": 14
+      },
+      "margin->margin_select": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 20,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 4
+        },
+        "population": 3270,
+        "accepted": 3106,
+        "correct": [
+          2503,
+          2505
+        ],
+        "repaired": 22,
+        "lost": 20,
+        "errors": [
+          649,
+          648
+        ],
+        "answer_delta": -1,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              -0.0009265121536512871,
+              0.0009233823687538721
+            ]
+          },
+          "system": {
+            "delta": -0.0003219575016097875,
+            "ci": [
+              -0.003933233456437414,
+              0.003327520953583542
+            ]
+          },
+          "answer": {
+            "delta": -0.0003219575016097875,
+            "ci": [
+              -0.003931175469366612,
+              0.003327520953583542
+            ]
+          }
+        },
+        "groups": 14
+      },
+      "equiv->select_equiv": {
+        "regressions": {
+          "gold_down_rival_not_up": 24,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 7
+        },
+        "population": 3270,
+        "accepted": 3106,
+        "correct": [
+          2506,
+          2506
+        ],
+        "repaired": 24,
+        "lost": 24,
+        "errors": [
+          646,
+          646
+        ],
+        "answer_delta": -1,
+        "membership_delta": 1,
+        "risk": {
+          "ranking": {
+            "delta": 0.0003219575016097875,
+            "ci": [
+              -0.000671614254363878,
+              0.0012853677084452672
+            ]
+          },
+          "system": {
+            "delta": 0.0,
+            "ci": [
+              -0.005239073679983681,
+              0.004983065658772393
+            ]
+          },
+          "answer": {
+            "delta": -0.0003219575016097875,
+            "ci": [
+              -0.00541258140774018,
+              0.004771220425320741
+            ]
+          }
+        },
+        "groups": 14
+      },
+      "equiv_margin->all_three": {
+        "regressions": {
+          "gold_down_rival_not_up": 19,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 3
+        },
+        "population": 3270,
+        "accepted": 3106,
+        "correct": [
+          2508,
+          2512
+        ],
+        "repaired": 23,
+        "lost": 19,
+        "errors": [
+          641,
+          638
+        ],
+        "answer_delta": -2,
+        "membership_delta": -1,
+        "risk": {
+          "ranking": {
+            "delta": -0.0003219575016097875,
+            "ci": [
+              -0.0006704659738518271,
+              0.0006550933508024893
+            ]
+          },
+          "system": {
+            "delta": -0.0009658725048293626,
+            "ci": [
+              -0.006379687139678404,
+              0.004252674455570172
+            ]
+          },
+          "answer": {
+            "delta": -0.000643915003219575,
+            "ci": [
+              -0.006310369034324134,
+              0.004063481765188249
+            ]
+          }
+        },
+        "groups": 14
+      }
+    },
+    "SIB_FLEURS_eng_topic7": {
+      "positive->select": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 320,
+        "accepted": 304,
+        "correct": [
+          224,
+          227
+        ],
+        "repaired": 3,
+        "lost": 0,
+        "errors": [
+          87,
+          84
+        ],
+        "answer_delta": -3,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              -0.006622516556291391,
+              0.0
+            ]
+          },
+          "system": {
+            "delta": -0.009868421052631578,
+            "ci": [
+              -0.02341531254574732,
+              0.0
+            ]
+          },
+          "answer": {
+            "delta": -0.009868421052631578,
+            "ci": [
+              -0.023026315789473683,
+              0.0
+            ]
+          }
+        },
+        "groups": 177
+      },
+      "margin->margin_select": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 1,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 1
+        },
+        "population": 320,
+        "accepted": 304,
+        "correct": [
+          228,
+          229
+        ],
+        "repaired": 2,
+        "lost": 1,
+        "errors": [
+          83,
+          82
+        ],
+        "answer_delta": -1,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.006667224080267556
+            ]
+          },
+          "system": {
+            "delta": -0.003289473684210526,
+            "ci": [
+              -0.013513513513513514,
+              0.009933774834437087
+            ]
+          },
+          "answer": {
+            "delta": -0.003289473684210526,
+            "ci": [
+              -0.013654222816462001,
+              0.006734006734006734
+            ]
+          }
+        },
+        "groups": 177
+      },
+      "equiv->select_equiv": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 320,
+        "accepted": 304,
+        "correct": [
+          225,
+          226
+        ],
+        "repaired": 1,
+        "lost": 0,
+        "errors": [
+          86,
+          85
+        ],
+        "answer_delta": -1,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "system": {
+            "delta": -0.003289473684210526,
+            "ci": [
+              -0.009836065573770493,
+              0.0
+            ]
+          },
+          "answer": {
+            "delta": -0.003289473684210526,
+            "ci": [
+              -0.009836065573770493,
+              0.0
+            ]
+          }
+        },
+        "groups": 177
+      },
+      "equiv_margin->all_three": {
+        "regressions": {
+          "gold_down_rival_not_up": 4,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 1
+        },
+        "population": 320,
+        "accepted": 304,
+        "correct": [
+          230,
+          227
+        ],
+        "repaired": 1,
+        "lost": 4,
+        "errors": [
+          81,
+          84
+        ],
+        "answer_delta": 3,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              -0.006622516556291391,
+              0.0
+            ]
+          },
+          "system": {
+            "delta": 0.009868421052631578,
+            "ci": [
+              -0.00657949018586069,
+              0.029414175506268066
+            ]
+          },
+          "answer": {
+            "delta": 0.009868421052631578,
+            "ci": [
+              -0.006391322271462431,
+              0.029510623382226046
+            ]
+          }
+        },
+        "groups": 177
+      }
+    },
+    "MMSU_polysemy": {
+      "positive->select": {
+        "regressions": {
+          "gold_down_rival_not_up": 1,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 39,
+        "accepted": 37,
+        "correct": [
+          32,
+          31
+        ],
+        "repaired": 0,
+        "lost": 1,
+        "errors": [
+          7,
+          8
+        ],
+        "answer_delta": 1,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "system": {
+            "delta": 0.02702702702702703,
+            "ci": [
+              0.0,
+              0.08108108108108109
+            ]
+          },
+          "answer": {
+            "delta": 0.02702702702702703,
+            "ci": [
+              0.0,
+              0.08108108108108109
+            ]
+          }
+        },
+        "groups": 39
+      },
+      "margin->margin_select": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 1,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 39,
+        "accepted": 37,
+        "correct": [
+          32,
+          31
+        ],
+        "repaired": 0,
+        "lost": 1,
+        "errors": [
+          7,
+          8
+        ],
+        "answer_delta": 1,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "system": {
+            "delta": 0.02702702702702703,
+            "ci": [
+              0.0,
+              0.08108108108108109
+            ]
+          },
+          "answer": {
+            "delta": 0.02702702702702703,
+            "ci": [
+              0.0,
+              0.08108108108108109
+            ]
+          }
+        },
+        "groups": 39
+      },
+      "equiv->select_equiv": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 39,
+        "accepted": 37,
+        "correct": [
+          31,
+          31
+        ],
+        "repaired": 0,
+        "lost": 0,
+        "errors": [
+          8,
+          8
+        ],
+        "answer_delta": 0,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "system": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "answer": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "groups": 39
+      },
+      "equiv_margin->all_three": {
+        "regressions": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "neither": 0,
+          "final_gold_tied_winner": 0
+        },
+        "population": 39,
+        "accepted": 37,
+        "correct": [
+          31,
+          31
+        ],
+        "repaired": 0,
+        "lost": 0,
+        "errors": [
+          8,
+          8
+        ],
+        "answer_delta": 0,
+        "membership_delta": 0,
+        "risk": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "system": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "answer": {
+            "delta": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "groups": 39
+      }
+    }
+  }
+}
