@@ -1,19 +1,19 @@
 {
   "schema": "jev-experiment-package-v1",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
-  "revision": "native-boundary-pairs-v1",
-  "protocol": "experiments/214-stage2-npu-four-pairs.md",
+  "revision": "active-edge-lora-v1",
+  "protocol": "experiments/214-active-edge-lora.md",
   "stages": {
     "data": [
       {
         "id": "prepare",
-        "config": "configs/reviews/214-native-four-pairs.json",
+        "config": "configs/reviews/214-active-edge.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-native-four-pairs.json",
+            "configs/reviews/214-active-edge.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "prepare"
           ]
@@ -26,7 +26,7 @@
                 [
                   "confirm"
                 ],
-                3395
+                1664
               ]
             ]
           }
@@ -36,13 +36,13 @@
     "train": [
       {
         "id": "npu",
-        "config": "configs/reviews/214-native-four-pairs.json",
+        "config": "configs/reviews/214-active-edge.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-native-four-pairs.json",
+            "configs/reviews/214-active-edge.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "npu"
           ]
@@ -65,13 +65,13 @@
     "evaluate": [
       {
         "id": "audit",
-        "config": "configs/reviews/214-native-four-pairs.json",
+        "config": "configs/reviews/214-active-edge.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-native-four-pairs.json",
+            "configs/reviews/214-active-edge.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "audit"
           ]
@@ -92,8 +92,8 @@
         "panels": [
           {
             "id": "source-train-confirm",
-            "scope": "源 TRAIN 隔离确认；三次原生投影拟合的均值",
-            "population": 3395,
+            "scope": "源 TRAIN 隔离确认；末层 LoRA 与投影，三折端点均值",
+            "population": 1664,
             "primary": "接收正确率",
             "arms": [
               {
@@ -168,46 +168,6 @@
                   "path": [
                     "arms",
                     "member",
-                    "policy_id"
-                  ]
-                },
-                "metrics": {
-                  "接收正确率": "accepted_accuracy",
-                  "Top-1": "accuracy"
-                }
-              },
-              {
-                "label": "uniform_cf",
-                "proof": 0,
-                "path": [
-                  "arms",
-                  "uniform_cf"
-                ],
-                "policy": {
-                  "proof": 0,
-                  "path": [
-                    "arms",
-                    "uniform_cf",
-                    "policy_id"
-                  ]
-                },
-                "metrics": {
-                  "接收正确率": "accepted_accuracy",
-                  "Top-1": "accuracy"
-                }
-              },
-              {
-                "label": "threshold",
-                "proof": 0,
-                "path": [
-                  "arms",
-                  "threshold"
-                ],
-                "policy": {
-                  "proof": 0,
-                  "path": [
-                    "arms",
-                    "threshold",
                     "policy_id"
                   ]
                 },

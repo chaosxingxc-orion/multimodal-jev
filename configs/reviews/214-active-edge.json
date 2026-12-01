@@ -1,0 +1,135 @@
+{
+  "seed": 2141202,
+  "confirmation_seed": 318,
+  "hard_fraction": 0.8,
+  "sampling_power": 3,
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "steps": 24,
+  "threads": 2,
+  "projection_parity": 1e-06,
+  "rounds": [
+    0,
+    1,
+    2
+  ],
+  "choice_weight": 0.25,
+  "projections": [
+    "self_attn.q_proj.base_layer",
+    "self_attn.q_proj.lora_A.default",
+    "self_attn.q_proj.lora_B.default",
+    "self_attn.k_proj",
+    "self_attn.v_proj.base_layer",
+    "self_attn.v_proj.lora_A.default",
+    "self_attn.v_proj.lora_B.default",
+    "mlp.gate_proj",
+    "mlp.up_proj"
+  ],
+  "cards_sha": "954cee889190c12238f2c1a937f86231805713bd2e6fda6624a4b4635d7cdb7f",
+  "parent_sha": "e4bd40674e8d653ff172808839195b579da748b011e8658ae6bbf7d914644bcd",
+  "buckets_sha": "5bdf82c784c894a2f97c2ae75ddec425a5c114d3a9592fe27350af0fe4e05c8c",
+  "card_arm": "rules",
+  "risk_controls": [
+    "baseline",
+    "member",
+    "choice",
+    "independent"
+  ],
+  "guard_controls": [
+    "baseline",
+    "independent"
+  ],
+  "deployment": "${BOUND_DEPLOY}",
+  "output": "${BOUND_OUTPUT}",
+  "feature_workers": 8,
+  "previous": "${ACTIVE_PREV}",
+  "previous_panel": "${ACTIVE_PANEL}",
+  "previous_metadata": "${ACTIVE_META}",
+  "full_pin": "${ACTIVE_FULL}",
+  "score_audit": "${ACTIVE_SCORE}",
+  "synth_roster": "${ACTIVE_SYNTH}",
+  "train_annotation": "${ACTIVE_ANNOT}",
+  "factors_pin": "${ACTIVE_FACT}",
+  "real_confirm": 640,
+  "blind_confirm": 1024,
+  "train_per_fold": 768,
+  "io_workers": 6,
+  "layer_count": 4,
+  "lr": 8e-05,
+  "probability_margin": 0.3,
+  "edge_weight": 0.25,
+  "protection_weight": 2.0,
+  "replay_index": 3,
+  "max_step_kl": 0.001,
+  "max_backtracks": 10,
+  "forward_cards": 32,
+  "run_mode": "active",
+  "arms": {
+    "member": {
+      "choice": false,
+      "edge": null,
+      "protect": false,
+      "depth": 4
+    },
+    "choice": {
+      "choice": true,
+      "edge": null,
+      "protect": false,
+      "depth": 4
+    },
+    "repair": {
+      "choice": true,
+      "edge": "conditional",
+      "protect": false,
+      "depth": 4
+    },
+    "independent": {
+      "choice": true,
+      "edge": "independent",
+      "protect": true,
+      "depth": 4
+    },
+    "counterfactual": {
+      "choice": true,
+      "edge": "conditional",
+      "protect": true,
+      "depth": 4
+    },
+    "projection": {
+      "choice": true,
+      "edge": "conditional",
+      "protect": true,
+      "depth": 0
+    },
+    "independent_plain": {
+      "choice": true,
+      "edge": "independent",
+      "protect": false,
+      "depth": 4
+    }
+  },
+  "probe_pairs": [
+    [
+      "member",
+      "choice"
+    ],
+    [
+      "repair",
+      "counterfactual"
+    ],
+    [
+      "independent",
+      "counterfactual"
+    ],
+    [
+      "projection",
+      "independent_plain"
+    ]
+  ],
+  "grad_clip": 1.0,
+  "eval_block": 64
+}

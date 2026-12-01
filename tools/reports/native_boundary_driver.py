@@ -36,6 +36,7 @@ def execute(cfg):
             tar.add(name,arcname=name,filter=lambda item:None if '__pycache__' in item.name else item)
     portable={k:v for k,v in cfg.items() if k not in ('deployment','output','factors','panels','full')}
     portable.update(entry=d['entry'],panel_sha=file_hash(root/'panel.json'),arrays_sha=file_hash(root/'panel.npz'))
+    active = cfg.get('run_mode') == 'active'
     paired = 'probe_pairs' in cfg
     if paired:
         if [a for group in cfg['probe_pairs'] for a in group if a not in cfg['arms']] or len(cfg['probe_pairs']) * 2 != len(devices) or any(len(group)!=2 for group in cfg['probe_pairs']):
@@ -54,7 +55,7 @@ def execute(cfg):
         for node in [f'/dev/davinci{dev}','/dev/davinci_manager','/dev/devmm_svm','/dev/hisi_hdc']:
             create+=['--device',node+':'+node]
         mounts = [*d['mounts'],work+':/work',work+'/code:/code:ro']
-        if paired:
+        if paired and not active:
             mounts.append(cfg['feature_source']['remote']+':/verified-input:ro')
         for mount in mounts:
             create+=['-v',mount]
@@ -76,7 +77,7 @@ def execute(cfg):
         if remote('docker','image','inspect','--format','{{.Id}}',d['image'])!=d['image']:
             raise ValueError('wrong image')
         source_receipts=[]
-        if paired:
+        if paired and not active:
             original=cfg['feature_source']
             if remote('sha256sum',original['remote']+'/panel.json').split()[0]!=portable['panel_sha']:
                 raise ValueError('old extraction is for a different population')
@@ -99,7 +100,7 @@ def execute(cfg):
         if any('No running processes found in NPU '+str(i)+' ' not in status for i in devices):
             raise ValueError('requested device occupied')
         with ThreadPoolExecutor(max_workers=cfg['feature_workers']) as pool:
-            receipts=list(pool.map(lambda args:one('paired' if paired else 'extract',*args),enumerate(devices)))
+            receipts=list(pool.map(lambda args:one('active' if active else 'paired' if paired else 'extract',*args),enumerate(devices)))
         if not paired:
             receipts.append(one('fit',0,devices[0]))
     if paired:
@@ -151,5 +152,7 @@ if __name__=='__main__':
     args=cli.parse_args()
     cfg,_=load_config(args.config,args.local)
     handler={'prepare':prepare,'npu':execute,'audit':audit}[args.phase]
+    if cfg.get('run_mode')=='active' and args.phase=='prepare':
+        from tools.reports.active_edge_panel import prepare as handler
     result=handler(cfg)
     commit_json(Path(cfg['output'])/(args.phase+'.json'),result)

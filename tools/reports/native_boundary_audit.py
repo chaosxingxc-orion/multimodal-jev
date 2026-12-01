@@ -9,7 +9,7 @@ from multimodal_jev.equal_coverage import evaluate
 from tools.reports.counterfactual_readout_trial import partners
 
 
-def audit(cfg):
+def audit(cfg, section=None):
     out=Path(cfg['output'])
     fit=json.loads((out/'fit.json').read_bytes())
     if file_hash(out/'predictions.npz')!=fit['predictions'] or file_hash(out/'weights.pt')!=fit['weights']:
@@ -20,6 +20,10 @@ def audit(cfg):
     with np.load(out/'panel.npz',allow_pickle=False) as f:
         y,ids,groups,ref=[f[k][hold:] for k in ('gold','ids','groups','baseline')]
         equiv=[f[f'confirm_{k}'] for k in (0,1)]
+    if section is not None:
+        part = slice(*section)
+        equiv=[m[(m[:,0]>=part.start)&(m[:,1]>=part.start)&(m[:,0]<part.stop)&(m[:,1]<part.stop)]-[part.start,part.start,0] for m in equiv]
+        y,ids,groups,ref=[v[part] for v in (y,ids,groups,ref)]
     n=len(y)
     ix=np.arange(n)
     base_hit=ref.argmax(1)==y
@@ -35,7 +39,7 @@ def audit(cfg):
         mask=p.astype(float)>=t
         aa,bb,ab,ba=p[i,a],p[j,b],p[i,b],p[j,a]
         gaps=np.stack([aa-ab,bb-ba,aa-ba,bb-ab],axis=1)
-        eq=[float(np.mean(abs(p[u,c]-p[v,c]))) for u,v,c in (m.T for m in equiv)]
+        eq=[(float(np.mean(abs(p[u,c]-p[v,c]))) if len(u) else None) for u,v,c in (m.T for m in equiv)]
         return dict(queries=n,correct=int(hit.sum()),errors=int((~hit[accepted]).sum()),accepted=len(accepted),
                     fixed=int((~base_hit&hit).sum()),lost=int((base_hit&~hit).sum()),
                     gold_brier=float(np.mean((1-p[ix,y])**2)),wrong_brier=float(np.mean(p[neg]**2)),
@@ -45,7 +49,8 @@ def audit(cfg):
                     worst_p10=float(np.quantile(gaps.min(1),.1)),negative_gap=eq[0],positive_gap=eq[1])
     by_arm={}
     diffs={}
-    with np.load(out/'predictions.npz',allow_pickle=False) as f:
+    with np.load(out/'predictions.npz',allow_pickle=False) as raw:
+        f={k:raw[k] if section is None else raw[k][part] for k in raw.files}
         if not np.array_equal(ref,f['baseline']):
             raise ValueError('wrong baseline')
         by_arm['baseline']=[metrics(ref)]
@@ -66,16 +71,22 @@ def audit(cfg):
     guards={}
     for arm in cfg['guard_controls']:
         guards[arm]={k:bool(avg('counterfactual',k)>=avg(arm,k)) for k in ('correct','true_accept')}
-        guards[arm].update({k:bool(avg('counterfactual',k)<=avg(arm,k)) for k in ('gold_brier','hard_false','positive_gap')})
+        guards[arm].update({k:bool(avg('counterfactual',k)<=avg(arm,k)) for k in (('gold_brier','hard_false','positive_gap') if len(equiv[1]) else ('gold_brier','hard_false'))})
         guards[arm]['four']=bool(avg('counterfactual','four')>avg(arm,'four'))
     import hashlib
     summaries={}
-    with np.load(out/'predictions.npz',allow_pickle=False) as f:
+    with np.load(out/'predictions.npz',allow_pickle=False) as raw:
+        f={k:raw[k] if section is None else raw[k][part] for k in raw.files}
         for arm,metrics_list in by_arm.items():
             matrices=[ref] if arm=='baseline' else [f[f'{arm}_{r}'] for r in cfg['rounds']]
             summaries[arm]=dict(queries=n,policy_id=hashlib.sha256(b''.join(m.tobytes() for m in matrices)).hexdigest(),
                       accuracy=float(np.mean([v['correct']/n for v in metrics_list])),
                       accepted_accuracy=float(np.mean([1-v['errors']/v['accepted'] for v in metrics_list])))
-    return dict(arms=summaries,audited=True,pass_pilot=all(gates.values()) and all(all(d.values()) for d in guards.values()),
+    report=dict(arms=summaries,audited=True,pass_pilot=all(gates.values()) and all(all(d.values()) for d in guards.values()),
                 n=n,groups=len(np.unique(groups)),risk_gates=gates,guards=guards,results=by_arm,
                 comparisons=diffs,predictions=fit['predictions'],threshold=t)
+    if section is None and cfg.get('run_mode')=='active':
+        split=cfg['real_confirm']
+        report['strata']={k:audit(cfg,bounds) for k,bounds in [('real',(0,split)),('unseen_synthetic',(split,n))]}
+        report['pass_pilot']=report['pass_pilot'] and all(v['pass_pilot'] for v in report['strata'].values())
+    return report

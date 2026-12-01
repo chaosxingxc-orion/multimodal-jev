@@ -186,7 +186,7 @@ def fit(cfg, root, lane=None):
 if __name__=='__main__':
     import torch_npu
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=('extract','fit','paired'))
+    parser.add_argument('mode',choices=('extract','fit','paired','active'))
     parser.add_argument('root',type=Path)
     parser.add_argument('ordinal',type=int)
     parser.add_argument('physical',type=int)
@@ -195,7 +195,10 @@ if __name__=='__main__':
     torch.npu.set_device(0)
     torch.npu.matmul.allow_hf32=False
     torch.set_num_threads(cfg['threads'])
-    if args.mode=='extract':
+    if args.mode=='active':
+        from tools.reports.active_edge_worker import fit as fit_active
+        fit_active(cfg,args.root,args.ordinal,args.physical)
+    elif args.mode=='extract':
         extract(cfg,args.root,args.ordinal,args.physical)
     else:
         fit(cfg,args.root,args.ordinal if args.mode=='paired' else None)
