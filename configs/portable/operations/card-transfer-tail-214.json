@@ -1,0 +1,99 @@
+{
+  "output": "${TRANSFER_RUN}/package",
+  "deployment": "${TRANSFER_DEPLOY}",
+  "fit_harness_thresholds": false,
+  "eval_single_validation": true,
+  "eval_plan": {
+    "path": "${CARD_PAIR_PRIOR}/entry/block-plan.json",
+    "sha256": "26da38f5b75ee629f4641e46a52a04f29aae0a2e2e5651be32ac0728c4db3bd0"
+  },
+  "eval_score": {
+    "path": "${CARD_PAIR_PRIOR}/entry/score.json",
+    "sha256": "476d315658fe601af2e201607ca8bda9ce6cde366c455c7c7ca034510592b5f1"
+  },
+  "eval_calibration": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-0.json",
+    "sha256": "729e2074afa2dcf70bdf164c5ac35ffa3e6056cc6861f952cebc34aeb45c4094"
+  },
+  "old_parent": {
+    "path": "${CARD_PAIR_PRIOR}/entry/parent.json",
+    "sha256": "6dca4fb5f8c63d7f62b7d3128ab32253fe4c4149637f9e406de2314e21dc01b7"
+  },
+  "old_cards_view": {
+    "path": "${CARD_PAIR_PRIOR}/entry/cards.json",
+    "sha256": "c514f0890f48f0213f066195426e87a6820ee144fac9f1b51130c70991485d0d"
+  },
+  "calibration_roster": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-roster.json",
+    "sha256": "11f979070100b1983e55abc1664c4a10c91fdd4cc70b040257f22dd482d906a9"
+  },
+  "training_labels": 68,
+  "source_card_datasets": [],
+  "batch": 8,
+  "pair_batch": 64,
+  "token_cache_entries": 1024,
+  "io_workers": 8,
+  "progress_interval": 16,
+  "sample_blocks": {
+    "devices": "${TRANSFER_DEVICES}",
+    "batches_per_block": 1,
+    "prefetch": 16,
+    "replicas_per_device": 2
+  },
+  "cache_container": {
+    "cpus": 8,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "eval_container": {
+    "cpus": 12,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py",
+    "configs/portable/operations/fixed-card-select-pool.json"
+  ],
+  "max_batch_audio_chunks": 384,
+  "parity_pairs": 4,
+  "single_card_modes": {
+    "SIB_FLEURS_eng_topic7": "bounded_batch",
+    "MMSU_polysemy": "bounded_batch"
+  },
+  "finite_policy_parity": {
+    "batches_per_block": 4,
+    "edge_and_middle": true,
+    "devices": "${TRANSFER_DEVICES}"
+  },
+  "dataset_subset": [
+    "SIB_FLEURS_eng_topic7",
+    "MMSU_polysemy"
+  ],
+  "completed_endpoints": {
+    "stage1_receipt": "${CARD_ENDPOINT_AUDIT}",
+    "stage2_package": "${CARD_STAGE2_RUN_ROOT}/package"
+  },
+  "test_rosters": {
+    "MMSU_polysemy": {
+      "path": "${HOLDOUT_ARTIFACTS}/MMSU_polysemy-test.json",
+      "sha256": "26481dea1cac0fac28be0296958e82023c5470cb0409b2cb319175d3113ef13a"
+    }
+  },
+  "routing_comparison": {
+    "arms": [
+      "stage1",
+      "tpo"
+    ],
+    "statistics": {
+      "percent": 95,
+      "draws": 2000,
+      "seed": 317,
+      "confidence": 0.95
+    }
+  },
+  "require_concurrent_workers": 2
+}

@@ -113,7 +113,22 @@ def score_panel(cache, jobs, predictions, protocol, *, thresholds=None):
             samples = rng.choice(diff, (boot["samples"], len(diff))).mean(axis=1)
             result.update(delta=float(diff.mean()), interval=np.quantile(samples,[.025,.975]).tolist())
         paired[arm] = result
-    return dict(arms=rows, paired=paired)
+    result = dict(arms=rows, paired=paired)
+    if 'routing_comparison' in protocol:
+        from multimodal_jev.equal_coverage import evaluate
+        settings = protocol['routing_comparison']
+        arms = settings['arms']
+        if len(set(arms)) != 2 or set(arms) != set(predictions):
+            raise ValueError('routing comparison needs the registered pair')
+        uids = [t['id'] for t in targets]
+        groups = [t[protocol['cluster']] for t in targets]
+        scores = np.array([[max(predictions[a][0][u]['prob']) for u in uids] for a in arms])
+        errors = ~np.stack([winners[a] for a in arms])
+        routing = evaluate(uids, groups, scores, errors, **settings['statistics'])
+        if routing != evaluate(uids, groups, scores, errors, explicit=True, **settings['statistics']):
+            raise ValueError('paired routing recount differs')
+        result['routing'] = dict(routing, arms=arms, cluster=protocol['cluster'], audited=True)
+    return result
 
 
 def compare_history(history, cache, jobs, predictions, protocol, workers):

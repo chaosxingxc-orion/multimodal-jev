@@ -10,7 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [JEV-216 等覆盖复核与基线决定](harness-risk-coverage-216-lock.md) | 只用冻结预测检验 95% 接收预算；先记录基线决定，再单独刷新 215 |
+| [214 尾部验证](stage1-positive-select-214.md) | 冻结端点测试跨任务泛化；[路由基线](../wiki/reports/JEV-214-results.md#固定-95-接收预算的路由结论) |
 | [语义规约执行参数](card-execution-config.md) | 参数来源、操作配置覆盖、断点兼容性与自检 |
 | [JEV-209 预登记](stage1-cards-tpo-209.md) | 0.6B r128 语义规约 Stage1 与融合 206、208 的单次 Stage2 |
 | [JEV-210 预登记](stage1-cards-tpo-210.md) | 与 209 同一 0.6B、r128 和数据，Stage1 每条录音对比 K 张错卡 |

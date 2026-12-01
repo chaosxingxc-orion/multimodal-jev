@@ -400,6 +400,21 @@ def run(c):
             raise ValueError('explicit dataset subset must be in the sealed comparison')
         ports = {name: ports[name] for name in subset}
         partitions = {name: partitions[name] for name in subset}
+    test_rosters = c.get('test_rosters', {})
+    if set(test_rosters) - ports.keys() or set(test_rosters) & c.get('train_derived_overlays', {}).keys():
+        raise ValueError('TEST roster needs one unambiguous sealed panel')
+    for name, pin in test_rosters.items():
+        from multimodal_jev.evaluation_holdout import selected
+        cache = ports[name]['cache']
+        seal = read_pinned(dict(path=Path(cache['seal']['root'])/'MANIFEST.json', sha256=cache['seal']['sha256']))
+        rel = f'inference/{name}/rows.json'
+        rows = read_pinned(dict(path=Path(cache['seal']['root'])/rel, sha256=seal['files'][rel]))
+        selected(rows, pin, key=lambda r:r['id'])
+        filename = 'test-roster-'+name+'.json'
+        shutil.copyfile(pin['path'], entry/filename)
+        if file_hash(entry/filename) != pin['sha256']:
+            raise ValueError('copied TEST roster differs')
+        ports[name]['cache'] = dict(cache, test_roster=dict(path='/jev-entry/'+filename, sha256=pin['sha256']))
     ontologies = c.get('target_ontologies', {})
     overlays = c.get('evaluation_card_overlays', {})
     derived = c.get('train_derived_overlays', {})
@@ -435,6 +450,10 @@ def run(c):
         port.pop('card_view', None)
         port['use_source_cards'] = name in c['source_card_datasets']
     panels = {k:dict(score_base['probability_panels'][k], comparisons=['stage1'] if 'tpo' in arms else []) for k in ports}
+
+    if 'routing_comparison' in c:
+        for panel in panels.values():
+            panel['routing_comparison'] = c['routing_comparison']
 
     def write(name, opts):
         commit_json(entry/(name+'.json'), macros('NATIVE_SEAL_CONTAINER_CONFIG', opts))

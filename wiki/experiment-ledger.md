@@ -37,14 +37,13 @@
 | JEV-212-HOLDOUT | 49 | complete | [212 Stage1：TRAIN 归纳知识卡后留出评测](../experiments/stage1-minds-holdout-212.md) | 全部登记步骤已审核。[执行报告](reports/JEV-212-HOLDOUT.md) |
 | JEV-212-CARDS | 49 | complete | [211 / 212 的 68 张 SLURP 知识卡对照](../experiments/stage1-card-comparison-211-212.md) | 新卡同口径选 JEV-212；SLURP clean TEST / MINDS 留出 macro-F1：211 73.22% / 76.45%，212 73.62% / 73.69%。[配对报告](reports/JEV-212-CARDS.md) |
 | JEV-213 | 50 | complete | [新卡 EMA Stage1 与固定卡语音替换 Stage2](../experiments/stage2-fixed-card-select-213.md) | 正式 85 步及末评已审核，181 租约已释放。SLURP clean TEST macro-F1 85.00%（+3.51 点），MINDS 75.02%（−2.60 点）；跨界错向减少，真卡等价分差扩大。[执行报告](reports/JEV-213.md) |
-| JEV-214 | 51 | complete | [两阶段同卡正语音概率一致性](../experiments/stage1-positive-select-214.md) | 修订版双端点已审核。源 TEST macro-F1 82.30% → 83.71%，MINDS 76.74% → 74.58%；异人同句真卡分差 P90 10.98 → 17.07 个点。[端点与历史对照](reports/JEV-214-results.md) · [执行报告](reports/JEV-214.md) · [Choice/Select 小试与规模验证决策](reports/JEV-214-business-reward-pilot.md) · [奖励的数学反例与业务工作点复核](reports/JEV-214-business-reward-adversarial.md) · [扩大验证与跨界复核](reports/JEV-214-business-reward-extension.md) · [三轮 NPU 排序保护探测](reports/JEV-214-select-guard-probe.md) |
+| JEV-214 | 51 | planned | [两阶段同卡正语音概率一致性](../experiments/stage1-positive-select-214.md) | 新增尾部跨任务补验，已完成训练沿用。源 TEST macro-F1 82.30% → 83.71%，MINDS 76.74% → 74.58%；异人同句真卡分差 P90 10.98 → 17.07 个点。[端点与历史对照](reports/JEV-214-results.md) · [执行报告](reports/JEV-214.md) · [Choice/Select 小试与规模验证决策](reports/JEV-214-business-reward-pilot.md) · [奖励的数学反例与业务工作点复核](reports/JEV-214-business-reward-adversarial.md) · [扩大验证与跨界复核](reports/JEV-214-business-reward-extension.md) · [三轮 NPU 排序保护探测](reports/JEV-214-select-guard-probe.md) |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
 | JEV-R64-S2 | 25 | complete | [Stage2 selection 补评](../experiments/r64-stage2-selection.md) | 全部登记步骤已审核。[执行报告](reports/JEV-R64-S2.md) |
-| JEV-216 | 54 | complete | [等覆盖复核与基线决定](../experiments/harness-risk-coverage-216-lock.md) | 复用 214 冻结预测，CPU 独立审核完成。保留 214 Stage1 为 95% 接收路由基线：SLURP 排序收益成立，系统收益未证；MINDS 系统多误接 75 条。[结果与基线决定](reports/JEV-216.md) |
 
 状态使用 `planned`、`in_progress`、`blocked`、`complete`、`failed` 或 `stopped`；
 `planned` 专用于协议、依赖与预算已登记、可准备且尚未开工的行。领取时保存对应台账提交、行和冻结协议。

@@ -1,6 +1,6 @@
 # JEV-214 的 Select-only 分支
 
-从同一个 214 Stage1 末点派生，复用 8:2 难例与回放、全 TRAIN 分数和固定卡语音配对。正式训练及双端点评测已独立审核。源域异人同句的分差尾部下降，MINDS 的 Top-1 macro-F1 回退；接收和转交是否因此改善，仍须按 [JEV-216 协议](../../experiments/harness-risk-coverage-216.md)验证。[训练协议](../../experiments/stage2-select-mirror-214.md) · [原 214 结果](JEV-214-results.md)
+从同一个 214 Stage1 末点派生，复用 8:2 难例与回放、全 TRAIN 分数和固定卡语音配对。正式训练及双端点评测已独立审核。源域异人同句的分差尾部下降，MINDS 的 Top-1 macro-F1 回退；95% 接收预算下源域排序改善，系统收益未证，见[路由结论](JEV-214-results.md#固定-95-接收预算的路由结论)。[训练协议](../../experiments/stage2-select-mirror-214.md) · [原 214 结果](JEV-214-results.md)
 
 ## 双端点结论
 
