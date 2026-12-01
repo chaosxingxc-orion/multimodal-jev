@@ -21,7 +21,7 @@ from tools.reports.evaluate_tpo_endpoints import start_model
 from tools.reports.native_boundary_worker import get
 
 
-def fit(c,root,lane,physical):
+def fit(c,root,lane,physical,phase=None,shard=0):
     entry=Path(c['entry']); parent=get(entry/'parent.json',c['parent_sha'])
     cards=get(entry/'targets/cards.json',c['cards_sha']); panel=get(root/'panel.json',c['panel_sha'])
     if 'route_cutoff' in panel:c=dict(c,route_cutoff=panel['route_cutoff'])
@@ -32,6 +32,8 @@ def fit(c,root,lane,physical):
     dest=root/f'probe-{lane}';dest.mkdir(exist_ok=True)
     # start_model writes an immutable runtime receipt. A resumed reader gets its own runtime directory.
     import tempfile
+    width=c.get('confirmation_shards',1)
+    if phase=='confirm' and not 0<=shard<width:raise ValueError('invalid confirmation shard')
     runtime=Path(tempfile.mkdtemp(prefix='load-',dir=dest))
     spec=dict(model=parent['model'],snapshot=parent['source_policy'],policy_id=pid,contract=parent['source_contract'],
               base_id=parent['base_id'],physical_devices=[physical],eval_single_validation=True,
@@ -105,6 +107,7 @@ def fit(c,root,lane,physical):
                 raise ValueError('restored screen weights differ')
             if not train_receipt.exists():
                 commit_json(train_receipt,dict(binding=binding,weights=file_hash(params_path),trace=tr,restored=proof))
+        if phase=='confirm' and not train_receipt.is_file():raise ValueError('missing training endpoint')
         if train_receipt.exists():
             rec=json.loads(train_receipt.read_bytes())
             if rec['binding']!=binding or rec['weights']!=file_hash(params_path) or len(rec['trace'])!=c['steps']:
@@ -158,10 +161,13 @@ def fit(c,root,lane,physical):
             if all(torch.equal(p,initial[k].cpu()) for k,p in state.items()):raise ValueError('no deployed weight changed')
             commit_file(params_path,lambda f:torch.save(state,f))
             commit_json(train_receipt,dict(binding=binding,weights=file_hash(params_path),trace=tr))
+        if phase=='train':
+            handle.remove()
+            return
         snapshots[key]=state;trace[key]=tr
         parity[key]=parity_check()
         blocks=[]
-        for offset in range(hold,len(rows),c['eval_block']):
+        for offset in range(hold+shard*c['eval_block'],len(rows),c['eval_block']*(width if phase=='confirm' else 1)):
             stop=min(len(rows),offset+c['eval_block'])
             p=dest/f'{key}-confirm-{offset}.npy'; receipt=p.with_suffix('.json')
             req=dict(binding=binding,weights=file_hash(params_path),start=offset,stop=stop)
@@ -177,6 +183,12 @@ def fit(c,root,lane,physical):
                 commit_json(receipt,dict(req,sha256=file_hash(p)))
             blocks.append(values)
             print(key,'scored',stop-hold,flush=True)
+        if phase=='confirm':
+            commit_json(dest/f'{key}-shard-{shard}.json',dict(binding=binding,weights=file_hash(params_path),
+                        parity=parity,parity_examples=select.tolist(),peak_bytes=int(torch.npu.max_memory_allocated(0)),
+                        device=torch.npu.get_device_name(0),shard=shard))
+            handle.remove()
+            return
         predictions[key]=np.concatenate(blocks)
     handle.remove()
     commit_file(dest/'predictions.npz',lambda f:np.savez(f,**predictions))

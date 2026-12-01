@@ -1,0 +1,43 @@
+{
+  "routing_temperature": 0.1,
+  "normalized_utility_weight": 0.25,
+  "gradient_tolerance": 1e-10,
+  "threads": 2,
+  "io_workers": 4,
+  "objective_family": "positive_select",
+  "positive_hard_share": 0.5,
+  "probability_margin": 0.3,
+  "margin_weight": 0.25,
+  "equivalence_weight": 2.0,
+  "arms": {
+    "member": {
+      "select": false,
+      "equivalence": false,
+      "margin": false,
+      "supervision": "representative_menu"
+    },
+    "member_cf": {
+      "select": true,
+      "margin": false,
+      "equivalence": true,
+      "crossed": {
+        "audio_swap": true,
+        "false_accept_cost": true
+      },
+      "supervision": "representative_menu"
+    }
+  },
+  "false_accept_probability": 0.8233283758163453,
+  "false_accept_weight": 1.0,
+  "confidence_observation": 0.9,
+  "fold_tasks": [
+    {
+      "arm": "member",
+      "fold": 0
+    },
+    {
+      "arm": "member_cf",
+      "fold": 0
+    }
+  ]
+}

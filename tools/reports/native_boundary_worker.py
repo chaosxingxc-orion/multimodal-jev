@@ -186,7 +186,7 @@ def fit(cfg, root, lane=None):
 if __name__=='__main__':
     import torch_npu
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=('extract','fit','paired','active','business'))
+    parser.add_argument('mode',choices=('extract','fit','paired','active','business','business-train','business-confirm'))
     parser.add_argument('root',type=Path)
     parser.add_argument('ordinal',type=int)
     parser.add_argument('physical',type=int)
@@ -195,7 +195,12 @@ if __name__=='__main__':
     torch.npu.set_device(0)
     torch.npu.matmul.allow_hf32=False
     torch.set_num_threads(cfg['threads'])
-    if args.mode=='business':
+    if args.mode in ('business-train','business-confirm'):
+        from tools.reports.business_routing_worker import fit
+        phase=args.mode.split('-')[1]
+        lane,shard=divmod(args.ordinal,cfg['confirmation_shards']) if phase=='confirm' else (args.ordinal,0)
+        fit(cfg,args.root,lane,args.physical,phase,shard)
+    elif args.mode=='business':
         from tools.reports.business_routing_worker import fit as fit_business
         fit_business(cfg,args.root,args.ordinal,args.physical)
     elif args.mode=='active':

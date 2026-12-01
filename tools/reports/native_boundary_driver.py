@@ -52,7 +52,7 @@ def execute(cfg):
     if paired:
         if tasks is not None:
             assignments = [(task['arm'], task['fold']) for task in tasks]
-            if (not active or len(tasks)!=len(devices) or 'probe_pairs' in cfg
+            if (not active or len(tasks)*cfg.get('confirmation_shards',1)!=len(devices) or 'probe_pairs' in cfg
                     or len(set(assignments))!=len(tasks)
                     or set(assignments)!={(arm, fold) for arm in cfg['arms'] for fold in cfg['rounds']}):
                 raise ValueError('each candidate and fold requires a distinct registered assignment')
@@ -117,7 +117,14 @@ def execute(cfg):
         if any('No running processes found in NPU '+str(i)+' ' not in status for i in devices):
             raise ValueError('requested device occupied')
         with ThreadPoolExecutor(max_workers=cfg['feature_workers']) as pool:
-            receipts=list(pool.map(lambda args:one(cfg['run_mode'] if active else 'paired' if paired else 'extract',*args),enumerate(devices)))
+            if 'confirmation_shards' in cfg:
+                width=cfg['confirmation_shards']
+                if not tasks or cfg['run_mode']!='business' or not isinstance(width,int) or width<1:
+                    raise ValueError('invalid confirmation geometry')
+                receipts=list(pool.map(lambda lane:one('business-train',lane,devices[lane*width]),range(len(tasks))))
+                receipts+=list(pool.map(lambda args:one('business-confirm',*args),enumerate(devices)))
+            else:
+                receipts=list(pool.map(lambda args:one(cfg['run_mode'] if active else 'paired' if paired else 'extract',*args),enumerate(devices)))
         if not paired:
             receipts.append(one('fit',0,devices[0]))
     if paired:
@@ -139,8 +146,12 @@ def collect_lanes(cfg, root, lanes, fetch):
     for lane,arm in lanes:
         dest=root/f'probe-{lane}'
         dest.mkdir()
-        for name in ('fit.json','weights.pt','predictions.npz'):
-            fetch(f'probe-{lane}/{name}')
+        if 'confirmation_shards' in cfg:
+            from tools.reports.business_confirmation_shards import collect
+            collect(cfg,root,lane,fetch)
+        else:
+            for name in ('fit.json','weights.pt','predictions.npz'):
+                fetch(f'probe-{lane}/{name}')
         result=json.loads((dest/'fit.json').read_bytes())
         if result['predictions']!=file_hash(dest/'predictions.npz') or result['weights']!=file_hash(dest/'weights.pt') or result['peak_bytes']<=0:
             raise ValueError('invalid NPU output')
@@ -199,6 +210,8 @@ if __name__=='__main__':
         if cfg.get('screen_reference') == 'baseline':
             cfg = dict(cfg, probe_pairs=[('baseline', arm) for arm in cfg['arms']])
             result['shared_baseline'] = dict(minimum_fewer_errors=cfg['minimum_fewer_errors'])
+        elif 'screen_comparisons' in cfg:
+            cfg = dict(cfg, probe_pairs=cfg['screen_comparisons'])
         result['exploration']=compare(cfg,result)
         if 'confidence_observation' in cfg:
             baseline=result['results']['baseline'][0]

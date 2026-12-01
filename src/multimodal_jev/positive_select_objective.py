@@ -50,8 +50,18 @@ def components(z, labels, equivalent_card, replay, replay_gold, config, arm):
     anchor, gold = z[:, 0], labels[:, 0]
     share = config['positive_hard_share']
     true_logits = take(z[:, :2], labels[:, :2]) if 'crossed' in opt else take(anchor, gold)
-    terms = {'positive': share * F.softplus(-true_logits).mean() +
-             (1-share) * F.softplus(-take(replay, replay_gold)).mean()}
+    supervision = opt.get('supervision', 'positive')
+    if supervision == 'positive':
+        terms = {'positive': share * F.softplus(-true_logits).mean() +
+                 (1-share) * F.softplus(-take(replay, replay_gold)).mean()}
+    elif supervision == 'representative_menu':
+        # One trusted single-member menu per uniform replay request. A sum over
+        # rules keeps the gold log-score coefficient independent of menu size.
+        truth = F.one_hot(replay_gold, replay.shape[-1]).to(replay.dtype)
+        terms = {'replay_member': F.binary_cross_entropy_with_logits(
+            replay, truth, reduction='none').sum(-1).mean()}
+    else:
+        raise ValueError('unknown member supervision population')
     if opt['select']:
         utility, _, _ = greedy_routing_utility(z[:, [0, 2]], labels[:, [0, 2]],
                                                routing_temperature=config['routing_temperature'])
