@@ -54,6 +54,12 @@ def admit(batch, config):
 
 def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_mode='token-mean',
                     config=None, rollout_is_weights=None, **kwargs):
+    timing = None
+    if config.get('jev_finite_timing', False):
+        from .finite_actor_timing import active
+        timing = active.get()
+        if timing:
+            timing.enter('reward_loss_metrics')
     state = _active.get()
     if (state is None or state['consumed'] or state['log_probs'] is not log_prob
             or config.policy_loss.loss_mode != MODE or rollout_is_weights is not None):
@@ -166,6 +172,9 @@ def registered_loss(old_log_prob, log_prob, advantages, response_mask, loss_agg_
         for cell in config.jev_fixed_card_select.required_cells:
             metrics['jev/select_count/' + cell] = sum(
                 q['cell'] == cell for x in items if x['real_request'] for q in x['select_pairs'])
+    if timing:
+        total.register_hook(timing.backward_hook)
+        timing.leave('reward_loss_metrics')
     return total, metrics
 
 

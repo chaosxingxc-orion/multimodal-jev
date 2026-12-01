@@ -404,8 +404,20 @@ def main(args):
                     acoustic_hook = model.register_forward_pre_hook(freeze_acoustics)
                     torch.npu.reset_peak_memory_stats()
                 begin_actor = time.monotonic()
+                timed = bucket_plan and step in bucket_plan.get('timed_window_steps', [])
+                if timed and args.window != 'finite':
+                    raise ValueError('component timing is restricted to finite probes')
                 try:
-                    metrics=actor.update_policy(pack(items))
+                    if timed:
+                        from multimodal_jev.finite_actor_timing import measured
+                        cfg.jev_finite_timing = True
+                        with measured(model, opt) as timer:
+                            stream.finite_timer = timer
+                            metrics = actor.update_policy(pack(items))
+                        stream.finite_timer = None
+                        cfg.jev_finite_timing = False
+                    else:
+                        metrics=actor.update_policy(pack(items))
                     torch.npu.synchronize()
                 finally:
                     if bucket_plan:
@@ -416,6 +428,10 @@ def main(args):
                                    train_seconds=time.monotonic()-begin_actor,
                                    peak_bytes=torch.npu.max_memory_allocated())
                 norms=metrics['actor/grad_norm']
+                if timed:
+                    commit_json(out/f'timing-step-{step+1:04d}.json', dict(rank=rank, step=step+1,
+                        seconds=dict(timer.times), calls=dict(timer.calls), rows=timer.rows,
+                        padded_tokens=timer.tokens, train_seconds=runtime['train_seconds']))
                 if not all(math.isfinite(v) and v>0 for v in norms):
                     raise ValueError('invalid optimizer gradient norm')
                 if dynamic: metrics['jev/reference_seconds']=[ref_seconds]

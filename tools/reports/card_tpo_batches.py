@@ -96,9 +96,20 @@ class CardTPOBatches:
         if self.optimizer:
             device, dtype = kwargs['device'], kwargs['dtype']
             inputs, positions, widths = self.ready[tuple(id(row['inputs']) for row in items)]
+            timing = getattr(self, 'finite_timer', None)
+            if timing:
+                timing.rows += inputs['input_ids'].size(0)
+                timing.tokens += inputs['input_ids'].numel()
+                timing.enter('input_to_device')
             inputs = {k: v.to(device=device, dtype=dtype if v.is_floating_point() else v.dtype)
                       for k, v in inputs.items()}
-            values = model(inputs, positions.to(device), return_logits=True)
+            positions = positions.to(device)
+            if timing:
+                timing.leave('input_to_device')
+                timing.enter('other_forward')
+            values = model(inputs, positions, return_logits=True)
+            if timing:
+                timing.leave('other_forward')
         else:
             return self.forward_native(model, items, policy_id=policy_id, **kwargs)
         if widths is not None:

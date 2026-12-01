@@ -74,21 +74,41 @@ def execute(c):
         def encode(name, data):
             changes[name] = (json.dumps(data, separators=(',', ':'))+'\n').encode()
             return sha256(changes[name]).hexdigest()
+        source = proof['binding']['source']
+        timing = c.get('timing')
+        if timing:
+            plan['timed_window_steps'] = timing['steps']
+            files = read(entry/'source/FILES.json')
+            for path in timing['files']:
+                if Path(path).is_absolute() or '..' in Path(path).parts:
+                    raise ValueError('invalid profiling source')
+                raw = subprocess.check_output(['git','show','HEAD:'+path])
+                files[path] = sha256(raw).hexdigest()
+                changes['source/'+path] = raw
+            source = encode('source/FILES.json', files)
         opt_sha = encode('optimizer-buckets.json', plan)
         for job in jobs:
             name = job+'.json'
             cfg = read(entry/name)
             cfg['macros']['NATIVE_SEAL_CONTAINER_CONFIG']['training']['optimizer_sha'] = opt_sha
+            cfg['macros']['NATIVE_SEAL_CONTAINER_CONFIG']['source']['sha256'] = source
             encode(name, cfg)
         archive = dst/'entry.tar'
         with tarfile.open(parent['archive']) as src, tarfile.open(archive, 'x') as dest:
+            seen = set()
             for member in src:
-                body = changes.get(member.name.removeprefix('entry/'))
+                local = member.name.removeprefix('entry/')
+                seen.add(local)
+                body = changes.get(local)
                 if body is not None:
                     member.size = len(body)
                     dest.addfile(member, io.BytesIO(body))
                 else:
                     dest.addfile(member, src.extractfile(member) if member.isfile() else None)
+            for name in changes.keys()-seen:
+                member = tarfile.TarInfo('entry/'+name)
+                member.size = len(changes[name])
+                dest.addfile(member, io.BytesIO(changes[name]))
         pins = dict(parent['entry_pins'], **{n:sha256(raw).hexdigest() for n,raw in changes.items()})
         ctl = dict(parent, tag=tag, remote_root=str(Path(parent['remote_root']).with_name(tag)),
                    operations=str(dst/'ops'), archive=str(archive), entry_archive_sha256=file_hash(archive),
@@ -104,7 +124,7 @@ def execute(c):
             summary = dict(case=case, outcome='out_of_memory')
         else:
             receipt = read(dst/'ops/finite-collected.json')
-            expected = dict(proof['binding'], optimizer_sha=opt_sha)
+            expected = dict(proof['binding'], optimizer_sha=opt_sha, source=source)
             if receipt['passed'] is not True or receipt['binding'] != expected or receipt['window'] != 'finite' or receipt['updates'] != 2:
                 raise ValueError('wrong finite receipt')
             paths = [ctl['remote_root']+'/finite/update-%04d.json'%i for i in (1,2)]
@@ -115,6 +135,19 @@ def execute(c):
                         r['bucket']['microbatch']==batch['microbatch'] and r['timing']['train_seconds']>0):
                     raise ValueError('incorrect timing lineage')
             summary = dict(case=case, outcome='passed', updates=updates, receipt_sha=file_hash(dst/'ops/finite-collected.json'))
+            if timing:
+                paths=[ctl['remote_root']+'/finite/rank-%d/timing-step-%04d.json'%(rank,step+1)
+                       for step in timing['steps'] for rank in range(plan['world'])]
+                # A single SSH stream, with one JSON value per file in explicit order.
+                stream=subprocess.check_output(['ssh','-o','BatchMode=yes',ctl['host'],shlex.join(['cat',*paths])]).decode().strip()
+                reports=[]
+                while stream:
+                    row,n=json.JSONDecoder().raw_decode(stream)
+                    reports.append(row)
+                    stream=stream[n:].lstrip()
+                if len(reports)!=len(paths) or any(abs(sum(r['seconds'].values())-r['train_seconds'])>1 for r in reports):
+                    raise ValueError('incomplete exclusive timing breakdown')
+                summary['ranks']=reports
         results.append(summary)
         commit_json(dst/'result.json', summary)
     commit_json(out/'completed-results.json', results)
