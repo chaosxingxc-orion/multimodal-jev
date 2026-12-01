@@ -1,7 +1,10 @@
 """Recover an existing container's terminal evidence without launching a job."""
 import json
+from pathlib import Path
 import shlex
 import subprocess
+import sys
+import tarfile
 
 import pytest
 
@@ -70,3 +73,116 @@ def test_reattach_collects_exact_exit_without_dispatch(tmp_path, monkeypatch, ex
     else:
         assert not (tmp_path/'formal-collected.json').exists()
         assert terminal['restart'] is False
+
+
+@pytest.mark.parametrize('cut', ['upload', 'published', 'created', 'started', 'wait', 'collect', 'failure'])
+def test_sealed_chain_reconciles_original_container(tmp_path, monkeypatch, cut):
+    monkeypatch.setattr(operations, 'check_paths', lambda _: None)
+    monkeypatch.setattr('multimodal_jev.local_checkpoint.check_paths', lambda _: None)
+    entry = tmp_path / 'entry'
+    entry.mkdir()
+    roles = ['train', 'score']
+    for role in ['native-seal-container', *roles]:
+        (entry / (role+'.json')).write_text('{}')
+    archive = tmp_path / 'bundle.tar'
+    with tarfile.open(archive, 'w') as stream:
+        stream.add(entry, arcname='entry')
+    remote = tmp_path / 'remote'
+    image = 'sha256:' + 'b'*64
+    c = dict(host='fixture', tag='fixture', image=image, entrypoint='/entrypoint',
+             archive=str(archive), entry_archive_sha256=operations.file_hash(archive),
+             entry_pins={p.name: operations.file_hash(p) for p in entry.iterdir()},
+             operations=str(tmp_path/'operations'), remote_root=str(remote),
+             shared_root=str(tmp_path), driver_root=str(tmp_path), lease=str(tmp_path/'lease'),
+             transfer_timeout=30, device_group_lease=True,
+             chains=[[[dict(name=role, devices=[], cpus=1, memory='1024g',
+                                  shm='1g', collect=role+'.json')] for role in roles]])
+    execute = subprocess.run
+    containers, creates, starts = {}, [], []
+    failed = False
+
+    def ssh(command, **kwargs):
+        nonlocal failed
+        args = shlex.split(command[-1])
+
+        def result(output='', code=0):
+            return subprocess.CompletedProcess(command, code, output, '')
+
+        def interrupt_at(phase, output=''):
+            nonlocal failed
+            if cut == phase and not failed:
+                failed = True
+                return result(code=255)
+            return result(output)
+
+        if args[:2] in (['sh', '-ec'], ['sh', '-eu']) or args[0] == 'sha256sum':
+            return execute(args, capture_output=True, text=True, check=True)
+        if args[:2] == ['python3', '-B']:
+            if cut == 'upload' and not failed:
+                # The remote receiver sees EOF after an incomplete transfer.
+                partial = execute([sys.executable, '-B', '-c', 'def check_paths(*a): pass\n'
+                                   + operations.PUBLISH_ENTRY, *args[4:]], input=b'partial',
+                                  capture_output=True)
+                assert partial.returncode != 0 and not remote.exists()
+                return interrupt_at('upload')
+            execute([sys.executable, '-B', '-c', 'def check_paths(*a): pass\n'
+                     + operations.PUBLISH_ENTRY, *args[4:]], stdin=kwargs['stdin'],
+                    capture_output=True, check=True)
+            return interrupt_at('published')
+        if args[:3] == ['docker', 'image', 'inspect']:
+            return result(json.dumps([{'Id':image}]))
+        if args[:2] == ['docker', 'ps']:
+            name = args[-1].removeprefix('name=^/').removesuffix('$')
+            return result(next((cid for cid, row in containers.items() if row['Name'] == '/'+name), ''))
+        if args[0] == 'flock' and args[1].endswith('-create.lock'):
+            argv = args[7:]
+            def values(flag):
+                return [v for k, v in zip(argv, argv[1:]) if k == flag]
+            assert argv[:2] == ['docker', 'create']
+            name, = values('--name')
+            assert name not in creates
+            creates.append(name)
+            cid = str(len(creates))*64
+            containers[cid] = dict(Id=cid, Image=image, Name='/'+name, RestartCount=0,
+                State=dict(Status='created', Running=False, Pid=0, ExitCode=0, OOMKilled=False),
+                Config=dict(Entrypoint=values('--entrypoint'), Cmd=argv[argv.index(image)+1:],
+                            Env=values('-e'), Labels=dict(l.split('=',1) for l in values('--label'))),
+                HostConfig=dict(NetworkMode='none', Privileged=False, Binds=values('-v'),
+                                Devices=None, Memory=int(values('--memory')[0])))
+            return interrupt_at('created', cid)
+        if args[0] == 'flock' and args[1].endswith('-start.lock'):
+            cid = args[-1]
+            assert cid not in starts
+            starts.append(cid)
+            containers[cid]['State'].update(Status='running', Running=True, Pid=23)
+            return interrupt_at('started')
+        if args[:2] == ['docker', 'inspect']:
+            return result(json.dumps([containers[args[-1]]]))
+        if args[:2] == ['docker', 'wait']:
+            assert kwargs['timeout'] is None
+            exit_code = 137 if cut == 'failure' else 0
+            containers[args[-1]]['State'].update(Status='exited', Running=False, Pid=0, ExitCode=exit_code)
+            return interrupt_at('wait', str(exit_code))
+        if args[:2] == ['docker', 'logs']:
+            return result('log')
+        if args[0] == 'cat':
+            return interrupt_at('collect', '{"audited": true}')
+        pytest.fail(repr(args))
+
+    monkeypatch.setattr(operations.subprocess, 'run', ssh)
+    ops = Path(c['operations'])
+    if cut == 'failure':
+        with pytest.raises(ValueError, match='original container.*137'):
+            operations.run(c, resumable_observation=True)
+        assert operations.run(c, resume=True) == 1
+        assert creates == ['fixture-train'] and len(starts) == 1
+        return
+    assert operations.run(c, resumable_observation=True) == operations.TEMPORARY_FAILURE
+    assert not (ops/'terminal.json').exists()
+    with pytest.raises(ValueError, match='evidence differs'):
+        operations.run(dict(c, image=IMAGE), resume=True)
+    assert operations.run(c, resume=True) == 0
+    assert creates == ['fixture-train', 'fixture-score'] and len(starts) == 2
+    assert json.loads((ops/'score-collected.json').read_text()) == {'audited':True}
+    assert operations.run(c, resume=True) == 0
+    assert len(creates) == len(starts) == 2

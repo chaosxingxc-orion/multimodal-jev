@@ -133,7 +133,7 @@ def package(c):
         mounts = [f'{target}:{policy_root}', f'{synthetic_cache}:{cache_root}']
         prior = None
         if formal.get('resume_from'):
-            from tools.reports.context_macro_probe_operations import inspect_runtime
+            from multimodal_jev.container_identity import inspect_runtime
 
             origin = pinned(formal['resume_from'])
             ssh, timeout = ssh_limits(c)

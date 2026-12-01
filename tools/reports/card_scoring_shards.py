@@ -131,7 +131,7 @@ def merge(template, local):
 
     from multimodal_jev.context_execution import map_cpu
     from tools.reports.audit_card_scoring_benchmark import compare, predictions, progress, read, validate_block
-    from tools.reports.context_macro_probe_operations import inspect_runtime
+    from multimodal_jev.container_identity import inspect_runtime
     from tools.reports.native_seal_operations import verify_memory
 
     c, _ = load_config(template, local)

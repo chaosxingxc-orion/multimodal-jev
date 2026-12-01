@@ -15,7 +15,7 @@ from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.local_config import load_config
 from multimodal_jev.source_snapshot import verify
 from tools.reports.collect_card_first_updates import summarize
-from tools.reports.context_macro_probe_operations import inspect_runtime
+from multimodal_jev.container_identity import inspect_runtime
 from tools.reports.native_seal_operations import run, verify_memory
 from tools.reports.stop_card_stage1_at_epoch import endpoint, inspect, read, remote
 from tools.reports.watch_stage1_first_updates import REMOTE

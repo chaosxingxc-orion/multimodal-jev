@@ -23,7 +23,7 @@ from multimodal_jev.local_runtime_storage import check_paths
 from multimodal_jev.source_snapshot import verify
 from multimodal_jev.tpo_anchor_layout import checked_parts, window_device_plan
 from tools.reports.build_tpo_view import read, verified
-from tools.reports.context_macro_probe_operations import inspect_runtime
+from multimodal_jev.container_identity import inspect_runtime
 from tools.reports.finalize_context_infonce import wait_exact
 from tools.reports.joint_tpo_window import check_update
 from tools.reports.native_seal_operations import run as dispatch

@@ -13,7 +13,7 @@ from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.local_config import load_config
 from multimodal_jev.local_runtime_storage import check_paths
 from tools.reports.card_scoring_benchmark import pinned
-from tools.reports.context_macro_probe_operations import inspect_runtime
+from multimodal_jev.container_identity import inspect_runtime
 
 
 def read(path):

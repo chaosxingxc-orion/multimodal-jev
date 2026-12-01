@@ -459,7 +459,7 @@ def audit(root, entry, operations):
             receipt['panel_sha256'] != c['panel']['sha256']):
         raise ValueError('no complete device release or panel identity')
     if 'formal' in c or c.get('capture_host_memory'):
-        from tools.reports.context_macro_probe_operations import inspect_runtime
+        from multimodal_jev.container_identity import inspect_runtime
 
         from tools.reports.native_seal_operations import verify_memory
 

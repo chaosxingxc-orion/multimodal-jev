@@ -356,8 +356,70 @@ def test_prerequisite_manifest_is_pinned_in_actual_backend_config(package, tmp_p
     bind(OUTPUT_FAMILY='/old')
     assert 'override' in cli('plan',code=2).stderr
     bind(INPUT_SHA='old')
-    cli('run','--through','data')
-    assert 'overridden' in json.loads(cli('status',code=1).stdout)['steps'][1]['detail']
+    rejected = json.loads(cli('run','--through','data',code=1).stdout)
+    assert 'overridden' in rejected['preflight']['errors'][0]['detail']
+    assert not (state/'calls').exists()
     bind()
+    cli('run','--through','data')
     assert json.loads(cli('resume').stdout)['status']=='complete'
     assert json.loads((state/'JEV-TEST/train.macros.json').read_bytes())['macros']['INPUT_SHA']==sha256((state/'data.json').read_bytes()).hexdigest()
+
+
+def test_evaluation_preflight_prevents_late_macro_failure(package):
+    repo, state, cli = package
+    pipe = repo/'experiments/pipelines/JEV-TEST.json'
+    spec = json.loads(pipe.read_bytes())
+    operation = 'experiments/evaluation.json'
+    (repo/operation).write_text('{"panel":"${EVALUATION_PANEL}"}')
+    spec['stages']['evaluate'][0]['config'] = operation
+    pipe.write_text(json.dumps(spec))
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Register required evaluation binding')
+
+    result = json.loads(cli('run', '--through', 'train', code=1).stdout)
+    assert result['preflight']['errors'] == [
+        dict(id='evaluate', stage='evaluate', detail='Missing local macro: EVALUATION_PANEL')]
+    assert not (state/EXP/'claim.json').exists()
+    assert not (state/'calls').exists()
+
+
+@pytest.mark.parametrize("interruption", ["exit", "signal"])
+def test_package_resume_collects_original_before_evaluation(package, interruption):
+    repo, state, cli = package
+    pipe = repo/'experiments/pipelines/JEV-TEST.json'
+    spec = json.loads(pipe.read_bytes())
+    local_config = state/'operations.json'
+    backend = 'tools.reports.native_seal_operations'
+    config = 'experiments/sealed.json'
+    (repo/config).write_text('{}')
+    spec['stages']['train'][0]['run'] = [[backend, '--config', config, '--local', str(local_config)]]
+    pipe.write_text(json.dumps(spec))
+    (repo/'tools/reports/native_seal_operations.py').write_text("""\
+import os
+import signal
+import sys
+from pathlib import Path
+root = Path(sys.argv[sys.argv.index('--local')+1]).parent
+original = root/'original-container'
+if '--resume-existing' not in sys.argv:
+    with original.open('x') as out: out.write('exact-id')
+    (root/'train.json').write_text('{"audited": true}')
+    if sys.argv[-1] == 'signal':
+        os.kill(os.getpid(), signal.SIGTERM)
+    sys.exit(75)
+assert original.read_text() == 'exact-id'
+with (root/'calls').open('a') as out: out.write('resume\\n')
+""".replace("sys.argv[-1] == 'signal'", str(interruption == "signal")))
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Register a recoverable sealed operation')
+
+    result = json.loads(cli('run', code=1).stdout)
+    assert result['steps'][1]['status'] == 'interrupted'
+    marker = state/EXP/'train.command-0.started'
+    before = marker.stat().st_ino
+    assert not (state/EXP/'train.command-0.returned').exists()
+    assert not (state/EXP/'train.exit.json').exists()
+    assert not (state/'evaluate.json').exists()
+    assert json.loads(cli('resume').stdout)['status'] == 'complete'
+    assert marker.stat().st_ino == before
+    assert (state/'calls').read_text().splitlines() == ['data', 'resume', 'evaluate']

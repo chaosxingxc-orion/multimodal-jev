@@ -23,6 +23,14 @@ ACTIVE = ("in_progress", "planned")
 REGISTRY = Path("experiments/pipelines")
 LOCAL = Path(".local/config/macros.json")
 CLAIM_SCHEMA = "jev-experiment-claim-v2"
+PREFLIGHT_CLAIM_SCHEMA = "jev-experiment-claim-v3"
+SEALED_BACKEND = "tools.reports.native_seal_operations"
+TEMPORARY_FAILURE = 75
+TPO_TOOLS = {"tools.reports.prepare_tpo_windows", "tools.reports.run_full_joint_tpo"}
+
+
+def recoverable_backend(module, args):
+    return module == SEALED_BACKEND and "--collect-existing-final" not in args
 
 
 def digest(raw):
@@ -41,8 +49,9 @@ def execution_selection(selection, claim):
     for key in ("experiment_id", "plan", "plan_sha256", "pipeline_sha256"):
         if claim[key] != selection[key]:
             raise ValueError(f"Claim identity changed: {key}; register a new pipeline revision")
-    if claim["schema"] == CLAIM_SCHEMA:
-        return dict(selection, commit=claim["commit"], execution_pinned=True)
+    if claim["schema"] in {CLAIM_SCHEMA, PREFLIGHT_CLAIM_SCHEMA}:
+        return dict(selection, commit=claim["commit"], execution_pinned=True,
+                    continuity=claim["schema"] == PREFLIGHT_CLAIM_SCHEMA)
     if claim["schema"] != "jev-experiment-selection-v1":
         raise ValueError("Unknown experiment claim schema")
     # Legacy claims did not freeze future commands. Keep any existing
@@ -61,15 +70,6 @@ def lookup(value, fields):
     for field in fields:
         value = value[field]
     return value
-
-
-def resolve_step(template, macros):
-    try:
-        return resolve(template, macros), None
-    except ValueError as exc:
-        if not str(exc).startswith("Missing local macro:"):
-            raise
-        return None, str(exc)
 
 
 def attest(checks):
@@ -143,10 +143,87 @@ def check_commands(commands, checkout):
         if any(not isinstance(arg, str) for arg in args):
             raise ValueError("Arguments must be strings")
         # The selected tool and its dependencies are read from the committed checkout.
-        if not (checkout / (module.replace(".", "/") + ".py")).is_file():
+        path = module.replace(".", "/") + ".py"
+        if not (checkout(path) if callable(checkout) else (checkout / path).is_file()):
             raise ValueError(f"Tool is absent from committed source: {module}")
         if any(a in {"--detach", "detach"} for a in args):
             raise ValueError("Backends must run in the foreground inside the package driver")
+        if module == SEALED_BACKEND and any(a in {"--resume-existing", "--collect-existing-final"} for a in args):
+            raise ValueError("The package driver manages sealed operation recovery")
+
+
+def device_plan(step, config, local):
+    for module, *args in step.get("run", []):
+        if module in TPO_TOOLS:
+            if config is None or args != [step["config"], local]:
+                raise ValueError("Register the actual TPO package template as the step config")
+            if config.get("joint") or config.get("full_joint"):
+                return {"device_plan": window_device_plan(config)}
+    return {}
+
+
+def preflight(spec, macros, selection):
+    """Check every stage before claiming cards, without reading future artifacts."""
+    paths = set(git_output("ls-tree", "-r", "--name-only", "-z", selection["commit"]).decode().split("\0"))
+    fingerprints, errors = [], []
+    for phase in PHASES:
+        for template in spec["stages"][phase]:
+            name = template["id"]
+            if "pending" in template:
+                continue
+            try:
+                step, local = resolve_registered_step(template, macros)
+                check_commands(step.get("run", []), paths.__contains__)
+                for module, *args in step.get("run", []):
+                    if module == SEALED_BACKEND:
+                        if (len(args) not in (4, 6) or args[::2][:2] != ["--config", "--local"]
+                                or (len(args) == 6 and args[4] not in
+                                    {"--observe-card-stage1-package", "--observe-tpo-package"})):
+                            raise ValueError("Register the sealed config, local path and optional observer")
+                        if args[1] not in paths:
+                            raise ValueError("Sealed operation template is absent from committed source")
+                        if any(not Path(p).is_absolute() for p in args[3::2]):
+                            raise ValueError("Sealed operation bindings require absolute paths")
+                for proof in (*step["checks"], *step.get("inputs", [])):
+                    if not Path(proof["path"]).is_absolute():
+                        raise ValueError("Evidence requires an absolute path")
+                for guard in step.get("dispatch_guards", []):
+                    if not Path(guard).is_absolute():
+                        raise ValueError("Dispatch guards require absolute paths")
+                if "run" in step:
+                    python = Path(step.get("python", sys.executable))
+                    if not python.is_absolute() or not python.is_file() or not os.access(python, os.X_OK):
+                        raise ValueError("A local backend Python interpreter is required")
+                inputs = step.get("inputs", [])
+                # Placeholder digests exist only in this read-only pass. The
+                # actual launch must bind the digest of the audited upstream file.
+                config, _ = registered_config(step, local, selection["commit"],
+                                              [digest(str(i).encode()) for i in range(len(inputs))])
+                device_plan(step, config, local["EXPERIMENT_LOCAL_CONFIG"])
+                fingerprints.append([name, fingerprint([step, config])])
+            except (KeyError, IndexError, TypeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
+                errors.append(dict(id=name, stage=phase, detail=str(exc)))
+    return dict(binding_sha256=fingerprint(fingerprints), errors=errors)
+
+
+def resolve_registered_step(template, macros):
+    scoped = template.get("bindings", {})
+    if not isinstance(scoped, dict) or set(scoped) & macros.keys():
+        raise ValueError("Step bindings must be distinct from shared or local bindings")
+    macros = dict(macros, **scoped)
+    step, _ = resolve({k: v for k, v in template.items() if k != "bindings"}, macros)
+    return step, macros
+
+
+def registered_config(step, macros, commit, digests):
+    for key, index in step.get("input_sha256_macros", {}).items():
+        if (not re.fullmatch(r"[A-Z][A-Z0-9_]*", key) or key in macros or not step.get("config")
+                or type(index) is not int or not 0 <= index < len(digests)):
+            raise ValueError("Invalid or overridden prerequisite digest: " + key)
+        macros[key] = digests[index]
+    if "config" not in step:
+        return None, []
+    return resolve(json.loads(committed(commit, step["config"])), macros)
 
 
 def run_commands(step, state, lock, selection, binding, resources):
@@ -186,13 +263,19 @@ def run_commands(step, state, lock, selection, binding, resources):
                         break
                     continue
                 if started.exists():
-                    raise ValueError(f"Command {index} may have run; collect the original backend handle before resuming")
+                    if not selection.get("continuity") or not recoverable_backend(module, args):
+                        raise ValueError(f"Command {index} may have run; collect the original backend handle before resuming")
+                    # The backend may only continue its already journaled attempt.
+                    args = [*args, "--resume-existing"]
                 result = subprocess.run([str(python), "-B", "-m", "tools.reports.experiment_package",
                                          "_backend", str(started), str(returned), binding, str(index),
                                          str(lock.fileno()), module, *args],
                                         cwd=source, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                         env=env, pass_fds=(lock.fileno(),))
                 code = result.returncode
+                if (not returned.exists() and recoverable_backend(module, args)
+                        and (code == TEMPORARY_FAILURE or code < 0)):
+                    return None
                 if not returned.exists() or json.loads(returned.read_bytes())["exit_code"] != code:
                     raise ValueError(f"Backend wrapper interrupted at command {index}; use resume")
                 if code:
@@ -232,14 +315,12 @@ def evaluate_panel(panel, proofs):
 
 def step_result(template, macros, state, selection, lock, upstream, resume=False):
     name = template["id"]
-    scoped = template.get('bindings', {})
-    if not isinstance(scoped, dict) or set(scoped) & macros.keys():
-        raise ValueError("Step bindings must be distinct from shared or local bindings")
-    macros = dict(macros, **scoped)
-    resolved, issue = resolve_step({k:v for k,v in template.items() if k != 'bindings'}, macros)
-    if issue:
-        return dict(id=name, status="unbound", detail=issue)
-    step, _ = resolved
+    try:
+        step, macros = resolve_registered_step(template, macros)
+    except ValueError as exc:
+        if not str(exc).startswith("Missing local macro:"):
+            raise
+        return dict(id=name, status="unbound", detail=str(exc))
     intent = state / f"{name}.intent.json"
     journal = json.loads(intent.read_bytes()) if intent.is_file() else None
     if journal and journal.get("schema") == "experiment-command-intent-v2":
@@ -254,26 +335,14 @@ def step_result(template, macros, state, selection, lock, upstream, resume=False
     # Some immutable input identities only exist after an earlier step (e.g. this
     # endpoint’s mined TRAIN view). Inject the hash actually read by attest()
     # into the saved backend configuration; never accept a stale local override.
-    for key, index in step.get("input_sha256_macros", {}).items():
-        if (not re.fullmatch(r"[A-Z][A-Z0-9_]*", key) or key in macros or not step.get("config")
-                or type(index) is not int or not 0 <= index < len(prerequisites)):
-            raise ValueError("Invalid or overridden prerequisite digest: " + key)
-        macros = dict(macros, **{key: prerequisites[index]["sha256"]})
-    config, config_hash = None, None
-    resource_plan = {}
-    if "config" in step:
-        template_config = json.loads(committed(selection["commit"], step["config"]))
-        resolved, issue = resolve_step(template_config, macros)
-        if issue:
-            return dict(id=name, status="unbound", detail=issue)
-        config, used = resolved
-        config_hash = fingerprint(config)
-    for module, *args in step.get("run", []):
-        if module in {"tools.reports.prepare_tpo_windows", "tools.reports.run_full_joint_tpo"}:
-            if config is None or args != [step["config"], macros["EXPERIMENT_LOCAL_CONFIG"]]:
-                raise ValueError("Register the actual TPO package template as the step config")
-            if config.get("joint") or config.get("full_joint"):
-                resource_plan["device_plan"] = window_device_plan(config)
+    try:
+        config, used = registered_config(step, macros, selection["commit"], [p["sha256"] for p in prerequisites])
+    except ValueError as exc:
+        if not str(exc).startswith("Missing local macro:"):
+            raise
+        return dict(id=name, status="unbound", detail=str(exc))
+    config_hash = fingerprint(config) if config is not None else None
+    resource_plan = device_plan(step, config, macros["EXPERIMENT_LOCAL_CONFIG"])
     binding = fingerprint([step, config_hash, upstream, [p["sha256"] for p in prerequisites]])
     pinned = json.loads(done.read_bytes()) if done.is_file() else None
     proofs, missing = attest(step["checks"])
@@ -295,9 +364,12 @@ def step_result(template, macros, state, selection, lock, upstream, resume=False
                     **resource_plan)
     recoverable = (resume and journal is not None and not terminal.exists()
                    and journal.get("schema") == "experiment-command-intent-v2")
+    incomplete_command = (selection.get("continuity") and journal is not None and not terminal.exists()
+                          and any(not (state / f"{name}.command-{i}.returned").exists()
+                                  for i in range(len(journal["commands"]))))
     if missing and recoverable and occupied and not (state / f"{name}.command-0.started").exists():
         raise ValueError("Output appeared before this command started: " + ", ".join(occupied))
-    if missing and step.get("run") and lock is not None and (not intent.exists() or recoverable):
+    if (missing or incomplete_command) and step.get("run") and lock is not None and (not intent.exists() or recoverable):
         if config is not None:
             config_path = state / f"{name}.macros.json"
             resolved = {"schema": "jev-local-macros-v1", "macros": {key: macros[key] for key in used}}
@@ -314,10 +386,18 @@ def step_result(template, macros, state, selection, lock, upstream, resume=False
                 sync_directory(state)
             step["run"] = [[str(config_path) if arg == macros["EXPERIMENT_LOCAL_CONFIG"] else arg for arg in command]
                            for command in step["run"]]
-        if run_commands(step, state, lock, selection, binding, resource_plan):
+        returned = run_commands(step, state, lock, selection, binding, resource_plan)
+        if returned is None:
+            return dict(id=name, status="interrupted", detail="Use resume to reconcile the original container",
+                        **resource_plan)
+        if returned:
             proofs, missing = attest(step["checks"])
+            incomplete_command = False
         else:
             return dict(id=name, status="failed", detail=f"See {name}.log", **resource_plan)
+    if incomplete_command:
+        return dict(id=name, status="interrupted" if lock is not None else "awaiting_evidence",
+                    detail="Command completion receipt missing; use resume after the driver exits", **resource_plan)
     if not missing and journal is not None and not terminal.exists():
         if journal.get("schema") == "experiment-command-intent-v2":
             count = len(journal["commands"])
@@ -394,7 +474,7 @@ def workflow(spec, macros, state, selection, lock=None, resume=False, through=No
             phase_results.append(dict(stage=phase, **result))
             if step["id"] == through:
                 stopped = True
-            if result["status"] == "failed" or (spec.get("ordered_steps") and result["status"] != "audited"):
+            if result["status"] in {"failed", "interrupted"} or (spec.get("ordered_steps") and result["status"] != "audited"):
                 downstream = False
         downstream = downstream and all(row["status"] == "audited" for row in phase_results)
         if downstream:
@@ -555,10 +635,14 @@ def execute(action, experiment, local, *, publish=False, wait_for_ledger=False, 
     state = root / state_name
     claim_path = state / "claim.json"
     if action in {"status", "plan"}:
-        execution = execution_selection(selection, json.loads(claim_path.read_bytes())) if claim_path.is_file() else selection
+        claim = json.loads(claim_path.read_bytes()) if claim_path.is_file() else None
+        execution = execution_selection(selection, claim) if claim else selection
         results = workflow(spec, macros, state, execution)
-        return dict(selection, execution_commit=execution["commit"], status="read_only", steps=results if action == "status" else [
+        result = dict(selection, execution_commit=execution["commit"], status="read_only", steps=results if action == "status" else [
             {k: v for k, v in step.items() if k not in ("evidence", "panels")} for step in results])
+        if not claim or execution.get("continuity"):
+            result["preflight"] = preflight(spec, macros, execution)
+        return result
 
     check_paths({"experiment state": root})
     root.mkdir(parents=True, exist_ok=True)
@@ -569,16 +653,24 @@ def execute(action, experiment, local, *, publish=False, wait_for_ledger=False, 
         work_row = queue_rows(Path(LEDGER).read_text())[selection["experiment_id"]]
         if work_row["plan"] != selection["plan"] or work_row["queue_status"] not in (*ACTIVE, "complete"):
             raise ValueError("Working Wiki row is no longer eligible")
-        state.mkdir(exist_ok=True)
         if work_row["queue_status"] == "complete" and not claim_path.is_file():
             raise ValueError("Working Wiki row is complete; sync its report before continuing")
         if action == "resume" and work_row["queue_status"] == "planned" and not claim_path.is_file():
             raise ValueError("Use run to claim a planned experiment")
-        if not claim_path.exists():
+        claim = json.loads(claim_path.read_bytes()) if claim_path.is_file() else None
+        execution = execution_selection(selection, claim) if claim else selection
+        if not claim or execution.get("continuity"):
+            admission = preflight(spec, macros, execution)
+            if admission["errors"]:
+                return dict(selection, status="unbound", preflight=admission)
+            if claim and claim["preflight_sha256"] != admission["binding_sha256"]:
+                raise ValueError("Frozen experiment bindings changed; restore them or register a new revision")
+        if claim is None:
             if work_row["row_sha256"] != selection["row_sha256"]:
                 raise ValueError("Experiment queue row changed before claim; select it again")
-            commit_json(claim_path, dict(selection, schema=CLAIM_SCHEMA))
-        claim = json.loads(claim_path.read_bytes())
+            state.mkdir(exist_ok=True)
+            claim = dict(selection, schema=PREFLIGHT_CLAIM_SCHEMA, preflight_sha256=admission["binding_sha256"])
+            commit_json(claim_path, claim)
         execution = execution_selection(selection, claim)
         report_selection = dict(selection, execution_commit=execution["commit"])
         if work_row["queue_status"] == "planned":
@@ -709,8 +801,16 @@ def main():
         # The child owns both journal writes and inherits the lease. Killing the coordinator
         # cannot leave a normally returning backend without its exit receipt.
         started, returned, binding, index, fd, module, *args = sys.argv[2:]
-        commit_json(Path(started), dict(index=int(index), binding_sha256=binding))
+        started = Path(started)
+        marker = dict(index=int(index), binding_sha256=binding)
+        if started.exists():
+            if json.loads(started.read_bytes()) != marker:
+                raise ValueError("Original command marker differs")
+        else:
+            commit_json(started, marker)
         code = subprocess.run([sys.executable, "-B", "-m", module, *args], pass_fds=(int(fd),)).returncode
+        if recoverable_backend(module, args) and (code == TEMPORARY_FAILURE or code < 0):
+            return TEMPORARY_FAILURE
         code = code if code >= 0 else 128-code
         commit_json(Path(returned), dict(exit_code=code))
         return code
@@ -756,8 +856,8 @@ def main():
     except (KeyError, OSError, TypeError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(2, f"{exc}\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return int("report_error" in result or result["status"] == "unbound" or any(
-        step["status"] in {"failed", "unbound"} for step in result.get("steps", [])))
+    return int("report_error" in result or result["status"] == "unbound" or result.get("preflight", {}).get("errors") or any(
+        step["status"] in {"failed", "unbound", "interrupted"} for step in result.get("steps", [])))
 
 
 if __name__ == '__main__':
