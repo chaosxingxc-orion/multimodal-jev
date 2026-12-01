@@ -18,7 +18,7 @@ $$
 
 $B$ 是本次全局批的真实锚点数。锚点和三个正语音都使用锚点的同一张知识卡（含相同的示例），用各自的原始 sigmoid 给出成员概率。三个位置各计一次，有放回抽到重复伙伴也按实际曝光计，补齐锚点不计。两侧都回传。每项以零为训练目标；零分差本身不决定绝对概率，也不保证同标签的模糊录音在部署端应具有相同置信度。$M$ 对本锚点的 4 个正位置求平均 Brier，对 6 个负位置求平均 Brier，再将两侧等权平均。该风险针对本采样人口，业务人口上的校准在独立面板衡量。成员项使两个概率同时趋近于零也产生代价。0.25 是预登记初值，观察正式前三步只用于确认训练信号。
 
-Stage1 完毕后用本轮终点打分，再制作 80% 难例和 20% 回放的 Stage2 视图。两阶段训练结束后统一评测。流程、采样和参数见[统一实验包](pipelines/JEV-214.json)、[Stage1 配置](../configs/portable/operations/card-stage1-all-positive-214.json)、[Stage2 目标与验收](stage2-select-protection-214.md)。
+Stage1 完毕后用本轮终点打分，再制作 80% 难例和 20% 回放的 Stage2 视图。两阶段训练结束后统一评测。流程、采样和参数见[原两阶段实验包（冻结版本）](https://github.com/chaosxingxc-orion/multimodal-jev/blob/6397c61/experiments/pipelines/JEV-214.json)、[Stage1 配置](../configs/portable/operations/card-stage1-all-positive-214.json)、[Stage2 目标与验收](stage2-select-protection-214.md)。
 
 ## 尾部验证：冻结端点的跨任务迁移
 

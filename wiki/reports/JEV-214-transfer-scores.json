@@ -1,0 +1,470 @@
+{
+  "schema": "jev-audited-probability-panels-v1",
+  "datasets": {
+    "SIB_FLEURS_eng_topic7": {
+      "arms": {
+        "stage1": {
+          "policy_id": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+          "queries": 320,
+          "top1_accuracy": 0.69375,
+          "mean_top1_probability": 0.7548169213579967,
+          "candidate_nll": 0.7977578549862825,
+          "positive_nll": 0.3509558026698128,
+          "negative_nll": 0.8722248637056941,
+          "candidate_brier": 0.29739436168030975,
+          "positive_brier": 0.09534589871696184,
+          "negative_brier": 0.33106910550753443,
+          "mean_gold_probability": 0.724757861951366,
+          "mean_strongest_wrong_probability": 0.6828063011867925,
+          "mean_gold_minus_strongest_wrong": 0.041951560764573514,
+          "confidence_bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "recordings": 1,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "recordings": 0,
+              "accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "recordings": 2,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "recordings": 1,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "recordings": 5,
+              "accuracy": 0.2
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "recordings": 16,
+              "accuracy": 0.5
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "recordings": 36,
+              "accuracy": 0.6111111111111112
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "recordings": 123,
+              "accuracy": 0.6260162601626016
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "recordings": 136,
+              "accuracy": 0.8235294117647058
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "recordings": 0,
+              "accuracy": null
+            }
+          ],
+          "top1_macro_f1": 0.6807306735683153
+        },
+        "tpo": {
+          "policy_id": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
+          "queries": 320,
+          "top1_accuracy": 0.7,
+          "mean_top1_probability": 0.5507242014777148,
+          "candidate_nll": 0.34724505436936143,
+          "positive_nll": 1.142500787968589,
+          "negative_nll": 0.2147024321028236,
+          "candidate_brier": 0.10755264003858817,
+          "positive_brier": 0.3570482962133263,
+          "negative_brier": 0.06597003067613182,
+          "mean_gold_probability": 0.49755778671824374,
+          "mean_strongest_wrong_probability": 0.3508759051648667,
+          "mean_gold_minus_strongest_wrong": 0.14668188155337702,
+          "confidence_bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "recordings": 41,
+              "accuracy": 0.6585365853658537
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "recordings": 27,
+              "accuracy": 0.5555555555555556
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "recordings": 20,
+              "accuracy": 0.65
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "recordings": 22,
+              "accuracy": 0.5909090909090909
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "recordings": 22,
+              "accuracy": 0.8181818181818182
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "recordings": 31,
+              "accuracy": 0.6451612903225806
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "recordings": 29,
+              "accuracy": 0.5862068965517241
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "recordings": 23,
+              "accuracy": 0.6521739130434783
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "recordings": 51,
+              "accuracy": 0.6862745098039216
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "recordings": 54,
+              "accuracy": 0.9444444444444444
+            }
+          ],
+          "top1_macro_f1": 0.6897346629282387
+        }
+      },
+      "paired": {
+        "stage1": {
+          "fixed": 19,
+          "regressed": 17,
+          "delta": 0.009003989359923414,
+          "interval": [
+            -0.041243793882886876,
+            0.05743153916064391
+          ]
+        }
+      },
+      "routing": {
+        "population": 320,
+        "accepted": 304,
+        "groups": 177,
+        "errors": [
+          89,
+          92,
+          92
+        ],
+        "exchanges_each_way": 9,
+        "cutoffs": [
+          {
+            "score": 0.528533399105072,
+            "tied": 1,
+            "tied_accepted": 1
+          },
+          {
+            "score": 0.05665242671966553,
+            "tied": 2,
+            "tied_accepted": 1
+          }
+        ],
+        "differences": {
+          "ranking": {
+            "delta": 0.0,
+            "ci": [
+              -0.009708737864077669,
+              0.020066889632107024
+            ]
+          },
+          "system": {
+            "delta": 0.009868421052631578,
+            "ci": [
+              -0.03289473684210526,
+              0.05442176870748299
+            ]
+          },
+          "answer": {
+            "delta": 0.009868421052631578,
+            "ci": [
+              -0.03618421052631579,
+              0.04861111111111111
+            ]
+          }
+        },
+        "net_fewer_per_10000": -93.75,
+        "bootstrap_counts_sha256": "68c9d9b6fa26e01d93827d521c10e0c3e27697278ae2ff031c030a9dd9875abb",
+        "arms": [
+          "stage1",
+          "tpo"
+        ],
+        "cluster": "group",
+        "audited": true
+      }
+    },
+    "MMSU_polysemy": {
+      "arms": {
+        "stage1": {
+          "policy_id": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+          "queries": 39,
+          "top1_accuracy": 0.7948717948717948,
+          "mean_top1_probability": 0.8076962752219958,
+          "candidate_nll": 0.790923707845238,
+          "positive_nll": 0.2288574785294645,
+          "negative_nll": 0.9782791176171624,
+          "candidate_brier": 0.28642562461603294,
+          "positive_brier": 0.04685863111218953,
+          "negative_brier": 0.3662812891173141,
+          "mean_gold_probability": 0.8003230370008029,
+          "mean_strongest_wrong_probability": 0.6834556964727548,
+          "mean_gold_minus_strongest_wrong": 0.11686734052804801,
+          "confidence_bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "recordings": 0,
+              "accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "recordings": 0,
+              "accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "recordings": 0,
+              "accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "recordings": 0,
+              "accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "recordings": 0,
+              "accuracy": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "recordings": 1,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "recordings": 2,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "recordings": 12,
+              "accuracy": 0.9166666666666666
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "recordings": 21,
+              "accuracy": 0.6666666666666666
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "recordings": 3,
+              "accuracy": 1.0
+            }
+          ]
+        },
+        "tpo": {
+          "policy_id": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
+          "queries": 39,
+          "top1_accuracy": 0.7692307692307693,
+          "mean_top1_probability": 0.7675410724030092,
+          "candidate_nll": 0.7043998366482297,
+          "positive_nll": 0.5101695607856201,
+          "negative_nll": 0.7691432619357661,
+          "candidate_brier": 0.21405179087217027,
+          "positive_brier": 0.16482249024724235,
+          "negative_brier": 0.23046155774714625,
+          "mean_gold_probability": 0.7337289864245133,
+          "mean_strongest_wrong_probability": 0.46732012495303,
+          "mean_gold_minus_strongest_wrong": 0.26640886147148335,
+          "confidence_bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "recordings": 1,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "recordings": 2,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "recordings": 1,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "recordings": 1,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "recordings": 4,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "recordings": 0,
+              "accuracy": null
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "recordings": 2,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "recordings": 1,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "recordings": 6,
+              "accuracy": 0.8333333333333334
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "recordings": 21,
+              "accuracy": 0.7142857142857143
+            }
+          ]
+        }
+      },
+      "paired": {
+        "stage1": {
+          "fixed": 2,
+          "regressed": 3,
+          "delta": -0.02564102564102564,
+          "interval": [
+            -0.1282051282051282,
+            0.07692307692307693
+          ]
+        }
+      },
+      "routing": {
+        "population": 39,
+        "accepted": 37,
+        "groups": 39,
+        "errors": [
+          8,
+          8,
+          9
+        ],
+        "exchanges_each_way": 1,
+        "cutoffs": [
+          {
+            "score": 0.6842640042304993,
+            "tied": 1,
+            "tied_accepted": 1
+          },
+          {
+            "score": 0.12421301752328873,
+            "tied": 1,
+            "tied_accepted": 1
+          }
+        ],
+        "differences": {
+          "ranking": {
+            "delta": 0.02702702702702703,
+            "ci": [
+              0.0,
+              0.05405405405405406
+            ]
+          },
+          "system": {
+            "delta": 0.02702702702702703,
+            "ci": [
+              -0.08108108108108109,
+              0.13513513513513514
+            ]
+          },
+          "answer": {
+            "delta": 0.0,
+            "ci": [
+              -0.10810810810810811,
+              0.13513513513513514
+            ]
+          }
+        },
+        "net_fewer_per_10000": -256.4102564102564,
+        "bootstrap_counts_sha256": "97a1fd378033b5ab273230125574852d8f509956e4221f325668b6f2a5a5a1df",
+        "arms": [
+          "stage1",
+          "tpo"
+        ],
+        "cluster": "id",
+        "audited": true
+      }
+    }
+  },
+  "seals": {
+    "SIB_FLEURS_eng_topic7": "df78d494e7f9e0ee69104b37d06e7b518c258feecfb313f74122d5a9831b4b12",
+    "MMSU_polysemy": "6c79c4f116bb3ce7bd0ce8e145553a4a52ded737c5e13f037efdd2c8af52dc68"
+  },
+  "replica_audit": {
+    "replicas_per_device": 2,
+    "devices": [
+      0,
+      1
+    ],
+    "recordings_by_arm": {
+      "stage1": 359,
+      "tpo": 359
+    },
+    "blocks": 90,
+    "plan_sha256": "b0cf28ad5d85a61711f8ad240f54c4b13fcbceef195cabda02569d09eb15f56d"
+  }
+}
