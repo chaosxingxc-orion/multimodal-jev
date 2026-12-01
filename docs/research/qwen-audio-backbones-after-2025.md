@@ -11,6 +11,6 @@
 
 若“25 年后”严格指 2026 年起：在本次官方权重检索中，未核实到当年新发布、比 1.7B 更大的原生语音 Qwen checkpoint。[云端 Omni 文档](https://help.aliyun.com/zh/model-studio/qwen-omni)出现 3.5/3.8 Omni 服务；不能用服务名推定权重已开放。[Qwen3.8-27B 的公开配置](https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json)列出文本和视觉结构，没有音频塔；核对的 3.5-35B-A3B、3.6-27B 和 3.8-Flash-Next 也不能直接消费音频。自行训练音频桥接层会改变本次选型问题。Qwen2-Audio-7B 是 2024 年产品；TTS、ForcedAligner 和 Captioner 的预训练任务也不等同于 Jev 指令判决。
 
-迁移时保留音频+任务定义 → 决策 marker 上下文表示 → 单层 Transformer → 分数的结构，适配 Omni 的音频 processor、token、hidden size、q/v LoRA 模块映射与服务端加载。Thinker 直接 forward；不生成转写、推理链或执行参数。各模型单独构造输入和 reference 缓存；共享原始录音、标签、训练列表、分割和决策协议。在 181 做同模型同权重的 BF16 训练/服务 logits 和一次更新后的加载校验。7B 首先尝试现有 6+1+1 拓扑，以实测容量决定 micro 和服务 batch，不假定现网参数可继承。
+迁移时保留音频+任务定义 → 决策 marker 上下文表示 → 单层 Transformer → 分数的结构，适配 Omni 的音频 processor、token、hidden size、q/v LoRA 模块映射与服务端加载。Thinker 直接用音频做判决。两款 Omni 的处理器资产一致，按相同编码配置共享输入缓存。reference 缓存按各自策略身份构造。原始录音、标签、训练列表、分割和决策协议继续共享。在 181 对同模型同权重做 BF16 训练与服务 logits 校验，并核对一次更新后重载的输出。7B 首先尝试现有 6+1+1 拓扑，以实测容量决定 micro 和服务 batch。[接入验收记录](../../wiki/reports/JEV-OMNI25-PARITY.md)
 
 下一轮优先 7B 一个训练候选。沿用全量 clean TRAIN 和同一终点预算、Noul/Choice 分开报告 SLURP、MINDS、SIB-FLEURS 的最终 Top-1 macro-F1，附成对差、NONE 误拒/误接和每千录音的 NPU 卡分钟。30B 原生音频指令基线如果用选项打分，标明读出协议不同；只有装上同构、受训的 Jev head 后才作同协议模型比较。ASR 和 Omni 的差异同时包含预训练目标、模型架构和规模，不能当作 scaling law。若所要求的结论是纯容量效应，先用同一协议完成 0.6B/1.7B 对照。

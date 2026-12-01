@@ -1,0 +1,13 @@
+{
+  "model_provider": "${JEV_MODEL_PROVIDER}",
+  "source_policy": "${JEV_INITIAL_POLICY}",
+  "release": "${JEV_TRAIN_RELEASE}",
+  "release_sha256": "${JEV_TRAIN_RELEASE_SHA256}",
+  "output": "${JEV_TRAIN_CACHE_OUTPUT}",
+  "audio_token_id": "${JEV_AUDIO_TOKEN_ID}",
+  "max_tokens": "${JEV_CONTEXT_TOKENS}",
+  "prompt_layout": "jev-stable-prefix-audio-readout-v1",
+  "io_workers": "${JEV_CACHE_IO_WORKERS}",
+  "prefetch": "${JEV_CACHE_PREFETCH}",
+  "pins": "${JEV_TRAIN_CACHE_PINS}"
+}

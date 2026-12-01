@@ -14,9 +14,10 @@ def thinker_payload(bundle):
     return peft_payload(bundle, thinker_target)
 
 
+def packed_target(name):
+    return (thinker_target(name).replace('thinker.model.', 'language_model.model.', 1)
+            .rsplit('.', 1)[0] + '.qkv_proj')
+
+
 def packed_targets(specs):
-    return sorted({
-        thinker_target(name).replace('thinker.model.', 'language_model.model.', 1)
-        .rsplit('.', 1)[0] + '.qkv_proj'
-        for name in specs
-    })
+    return sorted({packed_target(name) for name in specs})

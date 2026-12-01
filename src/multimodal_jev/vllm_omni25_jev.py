@@ -8,6 +8,7 @@ from vllm.model_executor.models.qwen2_5_omni_thinker import (
 from vllm.multimodal import MULTIMODAL_REGISTRY
 
 from .context_policy_artifacts import read_execution_bundle
+from .omni25_serving_adapter import packed_target
 from .vllm_context_model import ContextPolicyModel, ContextPolicyWorkerExtension
 
 
@@ -48,8 +49,7 @@ class OmniJevWorkerExtension(ContextPolicyWorkerExtension):
             raise ValueError('the expected adapter is missing from the worker LoRA slots')
         slot = manager.lora_index_to_id.index(adapter_id)
         for name, rule in spec['contract']['lora'].items():
-            packed = name.replace('thinker.model.', 'language_model.model.', 1).rsplit('.', 1)[0] + '.qkv_proj'
-            layer = manager.modules[packed]
+            layer = manager.modules[packed_target(name)]
             index = 0 if name.endswith('.q_proj') else 2
             for matrix, storage in (('A', layer.lora_a_stacked), ('B', layer.lora_b_stacked)):
                 expected = bundle['tensors'][f'backbone.{name}.lora_{matrix}.default.weight']

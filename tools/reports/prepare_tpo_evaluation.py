@@ -48,13 +48,20 @@ def evaluation_cache(source, dataset, parent, initial, *, defer_audit=False):
                             if p.endswith(':/jev-inputs/full-cache')]
     require_same_provider(parent, cache)
     if 'cache_config' in source and not defer_audit:
-        read_verified(cache, strict=False)
-    if initial is not None and any(k in source for k in ('catalog_cache', 'cache_config', 'scored_cache')):
+        evidence_root = source['cache_config'].get('evidence_root', cache['output'])
+        if not Path(evidence_root).is_absolute() or not Path(cache['output']).is_absolute():
+            raise ValueError('absolute evaluation cache and evidence paths required')
+        _, proof = read_verified(dict(cache, output=evidence_root), strict=False)
+        if 'model_provider' in parent:
+            cache = dict(cache, cache_identity=dict(
+                manifest_sha256=proof['manifest_sha256'],
+                verification_sha256=file_hash(Path(evidence_root)/'VERIFIED.json')))
+    if cache.get('panel_size') is not None or cache['dataset'] != dataset:
+        raise ValueError('full frozen test required')
+    if initial is not None:
         from multimodal_jev.cached_context_preparation import processor_cache_identity
         if cache['processor']['sha256'] != processor_cache_identity(initial):
             raise ValueError('evaluation processor differs from the initialized model')
-    if cache.get('panel_size') is not None or cache['dataset'] != dataset:
-        raise ValueError('full frozen test required')
     return cache
 
 

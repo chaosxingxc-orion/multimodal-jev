@@ -17,6 +17,7 @@ from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.local_config import load_config
 from multimodal_jev.local_runtime_storage import check_paths
 from multimodal_jev.model_provider import resolve_provider
+from multimodal_jev.span_request_identity import tensor_identity
 
 
 def compare(left, right, *, choice=False):
@@ -80,26 +81,27 @@ def run(config):
         inputs, positions = provider.encode(processor, request, waveform,
             decision_token_id=collation['decision_token_id'], audio_token_id=collation['audio_token_id'],
             max_tokens=config['max_tokens'], prompt_layout=PREFIX_LAYOUT)
+        inputs = {k: v.bfloat16() if v.is_floating_point() else v for k, v in inputs.items()}
         item = dict(request_id=source['sha256'], policy_id=app['policy_id'], inputs=inputs, positions=positions)
         native.append(item)
         choice.append((item, request))
-    choices = {}
+    variants = {}
     for width in config.get('choice_widths', [len(config['choice_indices'])]):
-        slate = config['choice_indices'][:width]
-        if type(width) is not int or not 0 < width == len(slate) or width in choices:
+        if type(width) is not int or not 0 < width <= len(config['choice_indices']) or width in variants:
             raise ValueError('distinct Choice probe widths within the configured slate required')
-        variants = []
+        items = []
         for item, request in choice:
             variant = dict(item)
-            compiler.render(variant, request, 'open', slate)
-            if variant['positions'].numel() != width+1:
+            compiler.render(variant, request, 'open', config['choice_indices'][:width])
+            if variant['positions'].numel() != width + 1:
                 raise ValueError('Choice marker count must include NONE')
-            variants.append(variant)
-        choices[width] = variants
-    if not choices:
+            items.append(variant)
+        variants[width] = items
+    if not variants:
         raise ValueError('a Choice probe is required')
-    panels = {'noul': native, **{f'choice_none_{w}': items for w, items in choices.items()}}
-    choice = choices[max(choices)]
+    widest = max(variants)
+    choice = variants[widest]
+    panels = {'noul': native, **{f'choice_none_{w}': items for w, items in variants.items()}}
     if len({item['inputs']['input_features'].shape[-1] for item in native}) < 2:
         raise ValueError('probe must include a variable-length audio batch')
 
@@ -135,7 +137,6 @@ def run(config):
     updated_train = score(choice, app['policy_id'])
     model.eval()
     expected = {name: score(items, app['policy_id']) for name, items in panels.items()}
-    updated_eval = expected[f'choice_none_{max(choices)}']
     updated = out/'updated'
     new_id = export_policy(updated, model, snapshot/'processor', contract)
     del optimizer, params, param, grad, model
@@ -148,7 +149,7 @@ def run(config):
                 for name, items in panels.items()}
     comparisons = dict(
         singleton_vs_batch=initial_metrics,
-        updated_train_vs_eval=compare(updated_train, updated_eval, choice=True),
+        updated_train_vs_eval=compare(updated_train, expected[f'choice_none_{widest}'], choice=True),
         **{f'updated_reload_{name}': compare(expected[name], reloaded[name], choice=name != 'noul')
            for name in panels},
     )
@@ -156,7 +157,6 @@ def run(config):
     def passes(measures):
         return all(max(m['max_probability_error'], m['max_decision_probability_error']) <= config['max_probability_error']
                    and not (m['top1_flips'] or m['threshold_flips']) for m in measures)
-
     result = dict(schema='jev-model-provider-probe-v1', engine='HF eager', dtype='bfloat16',
                   device=str(device), base_id=initial['base_id'], geometry=contract['branch'],
                   policy_id=initial['policy_id'], updated_policy_id=new_id,
@@ -166,7 +166,7 @@ def run(config):
     if 'vllm' in config:
         commit_json(out/'hf-result.json', result)
         if device.type != 'npu':
-            raise ValueError('vLLM provider probe requires an isolated NPU')
+            raise ValueError('vLLM probe requires an isolated NPU')
         del model
         gc.collect()
         torch.npu.empty_cache()
@@ -178,15 +178,18 @@ def run(config):
                            max_decisions=max(item['positions'].numel() for items in panels.values() for item in items))
         engine = provider.load_vllm(vllm_config, bundle)
         try:
-            comparison = {}
+            parity = {}
             for name, items in panels.items():
-                outputs = [engine.score(item['inputs'], item['positions'], audio_token_id=collation['audio_token_id'])
-                           for item in items]
-                if any(record['policy_id'] != new_id for record in outputs):
-                    raise ValueError('serving probe selected a different policy')
-                served = torch.tensor([record['logits'] for record in outputs], dtype=torch.float32)
-                comparison[name] = compare(reloaded[name], served, choice=name != 'noul')
-            result['vllm'] = dict(comparisons=comparison, runtime=engine.runtime, passed=passes(comparison.values()))
+                served = []
+                for item in items:
+                    record = engine.score(item['inputs'], item['positions'], audio_token_id=collation['audio_token_id'])
+                    identity = dict(policy_id=new_id, positions=item['positions'][0].tolist(),
+                                    inputs={k: tensor_identity(v) for k, v in item['inputs'].items()})
+                    if record['policy_id'] != new_id or record['request_identity'] != identity:
+                        raise ValueError('serving policy or input differs from HF')
+                    served.append(record['logits'])
+                parity[name] = compare(reloaded[name], torch.tensor(served), choice=name != 'noul')
+            result['vllm'] = dict(comparisons=parity, runtime=engine.runtime, passed=passes(parity.values()))
             result['passed'] &= result['vllm']['passed']
         finally:
             engine.close()

@@ -57,6 +57,7 @@ class CachedContextPreparer:
         self.encode=encode_context_request if encode is None else encode
         self.provider_namespace=provider_namespace
         self.local=threading.local()
+        self.processor_init_lock=threading.Lock()
 
     def identity(self,request,expected_audio_sha256):
         identity=binding(request=request,audio_sha256=expected_audio_sha256,
@@ -75,7 +76,11 @@ class CachedContextPreparer:
         identity=self.identity(request,expected_audio_sha256)
         value=self.cache.read(identity);hit=value is not None
         if value is None:
-            if not hasattr(self.local,'processor'):self.local.processor=self.processor_factory()
+            if not hasattr(self.local,'processor'):
+                # Transformers imports processor implementations lazily. Serialize
+                # initialization while keeping encoding and cache I/O parallel.
+                with self.processor_init_lock:
+                    self.local.processor=self.processor_factory()
             audio,receipt=load_audio(audio_path,self.preprocessing,return_receipt=True)
             inputs,positions=self.encode(self.local.processor,request,audio,**self.encoding)
             inputs={k:v.to(torch.bfloat16) if v.is_floating_point() else v for k,v in inputs.items()}

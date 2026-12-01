@@ -74,17 +74,21 @@ def exposure(rows, batches, plan):
             for (e,w,g,h), n in sorted(outcomes.items())]
 
 
-def training_cache_keys(root, manifest, template, plan, receipt, train, ids):
+def training_cache_keys(root, manifest, template, plan, receipt, contract, train, ids):
     from multimodal_jev.model_provider import cache_namespace
     from multimodal_jev.span_request_identity import tensor_identity
 
     if (manifest.get('schema') != 'context-full-learning-cache-v1'
             or manifest.get('model_provider_sha256') != cache_namespace(template)
-            or manifest['base_id'] != receipt['base_id'] or manifest['candidate_ids'] != ids
+            or manifest['candidate_ids'] != ids
             or manifest['release_sha256'] != template['release_sha256']
             or manifest['prompt_layout'] != template['prompt_layout']
             or manifest['processor_sha256'] != receipt['processor_sha256']
-            or manifest['recordings'] != len(train) or len(train) != plan['recordings']):
+            or manifest['recordings'] != len(train) or len(train) != plan['recordings']
+            or manifest['encoding'] != dict(decision_token_id=contract['token']['id'],
+                                           audio_token_id=receipt['audio_token_id'],
+                                           max_tokens=template['view_execution']['max_input_tokens'],
+                                           prompt_layout=template['prompt_layout'])):
         raise ValueError('TRAIN input cache belongs to a different model or release')
     keys = {}
     with verified(root/'inputs.jsonl', manifest['inputs_sha256']).open() as stream:
@@ -151,7 +155,11 @@ def publish(c, template, entry, repo):
     old = Path(spec['input_identity_publication'])
     ref = read(verified(old/'MANIFEST.json',spec['input_identity_sha256']))
     if 'model_provider' in template:
-        keys = training_cache_keys(old,ref,template,plan,receipt,train,ids)
+        proof = read(verified(old/'VERIFIED.json', spec['input_identity_verification_sha256']))
+        if (proof['status'] != 'full_learning_cache_verified' or proof['recordings'] != len(train)
+                or proof['manifest_sha256'] != spec['input_identity_sha256']):
+            raise ValueError('matching independent TRAIN cache verification required')
+        keys = training_cache_keys(old,ref,template,plan,receipt,contract,train,ids)
     else:
         identity = ref['identity']
         pop = read(verified(old/'population.json',ref['files']['population.json']))
@@ -204,6 +212,10 @@ def publish(c, template, entry, repo):
                                     'prompt_layout','view_execution','behavior_bounds')}
     if 'model_provider' in template:
         parent['model_provider'] = template['model_provider']
+        parent['encoded_audio_cache_identity'] = {
+            'manifest_sha256': spec['input_identity_sha256'],
+            'verification_sha256': spec['input_identity_verification_sha256'],
+        }
     parent.update(source_policy='/jev-entry/initial/policy',source_policy_id=plan['source_policy'],
                   source_contract=contract,physical_devices=devices,engineering_prefix=False,
                   batch_config=dict(batch,source_queries=len(rows)),training_dataset={'manifest_sha256':target_sha})

@@ -104,6 +104,17 @@ def prepare(c):
     else:
         frozen=freeze(repo,entry/'source',patterns=c['source_patterns'],io_workers=c['io_workers'])
     shutil.copyfile(repo/'configs/portable/operations/native-seal-container.json',entry/'native-seal-container.json')
+    if full and 'encoded_audio_cache_identity' in parent:
+        cache = Path(parent['encoded_audio_cache'])
+        if not cache.is_absolute() or '..' in cache.parts or cache.name != 'cache':
+            raise ValueError('expected an absolute TRAIN publication cache path')
+        publication = cache.parent
+        mounts = list(ctl.get('read_only_mounts', []))
+        if not publication.is_relative_to(Path(ctl['shared_root'])):
+            mount = f'{publication}:{publication}'
+            if mount not in mounts:
+                mounts.append(mount)
+        ctl['read_only_mounts'] = mounts
     devices=parent['physical_devices']
     world=len(devices)
     geometry=parent['view_execution']['container']
@@ -125,7 +136,14 @@ def prepare(c):
         infer=plan['inference_devices']
         stages=([('finite-anchor','finite-anchor',offline),('finite','finite',devices+infer),('anchor','anchor',offline)]
                 if full else [('anchor','anchor',offline),('finite','finite',devices+infer)])
-        for role,window,scope in [*stages,('tpo','formal',devices+infer)]:
+        execution = c.get('execution_window', 'formal')
+        if execution == 'finite' and full:
+            stages = stages[:2]
+        elif execution == 'formal':
+            stages.append(('tpo','formal',devices+infer))
+        else:
+            raise ValueError('finite-only dispatch is supported for single-stage TPO')
+        for role,window,scope in stages:
             opts=dict(phase='joint_tpo',source=dict(root='/jev-entry/source',sha256=frozen['manifest_sha256']),
                 io_workers=c['io_workers'],training=dict(parent=parent_in,plan='/jev-entry/joint.json',
                 output='/jev-work/'+role,joint_sha=digest,window=window))

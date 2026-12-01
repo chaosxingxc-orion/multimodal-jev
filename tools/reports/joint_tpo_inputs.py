@@ -28,6 +28,19 @@ def load(parent, data, plan):
     if [i['id'] for i in task['schema']['candidates']]!=m['candidate_ids']:
         raise ValueError('candidate order changed')
     rows=read(data/'rows.json')
+    if 'model_provider' in p:
+        cache_root = Path(p['encoded_audio_cache']).parent
+        identity = p['encoded_audio_cache_identity']
+        manifest_sha = identity['manifest_sha256']
+        manifest = read(verified(cache_root/'MANIFEST.json', manifest_sha))
+        receipt = read(verified(cache_root/'VERIFIED.json', identity['verification_sha256']))
+        if (manifest_sha != m['input_identity_sha256']
+                or manifest['model_provider_sha256'] != cache_namespace(p)
+                or manifest['recordings'] != len(rows)
+                or receipt['status'] != 'full_learning_cache_verified'
+                or receipt['manifest_sha256'] != manifest_sha
+                or receipt['recordings'] != len(rows)):
+            raise ValueError('mounted TRAIN input cache differs from the sealed publication')
     import json
     with verified(release/'learning.jsonl',files['learning.jsonl']).open() as f:
         population={r['id']:r for line in f if (r:=json.loads(line))['id'] in rows}

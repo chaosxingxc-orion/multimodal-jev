@@ -89,6 +89,26 @@ def main():
     elif c['phase'] == 'tpo_curve_score':
         from tools.reports.score_tpo_curve import run
         result = run(c)
+    elif c['phase'] == 'initialize_jev_policy':
+        from tools.reports.initialize_context_stage1_policy import run
+        output = Path(c['output'])
+        try:
+            result = run(c['initialize'], output)
+            commit_json(output/'result.json', result)
+        except Exception as exc:
+            commit_json(output/'terminal.json', dict(exit_code=1, error=repr(exc)))
+            raise
+        commit_json(output/'terminal.json', dict(exit_code=0))
+    elif c['phase'] in ('encode_train', 'verify_train'):
+        from tools.jev.prepare_context_learning_cache import run
+        cache = c['cache']
+        output = Path(cache['output'])
+        verify_train = c['phase'] == 'verify_train'
+        if not verify_train:
+            output.mkdir(parents=True, exist_ok=False)
+        result = run(cache, output, verify=verify_train)
+        if verify_train:
+            commit_json(output/'VERIFIED.json', result)
     elif c['phase'] == 'tpo_score':
         from tools.reports.evaluate_tpo_endpoints import collect
         result = collect(c)

@@ -4,11 +4,7 @@
   "parent_config": "${TPO_PARENT_CONFIG}",
   "deployment": "${TPO_DEPLOYMENT}",
   "io_workers": 8,
-  "source_patterns": [
-    "src/multimodal_jev/*.py",
-    "tools/reports/*.py",
-    "tools/jev/*.py"
-  ],
+  "source_patterns": "${JEV_SOURCE_PATTERNS}",
   "training_ops": "${TPO_TRAIN_OPS}",
   "training_operations_local": "${TPO_TRAIN_OPS_LOCAL}",
   "training_custody": "${TPO_TRAIN_CUSTODY}",

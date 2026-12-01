@@ -25,5 +25,7 @@
 
 ## 存储与协作
 
+- GitHub 只维护 `main`；验证通过的工程、实验配置和 Wiki 同步到主线。开发时可用临时本地工作树；成果同步后清理工作树和分支。运行包按提交及内容哈希冻结，不靠临时分支定位。
+
 - 热状态放本地持久盘并保留同步语义。受影响的共享盘可直接读取已发布资产，运行目录、热写及文件或目录同步走本地盘。提交只包含可复现所需的代码、配置及证据索引。LoRA 不重复保存主模型。清理前列清单，保护活跃依赖和最小复现包。[存储规约](docs/engineering/runtime-storage-policy.md) · [LoRA 规约](docs/engineering/lora-checkpoint-storage-policy.md)
 - 用户明确委托模型子代理时，显式指定 `gpt-6.2-sol`。Codex 使用 `fork_turns="none"` 并交接目标、证据和边界。接口不支持时说明限制。[协作指南](docs/collaboration/simple-task-rl-engineering-guide-v1.md)
