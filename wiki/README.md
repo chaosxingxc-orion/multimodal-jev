@@ -1,13 +1,13 @@
 # Jev 研究 Wiki
 
-Jev 用同一个语音模型估计一段录音满足各条[语义规约](reports/semantic-specification.md)的概率。这里按研究问题保存结论；实验配置、机器参数和日常运行状态由各自的入口维护。
+Jev 用同一个语音模型为一段录音满足各条[语义规约](reports/semantic-specification.md)的程度打分。这里按研究问题保存结论；实验配置、机器参数和日常运行状态由各自的入口维护。
 
 | 要回答的问题 | 阅读入口 |
 | --- | --- |
 | 方法的创新在哪里，哪些能力已得到验证？ | [研究目标、算法与结论](reports/research-synthesis.md) |
 | 改变候选的语义规约，能否改善判决？ | [SLURP 规约库](reports/SLURP-68-source-cards.md) · [MINDS 固定权重换规约](reports/JEV-212-HOLDOUT.md) |
 | 在意图之外，语音判决还迁移到了哪些任务？ | [话题分类与多义词判决](reports/JEV-211.md#末点评测恢复与结果) |
-| 强化学习能否帮助 Harness 少转交正确结果？ | [固定阈值规则下的覆盖与接受错误](reports/JEV-206.md) |
+| 强化学习能否帮助 Harness 少转交正确结果？ | [已测接收与转交收益](reports/JEV-206.md) · [等覆盖机制验证预登记](../experiments/harness-risk-coverage-216.md) |
 | 选对意图后，分数是否也稳定？ | [Choice 与 Select 的端点结论](reports/JEV-214-results.md) |
 | 如何复核一个数字，或用同一工程研究新任务？ | [复现与扩展指南](../experiments/reproduce-and-extend.md) · [配置契约](../experiments/pipelines/README.md) |
 
