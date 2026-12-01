@@ -1,0 +1,169 @@
+{
+  "panels_sha256": "8ca8c686bd6c548190b862716a903c208e05c2e5f4e5bf4382c46b2d077aa15c",
+  "prediction_sha256": "3a425d1f682233ff3e88cfe56d9c8fad10318fcd581fa53df193d997c1978e76",
+  "threshold": 0.9,
+  "baseline": {
+    "member_recordings": 2000,
+    "member_positives": 2000,
+    "brier": 0.007067626086776711,
+    "bins": [
+      {
+        "left": 0.0,
+        "right": 0.1,
+        "count": 127924,
+        "positives": 0,
+        "mean_probability": 0.010834616807654804
+      },
+      {
+        "left": 0.1,
+        "right": 0.5,
+        "count": 4910,
+        "positives": 17,
+        "mean_probability": 0.25181549833347744
+      },
+      {
+        "left": 0.5,
+        "right": 0.9,
+        "count": 2118,
+        "positives": 943,
+        "mean_probability": 0.7440184691641216
+      },
+      {
+        "left": 0.9,
+        "right": 1.0,
+        "count": 1048,
+        "positives": 1040,
+        "mean_probability": 0.9239638471648893
+      }
+    ],
+    "cells": {
+      "exact:different/1": {
+        "pairs": 1000,
+        "mean_gap": 0.021000011920928954,
+        "pairs_accepting_0_1_2": [
+          318,
+          162,
+          520
+        ]
+      },
+      "exact:different/0": {
+        "pairs": 1000,
+        "mean_gap": 0.06719349028356374,
+        "pairs_accepting_0_1_2": [
+          1000,
+          0,
+          0
+        ]
+      },
+      "exact:same/1": {
+        "pairs": 257,
+        "mean_gap": 0.012928866690698764,
+        "pairs_accepting_0_1_2": [
+          76,
+          41,
+          140
+        ]
+      },
+      "exact:same/0": {
+        "pairs": 326,
+        "mean_gap": 0.04397770253072944,
+        "pairs_accepting_0_1_2": [
+          326,
+          0,
+          0
+        ]
+      },
+      "equivalent:different/1": {
+        "pairs": 36,
+        "mean_gap": 0.04966559840573205,
+        "pairs_accepting_0_1_2": [
+          5,
+          23,
+          8
+        ]
+      }
+    }
+  },
+  "joint": {
+    "member_recordings": 2000,
+    "member_positives": 2000,
+    "brier": 0.006960723536113906,
+    "bins": [
+      {
+        "left": 0.0,
+        "right": 0.1,
+        "count": 128583,
+        "positives": 0,
+        "mean_probability": 0.00618072749609584
+      },
+      {
+        "left": 0.1,
+        "right": 0.5,
+        "count": 4203,
+        "positives": 14,
+        "mean_probability": 0.2531312347015057
+      },
+      {
+        "left": 0.5,
+        "right": 0.9,
+        "count": 1604,
+        "positives": 401,
+        "mean_probability": 0.7192532908069226
+      },
+      {
+        "left": 0.9,
+        "right": 1.0,
+        "count": 1610,
+        "positives": 1585,
+        "mean_probability": 0.939652518270919
+      }
+    ],
+    "cells": {
+      "exact:different/1": {
+        "pairs": 1000,
+        "mean_gap": 0.02016215395927429,
+        "pairs_accepting_0_1_2": [
+          98,
+          120,
+          782
+        ]
+      },
+      "exact:different/0": {
+        "pairs": 1000,
+        "mean_gap": 0.07024037680705078,
+        "pairs_accepting_0_1_2": [
+          996,
+          3,
+          1
+        ]
+      },
+      "exact:same/1": {
+        "pairs": 257,
+        "mean_gap": 0.011609448301189141,
+        "pairs_accepting_0_1_2": [
+          18,
+          25,
+          214
+        ]
+      },
+      "exact:same/0": {
+        "pairs": 326,
+        "mean_gap": 0.04506125611801592,
+        "pairs_accepting_0_1_2": [
+          324,
+          2,
+          0
+        ]
+      },
+      "equivalent:different/1": {
+        "pairs": 36,
+        "mean_gap": 0.0438117418024275,
+        "pairs_accepting_0_1_2": [
+          0,
+          13,
+          23
+        ]
+      }
+    }
+  }
+}
