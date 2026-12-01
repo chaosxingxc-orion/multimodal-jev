@@ -1,19 +1,19 @@
 {
   "schema": "jev-experiment-package-v1",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
-  "revision": "native-boundary-v1",
-  "protocol": "experiments/214-stage2-npu-boundary.md",
+  "revision": "native-boundary-pairs-v1",
+  "protocol": "experiments/214-stage2-npu-four-pairs.md",
   "stages": {
     "data": [
       {
         "id": "prepare",
-        "config": "configs/reviews/214-native-boundary.json",
+        "config": "configs/reviews/214-native-four-pairs.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-native-boundary.json",
+            "configs/reviews/214-native-four-pairs.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "prepare"
           ]
@@ -36,13 +36,13 @@
     "train": [
       {
         "id": "npu",
-        "config": "configs/reviews/214-native-boundary.json",
+        "config": "configs/reviews/214-native-four-pairs.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-native-boundary.json",
+            "configs/reviews/214-native-four-pairs.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "npu"
           ]
@@ -65,13 +65,13 @@
     "evaluate": [
       {
         "id": "audit",
-        "config": "configs/reviews/214-native-boundary.json",
+        "config": "configs/reviews/214-native-four-pairs.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-native-boundary.json",
+            "configs/reviews/214-native-four-pairs.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "audit"
           ]

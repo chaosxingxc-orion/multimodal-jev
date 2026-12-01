@@ -27,6 +27,7 @@ def decision_loss(z, gold, selected, threshold_logit, pairs, equiv, spec, cfg):
     if spec['operating']:
         work_logits = (z.gather(1, selected) - threshold_logit) / cfg['work_temperature']
         loss = loss + cfg['work_weight'] * F.binary_cross_entropy_with_logits(work_logits, truth.gather(1, selected))
+    if spec['operating'] and spec.get('equiv',True):
         p = z.sigmoid()
         costs = [(p[i,c]-p[j,c]).square().mean() for i,j,c in (t.T for t in equiv)]
         loss = loss + cfg['equiv_weight'] * torch.stack(costs).mean()

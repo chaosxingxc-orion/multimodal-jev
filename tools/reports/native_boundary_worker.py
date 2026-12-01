@@ -95,7 +95,7 @@ def extract(cfg, root, ordinal, physical):
     commit_json(local/'done.json',dict(blocks=seen,device=torch.npu.get_device_name(0),policy=policy))
 
 
-def fit(cfg, root):
+def fit(cfg, root, lane=None):
     from multimodal_jev.counterfactual_boundary import decision_loss
     from tools.reports.counterfactual_readout_trial import partners
     p = get(root/'panel.json',cfg['panel_sha'])
@@ -105,16 +105,17 @@ def fit(cfg, root):
         panel={k:f[k] for k in f.files}
     n=len(p['rows'])
     device=torch.device('npu:0')
+    feature_dir = Path(cfg['features']) if lane is not None else root
     blocks=[]
     for block,start in enumerate(range(0,n,cfg['recordings_per_block'])):
-        path=root/f'features-{block}.pt'
+        path=feature_dir/f'features-{block}.pt'
         meta=json.loads(path.with_suffix('.json').read_bytes())
         if meta['start']!=start or meta['panel']!=cfg['panel_sha'] or meta['sha256']!=file_hash(path):
             raise ValueError('feature content differs')
         blocks.append(torch.load(path,weights_only=True))
     features=torch.cat(blocks).to(device)
     del blocks
-    head=torch.load(root/'head.pt',weights_only=True)
+    head=torch.load(feature_dir/'head.pt',weights_only=True)
     gold=torch.from_numpy(panel['gold']).to(device)
     base=panel['baseline']
     groups=panel['groups']
@@ -141,7 +142,9 @@ def fit(cfg, root):
         pairs=[partners(ref,panel['gold'][batch],groups[batch],cfg,cfg['seed']+r,hard).to(device) for hard in (False,True)]
         equiv=[torch.from_numpy(panel[f'eq_{r}_{s}']).to(device) for s in (0,1)]
         threshold=float(np.log(p['threshold']['threshold']/(1-p['threshold']['threshold'])))
-        for arm,spec in cfg['arms'].items():
+        active = cfg['arms'] if lane is None else [cfg['probe_pairs'][lane//2][lane%2]]
+        for arm in active:
+            spec=cfg['arms'][arm]
             weight=w.detach().clone().requires_grad_()
             bias=b.detach().clone().requires_grad_()
             opt=torch.optim.Adam([weight,bias],lr=cfg['learning_rate'])
@@ -171,17 +174,19 @@ def fit(cfg, root):
                 traces[k]=trace
                 weights[k]=dict(weight=weight.to(torch.bfloat16).cpu(),bias=bias.to(torch.bfloat16).cpu())
                 print(k,trace[0],trace[-1],flush=True)
+    root=root if lane is None else root/f'probe-{lane}'
+    root.mkdir(exist_ok=True)
     commit_file(root/'predictions.npz',lambda f:np.savez(f,**predictions))
     commit_file(root/'weights.pt',lambda f:torch.save(weights,f))
     commit_json(root/'fit.json',dict(device=torch.npu.get_device_name(0),torch=str(torch.__version__),trace=traces,
                 predictions=file_hash(root/'predictions.npz'),weights=file_hash(root/'weights.pt'),replay_max=err,
-                initial_head=file_hash(root/'head.pt'),peak_bytes=int(torch.npu.max_memory_allocated(0))))
+                initial_head=file_hash(feature_dir/'head.pt'),peak_bytes=int(torch.npu.max_memory_allocated(0))))
 
 
 if __name__=='__main__':
     import torch_npu
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=('extract','fit'))
+    parser.add_argument('mode',choices=('extract','fit','paired'))
     parser.add_argument('root',type=Path)
     parser.add_argument('ordinal',type=int)
     parser.add_argument('physical',type=int)
@@ -193,4 +198,4 @@ if __name__=='__main__':
     if args.mode=='extract':
         extract(cfg,args.root,args.ordinal,args.physical)
     else:
-        fit(cfg,args.root)
+        fit(cfg,args.root,args.ordinal if args.mode=='paired' else None)
