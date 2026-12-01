@@ -1,0 +1,1839 @@
+{
+  "MINDS_native14": {
+    "n": 3270,
+    "repeat": {},
+    "plan": "77b2aadb73247e6e5fc5af622359014bb59ec4696065fe697c72bcaffb51f7ff",
+    "metrics": {
+      "stage1": {
+        "positive_brier": 0.08475701895984199,
+        "negative_brier": 0.3036291571945289,
+        "candidate_brier": 0.28799543303490843,
+        "top1_accuracy": 0.7740061162079511,
+        "mean_top1_probability": 0.778363723442847
+      },
+      "tpo": {
+        "positive_brier": 0.1745420453026171,
+        "negative_brier": 0.12113717498265303,
+        "candidate_brier": 0.12495180857693619,
+        "top1_accuracy": 0.754434250764526,
+        "mean_top1_probability": 0.7662996437847728
+      }
+    },
+    "cases": {
+      "kept": {
+        "n": 2306,
+        "gold_mean": [
+          0.8147815687001133,
+          0.8439052919996539
+        ],
+        "strongest_wrong_mean": [
+          0.684966849319876,
+          0.5507353868231287
+        ],
+        "mean_margin": [
+          0.12981471938023736,
+          0.2931699051765252
+        ],
+        "top1_mean": [
+          0.8147815687001133,
+          0.8439052919996539
+        ],
+        "gold_rank_hist": [
+          [
+            2306,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2306,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": 0.0772014856338501,
+        "ties_gold_wrong": [
+          4,
+          5
+        ],
+        "initial_margin_over_010": 901,
+        "winner_changed": 0,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "other": 0
+        },
+        "end_confusions": [],
+        "declared_outgoing_errors": 0
+      },
+      "fixed": {
+        "n": 161,
+        "gold_mean": [
+          0.6200783135288436,
+          0.5383343260145242
+        ],
+        "strongest_wrong_mean": [
+          0.6615141023019826,
+          0.4459515448705935
+        ],
+        "mean_margin": [
+          -0.04143578877313907,
+          0.09238278114393075
+        ],
+        "top1_mean": [
+          0.6615141023019826,
+          0.5383343260145242
+        ],
+        "gold_rank_hist": [
+          [
+            0,
+            91,
+            33,
+            16,
+            3,
+            5,
+            2,
+            3,
+            6,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            161,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": -0.024742156267166138,
+        "ties_gold_wrong": [
+          1,
+          1
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 161,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "other": 0
+        },
+        "end_confusions": [],
+        "declared_outgoing_errors": 0
+      },
+      "lost": {
+        "n": 225,
+        "gold_mean": [
+          0.7540708771844705,
+          0.5971171686860423
+        ],
+        "strongest_wrong_mean": [
+          0.7197744075788391,
+          0.6787178782125314
+        ],
+        "mean_margin": [
+          0.0342964696056313,
+          -0.08160070952648918
+        ],
+        "top1_mean": [
+          0.7540708771844705,
+          0.6787178782125314
+        ],
+        "gold_rank_hist": [
+          [
+            225,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            137,
+            41,
+            15,
+            12,
+            13,
+            4,
+            1,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": 0.02114170789718628,
+        "ties_gold_wrong": [
+          6,
+          1
+        ],
+        "initial_margin_over_010": 15,
+        "winner_changed": 225,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 98,
+          "rival_up_gold_not_down": 87,
+          "gold_down_rival_up": 40,
+          "other": 0
+        },
+        "end_confusions": [
+          [
+            "cash_deposit",
+            "joint_account",
+            28
+          ],
+          [
+            "balance",
+            "joint_account",
+            20
+          ],
+          [
+            "card_issues",
+            "abroad",
+            17
+          ],
+          [
+            "app_error",
+            "card_issues",
+            10
+          ],
+          [
+            "app_error",
+            "joint_account",
+            9
+          ],
+          [
+            "atm_limit",
+            "joint_account",
+            9
+          ],
+          [
+            "atm_limit",
+            "abroad",
+            8
+          ],
+          [
+            "high_value_payment",
+            "latest_transactions",
+            8
+          ],
+          [
+            "pay_bill",
+            "high_value_payment",
+            7
+          ],
+          [
+            "freeze",
+            "latest_transactions",
+            6
+          ],
+          [
+            "direct_debit",
+            "joint_account",
+            5
+          ],
+          [
+            "balance",
+            "latest_transactions",
+            4
+          ],
+          [
+            "business_loan",
+            "joint_account",
+            4
+          ],
+          [
+            "cash_deposit",
+            "latest_transactions",
+            4
+          ],
+          [
+            "freeze",
+            "joint_account",
+            4
+          ],
+          [
+            "high_value_payment",
+            "cash_deposit",
+            4
+          ],
+          [
+            "abroad",
+            "joint_account",
+            3
+          ],
+          [
+            "atm_limit",
+            "balance",
+            3
+          ],
+          [
+            "card_issues",
+            "freeze",
+            3
+          ],
+          [
+            "card_issues",
+            "joint_account",
+            3
+          ],
+          [
+            "cash_deposit",
+            "direct_debit",
+            3
+          ],
+          [
+            "direct_debit",
+            "latest_transactions",
+            3
+          ],
+          [
+            "high_value_payment",
+            "abroad",
+            3
+          ],
+          [
+            "high_value_payment",
+            "joint_account",
+            3
+          ],
+          [
+            "latest_transactions",
+            "joint_account",
+            3
+          ],
+          [
+            "pay_bill",
+            "abroad",
+            3
+          ],
+          [
+            "pay_bill",
+            "joint_account",
+            3
+          ],
+          [
+            "app_error",
+            "balance",
+            2
+          ],
+          [
+            "app_error",
+            "freeze",
+            2
+          ],
+          [
+            "atm_limit",
+            "business_loan",
+            2
+          ],
+          [
+            "card_issues",
+            "latest_transactions",
+            2
+          ],
+          [
+            "cash_deposit",
+            "high_value_payment",
+            2
+          ],
+          [
+            "direct_debit",
+            "app_error",
+            2
+          ],
+          [
+            "freeze",
+            "direct_debit",
+            2
+          ],
+          [
+            "high_value_payment",
+            "card_issues",
+            2
+          ],
+          [
+            "high_value_payment",
+            "pay_bill",
+            2
+          ],
+          [
+            "abroad",
+            "latest_transactions",
+            1
+          ],
+          [
+            "address",
+            "abroad",
+            1
+          ],
+          [
+            "address",
+            "app_error",
+            1
+          ],
+          [
+            "address",
+            "cash_deposit",
+            1
+          ],
+          [
+            "address",
+            "latest_transactions",
+            1
+          ],
+          [
+            "app_error",
+            "direct_debit",
+            1
+          ],
+          [
+            "app_error",
+            "latest_transactions",
+            1
+          ],
+          [
+            "atm_limit",
+            "freeze",
+            1
+          ],
+          [
+            "business_loan",
+            "address",
+            1
+          ],
+          [
+            "card_issues",
+            "direct_debit",
+            1
+          ],
+          [
+            "card_issues",
+            "high_value_payment",
+            1
+          ],
+          [
+            "cash_deposit",
+            "abroad",
+            1
+          ],
+          [
+            "cash_deposit",
+            "pay_bill",
+            1
+          ],
+          [
+            "direct_debit",
+            "business_loan",
+            1
+          ],
+          [
+            "direct_debit",
+            "freeze",
+            1
+          ],
+          [
+            "direct_debit",
+            "pay_bill",
+            1
+          ],
+          [
+            "freeze",
+            "cash_deposit",
+            1
+          ],
+          [
+            "high_value_payment",
+            "direct_debit",
+            1
+          ],
+          [
+            "joint_account",
+            "direct_debit",
+            1
+          ],
+          [
+            "joint_account",
+            "latest_transactions",
+            1
+          ],
+          [
+            "latest_transactions",
+            "abroad",
+            1
+          ],
+          [
+            "latest_transactions",
+            "balance",
+            1
+          ],
+          [
+            "latest_transactions",
+            "business_loan",
+            1
+          ],
+          [
+            "latest_transactions",
+            "card_issues",
+            1
+          ],
+          [
+            "latest_transactions",
+            "direct_debit",
+            1
+          ],
+          [
+            "pay_bill",
+            "card_issues",
+            1
+          ],
+          [
+            "pay_bill",
+            "direct_debit",
+            1
+          ]
+        ],
+        "declared_outgoing_errors": 29
+      },
+      "both_wrong": {
+        "n": 578,
+        "gold_mean": [
+          0.5825331239416474,
+          0.3615395309130426
+        ],
+        "strongest_wrong_mean": [
+          0.675075017990525,
+          0.5542748836312237
+        ],
+        "mean_margin": [
+          -0.09254189404887776,
+          -0.1927353527181811
+        ],
+        "top1_mean": [
+          0.675075017990525,
+          0.5542748836312237
+        ],
+        "gold_rank_hist": [
+          [
+            0,
+            170,
+            99,
+            75,
+            49,
+            35,
+            36,
+            20,
+            16,
+            16,
+            26,
+            14,
+            11,
+            11
+          ],
+          [
+            0,
+            150,
+            92,
+            88,
+            52,
+            46,
+            28,
+            30,
+            23,
+            17,
+            17,
+            11,
+            11,
+            13
+          ]
+        ],
+        "old_margin_median": -0.05336808878928423,
+        "ties_gold_wrong": [
+          3,
+          1
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 250,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 328,
+          "rival_up_gold_not_down": 105,
+          "gold_down_rival_up": 145,
+          "other": 0
+        },
+        "end_confusions": [
+          [
+            "balance",
+            "joint_account",
+            45
+          ],
+          [
+            "cash_deposit",
+            "joint_account",
+            39
+          ],
+          [
+            "direct_debit",
+            "latest_transactions",
+            32
+          ],
+          [
+            "balance",
+            "latest_transactions",
+            31
+          ],
+          [
+            "pay_bill",
+            "joint_account",
+            23
+          ],
+          [
+            "pay_bill",
+            "high_value_payment",
+            21
+          ],
+          [
+            "atm_limit",
+            "joint_account",
+            16
+          ],
+          [
+            "business_loan",
+            "joint_account",
+            14
+          ],
+          [
+            "direct_debit",
+            "app_error",
+            13
+          ],
+          [
+            "direct_debit",
+            "atm_limit",
+            12
+          ],
+          [
+            "pay_bill",
+            "abroad",
+            12
+          ],
+          [
+            "pay_bill",
+            "direct_debit",
+            12
+          ],
+          [
+            "direct_debit",
+            "joint_account",
+            11
+          ],
+          [
+            "pay_bill",
+            "cash_deposit",
+            10
+          ],
+          [
+            "high_value_payment",
+            "app_error",
+            9
+          ],
+          [
+            "direct_debit",
+            "cash_deposit",
+            8
+          ],
+          [
+            "high_value_payment",
+            "abroad",
+            8
+          ],
+          [
+            "high_value_payment",
+            "latest_transactions",
+            8
+          ],
+          [
+            "balance",
+            "cash_deposit",
+            7
+          ],
+          [
+            "business_loan",
+            "address",
+            7
+          ],
+          [
+            "business_loan",
+            "direct_debit",
+            7
+          ],
+          [
+            "freeze",
+            "card_issues",
+            7
+          ],
+          [
+            "high_value_payment",
+            "card_issues",
+            7
+          ],
+          [
+            "high_value_payment",
+            "joint_account",
+            7
+          ],
+          [
+            "atm_limit",
+            "abroad",
+            6
+          ],
+          [
+            "business_loan",
+            "abroad",
+            6
+          ],
+          [
+            "business_loan",
+            "card_issues",
+            6
+          ],
+          [
+            "business_loan",
+            "latest_transactions",
+            6
+          ],
+          [
+            "cash_deposit",
+            "pay_bill",
+            6
+          ],
+          [
+            "direct_debit",
+            "card_issues",
+            6
+          ],
+          [
+            "freeze",
+            "joint_account",
+            6
+          ],
+          [
+            "app_error",
+            "card_issues",
+            5
+          ],
+          [
+            "cash_deposit",
+            "latest_transactions",
+            5
+          ],
+          [
+            "direct_debit",
+            "pay_bill",
+            5
+          ],
+          [
+            "freeze",
+            "cash_deposit",
+            5
+          ],
+          [
+            "freeze",
+            "latest_transactions",
+            5
+          ],
+          [
+            "pay_bill",
+            "latest_transactions",
+            5
+          ],
+          [
+            "app_error",
+            "joint_account",
+            4
+          ],
+          [
+            "atm_limit",
+            "balance",
+            4
+          ],
+          [
+            "balance",
+            "direct_debit",
+            4
+          ],
+          [
+            "freeze",
+            "abroad",
+            4
+          ],
+          [
+            "high_value_payment",
+            "cash_deposit",
+            4
+          ],
+          [
+            "pay_bill",
+            "business_loan",
+            4
+          ],
+          [
+            "abroad",
+            "address",
+            3
+          ],
+          [
+            "abroad",
+            "high_value_payment",
+            3
+          ],
+          [
+            "abroad",
+            "joint_account",
+            3
+          ],
+          [
+            "app_error",
+            "balance",
+            3
+          ],
+          [
+            "atm_limit",
+            "latest_transactions",
+            3
+          ],
+          [
+            "cash_deposit",
+            "abroad",
+            3
+          ],
+          [
+            "cash_deposit",
+            "high_value_payment",
+            3
+          ],
+          [
+            "direct_debit",
+            "address",
+            3
+          ],
+          [
+            "direct_debit",
+            "balance",
+            3
+          ],
+          [
+            "direct_debit",
+            "high_value_payment",
+            3
+          ],
+          [
+            "high_value_payment",
+            "pay_bill",
+            3
+          ],
+          [
+            "joint_account",
+            "cash_deposit",
+            3
+          ],
+          [
+            "joint_account",
+            "direct_debit",
+            3
+          ],
+          [
+            "pay_bill",
+            "card_issues",
+            3
+          ],
+          [
+            "abroad",
+            "card_issues",
+            2
+          ],
+          [
+            "abroad",
+            "latest_transactions",
+            2
+          ],
+          [
+            "address",
+            "balance",
+            2
+          ],
+          [
+            "app_error",
+            "abroad",
+            2
+          ],
+          [
+            "app_error",
+            "latest_transactions",
+            2
+          ],
+          [
+            "atm_limit",
+            "direct_debit",
+            2
+          ],
+          [
+            "balance",
+            "abroad",
+            2
+          ],
+          [
+            "business_loan",
+            "app_error",
+            2
+          ],
+          [
+            "card_issues",
+            "abroad",
+            2
+          ],
+          [
+            "card_issues",
+            "freeze",
+            2
+          ],
+          [
+            "direct_debit",
+            "abroad",
+            2
+          ],
+          [
+            "direct_debit",
+            "business_loan",
+            2
+          ],
+          [
+            "direct_debit",
+            "freeze",
+            2
+          ],
+          [
+            "high_value_payment",
+            "direct_debit",
+            2
+          ],
+          [
+            "joint_account",
+            "app_error",
+            2
+          ],
+          [
+            "joint_account",
+            "business_loan",
+            2
+          ],
+          [
+            "joint_account",
+            "freeze",
+            2
+          ],
+          [
+            "latest_transactions",
+            "joint_account",
+            2
+          ],
+          [
+            "pay_bill",
+            "address",
+            2
+          ],
+          [
+            "pay_bill",
+            "freeze",
+            2
+          ],
+          [
+            "abroad",
+            "cash_deposit",
+            1
+          ],
+          [
+            "abroad",
+            "direct_debit",
+            1
+          ],
+          [
+            "address",
+            "app_error",
+            1
+          ],
+          [
+            "address",
+            "card_issues",
+            1
+          ],
+          [
+            "address",
+            "cash_deposit",
+            1
+          ],
+          [
+            "address",
+            "direct_debit",
+            1
+          ],
+          [
+            "address",
+            "joint_account",
+            1
+          ],
+          [
+            "app_error",
+            "direct_debit",
+            1
+          ],
+          [
+            "app_error",
+            "freeze",
+            1
+          ],
+          [
+            "atm_limit",
+            "cash_deposit",
+            1
+          ],
+          [
+            "atm_limit",
+            "high_value_payment",
+            1
+          ],
+          [
+            "balance",
+            "business_loan",
+            1
+          ],
+          [
+            "business_loan",
+            "cash_deposit",
+            1
+          ],
+          [
+            "business_loan",
+            "freeze",
+            1
+          ],
+          [
+            "business_loan",
+            "high_value_payment",
+            1
+          ],
+          [
+            "business_loan",
+            "pay_bill",
+            1
+          ],
+          [
+            "card_issues",
+            "app_error",
+            1
+          ],
+          [
+            "card_issues",
+            "cash_deposit",
+            1
+          ],
+          [
+            "card_issues",
+            "joint_account",
+            1
+          ],
+          [
+            "card_issues",
+            "latest_transactions",
+            1
+          ],
+          [
+            "cash_deposit",
+            "address",
+            1
+          ],
+          [
+            "cash_deposit",
+            "direct_debit",
+            1
+          ],
+          [
+            "freeze",
+            "address",
+            1
+          ],
+          [
+            "freeze",
+            "balance",
+            1
+          ],
+          [
+            "freeze",
+            "direct_debit",
+            1
+          ],
+          [
+            "high_value_payment",
+            "address",
+            1
+          ],
+          [
+            "high_value_payment",
+            "business_loan",
+            1
+          ],
+          [
+            "joint_account",
+            "abroad",
+            1
+          ],
+          [
+            "joint_account",
+            "balance",
+            1
+          ],
+          [
+            "joint_account",
+            "pay_bill",
+            1
+          ],
+          [
+            "latest_transactions",
+            "business_loan",
+            1
+          ],
+          [
+            "latest_transactions",
+            "freeze",
+            1
+          ],
+          [
+            "latest_transactions",
+            "pay_bill",
+            1
+          ],
+          [
+            "pay_bill",
+            "app_error",
+            1
+          ]
+        ],
+        "declared_outgoing_errors": 94
+      }
+    }
+  },
+  "SIB_FLEURS_eng_topic7": {
+    "n": 320,
+    "repeat": {
+      "repeated_groups": 143,
+      "recordings": 286,
+      "paired_recordings": 143,
+      "inconsistent_groups": [
+        18,
+        14
+      ],
+      "disagreeing_pairs": [
+        18,
+        14
+      ]
+    },
+    "plan": "b0cf28ad5d85a61711f8ad240f54c4b13fcbceef195cabda02569d09eb15f56d",
+    "metrics": {
+      "stage1": {
+        "positive_brier": 0.09534589871696184,
+        "negative_brier": 0.33106910550753443,
+        "candidate_brier": 0.29739436168030975,
+        "top1_accuracy": 0.69375,
+        "mean_top1_probability": 0.7548169213579967
+      },
+      "tpo": {
+        "positive_brier": 0.3570482962133263,
+        "negative_brier": 0.06597003067613182,
+        "candidate_brier": 0.10755264003858817,
+        "top1_accuracy": 0.7,
+        "mean_top1_probability": 0.5507242014777148
+      }
+    },
+    "cases": {
+      "kept": {
+        "n": 205,
+        "gold_mean": [
+          0.7714805819639345,
+          0.6052887727847186
+        ],
+        "strongest_wrong_mean": [
+          0.660851286751468,
+          0.30506085687112516
+        ],
+        "mean_margin": [
+          0.11062929521246655,
+          0.3002279159135935
+        ],
+        "top1_mean": [
+          0.7714805819639345,
+          0.6052887727847186
+        ],
+        "gold_rank_hist": [
+          [
+            205,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            205,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": 0.0830756425857544,
+        "ties_gold_wrong": [
+          1,
+          0
+        ],
+        "initial_margin_over_010": 91,
+        "winner_changed": 0,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "other": 0
+        },
+        "end_confusions": [],
+        "declared_outgoing_errors": null
+      },
+      "fixed": {
+        "n": 19,
+        "gold_mean": [
+          0.6270441444296586,
+          0.33839161042124033
+        ],
+        "strongest_wrong_mean": [
+          0.6627795637438172,
+          0.21182676527257027
+        ],
+        "mean_margin": [
+          -0.03573541931415859,
+          0.12656484514867006
+        ],
+        "top1_mean": [
+          0.6627795637438172,
+          0.33839161042124033
+        ],
+        "gold_rank_hist": [
+          [
+            0,
+            14,
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": -0.02552199363708496,
+        "ties_gold_wrong": [
+          0,
+          0
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 19,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "other": 0
+        },
+        "end_confusions": [],
+        "declared_outgoing_errors": null
+      },
+      "lost": {
+        "n": 17,
+        "gold_mean": [
+          0.7632512800833758,
+          0.4802970483022578
+        ],
+        "strongest_wrong_mean": [
+          0.7418164014816284,
+          0.5210087378235424
+        ],
+        "mean_margin": [
+          0.0214348786017474,
+          -0.040711689521284664
+        ],
+        "top1_mean": [
+          0.7632512800833758,
+          0.5210087378235424
+        ],
+        "gold_rank_hist": [
+          [
+            17,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            14,
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": 0.008788824081420898,
+        "ties_gold_wrong": [
+          1,
+          0
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 17,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 14,
+          "rival_up_gold_not_down": 1,
+          "gold_down_rival_up": 2,
+          "other": 0
+        },
+        "end_confusions": [
+          [
+            "science/technology",
+            "geography",
+            4
+          ],
+          [
+            "travel",
+            "geography",
+            3
+          ],
+          [
+            "entertainment",
+            "travel",
+            2
+          ],
+          [
+            "politics",
+            "science/technology",
+            2
+          ],
+          [
+            "politics",
+            "sports",
+            2
+          ],
+          [
+            "entertainment",
+            "science/technology",
+            1
+          ],
+          [
+            "geography",
+            "science/technology",
+            1
+          ],
+          [
+            "health",
+            "science/technology",
+            1
+          ],
+          [
+            "politics",
+            "geography",
+            1
+          ]
+        ],
+        "declared_outgoing_errors": null
+      },
+      "both_wrong": {
+        "n": 79,
+        "gold_mean": [
+          0.6187327343829071,
+          0.25999750518770537
+        ],
+        "strongest_wrong_mean": [
+          0.7318963551823097,
+          0.466594391278451
+        ],
+        "mean_margin": [
+          -0.11316362079940265,
+          -0.20659688609074564
+        ],
+        "top1_mean": [
+          0.7318963551823097,
+          0.466594391278451
+        ],
+        "gold_rank_hist": [
+          [
+            0,
+            30,
+            21,
+            17,
+            4,
+            5,
+            2
+          ],
+          [
+            0,
+            38,
+            24,
+            7,
+            6,
+            3,
+            1
+          ]
+        ],
+        "old_margin_median": -0.08752793073654175,
+        "ties_gold_wrong": [
+          0,
+          0
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 9,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 62,
+          "rival_up_gold_not_down": 2,
+          "gold_down_rival_up": 15,
+          "other": 0
+        },
+        "end_confusions": [
+          [
+            "science/technology",
+            "geography",
+            17
+          ],
+          [
+            "travel",
+            "geography",
+            15
+          ],
+          [
+            "entertainment",
+            "geography",
+            6
+          ],
+          [
+            "health",
+            "science/technology",
+            6
+          ],
+          [
+            "health",
+            "politics",
+            5
+          ],
+          [
+            "sports",
+            "travel",
+            3
+          ],
+          [
+            "travel",
+            "science/technology",
+            3
+          ],
+          [
+            "entertainment",
+            "travel",
+            2
+          ],
+          [
+            "health",
+            "geography",
+            2
+          ],
+          [
+            "politics",
+            "entertainment",
+            2
+          ],
+          [
+            "politics",
+            "geography",
+            2
+          ],
+          [
+            "politics",
+            "travel",
+            2
+          ],
+          [
+            "science/technology",
+            "sports",
+            2
+          ],
+          [
+            "sports",
+            "politics",
+            2
+          ],
+          [
+            "entertainment",
+            "science/technology",
+            1
+          ],
+          [
+            "health",
+            "sports",
+            1
+          ],
+          [
+            "science/technology",
+            "entertainment",
+            1
+          ],
+          [
+            "science/technology",
+            "health",
+            1
+          ],
+          [
+            "science/technology",
+            "politics",
+            1
+          ],
+          [
+            "science/technology",
+            "travel",
+            1
+          ],
+          [
+            "sports",
+            "geography",
+            1
+          ],
+          [
+            "sports",
+            "health",
+            1
+          ],
+          [
+            "sports",
+            "science/technology",
+            1
+          ],
+          [
+            "travel",
+            "politics",
+            1
+          ]
+        ],
+        "declared_outgoing_errors": null
+      }
+    }
+  },
+  "MMSU_polysemy": {
+    "n": 39,
+    "repeat": {},
+    "plan": "b0cf28ad5d85a61711f8ad240f54c4b13fcbceef195cabda02569d09eb15f56d",
+    "metrics": {
+      "stage1": {
+        "positive_brier": 0.04685863111218953,
+        "negative_brier": 0.3662812891173141,
+        "candidate_brier": 0.28642562461603294,
+        "top1_accuracy": 0.7948717948717948,
+        "mean_top1_probability": 0.8076962752219958
+      },
+      "tpo": {
+        "positive_brier": 0.16482249024724235,
+        "negative_brier": 0.23046155774714625,
+        "candidate_brier": 0.21405179087217027,
+        "top1_accuracy": 0.7692307692307693,
+        "mean_top1_probability": 0.7675410724030092
+      }
+    },
+    "cases": {
+      "kept": {
+        "n": 28,
+        "gold_mean": [
+          0.8056300218616214,
+          0.7513633212074637
+        ],
+        "strongest_wrong_mean": [
+          0.6373862006834575,
+          0.33903431237143067
+        ],
+        "mean_margin": [
+          0.1682438211781638,
+          0.4123290088360331
+        ],
+        "top1_mean": [
+          0.8056300218616214,
+          0.7513633212074637
+        ],
+        "gold_rank_hist": [
+          [
+            28,
+            0,
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": 0.10350283980369568,
+        "ties_gold_wrong": [
+          0,
+          0
+        ],
+        "initial_margin_over_010": 15,
+        "winner_changed": 0,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "other": 0
+        },
+        "end_confusions": [],
+        "declared_outgoing_errors": null
+      },
+      "fixed": {
+        "n": 2,
+        "gold_mean": [
+          0.8032387495040894,
+          0.8225391507148743
+        ],
+        "strongest_wrong_mean": [
+          0.8209267556667328,
+          0.7408367991447449
+        ],
+        "mean_margin": [
+          -0.017688006162643433,
+          0.0817023515701294
+        ],
+        "top1_mean": [
+          0.8209267556667328,
+          0.8225391507148743
+        ],
+        "gold_rank_hist": [
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": -0.017688006162643433,
+        "ties_gold_wrong": [
+          0,
+          0
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 2,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 0,
+          "rival_up_gold_not_down": 0,
+          "gold_down_rival_up": 0,
+          "other": 0
+        },
+        "end_confusions": [],
+        "declared_outgoing_errors": null
+      },
+      "lost": {
+        "n": 3,
+        "gold_mean": [
+          0.7620139916737875,
+          0.6394364138444265
+        ],
+        "strongest_wrong_mean": [
+          0.7171621322631836,
+          0.6985735793908437
+        ],
+        "mean_margin": [
+          0.04485185941060384,
+          -0.059137165546417236
+        ],
+        "top1_mean": [
+          0.7620139916737875,
+          0.6985735793908437
+        ],
+        "gold_rank_hist": [
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0
+          ]
+        ],
+        "old_margin_median": 0.056669771671295166,
+        "ties_gold_wrong": [
+          0,
+          0
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 3,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 1,
+          "rival_up_gold_not_down": 1,
+          "gold_down_rival_up": 1,
+          "other": 0
+        },
+        "end_confusions": [
+          [
+            "B",
+            "D",
+            2
+          ],
+          [
+            "B",
+            "A",
+            1
+          ]
+        ],
+        "declared_outgoing_errors": null
+      },
+      "both_wrong": {
+        "n": 6,
+        "gold_mean": [
+          0.7937397261460623,
+          0.6689783222973347
+        ],
+        "strongest_wrong_mean": [
+          0.835769772529602,
+          0.8591882983843485
+        ],
+        "mean_margin": [
+          -0.04203004638353983,
+          -0.19020997608701387
+        ],
+        "top1_mean": [
+          0.835769772529602,
+          0.8591882983843485
+        ],
+        "gold_rank_hist": [
+          [
+            0,
+            5,
+            1,
+            0
+          ],
+          [
+            0,
+            5,
+            1,
+            0
+          ]
+        ],
+        "old_margin_median": -0.029387831687927246,
+        "ties_gold_wrong": [
+          0,
+          0
+        ],
+        "initial_margin_over_010": 0,
+        "winner_changed": 0,
+        "end_errors_motion": {
+          "gold_down_rival_not_up": 1,
+          "rival_up_gold_not_down": 4,
+          "gold_down_rival_up": 1,
+          "other": 0
+        },
+        "end_confusions": [
+          [
+            "D",
+            "B",
+            2
+          ],
+          [
+            "B",
+            "C",
+            1
+          ],
+          [
+            "B",
+            "D",
+            1
+          ],
+          [
+            "C",
+            "B",
+            1
+          ],
+          [
+            "C",
+            "D",
+            1
+          ]
+        ],
+        "declared_outgoing_errors": null
+      }
+    }
+  }
+}

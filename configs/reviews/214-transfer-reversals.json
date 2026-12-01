@@ -1,0 +1,39 @@
+{
+  "arms": [
+    "stage1",
+    "tpo"
+  ],
+  "policies": {
+    "stage1": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+    "tpo": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138"
+  },
+  "io_workers": 4,
+  "panels": [
+    {
+      "blocks": "${ROUTING_ARCHIVE}/sample-blocks",
+      "seal": "${NATIVE_SEAL}",
+      "receipt": "${PRIOR_RUN}/eval/ops/score-collected.json",
+      "receipt_sha": "4913d63239530d15e485ef26df585504d1c49f650f79ac9e2c2c2dedb6493d0a",
+      "dataset": "MINDS_native14",
+      "roster": "${ROUTING_ARCHIVE}/entry/test-roster-MINDS_native14.json",
+      "cards": "wiki/reports/JEV-212-HOLDOUT-cards.json",
+      "cards_sha": "92fcc653157758630d277bd24acb5403df33503148cb1e06dd7c97c3a97e29f6"
+    },
+    {
+      "blocks": "${TAIL_BLOCKS}",
+      "receipt": "wiki/reports/JEV-214-transfer-scores.json",
+      "receipt_sha": "32b7197ecd5757589ceee826f95c591a85ba4061f59965c7a14bce8bad88a6c6",
+      "dataset": "SIB_FLEURS_eng_topic7",
+      "seal": "${DATA}/sib-fleurs-jev/eng-topic-v1",
+      "same_semantic_group": true
+    },
+    {
+      "blocks": "${TAIL_BLOCKS}",
+      "receipt": "wiki/reports/JEV-214-transfer-scores.json",
+      "receipt_sha": "32b7197ecd5757589ceee826f95c591a85ba4061f59965c7a14bce8bad88a6c6",
+      "dataset": "MMSU_polysemy",
+      "seal": "${DATA}/mmsu-jev/polysemy-v1",
+      "roster": "${HOLDOUT}/MMSU_polysemy-test.json"
+    }
+  ]
+}
