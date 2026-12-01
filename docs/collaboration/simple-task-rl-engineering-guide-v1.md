@@ -1,6 +1,8 @@
 # Multimodal Jev 简单任务强化学习实验与工程协作指南 v1
 
-最新操作交接见[2026-11-18实验观测与下一步计划](simple-task-experiment-observation-handoff-20261118.md)。该文核对本轮四卡配置、实际CLI及reference审核/prefix待审核状态；本页下文保留的旧初始化、旧数据身份与旧启动示例不应直接套入新运行。
+现行两阶段方案见[研究综述](../../wiki/reports/research-synthesis.md)与[复现指南](../../experiments/reproduce-and-extend.md)。模型消费音频和语义规约；Harness 配置接收与转交策略。
+
+历史操作交接见[2026-11-18实验观测与下一步计划](simple-task-experiment-observation-handoff-20261118.md)。该文核对本轮四卡配置、实际CLI及reference审核/prefix待审核状态；本页下文保留的旧初始化、旧数据身份与旧启动示例不应直接套入新运行。
 
 **下一次 Stage2 派发决定（2026-11-19）：发往 181，使用全部 8 张 NPU：6 张 DP6 训练，另外 2 张各运行一个 TP1 推理实例。** Stage1 rc7 继续使用原机 DP4。Stage2 每训练 rank 有效 batch 保持 64，全局 batch 为 384，两轮共 2×ceil(N/384) 个更新（N 为冻结视图人口）。共享镜像归档、音频镜像和特征缓存从 Ceph 只读复用，热状态走 181 本地持久盘。
 

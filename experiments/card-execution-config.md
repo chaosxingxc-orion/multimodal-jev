@@ -1,10 +1,10 @@
-# 知识卡实验的配置入口
+# 语义规约实验的配置入口
 
 从台账选择的提交运行根目录 `run_experiment.py`。机器路径、镜像与设备绑定仍由本地宏提供。修改下一组实验时，新建或修订它自己的操作配置；不要编辑已经派发的配置或共享基线。
 
 | 要调整的内容 | 配置位置 | 由谁读取 |
 | --- | --- | --- |
-| Stage1 的 epoch、学习率日程、LoRA、每卡批量、正负例数和 EMA | Stage1 操作配置的 `design`、`lora`、`window`，以及已绑定的父训练日程 | 封包器派生每轮步数，知识卡为每个 epoch 分配输入，训练器消费冻结日程 |
+| Stage1 的 epoch、学习率日程、LoRA、每卡批量、正负例数和 EMA | Stage1 操作配置的 `design`、`lora`、`window`，以及已绑定的父训练日程 | 封包器派生每轮步数，按每轮日程分配规约输入，训练器消费冻结日程 |
 | Stage1 种子、线程、集合通信超时、梯度裁剪、AdamW | [公共执行配置](../configs/experiments/card-execution-v1.json) 的 `stage1`；在新操作配置顶层用同名对象局部覆盖 | 封包时写入 `training.json.stage1_runtime`；有限验收、正式训练、优化器和断点复用同一份值 |
 | 基座或微批对照 | 操作配置的 `devices`、`widths`、`spans`、`max_time_ratio`、`logit_atol`，以及公共配置的 `tower_comparison` 或 `batch_comparison` | 对照双方使用同一训练参数、数据窗口和审核口径 |
 | 全 TRAIN 打分、端点评测 | 打分操作的 `seed`、`torch_threads`、`widths`、`replicas`、`scoring_ssh`；联合评测操作的 `reference_inference`、`sample_blocks` 和 `historical_comparison.experiment` | 推理进程设置种子与线程；历史对比结果字段随参考实验生成，台账检查引用相同字段 |

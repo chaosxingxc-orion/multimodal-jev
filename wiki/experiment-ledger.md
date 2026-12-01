@@ -1,11 +1,6 @@
 # Jev 实验台账
 
-近期横向结论见[近期实验汇总](reports/recent-experiments-2026-11-22.md)。
-
-2026-11-22 UTC，JEV-206 的 **34/34 步**、源 TRAIN 阈值校准和五组留出评测均已审核。
-JEV-204 正式重启的 **212/212 步**和三点 SLURP / MINDS 评测已审核；补充评测及全链路成本对照待完成。
-JEV-201 已审核 **34/34 步**训练、全部登记的末点评测及变长 Choice 诊断，评测租约已释放。
-后续补充评测固定为 SIB-FLEURS 英语话题和 MMSU 多义词。WolBanking77 仅保留历史诊断，YUE-PUB-Speech 不加入队列。[评测范围](../experiments/simple-speech-baselines.md)
+本页登记协议、运行与证据。研究方法、跨任务迁移及 Harness 收益见[研究综述](reports/research-synthesis.md)；模型输入中的旧称「知识卡」对应[语义规约](reports/semantic-specification.md)。已登记行按原始身份引用。
 
 ## 编号和状态
 

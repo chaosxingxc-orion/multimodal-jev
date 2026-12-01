@@ -258,7 +258,7 @@ D step0–4的Final均为1/89；step4平均正确概率0.015675、NLL6.7466，st
 
 ### Step5证据及设计优先级更新
 
-D第五步已通过真实四rank状态恢复、BF16重载和178输入HF/vLLM独立验收，后端最大logprob误差9.54e-7。全89学习来源Final仍为1/89，正确概率均值0.0152846、NLL6.87997；学习曲线不支持持续改善。见 `../engineering/intent-finite-d12-step5-v1.md`。
+D第五步已通过真实四rank状态恢复、BF16重载和178输入HF/vLLM独立验收，后端最大logprob误差9.54e-7。全89学习来源Final仍为1/89，正确概率均值0.0152846、NLL6.87997；学习曲线不支持持续改善。见 [全量曲线](../engineering/intent-finite-curve-step0to12-v1.json)。
 
 第五步更新的8条来源平均正确概率上涨0.001505912，其余81条下降0.000577119；8条中仅2条上涨，输出logit信用范数前两条占88.14%。这支持进一步检验类别/来源覆盖与信用集中，不能用batch reward上涨替代总体任务收益。第四步重建梯度与实际位移内积为正，第五步已为负，因此动量不能单独解释全部退化。见 `../engineering/intent-update45-mechanism-v1.md`。
 

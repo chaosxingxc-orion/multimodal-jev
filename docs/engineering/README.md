@@ -1,5 +1,7 @@
 # 工程索引
 
+现行操作从[复现与扩展指南](../../experiments/reproduce-and-extend.md)和[统一入口](../../wiki/experiment-package.md)开始。下列带日期的机器、队列及“已派发”描述均为当时的工程记录；研究结论以[Wiki 综述](../../wiki/reports/research-synthesis.md)为准。
+
 后续实验统一使用 181。69 上 1.7B Stage1 已通过独立审核并释放实验资源；资产身份、主机路径映射与接续顺序见 [69 → 181 交接](host69-to-host181-handoff-20261119.md)。
 
 2026-11-18 最新执行调整：取消独立100步效率基线，正式训练内固定窗口采样统计。

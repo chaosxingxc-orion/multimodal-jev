@@ -32,5 +32,5 @@
 
 ## 保留证据
 
-- `omni-*-verified.json`、`omni-probability-audit-v1.json`、`frozen-*-progress-*.md` 等原文件。
+- `omni-*-verified.json`、`omni-probability-audit-v1.json` 等原文件。
 - 当前仍活跃的跨数据集音频核查：`native-cross-dataset-audio-v2.md`、`external-baseline-compatibility.md`。

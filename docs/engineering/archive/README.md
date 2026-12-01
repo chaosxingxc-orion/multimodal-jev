@@ -1,25 +1,25 @@
 # 工程文档归档索引
 
 > 本目录收编从 `docs/engineering/` 活跃目录移出的历史设计与失败探索。
-> 原件保留在 `raw/<family>/`，不删除；活跃结论见 [`../README.md`](../README.md)。
+> 保留的原件见 `raw/<family>/`；活跃结论见 [`../README.md`](../README.md)。
 > 运行/验收 JSON 收据仍按原名在 `docs/engineering/` 保留，移动的只是叙事 md。
 
 | 家族 | 总结 | 归档文件数 | 原始目录 |
 | --- | --- | ---: | --- |
-| Omni 基线 | [omni-baseline-v1.md](omni-baseline-v1.md) | 35 | [`raw/omni-baseline/`](raw/omni-baseline/) |
+| Omni 基线 | [omni-baseline-v1.md](omni-baseline-v1.md) | 33 | [`raw/omni-baseline/`](raw/omni-baseline/) |
 | Span / verl 引擎 | [span-engine-v1.md](span-engine-v1.md) | 45 | [`raw/span-engine/`](raw/span-engine/) |
-| Intent RL | [intent-rl-v1.md](intent-rl-v1.md) | 110 | [`raw/intent-rl/`](raw/intent-rl/) |
+| Intent RL | [intent-rl-v1.md](intent-rl-v1.md) | 101 | [`raw/intent-rl/`](raw/intent-rl/) |
 | Context RL 历史候选 | [context-rl-history-v1.md](context-rl-history-v1.md) | 32 | [`raw/context-rl-history/`](raw/context-rl-history/) |
 | SLURP 数据/输入历史 | [slurp-data-history-v1.md](slurp-data-history-v1.md) | 14 | [`raw/slurp-data-history/`](raw/slurp-data-history/) |
 | 复杂任务 deferred | [complex-tasks-deferred-v1.md](complex-tasks-deferred-v1.md) | 27 | [`raw/complex-tasks-deferred/`](raw/complex-tasks-deferred/) |
-| 其他历史 | [misc-history-v1.md](misc-history-v1.md) | 5 | [`raw/misc-history/`](raw/misc-history/) |
+| 其他历史 | [misc-history-v1.md](misc-history-v1.md) | 3 | [`raw/misc-history/`](raw/misc-history/) |
+
+D 系列第 3–11 步的逐步叙事由[完整结论](raw/intent-rl/intent-finite-d12-complete-v1.md)和[完整曲线](../intent-finite-curve-step0to12-v1.json)替代；另清理四份已过期调度快照，历史文本可按 Git 提交 `512d693` 追溯。
 
 ## 文件清单
 
 ### Omni 基线
 
-- `frozen-fsc-tfrl-progress-20261110.md`
-- `frozen-three-stage-progress-2026-11-10.md`
 - `mmar-omni-native-v1.md`
 - `omni-actor-batch-v1.md`
 - `omni-actor-forward-entry-v1.md`
@@ -133,15 +133,6 @@
 - `intent-finite-continuation-recovery-v1.md`
 - `intent-finite-d12-complete-v1.md`
 - `intent-finite-d12-pilot-v1.md`
-- `intent-finite-d12-step10-v1.md`
-- `intent-finite-d12-step11-v1.md`
-- `intent-finite-d12-step3-v1.md`
-- `intent-finite-d12-step4-v1.md`
-- `intent-finite-d12-step5-v1.md`
-- `intent-finite-d12-step6-v1.md`
-- `intent-finite-d12-step7-v1.md`
-- `intent-finite-d12-step8-v1.md`
-- `intent-finite-d12-step9-v1.md`
 - `intent-finite-learning-curve-v1.md`
 - `intent-finite-step1-learning-change-v1.md`
 - `intent-finite-step2-learning-change-v1.md`
@@ -300,8 +291,6 @@
 ### 其他历史
 
 - `actor-artifact-audit.md`
-- `end-to-end-readout-status-2026-11-10.md`
 - `external-audio-overlap-v1.md`
 - `fsc-context-transfer-v1.md`
-- `fsc-jev-slurp-progress-20261110.md`
 

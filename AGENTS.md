@@ -4,6 +4,8 @@
 
 ## 维护入口
 
+- 模型输入中定义候选成员资格与邻类边界的内容统一称为「[语义规约](wiki/reports/semantic-specification.md)」；接收阈值和转交规则称 Harness 策略。历史字段 `card` 继续标识规约的载体。
+- [README](README.md) 只发布研究目标、方法、已证实的收益和验证入口；只有结论或复现方式改变时才更新。[Wiki 综述](wiki/reports/research-synthesis.md)按研究问题提炼可复用结论，注明适用人口与证据边界，不逐轮搬运对比表或运行日志。
 - 开展新实验，或调整模型、数据版本、目标、预算、设备布局和评测口径时，先在 [experiments/](experiments/README.md) 登记或修订协议与版本化配置入口。
 - 领取实验、通过验收、遇到阻塞、结束训练或完成评测时，更新 [Wiki 台账](wiki/experiment-ledger.md) 同一行。进展、失败原因、成本和结论写入 [Wiki 报告](wiki/reports/README.md)，经核验后同步主线。
 - 使用根目录 [run_experiment.py](run_experiment.py) 驱动实验包：**读取一行台账 → 构建或复用数据 → 训练 → 评测 → 回填台账**。修复和续跑沿用研究 ID，另记包版本和运行句柄。[五步规约](wiki/experiment-package.md)
@@ -26,6 +28,6 @@
 ## 存储与协作
 
 - GitHub 只维护 `main`；验证通过的工程、实验配置和 Wiki 同步到主线。开发时可用临时本地工作树；成果同步后清理工作树和分支。运行包按提交及内容哈希冻结，不靠临时分支定位。
-
+- 文档清理前查引用：有完整曲线、最终报告或收据替代的阶段快照可按清单删除。冻结协议、执行输入、未审核依赖及复算所需证据必须保留；能解释失败机制的负结果同样保留。
 - 热状态放本地持久盘并保留同步语义。受影响的共享盘可直接读取已发布资产，运行目录、热写及文件或目录同步走本地盘。提交只包含可复现所需的代码、配置及证据索引。LoRA 不重复保存主模型。清理前列清单，保护活跃依赖和最小复现包。[存储规约](docs/engineering/runtime-storage-policy.md) · [LoRA 规约](docs/engineering/lora-checkpoint-storage-policy.md)
 - 用户明确委托模型子代理时，显式指定 `gpt-6.2-sol`。Codex 使用 `fork_turns="none"` 并交接目标、证据和边界。接口不支持时说明限制。[协作指南](docs/collaboration/simple-task-rl-engineering-guide-v1.md)
