@@ -1,0 +1,74 @@
+{
+  "target_manifest_sha256": "c551c4d19ef34cd3fb94a5fbd417854ee103bec36b85cc799989e15c43e29b40",
+  "rows": 11660,
+  "width": 68,
+  "extra_card_audio_nodes": 4262,
+  "mean_metrics_before": {
+    "non_strict": 5779,
+    "mean_choice_log_score": -1.4871853141536762,
+    "mean_member_brier": 0.020305060992593448
+  },
+  "mean_metrics_after": {
+    "non_strict": 1251,
+    "mean_choice_log_score": -1.2105678305220704,
+    "mean_member_brier": 0.016808272429381547
+  },
+  "cells": {
+    "exact:different/1": {
+      "unique_card_pairs": 3808,
+      "tolerance": 0.14705133438110352,
+      "mean_risk_before": 0.046969844457506446,
+      "mean_risk_after": 0.021081251750975274,
+      "p90_before": 0.14705133438110352,
+      "p90_after": 0.08302504317823867,
+      "wider": 1750
+    },
+    "exact:different/0": {
+      "unique_card_pairs": 3584,
+      "tolerance": 0.35359352827072144,
+      "mean_risk_before": 0.1261340832121445,
+      "mean_risk_after": 0.09373638467058294,
+      "p90_before": 0.35359352827072144,
+      "p90_after": 0.3061833730427733,
+      "wider": 1514
+    },
+    "exact:same/1": {
+      "unique_card_pairs": 747,
+      "tolerance": 0.07215988636016846,
+      "mean_risk_before": 0.033821335573566716,
+      "mean_risk_after": 0.01694045314050561,
+      "p90_before": 0.07215988636016846,
+      "p90_after": 0.047013032050559844,
+      "wider": 363
+    },
+    "exact:same/0": {
+      "unique_card_pairs": 735,
+      "tolerance": 0.22959385812282562,
+      "mean_risk_before": 0.10898552975817682,
+      "mean_risk_after": 0.07651949706644004,
+      "p90_before": 0.22959385812282562,
+      "p90_after": 0.18019593023035466,
+      "wider": 287
+    },
+    "equivalent:different/1": {
+      "unique_card_pairs": 231,
+      "tolerance": 0.07506173849105835,
+      "mean_risk_before": 0.015960850549377594,
+      "mean_risk_after": 0.010281884194602891,
+      "p90_before": 0.07506173849105835,
+      "p90_after": 0.05717010845030179,
+      "wider": 67
+    },
+    "boundary:different": {
+      "unique_card_pairs": 206,
+      "tolerance": 0.0,
+      "mean_risk_before": 0.18840386233121098,
+      "mean_risk_after": 0.0876307154095997
+    }
+  },
+  "finite_difference_max_error": 8.326672684688674e-11,
+  "clipped_nodes": 5473,
+  "nodes": 797142,
+  "wrong_direction_nodes": 0,
+  "max_logit_step": 1.0000000000000027
+}
