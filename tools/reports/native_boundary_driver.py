@@ -29,6 +29,11 @@ def execute(cfg):
         subprocess.run(['scp','-q',*([here,there] if to_remote else [there,here])],check=True)
     if len(devices)!=cfg['feature_workers'] or len(devices)!=len(set(devices)):
         raise ValueError('device geometry differs')
+    # Check the host path that will be bound to /work before uploading inputs or leasing NPUs.
+    storage_check = Path('src/multimodal_jev/local_runtime_storage.py').read_text()
+    subprocess.run(['ssh', '-o', 'BatchMode=yes', d['host'], shlex.join(['python3', '-', work])],
+                   input=storage_check + "\nimport sys\nprint(check_paths({'NPU output': sys.argv[1]}))\n",
+                   text=True, check=True)
     remote('mkdir','-p',work)
     # Only source code from the root driver's committed checkout is deployed.
     with tarfile.open(root/'source.tgz','w:gz') as tar:

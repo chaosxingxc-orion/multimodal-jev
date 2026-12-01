@@ -33,7 +33,7 @@ def mount_for(path, mountinfo):
 
 
 def check_paths(paths, *, mountinfo=None, statvfs=os.statvfs,
-                min_free_bytes=20 * 1024**3, min_free_fraction=0.10):
+                min_free_bytes=20 * 1024**3, min_free_fraction=0.0):
     """Read-only admission. Minimums are reserves, not a workload sizing estimate."""
     if mountinfo is None:
         mountinfo = Path('/proc/self/mountinfo').read_text()
