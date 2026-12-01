@@ -25,3 +25,20 @@
 ## 前序失败及修复
 
 v1 在正式第 2 步切至 192 锚点桶时，rank 2 申请 119,537,664 字节设备内存失败，随后 Cumprod 超时；该运行只有一步。v2 保持 92 个宏批的样本、顺序及桶配置，仅将每卡前反向微批上限收紧至 1。有限验收改为正式的首两步顺序，并修复了直接复用视图时绑定脚本未创建新输出目录的问题。v2 在有限验收与正式训练中均跨过了 v1 失败的位置。
+
+<!-- experiment-package:begin -->
+## 实验入口执行记录
+
+队列状态 **in_progress**。领取提交 `f28a161fc7126c874a4c8e120e4ee8420a346545`，台账行 SHA-256 `588a9f7efc742a57fb95359380af7ce7a74b99ab6132795f68a89dfa658caf44`，协议 SHA-256 `5baacf9216932976416e5a5007097f865ae7e4970eab81dc8e0d6cc90abf1b37`。
+执行提交 `f28a161fc7126c874a4c8e120e4ee8420a346545`，配置 SHA-256 `f41d12cb6c26643e6a16ba0db1397a91a9af965f528616c3f5f6518cb1414063`。
+
+| 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
+| --- | --- | --- | --- | --- |
+| data | reuse-audited-select-view | audited | reused | `macro-probes.json` SHA-256 `c6dbbaafb9942def73e83b614afffba6489eede0d7ad487a9e2b58f6da00a246`；`MANIFEST.json` SHA-256 `12862812c5d3276b545fadcc39bd8e28b6d3b6d1cda659a85d7dd8513c3090dc` |
+| train | bind-fused-stage2-parent | audited | executed | `parent.json` SHA-256 `e4bd40674e8d653ff172808839195b579da748b011e8658ae6bbf7d914644bcd` |
+| train | freeze-fused-stage2 | audited | executed | `operations-local.json` SHA-256 `9b0145c7d1ed58c99a4551909433516bc603160c133a966f9871524d46edd6d9` |
+| train | train-fused-tpo | failed | — | See train-fused-tpo.log |
+| evaluate | evaluate-mixed-endpoint | waiting_for_dependency | — |  |
+
+尚有预登记项目待审核，研究结论待完整证据。
+<!-- experiment-package:end -->

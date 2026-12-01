@@ -1,0 +1,13 @@
+{
+  "kind": "stage2_bucket_comparison",
+  "package": "${S214_SELECT_ROOT}/actor/package",
+  "baseline_optimizer_sha": "5bdf82c784c894a2f97c2ae75ddec425a5c114d3a9592fe27350af0fe4e05c8c",
+  "output": "${S214_SELECT_ROOT}/bucket-probes-v1",
+  "cases": [
+    {"name":"switch2", "indices":[0,1], "widths":[1,2,1,1]},
+    {"name":"common1", "indices":[1,2], "widths":[1,1,1,1]},
+    {"name":"common2", "indices":[1,2], "widths":[1,1,2,1]},
+    {"name":"tail1", "indices":[10,2], "widths":[1,1,1,1]},
+    {"name":"tail2", "indices":[10,2], "widths":[1,1,2,2]}
+  ]
+}

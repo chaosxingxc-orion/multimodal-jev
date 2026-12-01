@@ -20,7 +20,7 @@ def read(p):
 
 def capacity(experiment, local, variant=None):
     from tools.reports.experiment_package import REGISTRY, committed
-    selected = plan(experiment, states=('in_progress', 'planned'))
+    selected = plan(experiment, states=('in_progress', 'planned', 'stopped') if variant else ('in_progress', 'planned'))
     spec = json.loads(committed(selected['commit'], REGISTRY / (experiment+'.json')))
     if variant is None:
         protocol = Path(spec['capacity_window'])
@@ -32,6 +32,11 @@ def capacity(experiment, local, variant=None):
     if protocol.read_bytes() != committed(selected['commit'], protocol):
         raise ValueError('capacity protocol differs from ledger')
     c, _ = load_config(str(protocol), str(local))
+    if c.get('kind') == 'stage2_bucket_comparison':
+        from tools.reports.stage2_bucket_comparison import execute
+        return execute(c)
+    if selected['queue_status'] == 'stopped':
+        raise ValueError('only finite Stage2 bucket comparisons may run on a stopped experiment')
     if c.get('finite_only') is True:
         from tools.reports.prepare_card_stage1 import run as prepare
         if not (c.get('token_bucketing') and c.get('contrast_samples') and c['window'].get('training_graph')):
