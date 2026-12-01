@@ -1,0 +1,43 @@
+{
+  "seed": 2141204,
+  "real": 1024,
+  "synthetic_count": 1024,
+  "training_folds": [
+    0,
+    1,
+    2
+  ],
+  "index": "${ACTIVE_FACT}",
+  "release": {
+    "path": "${EXPAND_RELEASE}/MANIFEST.json",
+    "sha256": "38e4273d9328e4f02db081315e46f97a17628b974be7ba175254882e95421482"
+  },
+  "annotation": "${ACTIVE_ANNOT}",
+  "synthetic": "${ACTIVE_SYNTH}",
+  "excluded_panels": [
+    {
+      "metadata": {
+        "path": "${SEALED_SOURCE_PANEL}/panel.json",
+        "sha256": "1c837241a6f33c1658baf17bc054f44eb5c210a5e9f3f17d13854b59d600472f"
+      },
+      "arrays": {
+        "path": "${SEALED_SOURCE_PANEL}/panel.npz",
+        "sha256": "f1440d6c7d2dcb86c46f3955a9084e23c88904115a2b05aff301d7ea2626859e"
+      }
+    },
+    {
+      "metadata": {
+        "path": "${BOUND_OUTPUT}/panel.json",
+        "sha256": "7b151fcbf27e28d287a9bc1b4faf6bd7173cdfbfe667c22622049a7b35025b2e"
+      },
+      "arrays": {
+        "path": "${BOUND_OUTPUT}/panel.npz",
+        "sha256": "484c65d0fc2bb4d168eae9cacaaf661379c8a66b9ac026b15e0fe7969144e0ea"
+      }
+    },
+    {
+      "metadata": "${ACTIVE_META}",
+      "arrays": "${ACTIVE_PANEL}"
+    }
+  ]
+}
