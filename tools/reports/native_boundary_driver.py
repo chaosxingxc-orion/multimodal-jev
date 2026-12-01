@@ -38,7 +38,7 @@ def execute(cfg):
     portable.update(entry=d['entry'],panel_sha=file_hash(root/'panel.json'),arrays_sha=file_hash(root/'panel.npz'))
     if cfg.get('run_mode')=='business':
         proof=json.loads((root/'prepare.json').read_bytes())
-        if (proof['files']!=cfg['panel_pins'] or proof['files']!={'panel.json':portable['panel_sha'],'panel.npz':portable['arrays_sha']}
+        if ((not cfg.get('screen') and proof['files']!=cfg['panel_pins']) or proof['files']!={'panel.json':portable['panel_sha'],'panel.npz':portable['arrays_sha']}
                 or proof['train_manifest']!=cfg['training_view']['sha256']):
             raise ValueError('prepared and NPU inputs differ')
     active = cfg.get('run_mode') in ('active','business')
@@ -170,5 +170,12 @@ if __name__=='__main__':
         from tools.reports.active_edge_panel import prepare as handler
     if cfg.get('run_mode')=='business' and args.phase=='prepare':
         from tools.reports.business_routing_panel import prepare as handler
+    if cfg.get('screen') and args.phase=='prepare':
+        from tools.reports.four_path_screen import prepare as handler
     result=handler(cfg)
+    if cfg.get('screen') and args.phase=='audit':
+        from tools.reports.four_path_screen import compare
+        result['exploration']=compare(cfg,result)
+        result.pop('pass_pilot')
+        result['validation_candidates']=[v['candidate'] for v in result['exploration'] if v['try_three_folds']]
     commit_json(Path(cfg['output'])/(args.phase+'.json'),result)

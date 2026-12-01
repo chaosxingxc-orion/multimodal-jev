@@ -1,0 +1,97 @@
+{
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "confirmation_seed": 318,
+  "sampling_power": 3,
+  "projection_parity": 1e-06,
+  "hard_fraction": 0.8,
+  "projections": [
+    "self_attn.q_proj.base_layer",
+    "self_attn.q_proj.lora_A.default",
+    "self_attn.q_proj.lora_B.default",
+    "self_attn.k_proj",
+    "self_attn.v_proj.base_layer",
+    "self_attn.v_proj.lora_A.default",
+    "self_attn.v_proj.lora_B.default",
+    "mlp.gate_proj",
+    "mlp.up_proj"
+  ],
+  "cards_sha": "954cee889190c12238f2c1a937f86231805713bd2e6fda6624a4b4635d7cdb7f",
+  "card_arm": "rules",
+  "parent_sha": "e4bd40674e8d653ff172808839195b579da748b011e8658ae6bbf7d914644bcd",
+  "buckets_sha": "5bdf82c784c894a2f97c2ae75ddec425a5c114d3a9592fe27350af0fe4e05c8c",
+  "feature_workers": 8,
+  "grad_clip": 1.0,
+  "layer_count": 4,
+  "lr": 8e-05,
+  "max_step_kl": 0.001,
+  "max_backtracks": 10,
+  "forward_cards": 32,
+  "rounds": [
+    0
+  ],
+  "eval_block": 64,
+  "train_annotation": "${ACTIVE_ANNOT}",
+  "synth_roster": "${ACTIVE_SYNTH}",
+  "full_pin": "${ACTIVE_FULL}",
+  "score_audit": "${ACTIVE_SCORE}",
+  "previous_metadata": "${ACTIVE_META}",
+  "factors_pin": "${ACTIVE_FACT}",
+  "previous_panel": "${ACTIVE_PANEL}",
+  "blind_confirm": 512,
+  "run_mode": "business",
+  "reward_spec": {
+    "path": "configs/reviews/214-four-paths-reward.json",
+    "sha256": "5c02ca6e295c6e35fc56edcb0c42688af9775944e842f2d6cf840200c66611b5"
+  },
+  "deployment": "${ROUTE_DEPLOY}",
+  "output": "${ROUTE_OUTPUT}",
+  "seed": 2141204,
+  "steps": 32,
+  "hard_per_update": 4,
+  "replay_per_update": 1,
+  "real_confirm": 512,
+  "candidate": "quota",
+  "risk_controls": [
+    "baseline",
+    "uniform"
+  ],
+  "guard_controls": [
+    "baseline",
+    "uniform"
+  ],
+  "parity_samples_per_stratum": 4,
+  "training_view": {
+    "path": "${EXPAND_OUTPUT}/manifest.json",
+    "sha256": "1ec0757e6c20619523c573fe70e98662ca61e356f9ff1c8f7ff67e49a5d85b69"
+  },
+  "prior_metadata": {
+    "path": "${BOUND_OUTPUT}/panel.json",
+    "sha256": "7b151fcbf27e28d287a9bc1b4faf6bd7173cdfbfe667c22622049a7b35025b2e"
+  },
+  "prior_arrays": {
+    "path": "${BOUND_OUTPUT}/panel.npz",
+    "sha256": "484c65d0fc2bb4d168eae9cacaaf661379c8a66b9ac026b15e0fe7969144e0ea"
+  },
+  "reserved_calibration": {
+    "path": "${CF_INPUT}/predictions.npz",
+    "sha256": "ad2da553646f9b1be36ea904486f92e5e8085bbbb9f05d72b1361c9cdac4b216"
+  },
+  "release_manifest": {
+    "path": "${EXPAND_RELEASE}/MANIFEST.json",
+    "sha256": "38e4273d9328e4f02db081315e46f97a17628b974be7ba175254882e95421482"
+  },
+  "eval_ahead": 4,
+  "panel_pins": {
+    "panel.npz": "f1440d6c7d2dcb86c46f3955a9084e23c88904115a2b05aff301d7ea2626859e",
+    "panel.json": "1c837241a6f33c1658baf17bc054f44eb5c210a5e9f3f17d13854b59d600472f"
+  },
+  "screen": true,
+  "sealed_real": 1024,
+  "sealed_panel": "${SEALED_SOURCE_PANEL}",
+  "minimum_fewer_errors": 2
+}

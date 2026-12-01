@@ -101,6 +101,17 @@ def episode_objective(hard_logits, gold, reference, equity_card, replay_logits, 
         args=(z[:,[0,2]],y[:,[0,2]])
         if route=='greedy':
             reward=greedy_routing_utility(*args,routing_temperature=cfg['routing_temperature'])[0]
+        elif route=='quota':
+            # A chance of reaching the acceptance boundary from either side, using a
+            # source-calibrated cutoff. Detached weighting cannot move the cutoff.
+            _,hit_control,router=greedy_routing_utility(*args,routing_temperature=cfg['routing_temperature'])
+            conf,winner=args[0].sigmoid().max(-1)
+            with torch.no_grad():
+                reach=torch.sigmoid((conf-cfg['route_cutoff'])/cfg['boundary_temperature'])
+                cross=reach[:,0]*(1-reach[:,1])+reach[:,1]*(1-reach[:,0])
+                weight=cross/cross.mean().clamp_min(torch.finfo(cross.dtype).tiny)
+                truth=(winner==args[1]).to(conf.dtype)
+            reward=weight*((router*truth).sum(-1)-hit_control)
         elif route=='stochastic':
             # Hold the answer policy fixed for the route-credit ablation; adding
             # another differentiable answer-credit term would confound this contrast.

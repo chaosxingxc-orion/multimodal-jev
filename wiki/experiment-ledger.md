@@ -37,8 +37,8 @@
 | JEV-212-HOLDOUT | 49 | complete | [212 Stage1：TRAIN 归纳知识卡后留出评测](../experiments/stage1-minds-holdout-212.md) | 全部登记步骤已审核。[执行报告](reports/JEV-212-HOLDOUT.md) |
 | JEV-212-CARDS | 49 | complete | [211 / 212 的 68 张 SLURP 知识卡对照](../experiments/stage1-card-comparison-211-212.md) | 新卡同口径选 JEV-212；SLURP clean TEST / MINDS 留出 macro-F1：211 73.22% / 76.45%，212 73.62% / 73.69%。[配对报告](reports/JEV-212-CARDS.md) |
 | JEV-213 | 50 | complete | [新卡 EMA Stage1 与固定卡语音替换 Stage2](../experiments/stage2-fixed-card-select-213.md) | 正式 85 步及末评已审核，181 租约已释放。SLURP clean TEST macro-F1 85.00%（+3.51 点），MINDS 75.02%（−2.60 点）；跨界错向减少，真卡等价分差扩大。[执行报告](reports/JEV-213.md) |
-| JEV-214 | 51 | in_progress | [真实错排与正确边保护的 LoRA 小试](../experiments/214-active-edge-lora.md) | claim claimed。[执行报告](reports/JEV-214.md) |
-| JEV-214-ROUTING | 51 | planned | [214 同预算接受与转交的业务奖励小试](../experiments/214-business-routing-credit.md) | 复用 480 个源 TRAIN 单元；等正在运行的 214 释放 181 后，四组双卡各自比较冻结方案。 |
+| JEV-214 | 51 | stopped | [真实错排与正确边保护](../experiments/214-active-edge-lora.md) | 第一折已收齐；按探索节奏主动停止其余折，八个容器已退出。 |
+| JEV-214-ROUTING | 51 | planned | [四条业务奖励路径的单折探索](../experiments/214-four-paths.md) | 181 每组两卡，同批并行；只把明确获益路径送三折。 |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |

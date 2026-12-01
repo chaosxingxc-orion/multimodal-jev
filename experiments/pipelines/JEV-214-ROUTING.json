@@ -1,19 +1,19 @@
 {
   "schema": "jev-experiment-package-v1",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
-  "revision": "business-routing-lora-v1",
-  "protocol": "experiments/214-business-routing-credit.md",
+  "revision": "single-fold-screen-v1",
+  "protocol": "experiments/214-four-paths.md",
   "stages": {
     "data": [
       {
         "id": "prepare",
-        "config": "configs/reviews/214-routing-npu.json",
+        "config": "configs/reviews/214-four-paths.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-routing-npu.json",
+            "configs/reviews/214-four-paths.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "prepare"
           ]
@@ -26,7 +26,7 @@
                 [
                   "confirm"
                 ],
-                2048
+                1024
               ]
             ]
           }
@@ -36,13 +36,13 @@
     "train": [
       {
         "id": "npu",
-        "config": "configs/reviews/214-routing-npu.json",
+        "config": "configs/reviews/214-four-paths.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-routing-npu.json",
+            "configs/reviews/214-four-paths.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "npu"
           ]
@@ -65,13 +65,13 @@
     "evaluate": [
       {
         "id": "audit",
-        "config": "configs/reviews/214-routing-npu.json",
+        "config": "configs/reviews/214-four-paths.json",
         "python": "${AUDIT_PYTHON}",
         "requires_current_dispatch": true,
         "run": [
           [
             "tools.reports.native_boundary_driver",
-            "configs/reviews/214-routing-npu.json",
+            "configs/reviews/214-four-paths.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "audit"
           ]
@@ -92,22 +92,22 @@
         "panels": [
           {
             "id": "source-train-confirm",
-            "scope": "SLURP TRAIN 分组隔离真人/合成；三折动作交换收益，独立端点验证",
-            "population": 2048,
+            "scope": "源 TRAIN 单折探索，仅作三折验证候选筛选",
+            "population": 1024,
             "primary": "接收正确率",
             "arms": [
               {
-                "label": "business",
+                "label": "separate",
                 "proof": 0,
                 "path": [
                   "arms",
-                  "business"
+                  "separate"
                 ],
                 "policy": {
                   "proof": 0,
                   "path": [
                     "arms",
-                    "business",
+                    "separate",
                     "policy_id"
                   ]
                 },
@@ -117,37 +117,17 @@
                 }
               },
               {
-                "label": "edge_guard",
+                "label": "cross",
                 "proof": 0,
                 "path": [
                   "arms",
-                  "edge_guard"
+                  "cross"
                 ],
                 "policy": {
                   "proof": 0,
                   "path": [
                     "arms",
-                    "edge_guard",
-                    "policy_id"
-                  ]
-                },
-                "metrics": {
-                  "接收正确率": "accepted_accuracy",
-                  "Top-1": "accuracy"
-                }
-              },
-              {
-                "label": "independent",
-                "proof": 0,
-                "path": [
-                  "arms",
-                  "independent"
-                ],
-                "policy": {
-                  "proof": 0,
-                  "path": [
-                    "arms",
-                    "independent",
+                    "cross",
                     "policy_id"
                   ]
                 },
@@ -177,17 +157,97 @@
                 }
               },
               {
-                "label": "member",
+                "label": "route",
                 "proof": 0,
                 "path": [
                   "arms",
-                  "member"
+                  "route"
                 ],
                 "policy": {
                   "proof": 0,
                   "path": [
                     "arms",
-                    "member",
+                    "route",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "soft",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "soft"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "soft",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "actual",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "actual"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "actual",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "uniform",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "uniform"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "uniform",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "quota",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "quota"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "quota",
                     "policy_id"
                   ]
                 },

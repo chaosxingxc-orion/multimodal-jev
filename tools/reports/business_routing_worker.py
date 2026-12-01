@@ -24,6 +24,7 @@ from tools.reports.native_boundary_worker import get
 def fit(c,root,lane,physical):
     entry=Path(c['entry']); parent=get(entry/'parent.json',c['parent_sha'])
     cards=get(entry/'targets/cards.json',c['cards_sha']); panel=get(root/'panel.json',c['panel_sha'])
+    if 'route_cutoff' in panel:c=dict(c,route_cutoff=panel['route_cutoff'])
     pid=parent['source_policy_id']
     if (file_hash(root/'panel.npz')!=c['arrays_sha'] or checkpoint_identity(parent['model'])[0]!=parent['base_id']
             or pid!=panel['source_policy'] or cards['labels']!=panel['labels']): raise ValueError('unverified actor, reference or menu')
