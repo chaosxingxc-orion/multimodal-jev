@@ -1,6 +1,18 @@
 # JEV-214 的 Select-only 分支
 
-从同一个 214 Stage1 末点派生，复用 8:2 难例与回放、全 TRAIN 分数和固定卡语音配对。原 214 Stage2 保留作对照。本分支已在 181 的同一次八卡正式训练中取得前三步有效更新；以下是训练启动证据，独立评测尚无结论。[训练协议](../../experiments/stage2-select-mirror-214.md) · [原 214 结果](JEV-214-results.md) · [前期三轮 NPU 探测](JEV-214-select-guard-probe.md)
+从同一个 214 Stage1 末点派生，复用 8:2 难例与回放、全 TRAIN 分数和固定卡语音配对。正式训练及双端点评测已独立审核。源域异人同句的分差尾部下降，MINDS 的 Top-1 macro-F1 回退；接收和转交是否因此改善，仍须按 [JEV-216 协议](../../experiments/harness-risk-coverage-216.md)验证。[训练协议](../../experiments/stage2-select-mirror-214.md) · [原 214 结果](JEV-214-results.md)
+
+## 双端点结论
+
+2026-12-01 09:38 UTC，181 正式训练容器正常退出，独立收据通过，累计 92/92 次更新、11,660 条真实锚点曝光；纯训练吞吐 1.178 锚点/秒。双端点的 1,606 个推理分片齐全，八个推理容器正常退出；10:48 UTC CPU 评分正常退出，评分收据和整体终态均通过。现场核验无本实验运行容器，181 八张卡无计算进程。
+
+| 面板 | 录音 | Top-1 macro-F1（Stage1 → Stage2） | 差值的配对 95% 区间（百分点） | Top-1 准确率 |
+| --- | ---: | ---: | ---: | ---: |
+| SLURP clean selection | 9,226 | 83.31% → 84.77% | +0.14 至 +2.94 | 86.14% → 87.32% |
+| SLURP clean TEST | 12,991 | 82.30% → 83.15% | −0.45 至 +2.10 | 85.82% → 86.22% |
+| MINDS 项目留出 | 3,270 | 76.74% → 75.38% | −2.55 至 −0.28 | 77.40% → 75.44% |
+
+SLURP TEST 的 4,440 对异人同句录音中，真规约分差 P90 从 10.98 降至 9.85 个概率百分点，4,708 个同类配对中的负规约分差 P90 从 24.69 降至 10.87 个点。跨界错向或并列从 2/272 降至 0/272；同人同句的真规约分差 P90 则从 6.31 升至 9.62 个点。源 TEST 的平均最高分从 86.73% 升至 96.92%，但真规约 Brier 从 0.05632 到 0.05653，不能用分数升高证明校准改善。MINDS 的总候选 Brier 下降，但真规约 Brier 从 0.08476 升至 0.17454。当前证据支持部分源域 Select 指标改善，不支持跨域保持 Choice 或自动接收收益已经验证。
 
 ## 每次更新如何分配信用
 
@@ -58,17 +70,19 @@ v1 在正式第 2 步切至 192 锚点桶时，rank 2 申请 119,537,664 字节�
 
 统计证据：v2 根目录的 `bucket-probes-v1/completed-results.json`（SHA-256 `83da45bc4cea0067baa1f6e81ca21c62650078b0f39abbdcf83d6f433cf6ad1d`）与 `bucket-latency-v2/completed-results.json`（`3ed7f0453749d85def956a0dbab4850ed46799e9fdc54c26d99c413087a4964b`）。
 
-恢复运行（提交 `51c1680`，容器 `ea6cb1ff8bd2126a904ce66681434fe4857eb4cab34e6ca0d9ec859ea013cccd`）已独立审核首三次新更新。第 33、34、35 步的真实锚点数为 128、128、192，纯训练耗时分别为 91.23、105.58、166.59 秒，loss 分别为 0.003177282284、0.002174102214、0.004413533796。三条 loss 均与旧运行在相同步号的已提交数值完全一致。三步合计 448 个锚点，1.233/s；相同步号原 214 普通版为 1.155/s。整轮训练和评测仍待收集。恢复首三步收据 SHA-256：`6741eee9ed6e040656a19e50596babb0c1527aa4cbdadb9e71d4869f45d2a3a0`。
+恢复运行（提交 `51c1680`，容器 `ea6cb1ff8bd2126a904ce66681434fe4857eb4cab34e6ca0d9ec859ea013cccd`）已独立审核首三次新更新。第 33、34、35 步的真实锚点数为 128、128、192，纯训练耗时分别为 91.23、105.58、166.59 秒，loss 分别为 0.003177282284、0.002174102214、0.004413533796。三条 loss 均与旧运行在相同步号的已提交数值完全一致。三步合计 448 个锚点，1.233/s；相同步号原 214 普通版为 1.155/s。恢复首三步收据 SHA-256：`6741eee9ed6e040656a19e50596babb0c1527aa4cbdadb9e71d4869f45d2a3a0`。
 
 <!-- experiment-package:begin -->
 ## 实验入口执行记录
 
-队列状态 **in_progress**。领取提交 `51c1680317bb8c5e9203969cde1b91bb8daedf6d`，台账行 SHA-256 `e4198decadc335a357c60481706a1507db229656639a058a89775838bd797bb8`，协议 SHA-256 `9698d2a85e7019a3da1e8bbd14a733f300918e99e066e69d6e7a2e8d98d5a677`。
+队列状态 **complete**。领取提交 `51c1680317bb8c5e9203969cde1b91bb8daedf6d`，台账行 SHA-256 `e4198decadc335a357c60481706a1507db229656639a058a89775838bd797bb8`，协议 SHA-256 `9698d2a85e7019a3da1e8bbd14a733f300918e99e066e69d6e7a2e8d98d5a677`。
 执行提交 `51c1680317bb8c5e9203969cde1b91bb8daedf6d`，配置 SHA-256 `9a404f5a18bb6a66f1077bb3360c2646dfd3ad1a1efe5154b0a5d60556890dcf`。
 
 | 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
 | --- | --- | --- | --- | --- |
-| ledger | claim | claimed | — |  |
+| data | reuse-audited-select-view | audited | reused | `MANIFEST.json` SHA-256 `12862812c5d3276b545fadcc39bd8e28b6d3b6d1cda659a85d7dd8513c3090dc` |
+| train | train-fused-tpo | audited | executed | `actor/ops/tpo-collected.json` SHA-256 `760943a471b19e848269c45564b9ca695334abe2380abdd3b09bf2bc7ed62c25` |
+| evaluate | evaluate-mixed-endpoint | audited | executed | `eval/ops/score-collected.json` SHA-256 `4913d63239530d15e485ef26df585504d1c49f650f79ac9e2c2c2dedb6493d0a` |
 
-尚有预登记项目待审核，研究结论待完整证据。
+收据根目录：`jev-card-stage2-214-select-mirror-resume32-v0.0.3`。设备侧评分输入见同名 `-eval/sample-blocks/`，封存计划 SHA-256 `77b2aadb73247e6e5fc5af622359014bb59ec4696065fe697c72bcaffb51f7ff`。完整逐条预测和每组配对统计以对应收据为准。
 <!-- experiment-package:end -->
