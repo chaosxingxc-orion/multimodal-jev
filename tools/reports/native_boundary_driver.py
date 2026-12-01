@@ -36,7 +36,12 @@ def execute(cfg):
             tar.add(name,arcname=name,filter=lambda item:None if '__pycache__' in item.name else item)
     portable={k:v for k,v in cfg.items() if k not in ('deployment','output','factors','panels','full')}
     portable.update(entry=d['entry'],panel_sha=file_hash(root/'panel.json'),arrays_sha=file_hash(root/'panel.npz'))
-    active = cfg.get('run_mode') == 'active'
+    if cfg.get('run_mode')=='business':
+        proof=json.loads((root/'prepare.json').read_bytes())
+        if (proof['files']!=cfg['panel_pins'] or proof['files']!={'panel.json':portable['panel_sha'],'panel.npz':portable['arrays_sha']}
+                or proof['train_manifest']!=cfg['training_view']['sha256']):
+            raise ValueError('prepared and NPU inputs differ')
+    active = cfg.get('run_mode') in ('active','business')
     paired = 'probe_pairs' in cfg
     if paired:
         if [a for group in cfg['probe_pairs'] for a in group if a not in cfg['arms']] or len(cfg['probe_pairs']) * 2 != len(devices) or any(len(group)!=2 for group in cfg['probe_pairs']):
@@ -100,7 +105,7 @@ def execute(cfg):
         if any('No running processes found in NPU '+str(i)+' ' not in status for i in devices):
             raise ValueError('requested device occupied')
         with ThreadPoolExecutor(max_workers=cfg['feature_workers']) as pool:
-            receipts=list(pool.map(lambda args:one('active' if active else 'paired' if paired else 'extract',*args),enumerate(devices)))
+            receipts=list(pool.map(lambda args:one(cfg['run_mode'] if active else 'paired' if paired else 'extract',*args),enumerate(devices)))
         if not paired:
             receipts.append(one('fit',0,devices[0]))
     if paired:
@@ -117,6 +122,12 @@ def execute(cfg):
             result=json.loads((dest/'fit.json').read_bytes())
             if result['predictions']!=file_hash(dest/'predictions.npz') or result['weights']!=file_hash(dest/'weights.pt') or result['peak_bytes']<=0:
                 raise ValueError('invalid NPU output')
+            if cfg.get('run_mode')=='business':
+                expected={f'{arm}_{r}' for r in cfg['rounds']}|{'initial'}
+                native=result['paired_parity']
+                if (set(native)!=expected or any(not np.isfinite(x) or x<0 or x>cfg['projection_parity'] for x in native.values())
+                        or len(set(result['parity_examples']))!=2*cfg['parity_samples_per_stratum']):
+                    raise ValueError('missing trained forward parity or mismatched representative menu')
             keys={f'{arm}_{r}' for r in cfg['rounds']}
             updates=torch.load(dest/'weights.pt',weights_only=True)
             with np.load(dest/'predictions.npz',allow_pickle=False) as values:
@@ -151,8 +162,13 @@ if __name__=='__main__':
     cli.add_argument('phase',choices=('prepare','npu','audit'))
     args=cli.parse_args()
     cfg,_=load_config(args.config,args.local)
+    if cfg.get('run_mode')=='business':
+        from tools.reports.business_routing_panel import business_config
+        cfg=business_config(cfg)
     handler={'prepare':prepare,'npu':execute,'audit':audit}[args.phase]
     if cfg.get('run_mode')=='active' and args.phase=='prepare':
         from tools.reports.active_edge_panel import prepare as handler
+    if cfg.get('run_mode')=='business' and args.phase=='prepare':
+        from tools.reports.business_routing_panel import prepare as handler
     result=handler(cfg)
     commit_json(Path(cfg['output'])/(args.phase+'.json'),result)

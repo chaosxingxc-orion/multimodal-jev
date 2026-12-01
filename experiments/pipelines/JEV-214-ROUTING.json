@@ -1,0 +1,225 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "business-routing-lora-v1",
+  "protocol": "experiments/214-business-routing-credit.md",
+  "stages": {
+    "data": [
+      {
+        "id": "prepare",
+        "config": "configs/reviews/214-routing-npu.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-routing-npu.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${ROUTE_OUTPUT}/prepare.json",
+            "equals": [
+              [
+                [
+                  "confirm"
+                ],
+                2048
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "npu",
+        "config": "configs/reviews/214-routing-npu.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-routing-npu.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "npu"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${ROUTE_OUTPUT}/npu.json",
+            "equals": [
+              [
+                [
+                  "completed"
+                ],
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "audit",
+        "config": "configs/reviews/214-routing-npu.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-routing-npu.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "audit"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${ROUTE_OUTPUT}/audit.json",
+            "equals": [
+              [
+                [
+                  "audited"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "panels": [
+          {
+            "id": "source-train-confirm",
+            "scope": "SLURP TRAIN 分组隔离真人/合成；三折动作交换收益，独立端点验证",
+            "population": 2048,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "business",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "business"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "business",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "edge_guard",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "edge_guard"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "edge_guard",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "independent",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "independent"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "independent",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "choice",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "choice"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "choice",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "member",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "member"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "member",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
