@@ -46,7 +46,9 @@ def bind(c):
         parent['behavior_bounds']['probability_max_abs'] = bound
     if 'recovery' in c:
         parent['recovery'] = c['recovery']
-    commit_json(Path(c['output']), parent)
+    output = Path(c['output'])
+    output.parent.mkdir(parents=True, exist_ok=True)
+    commit_json(output, parent)
 
 
 if __name__ == '__main__':
