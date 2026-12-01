@@ -1,0 +1,69 @@
+{
+  "schema": "jev-choice-select-train-diagnosis-v1",
+  "target_sha256": "c551c4d19ef34cd3fb94a5fbd417854ee103bec36b85cc799989e15c43e29b40",
+  "tail_level": 0.9,
+  "ordinary": {
+    "rows": 11660,
+    "cards": 68,
+    "gold_up": 11660,
+    "gold_equal": 0,
+    "gold_down": 0,
+    "negatives_up": 0,
+    "negative_count": 781220,
+    "ref_non_strict": 5779,
+    "target_non_strict": 143,
+    "ref_non_strict_still_non_strict": 143,
+    "gap_increased": 11660
+  },
+  "positive_directed_edges": {
+    "exact:different": {
+      "all_edges": 4118,
+      "both_in_view": 1956,
+      "wider": 146,
+      "weak_down": 0,
+      "old": {
+        "mean": 0.07355868597829178,
+        "quantile": 0.20089870691299438,
+        "expected_shortfall": 0.3091065674003191
+      },
+      "ordinary_target": {
+        "mean": 0.025130480786895948,
+        "quantile": 0.055196285247802734,
+        "expected_shortfall": 0.15247360984118685
+      }
+    },
+    "exact:same": {
+      "all_edges": 953,
+      "both_in_view": 547,
+      "wider": 49,
+      "weak_down": 0,
+      "old": {
+        "mean": 0.040283264180260556,
+        "quantile": 0.09038299322128296,
+        "expected_shortfall": 0.20942748008360595
+      },
+      "ordinary_target": {
+        "mean": 0.01282355042218726,
+        "quantile": 0.021991491317749023,
+        "expected_shortfall": 0.08313295958900802
+      }
+    },
+    "equivalent:different": {
+      "all_edges": 236,
+      "both_in_view": 126,
+      "wider": 3,
+      "weak_down": 0,
+      "old": {
+        "mean": 0.04063894564197177,
+        "quantile": 0.08246606588363647,
+        "expected_shortfall": 0.17578836991673424
+      },
+      "ordinary_target": {
+        "mean": 0.00920596056514316,
+        "quantile": 0.018265724182128906,
+        "expected_shortfall": 0.03725734400370765
+      }
+    }
+  },
+  "gradient_check_max_abs": 1.7421930564864851e-10
+}

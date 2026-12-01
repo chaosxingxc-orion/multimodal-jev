@@ -41,3 +41,5 @@ F1 均为原始概率在完整候选表上取 Top‑1 的单标签 macro-F1。�
 **对方案的含义。** 214 将三个同卡正语音都纳入 Stage1 的一致性损失，同时改动了正样本数与成员监督；证据支持整套 Stage1 改动对源域 Select 有益，不能把收益分摊给某一项。Stage2 的 11,660 个锚点、4,186 个带替换的锚点、92 次正式更新并未保证测试同句对尾部稳定。训练中的平方分差及相对冻结参考的软惩罚约束了采样边的平均代价，业务验收看的是未见录音对的 P90；前者没有保证后者。真实的 214 更新使很多负卡降分，也使若干真卡降得更深。证据定位到正侧响应与配对尾部，未辨识容量、说话人记忆或某一奖励的独立贡献。保留 214 Stage1 作为 Select 的 0.6B 对照，213 Stage2 作为同卡面源域排序对照。在 215 预登记端点评测中同时读出同句主格 P90、弱端、真卡 Brier、跨界有向差和两域排序，以区分规模扩大后的收益来自哪里。不使用 TEST 调参。
 
 [214 执行收据索引](JEV-214.md) · [213 端点复盘](JEV-213-select-postmortem.md) · [本次全量配对统计](JEV-214-paired-comparison.json)。本次复用 evaluation_blocks 的逐块身份检查、paired_event_decisions.compare 和 audit_select_endpoint_drift 的翻转与分差统计。分别核对 213、214 的两个 TEST 分块计划、封存标签、逐 UID 唯一覆盖、策略与评测卡身份，复算每个端点的准确率/F1 和各实验的修正/回退数。214 评分收据 SHA-256：5b7867faf6648edab9c1f7e342ebd7d198027b7f0670501bdb152405aca4ca6c；213：48e57cd3315e87e57e4e233e65ee2afedcfdf9c84c7e3df080ce2383c53412f1。只在 CPU 读取封存预测，未重新推理。
+
+[后续：Choice 与 Select 的 Stage2 奖励设计及 TRAIN 数学核验](JEV-214-choice-select-reward.md)
