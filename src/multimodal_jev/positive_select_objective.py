@@ -29,7 +29,16 @@ def crossed_margin_cost(z, labels, config, options):
         cap = config['false_accept_probability']
         if not 0 < cap < 1:
             raise ValueError('false-accept operating point must lie inside (0,1)')
-        penalty = (F.softplus(wrong_logits) + math.log1p(-cap)).relu()
+        scope = options.get('false_accept_scope', 'crossed_cells')
+        if scope == 'crossed_cells':
+            penalty = (F.softplus(wrong_logits) + math.log1p(-cap)).relu()
+        elif scope == 'menu_exceedances':
+            # One violating rule reproduces the original one-rule cost exactly.
+            # At zero PyTorch chooses the zero subgradient of the Euclidean norm.
+            excess = (F.softplus(wrong) + math.log1p(-cap)).relu()
+            penalty = torch.linalg.vector_norm(excess, dim=-1)
+        else:
+            raise ValueError('unknown false accept scope')
         cost = cost + config['false_accept_weight'] * penalty.mean()
     return cost
 
