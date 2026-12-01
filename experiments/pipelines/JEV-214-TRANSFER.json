@@ -1,0 +1,760 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "transfer-observation-v1",
+  "protocol": "experiments/214-probe-transfer.md",
+  "stages": {
+    "data": [
+      {
+        "id": "prepare",
+        "config": "configs/reviews/214-probe-transfer.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.transfer_probe_observation",
+            "configs/reviews/214-probe-transfer.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${OBS_OUTPUT}/prepare.json",
+            "equals": [
+              [
+                [
+                  "prepared"
+                ],
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "npu",
+        "config": "configs/reviews/214-probe-transfer.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.transfer_probe_observation",
+            "configs/reviews/214-probe-transfer.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "npu"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${OBS_OUTPUT}/npu.json",
+            "equals": [
+              [
+                [
+                  "completed"
+                ],
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "audit",
+        "config": "configs/reviews/214-probe-transfer.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.transfer_probe_observation",
+            "configs/reviews/214-probe-transfer.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "audit"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${OBS_OUTPUT}/audit.json",
+            "equals": [
+              [
+                [
+                  "audited"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "panels": [
+          {
+            "id": "MINDS_native14",
+            "scope": "封存外域诊断，不参与选模",
+            "population": 3270,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "all_three",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "all_three"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "all_three",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "positive",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "positive"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "positive",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "select",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "select"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "select",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "margin",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "margin"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "margin",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "margin_select",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "margin_select"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "margin_select",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "equiv",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "equiv_margin",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "equiv_margin"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "equiv_margin",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "select_equiv",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "select_equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MINDS_native14",
+                    "select_equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "SIB_FLEURS_eng_topic7",
+            "scope": "封存外域诊断，不参与选模",
+            "population": 320,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "all_three",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "all_three"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "all_three",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "positive",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "positive"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "positive",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "select",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "select"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "select",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "margin",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "margin"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "margin",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "margin_select",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "margin_select"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "margin_select",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "equiv",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "equiv_margin",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "equiv_margin"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "equiv_margin",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              },
+              {
+                "label": "select_equiv",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SIB_FLEURS_eng_topic7",
+                  "select_equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "SIB_FLEURS_eng_topic7",
+                    "select_equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy",
+                  "macro-F1": "macro_f1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "MMSU_polysemy",
+            "scope": "封存外域诊断，不参与选模",
+            "population": 39,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "all_three",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "all_three"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "all_three",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "positive",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "positive"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "positive",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "select",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "select"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "select",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "margin",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "margin"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "margin",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "margin_select",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "margin_select"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "margin_select",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "equiv",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "equiv_margin",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "equiv_margin"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "equiv_margin",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "select_equiv",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MMSU_polysemy",
+                  "select_equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "panels",
+                    "MMSU_polysemy",
+                    "select_equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "准确率": "accuracy",
+                  "最高概率": "top1_probability",
+                  "接收正确率": "accepted_accuracy"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

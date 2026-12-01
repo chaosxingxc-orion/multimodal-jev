@@ -1,0 +1,32 @@
+{
+  "source": "${SHARED_OUTPUT}",
+  "source_receipt": "${OBS_SOURCE_RECEIPT}",
+  "training_package": "${ROUTE_OUTPUT}",
+  "archive_config": "configs/reviews/214-transfer-reversals.json",
+  "archive_local": "${OBS_ARCHIVE_LOCAL}",
+  "output": "${OBS_OUTPUT}",
+  "deployment": "${OBS_DEPLOY}",
+  "resources": {
+    "MINDS_native14": {
+      "package": "${OBS_NATIVE}",
+      "entry": "/archive-native",
+      "worker_sha256": "66ce3a9f7a28a98205265f7812ac281d7e2fefc004f8a50c99b6e14f9288a2a3"
+    },
+    "SIB_FLEURS_eng_topic7": {
+      "package": "${OBS_TAIL}",
+      "entry": "/archive-tail",
+      "worker_sha256": "aa04ef0dcfe6293ec4885d457cc9dd6fa1e2b83a718a3ad8a0d3c82e5a3cbe90"
+    },
+    "MMSU_polysemy": {
+      "package": "${OBS_TAIL}",
+      "entry": "/archive-tail",
+      "worker_sha256": "aa04ef0dcfe6293ec4885d457cc9dd6fa1e2b83a718a3ad8a0d3c82e5a3cbe90"
+    }
+  },
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  }
+}

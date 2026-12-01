@@ -14,7 +14,7 @@ from multimodal_jev.local_config import load_config
 from tools.reports.score_equal_coverage import pinned
 
 
-def panel(cfg, spec):
+def read_endpoints(cfg, spec):
     root, seal = Path(spec['blocks']), Path(spec['seal'])
     receipt = pinned(spec['receipt'], spec['receipt_sha'])
     name = spec['dataset']
@@ -62,6 +62,13 @@ def panel(cfg, spec):
                                 [proof[s] for s in ('top1_accuracy','mean_top1_probability','candidate_brier')],atol=1e-12,rtol=0)):
             raise ValueError('scores differ from audited metrics')
         mats.append(p)
+    return m, targets, labels, y, mats, official
+
+
+def panel(cfg, spec):
+    m, targets, labels, y, mats, official = read_endpoints(cfg, spec)
+    n, k = len(y), len(labels)
+    ix = np.arange(n)
     a,b=mats
     win=np.stack([p.argmax(1) for p in mats])
     hits=win==y
