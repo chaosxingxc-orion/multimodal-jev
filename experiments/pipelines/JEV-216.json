@@ -1,0 +1,160 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "protocol": "experiments/harness-risk-coverage-216-lock.md",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "stages": {
+    "data": [
+      {
+        "id": "frozen-predictions",
+        "checks": [
+          {
+            "path": "${PRIOR_RUN}/eval/ops/score-collected.json",
+            "sha256": "4913d63239530d15e485ef26df585504d1c49f650f79ac9e2c2c2dedb6493d0a"
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "reuse-frozen-policy",
+        "checks": [
+          {
+            "path": "${PRIOR_RUN}/actor/ops/tpo-collected.json",
+            "sha256": "760943a471b19e848269c45564b9ca695334abe2380abdd3b09bf2bc7ed62c25"
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "paired-routing",
+        "config": "experiments/pipelines/JEV-216-equal-coverage.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.score_equal_coverage",
+            "experiments/pipelines/JEV-216-equal-coverage.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ],
+          [
+            "tools.reports.score_equal_coverage",
+            "experiments/pipelines/JEV-216-equal-coverage.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "--audit"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${ROUTING_OUTPUT}/score.json",
+            "equals": [
+              [
+                [
+                  "plan_sha256"
+                ],
+                "77b2aadb73247e6e5fc5af622359014bb59ec4696065fe697c72bcaffb51f7ff"
+              ],
+              [
+                [
+                  "model_calls"
+                ],
+                0
+              ]
+            ]
+          },
+          {
+            "path": "${ROUTING_OUTPUT}/audit.json",
+            "equals": [
+              [
+                [
+                  "exact"
+                ],
+                true
+              ],
+              [
+                [
+                  "model_calls"
+                ],
+                0
+              ]
+            ]
+          }
+        ],
+        "panels": [
+          {
+            "id": "SLURP_clean_TEST60",
+            "scope": "源域等覆盖",
+            "population": 12991,
+            "primary": "接收请求的正确率",
+            "arms": [
+              {
+                "label": "214-SELECT",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "tpo"
+                ],
+                "policy": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
+                "metrics": {
+                  "接收请求的正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "214 Stage1",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+                "metrics": {
+                  "接收请求的正确率": "accepted_accuracy"
+                }
+              }
+            ]
+          },
+          {
+            "id": "MINDS_native14",
+            "scope": "外域等覆盖",
+            "population": 3270,
+            "primary": "接收请求的正确率",
+            "arms": [
+              {
+                "label": "214-SELECT",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "arms",
+                  "tpo"
+                ],
+                "policy": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
+                "metrics": {
+                  "接收请求的正确率": "accepted_accuracy"
+                }
+              },
+              {
+                "label": "214 Stage1",
+                "proof": 0,
+                "path": [
+                  "panels",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1"
+                ],
+                "policy": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+                "metrics": {
+                  "接收请求的正确率": "accepted_accuracy"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

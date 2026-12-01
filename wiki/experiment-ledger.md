@@ -44,7 +44,7 @@
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
 | JEV-R64-S2 | 25 | complete | [Stage2 selection 补评](../experiments/r64-stage2-selection.md) | 全部登记步骤已审核。[执行报告](reports/JEV-R64-S2.md) |
-| JEV-216 | 54 | blocked | [等覆盖复核与基线决定](../experiments/harness-risk-coverage-216-lock.md) | 双端点已审，待绑定 CPU 评分器。源域只检验 95% 接收时排序与系统误接差，MINDS 单列；一次复算并独立审核，基线决定回填本行后才刷新 215。 |
+| JEV-216 | 54 | planned | [等覆盖复核与基线决定](../experiments/harness-risk-coverage-216-lock.md) | 复用 214 双端点的冻结预测，CPU 评分器已绑定。源域只检验 95% 接收时排序与系统误接差，MINDS 单列；一次复算并独立审核，基线决定回填本行后才刷新 215。 |
 
 状态使用 `planned`、`in_progress`、`blocked`、`complete`、`failed` 或 `stopped`；
 `planned` 专用于协议、依赖与预算已登记、可准备且尚未开工的行。领取时保存对应台账提交、行和冻结协议。

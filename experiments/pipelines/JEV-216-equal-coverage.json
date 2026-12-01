@@ -1,0 +1,31 @@
+{
+  "blocks": "${ROUTING_ARCHIVE}/sample-blocks",
+  "seal": "${NATIVE_SEAL}",
+  "score_receipt": "${PRIOR_RUN}/eval/ops/score-collected.json",
+  "score_sha256": "4913d63239530d15e485ef26df585504d1c49f650f79ac9e2c2c2dedb6493d0a",
+  "namespace": "43dcf1b6bd42fb3007a41c51f088cbafef47c1e6ab4ac70b1ad3325b13d06d47",
+  "plan_sha256": "77b2aadb73247e6e5fc5af622359014bb59ec4696065fe697c72bcaffb51f7ff",
+  "arms": [
+    "stage1",
+    "tpo"
+  ],
+  "source": "SLURP_clean_TEST60",
+  "panels": {
+    "SLURP_clean_TEST60": {
+      "population": 12991
+    },
+    "MINDS_native14": {
+      "population": 3270,
+      "roster": "${ROUTING_ARCHIVE}/entry/test-roster-MINDS_native14.json"
+    }
+  },
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "io_workers": 4,
+  "output": "${ROUTING_OUTPUT}/score.json",
+  "audit": "${ROUTING_OUTPUT}/audit.json"
+}
