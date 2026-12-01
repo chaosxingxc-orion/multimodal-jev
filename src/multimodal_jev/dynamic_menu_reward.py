@@ -1,0 +1,59 @@
+"""Sample same-label audio pairs and competing classes from current actor prototypes."""
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from .class_logit_ema import ClassLogitEMA
+
+
+class MenuSampler:
+    def __init__(self, labels, y, groups, probabilities, config):
+        self.ema = ClassLogitEMA(labels, **config)
+        self.y = np.asarray(y)
+        self.groups = np.asarray(groups)
+        self.pool = {int(c):np.flatnonzero(self.y == c) for c in np.unique(self.y)}
+        self.classes = np.array([c for c, ix in self.pool.items() if len(set(self.groups[ix])) > 1])
+        if len(self.classes)<2: raise ValueError('need two classes with distinct recording groups')
+        raw = torch.as_tensor(probabilities,dtype=torch.float64).logit()
+        self.observe(self.y,raw)
+
+    def observe(self, gold, logits):
+        k=len(self.ema.labels)
+        z=logits.detach().cpu().double()
+        y=torch.as_tensor(gold,dtype=torch.long,device='cpu')
+        if z.shape!=(len(y),k) or not torch.isfinite(z).all():raise ValueError('incomplete observed menu')
+        sums=torch.zeros((k,k),dtype=torch.float64).index_add_(0,y,z)
+        counts=torch.bincount(y,minlength=k)[:,None].expand(k,k)
+        self.ema.update(sums,counts)
+
+    def draw(self, seed, step, size):
+        rng=np.random.default_rng(np.random.SeedSequence([seed,step]))
+        q=self.ema.probabilities()
+        result=[]
+        for _ in range(size):
+            a=int(rng.choice(self.classes))
+            weights=q[a,self.classes]
+            b=int(rng.choice(self.classes,p=weights/weights.sum()))
+            for c in (a,b):
+                ix=self.pool[c]
+                left=rng.choice(ix)
+                right=rng.choice(ix[self.groups[ix]!=self.groups[left]])
+                result.extend((left,right))
+        return np.asarray(result,dtype=np.int64)
+
+
+def reward_terms(z,y,cfg,arm):
+    if z.ndim!=2 or len(z)%4 or y.shape!=(len(z),):raise ValueError('expected two paired classes per episode')
+    ys=y.reshape(-1,4)
+    if not ((ys[:,0]==ys[:,1])&(ys[:,2]==ys[:,3])&(ys[:,0]!=ys[:,2])).all():
+        raise ValueError('incorrect pair labels')
+    p=z.sigmoid()
+    truth=p.gather(1,y[:,None]).flatten()
+    q=(z/cfg['temperature']).softmax(-1).gather(1,y[:,None]).flatten()
+    terms={'rank':-q.mean()}
+    if arm['margin']:
+        wrong=p.masked_fill(F.one_hot(y,z.shape[1]).bool(),-torch.inf).amax(-1)
+        terms['margin']=cfg['margin_weight']*((cfg['positive_floor']-truth).relu()+(wrong-cfg['negative_cap']).relu()).mean()
+    if arm['consistency']:
+        terms['consistency']=cfg['consistency_weight']*(truth[::2]-truth[1::2]).square().mean()
+    return sum(terms.values()),terms

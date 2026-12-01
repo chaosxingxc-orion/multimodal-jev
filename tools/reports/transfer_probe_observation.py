@@ -117,6 +117,10 @@ def prepare(c):
         plan['source_admission'] = c['source_admission']
         if not names:
             return dict(prepared=True,plan=plan,source_audit=file_hash(source/'audit.json'))
+    return transfer_plan(c,arch,plan,file_hash(source/'audit.json'))
+
+
+def transfer_plan(c,arch,plan,source_digest):
     for spec in arch['panels']:
         name=spec['dataset']
         manifest, targets, labels, _, _, _ = read_endpoints(arch,spec)
@@ -130,7 +134,7 @@ def prepare(c):
         if 'shards_per_endpoint' in plan:
             spec_at_runtime=read(worker)['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
             plan['panels'][name]['block_width']=spec_at_runtime['batch']*spec_at_runtime['queue']['batches_per_block']
-    return dict(prepared=True,plan=plan, source_audit=file_hash(source/'audit.json'))
+    return dict(prepared=True,plan=plan, source_audit=source_digest)
 
 
 def measure(c):

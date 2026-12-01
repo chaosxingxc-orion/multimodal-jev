@@ -1,0 +1,133 @@
+"""One native data-parallel optimizer on four devices, with synchronized online EMA."""
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+import torch
+import torch.distributed as dist
+
+from multimodal_jev.baseline import file_hash
+from multimodal_jev.card_acoustic_pack import PackedAcoustics
+from multimodal_jev.context_policy_artifacts import read_execution_bundle
+from multimodal_jev.dynamic_menu_reward import MenuSampler, reward_terms
+from multimodal_jev.local_checkpoint import commit_file, commit_json
+from multimodal_jev.policy_identity import checkpoint_identity
+from multimodal_jev.model_provider import resolve_provider
+from tools.reports.card_scoring_benchmark import render
+from tools.reports.context_transfer_macro_parity import load_native_reference
+from tools.reports.native_boundary_worker import get
+
+
+def train(root,arm):
+    import torch_npu
+    c=json.loads((root/'config.json').read_bytes())
+    rank=int(os.environ['LOCAL_RANK']); world=int(os.environ['WORLD_SIZE'])
+    if world!=c['width'] or len(list(Path('/dev').glob('davinci[0-9]*')))!=world:raise ValueError('device geometry')
+    device=torch.device('npu',rank);torch.npu.set_device(device);torch.npu.matmul.allow_hf32=False
+    torch.set_num_threads(c['threads']);torch.manual_seed(c['seed']);torch.npu.manual_seed_all(c['seed'])
+    dist.init_process_group('gloo')
+    def average(value):
+        reduced=value.detach().cpu().clone()
+        dist.all_reduce(reduced);return reduced.div_(world)
+    def gather(value):
+        value=value.detach().cpu()
+        out=[torch.empty_like(value) for _ in range(world)]
+        dist.all_gather(out,value.contiguous());return torch.cat(out)
+    base=Path('/frozen')
+    parent=get(base/'parent.json',c['parent_sha'])
+    cards=get(base/'targets/cards.json',c['cards_sha'])
+    panel=get(root/'panel.json',c['panel_sha']); n=panel['hold_offset']
+    if file_hash(root/'panel.npz')!=c['arrays_sha'] or panel['source_policy']!=parent['source_policy_id'] or panel['labels']!=cards['labels']:
+        raise ValueError('incompatible stage1 population')
+    with np.load(root/'panel.npz',allow_pickle=False) as f:
+        y,groups,ref,ids=[f[k] for k in ('gold','groups','baseline','ids')]
+    rows=panel['rows']
+    if set(groups[:n]) & set(groups[n:]):raise ValueError('training and validation groups overlap')
+    held=np.sort(np.random.default_rng(c['validation_seed']).choice(np.arange(n,len(rows)),size=c['validation_queries'],replace=False))
+    if len(held)%world:raise ValueError('validation shards must be equal')
+    if list(ids)!=[a['id'] for a in rows]:raise ValueError('TRAIN order differs')
+    sampler=MenuSampler(panel['labels'],y[:n],groups[:n],ref[:n],c['ema'])
+    start=sampler.ema.receipt(c['ema'])
+    pid=parent['source_policy_id']
+    if rank==0 and checkpoint_identity(parent['model'])[0]!=parent['base_id']:raise ValueError('base identity differs')
+    dist.barrier()
+    spec=dict(model=parent['model'],snapshot=parent['source_policy'],policy_id=pid,contract=parent['source_contract'],
+              eval_single_validation=True,base_id=parent['base_id'])
+    bundle=read_execution_bundle(spec['snapshot'],expected_policy_id=pid,expected_contract=spec['contract'],expected_base_id=spec['base_id'])
+    dest=root/arm;dest.mkdir(exist_ok=True)
+    runtime=dest/f'rank-{rank}';runtime.mkdir()
+    provider=resolve_provider(spec)
+    model,_,backbone,handle=load_native_reference(spec,bundle,runtime,device)
+    opt=provider.collation(backbone,provider.processor(bundle['processor']),model)
+    pack=PackedAcoustics(get(base/'optimizer-buckets.json',c['buckets_sha'])['cache'],{r['id']:r for r in rows},opt['audio_token_id'],allow_subset=True)
+    tiles=[tuple(torch.tensor(cards['catalog'][j][s]) for s in ('prefix','suffix')) for j in cards['arms'][c['card_arm']]]
+    params={}
+    for name,p in model.named_parameters():
+        layer=re.search(r'language_model\.layers\.(\d+)\.',name)
+        active=name.startswith('decision_head.projection.') or (layer is not None and int(layer[1])>=len(model.backbone.language_model.layers)-c['layer_count'] and ('.lora_A.' in name or '.lora_B.' in name))
+        p.requires_grad_(active)
+        if active:params[name]=p
+    if len(params)!=2+4*c['layer_count']:raise ValueError('unexpected trainable parameters')
+    master=[torch.nn.Parameter(p.detach().float().clone()) for p in params.values()]
+    optimizer=torch.optim.Adam(master,lr=c['lr'])
+    def native(batch):return provider.forward(model,batch,device=device,dtype=torch.bfloat16,policy_id=pid,**opt).flatten().float()
+    trace=[]; k=len(tiles)
+    for step in range(c['steps']):
+        roster=sampler.draw(c['seed'],step,c['episodes_per_rank']*world)
+        local=np.split(roster,world)[rank]
+        chunks=[]
+        for i in local:
+            seq=list(render(pack.read(ids[i]),tiles,opt,ids[i],pid))
+            chunks.extend(seq[a:a+c['forward_cards']] for a in range(0,k,c['forward_cards']))
+        with torch.no_grad():old=torch.cat([native(b) for b in chunks]).reshape(-1,k)
+        if step==0 and float(np.abs(old.sigmoid().cpu().numpy()-ref[local]).max())>c['projection_parity']:raise ValueError('native pre-update logits differ')
+        z=old.detach().requires_grad_()
+        loss,terms=reward_terms(z,torch.tensor(y[local],device=device),c['reward'],c['arms'][arm])
+        credit=torch.autograd.grad(loss,z)[0].flatten()
+        for p in params.values():p.grad=None
+        for b,g in zip(chunks,credit.split([len(b) for b in chunks]),strict=True):native(b).backward(g)
+        optimizer.zero_grad()
+        prev=[v.detach().clone() for v in master]
+        for p,v in zip(params.values(),master,strict=True):
+            v.grad=average(p.grad.float()).to(device)
+        norm=torch.nn.utils.clip_grad_norm_(master,c['grad_clip'],error_if_nonfinite=True);optimizer.step()
+        with torch.no_grad():
+            delta=[v-a for v,a in zip(master,prev)]
+            for back in range(c['max_backtracks']+1):
+                for p,v,a,d in zip(params.values(),master,prev,delta):v.copy_(a+2**(-back)*d);p.copy_(v)
+                new=torch.cat([native(b) for b in chunks]).reshape_as(old)
+                kl=(torch.nn.functional.softplus(new)-torch.nn.functional.softplus(old)-old.sigmoid()*(new-old)).mean()
+                kl=average(kl)
+                if -c['projection_parity']<=kl.item()<=c['max_step_kl']:break
+            else:raise ValueError('global KL exceeded')
+            sampler.observe(y[roster],gather(new))
+            mean=average(loss).item()
+        trace.append(dict(step=step+1,loss=mean,kl=kl.item(),norm=norm.item(),ema_updates=sampler.ema.updates,
+                          roster=roster.tolist()))
+        if rank==0:print(arm,step+1,mean,kl.item(),flush=True)
+    with torch.no_grad():
+        vals=[]
+        for i in np.split(held,world)[rank]:
+            seq=list(render(pack.read(ids[i]),tiles,opt,ids[i],pid))
+            vals.append(torch.cat([native(seq[j:j+c['forward_cards']]) for j in range(0,k,c['forward_cards'])]).sigmoid())
+        valid=gather(torch.stack(vals)).numpy()
+    state={k:p.detach().cpu().clone() for k,p in params.items()}
+    from multimodal_jev.span_request_identity import tensor_identity
+    import hashlib
+    ident=hashlib.sha256(''.join(tensor_identity(p)['sha256'] for p in state.values()).encode()).hexdigest()
+    finish=sampler.ema.receipt(c['ema'])
+    commit_json(runtime/'done.json',dict(policy=ident,ema=finish['values_sha256'],rank=rank,world=world,steps=len(trace)))
+    dist.barrier()
+    if rank==0:
+        ranks=[json.loads((dest/f'rank-{r}/done.json').read_bytes()) for r in range(world)]
+        if any(v['policy']!=ident or v['ema']!=finish['values_sha256'] for v in ranks):raise ValueError('DP ranks disagree')
+        commit_file(dest/'weights.pt',lambda f:torch.save({arm:state},f))
+        commit_json(dest/'fit.json',dict(trace=trace,initial=start,final=finish,ranks=ranks,weights=file_hash(dest/'weights.pt'),
+                                         validation=dict(indices=held.tolist(),prob=valid.tolist()),eligible=sampler.classes.tolist(),config=file_hash(root/'config.json'),source=file_hash(root/'source.tgz')))
+    handle.remove();dist.destroy_process_group()
+
+
+if __name__=='__main__':train(Path('/work'),sys.argv[1])
