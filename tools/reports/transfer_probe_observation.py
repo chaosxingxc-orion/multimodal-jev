@@ -54,6 +54,22 @@ def metrics(ids, groups, y, base, candidate, statistics, repeated):
     return result
 
 
+def endpoint_lanes(frozen):
+    fold, = frozen['rounds']
+    if ('probe_pairs' in frozen) == ('fold_tasks' in frozen):
+        raise ValueError('expected one frozen lane layout')
+    if 'fold_tasks' in frozen:
+        tasks = frozen['fold_tasks']
+        if any(task['fold'] != fold for task in tasks):
+            raise ValueError('unexpected probe fold')
+        names = [task['arm'] for task in tasks]
+    else:
+        names = [name for pair in frozen['probe_pairs'] for name in pair]
+    if not names or len(set(names)) != len(names) or set(names) != set(frozen['arms']):
+        raise ValueError('incomplete or duplicate endpoint assignment')
+    return [(lane, name, f'{name}_{fold}') for lane, name in enumerate(names)]
+
+
 def prepare(c):
     source = Path(c['source'])
     proof = read(c['source_receipt'])['result']
@@ -70,13 +86,20 @@ def prepare(c):
     arch = historical(c)
     plan = dict(arms={}, panels={}, statistics=c['statistics'])
     frozen = read(Path(c['training_package'])/'run.json')
-    fold, = frozen['rounds']
-    for lane, arm in enumerate(arm for pair in frozen['probe_pairs'] for arm in pair):
-        key = f'{arm}_{fold}'
+    lanes = endpoint_lanes(frozen)
+    if (file_hash(source/'predictions.npz') != audit['predictions']
+            or file_hash(source/'panel.json') != frozen['panel_sha']
+            or file_hash(source/'panel.npz') != frozen['arrays_sha']
+            or set(weights) != {key for _, _, key in lanes}):
+        raise ValueError('source population or endpoint collection differs')
+    for lane, arm, key in lanes:
         part = source/f'probe-{lane}'
         if file_hash(part/'weights.pt')!=read(part/'fit.json')['weights']:
             raise ValueError('lane weights differ')
-        local = torch.load(part/'weights.pt',map_location='cpu',weights_only=True)[key]
+        snapshot = torch.load(part/'weights.pt',map_location='cpu',weights_only=True)
+        if set(snapshot) != {key}:
+            raise ValueError('wrong checkpoint arm or fold')
+        local = snapshot[key]
         if local.keys()!=weights[key].keys() or not all(torch.equal(v,weights[key][k]) for k,v in local.items()):
             raise ValueError('merged and lane weights disagree')
         plan['arms'][arm] = dict(key=key,lane=lane,sha256=file_hash(part/'weights.pt'),

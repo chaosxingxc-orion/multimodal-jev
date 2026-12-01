@@ -1,0 +1,16 @@
+{
+  "objective": "configs/reviews/214-acoustic-rule-reward.json",
+  "objective_sha256": "5f19c9fb8904251ac1d9e748bf7eb65b3173d46d2e92044186409b1aea52606c",
+  "source": "${SHARED_OUTPUT}",
+  "source_receipt": "${OBS_SOURCE_RECEIPT}",
+  "source_run": "${ROUTE_OUTPUT}/run.json",
+  "archive_config": "configs/reviews/214-transfer-reversals.json",
+  "archive_local": "${OBS_ARCHIVE_LOCAL}",
+  "common_rule_across_audio": {
+    "MINDS_native14": true,
+    "SIB_FLEURS_eng_topic7": true,
+    "MMSU_polysemy": false
+  },
+  "transfer_output": "${OBS_OUTPUT}",
+  "transfer_receipt": "${EXPERIMENT_PACKAGE_STATE_ROOT}/JEV-214-TRANSFER.transfer-observation-v1/audit.audit.json"
+}
