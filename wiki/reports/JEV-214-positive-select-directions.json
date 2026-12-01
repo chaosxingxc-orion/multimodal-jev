@@ -1,0 +1,58 @@
+{
+  "panel_sha256": "d9f798c02b4599e049bb1cc0abf343c1ba999dad6edd00f0df425d50c61431a0",
+  "macros": 32,
+  "arms": {
+    "positive_only": {
+      "pairs": 128,
+      "gold_up": 128,
+      "wrong_winner_down": 0,
+      "choice_margin_up": 128,
+      "routing_gap_up": 0,
+      "equivalence_gap_shrinks": 0,
+      "equivalence_gap_grows": 0,
+      "inverted_pairs": 39,
+      "inverted_gap_up": 0
+    },
+    "positive_plus_select": {
+      "pairs": 128,
+      "gold_up": 128,
+      "wrong_winner_down": 128,
+      "choice_margin_up": 128,
+      "routing_gap_up": 128,
+      "equivalence_gap_shrinks": 0,
+      "equivalence_gap_grows": 0,
+      "inverted_pairs": 39,
+      "inverted_gap_up": 39
+    },
+    "registered_B": {
+      "pairs": 128,
+      "gold_up": 128,
+      "wrong_winner_down": 128,
+      "choice_margin_up": 128,
+      "routing_gap_up": 128,
+      "equivalence_gap_shrinks": 0,
+      "equivalence_gap_grows": 0,
+      "inverted_pairs": 39,
+      "inverted_gap_up": 39
+    },
+    "three_rewards_one_loss": {
+      "pairs": 128,
+      "gold_up": 128,
+      "wrong_winner_down": 128,
+      "choice_margin_up": 128,
+      "routing_gap_up": 128,
+      "equivalence_gap_shrinks": 125,
+      "equivalence_gap_grows": 0,
+      "inverted_pairs": 39,
+      "inverted_gap_up": 39
+    }
+  },
+  "probability_margin": 0.3,
+  "probe_weights": {
+    "positive": 1,
+    "select": 0.25,
+    "equivalence": 2.0,
+    "margin": 0.25
+  },
+  "scope": "CPU first-order independent-logit directions at the frozen endpoint; one positive term per hard anchor"
+}

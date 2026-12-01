@@ -66,6 +66,9 @@ def episode_objective(hard_logits, gold, reference, equity_card, replay_logits, 
     idx = torch.arange(len(y),device=y.device)
     if (gold[:,0]==gold[:,1]).any():
         raise ValueError('crossed units require differing member truths')
+    if cfg.get('objective_family') == 'positive_select':
+        from .positive_select_objective import components
+        return components(z, y, equity_card, replay_logits, replay_gold, cfg, arm)
     cfg_arm = cfg['arms'][arm]
     target=F.one_hot(replay_gold,replay_logits.shape[-1]).to(replay_logits.dtype)
     terms={'member':F.binary_cross_entropy_with_logits(replay_logits,target)}

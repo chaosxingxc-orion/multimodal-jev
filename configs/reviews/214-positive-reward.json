@@ -1,0 +1,72 @@
+{
+  "routing_temperature": 0.1,
+  "normalized_utility_weight": 0.25,
+  "gradient_tolerance": 1e-10,
+  "threads": 2,
+  "io_workers": 4,
+  "objective_family": "positive_select",
+  "positive_hard_share": 0.5,
+  "probability_margin": 0.3,
+  "margin_weight": 0.25,
+  "equivalence_weight": 2.0,
+  "arms": {
+    "positive": {
+      "select": false,
+      "equivalence": false,
+      "margin": false
+    },
+    "select": {
+      "select": true,
+      "equivalence": false,
+      "margin": false
+    },
+    "margin": {
+      "select": false,
+      "equivalence": false,
+      "margin": true
+    },
+    "margin_select": {
+      "select": true,
+      "equivalence": false,
+      "margin": true
+    },
+    "equiv": {
+      "select": false,
+      "equivalence": true,
+      "margin": false
+    },
+    "equiv_margin": {
+      "select": false,
+      "equivalence": true,
+      "margin": true
+    },
+    "select_equiv": {
+      "select": true,
+      "equivalence": true,
+      "margin": false
+    },
+    "all_three": {
+      "select": true,
+      "equivalence": true,
+      "margin": true
+    }
+  },
+  "probe_pairs": [
+    [
+      "positive",
+      "select"
+    ],
+    [
+      "margin",
+      "margin_select"
+    ],
+    [
+      "equiv",
+      "equiv_margin"
+    ],
+    [
+      "select_equiv",
+      "all_three"
+    ]
+  ]
+}
