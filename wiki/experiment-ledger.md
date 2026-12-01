@@ -42,7 +42,7 @@
 | JEV-214-POSITIVE | 51 | stopped | [三个业务奖励与真规约监督](../experiments/214-positive-three-rewards.md) | 八臂协议已收窄，保留的四臂由 JEV-214-FOCUS 归集。 |
 | JEV-214-FOCUS | 51 | complete | [两条 Stage2 路径](../experiments/214-positive-focus.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-FOCUS.md) |
 | JEV-214-SHARED | 51 | complete | [八个单卡方案共享历史 Stage1 对照](../experiments/214-positive-shared.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-SHARED.md) |
-| JEV-214-TRANSFER | 51 | planned | [八组冻结权重的跨库与跨任务观察](../experiments/214-probe-transfer.md) | 源域筛选封存后，三份留出集全部复测，共用历史 Stage1 预测。 |
+| JEV-214-TRANSFER | 51 | complete | [八组冻结权重的跨库与跨任务观察](../experiments/214-probe-transfer.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-TRANSFER.md) |
 | JEV-214-CONFIRM | 51 | planned | [Select 的三折独立复验](../experiments/214-confirm-select.md) | 复用首折两种末点，另训练两折，对预留 1,018 条做独立验证。 |
 | JEV-214-ACOUSTIC | 51 | planned | [以音频反事实分离高置信业务规约](../experiments/214-acoustic-rule.md) | 八组单折比较换音频、强错规约超限代价、同句一致性。 |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
