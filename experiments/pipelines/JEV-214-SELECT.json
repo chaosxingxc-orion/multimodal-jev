@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/stage2-select-mirror-214.md",
-  "revision": "select-mirror-v1",
+  "revision": "select-mirror-v2",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "operation_bindings": {
@@ -9,7 +9,7 @@
     "CARD_ENDPOINT_AUDIT": "${CARD_ENDPOINT_DIR}/receipt.json",
     "CARD_ENDPOINT_SCORE": "${S214_STAGE2_ROOT}/train-score",
     "CARD_SCORE_ENDPOINT_DEPLOYMENT": "${S214_TRAIN_SCORE_DEPLOYMENT}",
-    "CARD_STRATIFIED_TARGETS": "${S214_SELECT_ROOT}/targets",
+    "CARD_STRATIFIED_TARGETS": "${S214_SELECT_VIEW}/targets",
     "CARD_TPO_PARENT": "${S214_SELECT_ROOT}/parent.json",
     "CARD_STAGE2_RUN_ROOT": "${S214_SELECT_ROOT}/actor",
     "CARD_TPO_DEPLOYMENT": "${S214_TPO_DEPLOYMENT}",
@@ -26,27 +26,10 @@
   "stages": {
     "data": [
       {
-        "id": "validate-macro-select-and-reuse-214",
-        "config": "configs/portable/operations/select-mirror-214.json",
-        "python": "${CARD_PYTHON}",
-        "inputs": [
-          {
-            "path": "${S214_STAGE2_ROOT}/actor/ops/tpo-collected.json"
-          },
-          {
-            "path": "${S214_STAGE2_ROOT}/targets/MANIFEST.json"
-          }
-        ],
-        "run": [
-          [
-            "tools.reports.branch_select_mirror",
-            "configs/portable/operations/select-mirror-214.json",
-            "${EXPERIMENT_LOCAL_CONFIG}"
-          ]
-        ],
+        "id": "reuse-audited-select-view",
         "checks": [
           {
-            "path": "${S214_SELECT_ROOT}/macro-probes.json",
+            "path": "${S214_SELECT_VIEW}/macro-probes.json",
             "equals": [
               [
                 [
@@ -54,7 +37,8 @@
                 ],
                 true
               ]
-            ]
+            ],
+            "sha256": "c6dbbaafb9942def73e83b614afffba6489eede0d7ad487a9e2b58f6da00a246"
           },
           {
             "path": "${CARD_STRATIFIED_TARGETS}/MANIFEST.json",
@@ -75,13 +59,10 @@
                   "minimum_edges": 4
                 }
               ]
-            ]
+            ],
+            "sha256": "12862812c5d3276b545fadcc39bd8e28b6d3b6d1cda659a85d7dd8513c3090dc"
           }
-        ],
-        "dispatch_guards": [
-          "${CARD_STRATIFIED_TARGETS}/MANIFEST.json"
-        ],
-        "requires_current_dispatch": true
+        ]
       }
     ],
     "train": [
@@ -182,12 +163,12 @@
       },
       {
         "id": "freeze-fused-stage2",
-        "config": "configs/portable/operations/card-tpo-package-sequential-parity.json",
+        "config": "configs/portable/operations/card-tpo-package-select-mirror.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_tpo_windows",
-            "configs/portable/operations/card-tpo-package-sequential-parity.json",
+            "configs/portable/operations/card-tpo-package-select-mirror.json",
             "${EXPERIMENT_LOCAL_CONFIG}"
           ]
         ],

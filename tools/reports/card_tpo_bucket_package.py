@@ -9,7 +9,7 @@ from multimodal_jev.local_checkpoint import commit_json
 
 
 def prepare(config, stage1, data, entry, manifest, world):
-    if set(config) != {'buckets', 'lookahead_batches', 'acoustic_mount', 'acoustic_index',
+    if set(config)-{'finite_updates'} != {'buckets', 'lookahead_batches', 'acoustic_mount', 'acoustic_index',
                        'acoustic_engine'} or manifest.get('actor_pair_margin') or manifest['schema'] != 'jev-tpo-reward-view-v1':
         raise ValueError('bucketed Stage2 requires the fixed, recording-wise objective')
     from multimodal_jev.card_training_acoustics import ENGINE
@@ -75,8 +75,11 @@ def prepare(config, stage1, data, entry, manifest, world):
     second = max((i for i in pressure if i != first), key=lambda i: (
         len(relations(first) | relations(i)),
         updates[i]['max_tokens'], updates[i]['bucket'] != updates[first]['bucket'], -i))
+    finite=config.get('finite_updates',[first,second])
+    if len(finite)!=2 or len(set(finite))!=2 or any(type(i)!=int or not 0<=i<len(updates) for i in finite):
+        raise ValueError('invalid finite update sequence')
     payload = dict(target_sha=file_hash(data/'MANIFEST.json'), world=world, epochs=epochs,
-                   lengths=lengths, design=design, counts=counts, updates=updates, finite=[first, second],
+                   lengths=lengths, design=design, counts=counts, updates=updates, finite=finite,
                    acoustic_engine=ENGINE, cache=dict(pin, path='/jev-stage2-acoustics/index.json'))
     commit_json(entry/'optimizer-buckets.json', payload)
     return f'{source}:/jev-stage2-acoustics'
