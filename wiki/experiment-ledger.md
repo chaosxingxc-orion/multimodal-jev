@@ -40,7 +40,7 @@
 | JEV-214 | 51 | stopped | [真实错排与正确边保护](../experiments/214-active-edge-lora.md) | 第一折已收齐；按探索节奏主动停止其余折，八个容器已退出。 |
 | JEV-214-ROUTING | 51 | complete | [四条业务奖励路径的单折探索](../experiments/214-four-paths.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ROUTING.md) |
 | JEV-214-POSITIVE | 51 | stopped | [三个业务奖励与真规约监督](../experiments/214-positive-three-rewards.md) | 八臂协议已收窄，保留的四臂由 JEV-214-FOCUS 归集。 |
-| JEV-214-FOCUS | 51 | planned | [两条 Stage2 路径](../experiments/214-positive-focus.md) | 收齐 0、1、6、7 卡单折端点，由同名额业务收益决定复验。 |
+| JEV-214-FOCUS | 51 | complete | [两条 Stage2 路径](../experiments/214-positive-focus.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-FOCUS.md) |
 | JEV-214-SHARED | 51 | planned | [八个单卡方案共享历史 Stage1 对照](../experiments/214-positive-shared.md) | 独立审核全部八个端点，仅收集既有训练产物，不申请训练卡。 |
 | JEV-214-TRANSFER | 51 | planned | [八组冻结权重的跨库与跨任务观察](../experiments/214-probe-transfer.md) | 源域筛选封存后，三份留出集全部复测，共用历史 Stage1 预测。 |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
