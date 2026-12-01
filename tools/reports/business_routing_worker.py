@@ -40,7 +40,9 @@ def fit(c,root,lane,physical):
     rows=panel['rows']; pack=PackedAcoustics(get(entry/'optimizer-buckets.json',c['buckets_sha'])['cache'],
             {r['id']:r for r in rows},opt['audio_token_id'],allow_subset=True)
     tiles=[tuple(torch.tensor(cards['catalog'][j][s]) for s in ('prefix','suffix')) for j in cards['arms'][c['card_arm']]]
-    arm=c['probe_pairs'][lane//2][lane%2]; depth=c['layer_count']; layers=len(model.backbone.language_model.layers)
+    task=c['fold_tasks'][lane] if c.get('fold_tasks') else None
+    arm=task['arm'] if task else c['probe_pairs'][lane//2][lane%2]
+    depth=c['layer_count']; layers=len(model.backbone.language_model.layers)
     params={}
     for name,p in model.named_parameters():
         m=re.search(r'language_model\.layers\.(\d+)\.',name)
@@ -84,9 +86,25 @@ def fit(c,root,lane,physical):
     parity['initial']=parity_check(data['baseline'])
     binding=dict(panel=c['arrays_sha'],metadata=c['panel_sha'],arm=arm,run=file_hash(root/'run.json'),
                  source=file_hash(root/'source.tgz'))
-    for r in c['rounds']:
+    for r in ([task['fold']] if task else c['rounds']):
         key=f'{arm}_{r}'
         params_path=dest/f'{key}.pt';train_receipt=dest/f'{key}.json'
+        if task and 'reuse' in task:
+            proof=task['reuse']
+            old=Path(proof['path'])
+            if file_hash(old/'weights.pt')!=proof['weights'] or file_hash(old/'fit.json')!=proof['fit']:
+                raise ValueError('screen endpoint changed')
+            state=torch.load(old/'weights.pt',map_location='cpu',weights_only=True)[key]
+            tr=get(old/'fit.json',proof['fit'])['trace'][key]
+            if state.keys()!=params.keys() or len(tr)!=c['steps']:
+                raise ValueError('source endpoint has incompatible tensors or optimizer history')
+            if not params_path.exists():
+                commit_file(params_path,lambda f:torch.save(state,f))
+            checked=torch.load(params_path,map_location='cpu',weights_only=True)
+            if checked.keys()!=state.keys() or any(not torch.equal(state[k],checked[k]) for k in state):
+                raise ValueError('restored screen weights differ')
+            if not train_receipt.exists():
+                commit_json(train_receipt,dict(binding=binding,weights=file_hash(params_path),trace=tr,restored=proof))
         if train_receipt.exists():
             rec=json.loads(train_receipt.read_bytes())
             if rec['binding']!=binding or rec['weights']!=file_hash(params_path) or len(rec['trace'])!=c['steps']:

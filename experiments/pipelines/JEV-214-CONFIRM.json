@@ -1,0 +1,165 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "reserved-three-fold-v1",
+  "protocol": "experiments/214-confirm-select.md",
+  "stages": {
+    "data": [
+      {
+        "id": "prepare",
+        "config": "configs/reviews/214-confirm-select.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-confirm-select.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${CONFIRM_OUTPUT}/prepare.json",
+            "equals": [
+              [
+                [
+                  "population"
+                ],
+                1018
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "npu",
+        "config": "configs/reviews/214-confirm-select.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-confirm-select.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "npu"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${CONFIRM_OUTPUT}/npu.json",
+            "equals": [
+              [
+                [
+                  "completed"
+                ],
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "audit",
+        "config": "configs/reviews/214-confirm-select.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-confirm-select.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "audit"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${CONFIRM_OUTPUT}/audit.json",
+            "equals": [
+              [
+                [
+                  "audited"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "panels": [
+          {
+            "id": "reserved-source-confirm",
+            "scope": "源 TRAIN 三个独立训练折，统一封存确认人口",
+            "population": 1018,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "select",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "select"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "select",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "positive",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "positive"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "positive",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

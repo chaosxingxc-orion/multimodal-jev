@@ -42,9 +42,16 @@ def execute(cfg):
                 or proof['train_manifest']!=cfg['training_view']['sha256']):
             raise ValueError('prepared and NPU inputs differ')
     active = cfg.get('run_mode') in ('active','business')
-    paired = 'probe_pairs' in cfg
+    tasks = cfg.get('fold_tasks')
+    paired = 'probe_pairs' in cfg or tasks is not None
     if paired:
-        if [a for group in cfg['probe_pairs'] for a in group if a not in cfg['arms']] or len(cfg['probe_pairs']) * 2 != len(devices) or any(len(group)!=2 for group in cfg['probe_pairs']):
+        if tasks is not None:
+            assignments = [(task['arm'], task['fold']) for task in tasks]
+            if (not active or len(tasks)!=len(devices) or 'probe_pairs' in cfg
+                    or len(set(assignments))!=len(tasks)
+                    or set(assignments)!={(arm, fold) for arm in cfg['arms'] for fold in cfg['rounds']}):
+                raise ValueError('each candidate and fold requires a distinct registered assignment')
+        elif [a for group in cfg['probe_pairs'] for a in group if a not in cfg['arms']] or len(cfg['probe_pairs']) * 2 != len(devices) or any(len(group)!=2 for group in cfg['probe_pairs']):
             raise ValueError('invalid 2-card group binding')
         portable['features']='/verified-input'
     commit_json(root/'run.json',portable)
@@ -109,7 +116,8 @@ def execute(cfg):
         if not paired:
             receipts.append(one('fit',0,devices[0]))
     if paired:
-        lanes = enumerate(a for group in cfg['probe_pairs'] for a in group)
+        lanes = ([(i, task['arm']) for i,task in enumerate(tasks)] if tasks is not None else
+                 enumerate(a for group in cfg['probe_pairs'] for a in group))
         collect_lanes(cfg, root, lanes, lambda name: copy(name, False))
     else:
         for name in ('fit.json','weights.pt','predictions.npz'):
@@ -131,13 +139,14 @@ def collect_lanes(cfg, root, lanes, fetch):
         result=json.loads((dest/'fit.json').read_bytes())
         if result['predictions']!=file_hash(dest/'predictions.npz') or result['weights']!=file_hash(dest/'weights.pt') or result['peak_bytes']<=0:
             raise ValueError('invalid NPU output')
+        rounds = [cfg['fold_tasks'][lane]['fold']] if cfg.get('fold_tasks') else cfg['rounds']
         if cfg.get('run_mode')=='business':
-            expected={f'{arm}_{r}' for r in cfg['rounds']}|{'initial'}
+            expected={f'{arm}_{r}' for r in rounds}|{'initial'}
             native=result['paired_parity']
             if (set(native)!=expected or any(not np.isfinite(x) or x<0 or x>cfg['projection_parity'] for x in native.values())
                     or len(set(result['parity_examples']))!=2*cfg['parity_samples_per_stratum']):
                 raise ValueError('missing trained forward parity or mismatched representative menu')
-        keys={f'{arm}_{r}' for r in cfg['rounds']}
+        keys={f'{arm}_{r}' for r in rounds}
         updates=torch.load(dest/'weights.pt',weights_only=True)
         with np.load(dest/'predictions.npz',allow_pickle=False) as values:
             if set(values)!=keys|{'baseline'} or set(updates)!=keys or set(result['trace'])!=keys:
@@ -177,6 +186,8 @@ if __name__=='__main__':
         from tools.reports.business_routing_panel import prepare as handler
     if cfg.get('screen') and args.phase=='prepare':
         from tools.reports.four_path_screen import prepare as handler
+    if cfg.get('reserve') and args.phase=='prepare':
+        from tools.reports.prepare_probe_confirmation import prepare as handler
     result=handler(cfg)
     if cfg.get('screen') and args.phase=='audit':
         from tools.reports.four_path_screen import compare

@@ -1,0 +1,60 @@
+{
+  "routing_temperature": 0.1,
+  "normalized_utility_weight": 0.25,
+  "gradient_tolerance": 1e-10,
+  "threads": 2,
+  "io_workers": 4,
+  "objective_family": "positive_select",
+  "positive_hard_share": 0.5,
+  "probability_margin": 0.3,
+  "margin_weight": 0.25,
+  "equivalence_weight": 2.0,
+  "arms": {
+    "positive": {
+      "select": false,
+      "equivalence": false,
+      "margin": false
+    },
+    "select": {
+      "select": true,
+      "equivalence": false,
+      "margin": false
+    }
+  },
+  "fold_tasks": [
+    {
+      "arm": "positive",
+      "fold": 0,
+      "reuse": {
+        "path": "/screen/probe-0",
+        "weights": "12ff650ba2192fd6be07afdc58a85228886817857dda617749f84479e5b3954a",
+        "fit": "41329d5b185f546cbf0b09cb6ee4f9251ecd5226e888d386f75e9d8b7536f7aa"
+      }
+    },
+    {
+      "arm": "select",
+      "fold": 0,
+      "reuse": {
+        "path": "/screen/probe-1",
+        "weights": "3e9cf07033da9b14fcce9f2e238bfff223a6664c291ebab9e4911ac844e0a494",
+        "fit": "e854a931da87dd651444e19b8828e438c8e729bf453572a8c3cb8c3e18015899"
+      }
+    },
+    {
+      "arm": "positive",
+      "fold": 1
+    },
+    {
+      "arm": "select",
+      "fold": 1
+    },
+    {
+      "arm": "positive",
+      "fold": 2
+    },
+    {
+      "arm": "select",
+      "fold": 2
+    }
+  ]
+}

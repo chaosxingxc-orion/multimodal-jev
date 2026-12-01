@@ -66,7 +66,12 @@ def prepare(c):
                 raise ValueError('existing confirmation panel differs')
     else:
         commit_file(out/'panel.npz',lambda f:np.savez(f,**arrays))
-    return dict(population=len(ids),real=real,synthetic=len(ids)-real,rounds=c['rounds'],
+    provenance={}
+    if 'training_view' in c:
+        if file_hash(c['training_view']['path'])!=c['training_view']['sha256']:
+            raise ValueError('training manifest differs')
+        provenance['train_manifest']=c['training_view']['sha256']
+    return dict(**provenance,population=len(ids),real=real,synthetic=len(ids)-real,rounds=c['rounds'],
                 confirm_pairs=[len(arrays[f'confirm_{i}']) for i in (0,1)],
                 files={k:file_hash(out/k) for k in ('panel.json','panel.npz')},
                 reserve_sha256=c['reserve']['sha256'])
