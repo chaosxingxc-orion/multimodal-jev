@@ -1,0 +1,639 @@
+{
+  "config_sha256": "51fe301cb6f9fd299a9ff824c687b33b1febe7d1eea9b09597884f223625b898",
+  "policies": {
+    "source_policy": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+    "speech_policy": "9ae74d8c8ec28cde8ccc2ce43b92040bb2690fca29f46e2f451920e6424bddab",
+    "acoustic_sha256": "ee84685a2c83503648b4dc6f4805ef74e3ce3206e2ad8f55b374ea0ab2cd294d",
+    "training_score_sha256": "027391f686a87f027c9d029dc9408561fe71e2c6d2f608e8d949b8b2deaa8200"
+  },
+  "population": {
+    "train": {
+      "recordings": 12909,
+      "groups": 2845,
+      "roster_sha256": "d6915b9b77d46f16f1ce9e65f5d359674d8ff13c3eed019d74feb9c8455b49da",
+      "relation_sha256": "f9f3c1ae5b38f052eaaa63dc32dfcad849466fb7f7647c7f9d7630b1701c914b",
+      "pairs": {
+        "equivalent:different/1": 251,
+        "exact:different/0": 4746,
+        "exact:different/1": 4570,
+        "exact:same/0": 783,
+        "exact:same/1": 668
+      }
+    },
+    "calibrate": {
+      "recordings": 2387,
+      "groups": 929,
+      "roster_sha256": "9ad01954bdd0961275ce23ffb938c86961021de4e49fbb05efc6914ca8bc1353",
+      "relation_sha256": "e10808d43975dc400731053386849f864f297e6c4f7519c380f3dbaf7067a840",
+      "pairs": {}
+    },
+    "confirm": {
+      "recordings": 3395,
+      "groups": 1358,
+      "roster_sha256": "c3c333f38a5415325b6249672d40fdf158ce14fe15ccc08dcab0fab4b1d883d4",
+      "relation_sha256": "1e7d1ec91af9339050686af734a7be25e7f7cd74ba129822ed67a9681b491959",
+      "pairs": {
+        "equivalent:different/1": 2,
+        "exact:different/0": 160,
+        "exact:different/1": 140
+      },
+      "supported_labels": 58
+    },
+    "previous_recordings": 18599,
+    "approved_recordings": 40513,
+    "previous_groups": 5830
+  },
+  "arms": {
+    "baseline": {
+      "choice_f1": 0.9203094248449425,
+      "accuracy": 0.9331369661266569,
+      "choice_n": 3395,
+      "positive_brier": 0.02523190528154373,
+      "negative_brier": 0.009831240400671959,
+      "member_n": 3395,
+      "cells": {
+        "equivalent:different/1": {
+          "n": 2,
+          "p90": 0.001679837703704834,
+          "weak": 0.8770555853843689
+        },
+        "exact:different/0": {
+          "n": 160,
+          "p90": 0.2094854712486267,
+          "weak": 0.7943350672721863
+        },
+        "exact:different/1": {
+          "n": 140,
+          "p90": 0.046757638454437256,
+          "weak": 0.880646824836731
+        }
+      },
+      "calibration": {
+        "threshold": 0.8233283758163453,
+        "negative_trials": 159929,
+        "false_accepts": 158
+      },
+      "operating": {
+        "member_recordings": 3395,
+        "member_positives": 3395,
+        "brier": 0.010057719673460646,
+        "bins": [
+          {
+            "left": 0.0,
+            "right": 0.1,
+            "count": 213619,
+            "positives": 5,
+            "mean_probability": 0.011394523092126725
+          },
+          {
+            "left": 0.1,
+            "right": 0.5,
+            "count": 10844,
+            "positives": 33,
+            "mean_probability": 0.25203933526683847
+          },
+          {
+            "left": 0.5,
+            "right": 0.9,
+            "count": 4987,
+            "positives": 1959,
+            "mean_probability": 0.7318477828898984
+          },
+          {
+            "left": 0.9,
+            "right": 1.0,
+            "count": 1410,
+            "positives": 1398,
+            "mean_probability": 0.9252884822111603
+          }
+        ],
+        "cells": {
+          "equivalent:different/1": {
+            "pairs": 2,
+            "mean_gap": 0.0016748607158660889,
+            "pairs_accepting_0_1_2": [
+              0,
+              0,
+              2
+            ]
+          },
+          "exact:different/0": {
+            "pairs": 160,
+            "mean_gap": 0.07622025426244364,
+            "pairs_accepting_0_1_2": [
+              159,
+              1,
+              0
+            ]
+          },
+          "exact:different/1": {
+            "pairs": 140,
+            "mean_gap": 0.01848536687237876,
+            "pairs_accepting_0_1_2": [
+              7,
+              7,
+              126
+            ]
+          }
+        },
+        "false_accepts": 247,
+        "negative_trials": 227465,
+        "true_accepts": 2846
+      }
+    },
+    "scale": {
+      "choice_f1": 0.9203094248449425,
+      "accuracy": 0.9331369661266569,
+      "choice_n": 3395,
+      "positive_brier": 0.018721524626016617,
+      "negative_brier": 0.009550332091748714,
+      "member_n": 3395,
+      "cells": {
+        "equivalent:different/1": {
+          "n": 2,
+          "p90": 0.0014977455139160156,
+          "weak": 0.9104778170585632
+        },
+        "exact:different/0": {
+          "n": 160,
+          "p90": 0.20491184294223785,
+          "weak": 0.8092207908630371
+        },
+        "exact:different/1": {
+          "n": 140,
+          "p90": 0.04386478662490845,
+          "weak": 0.91045081615448
+        }
+      },
+      "calibration": {
+        "threshold": 0.8601887226104737,
+        "negative_trials": 159929,
+        "false_accepts": 158
+      },
+      "operating": {
+        "member_recordings": 3395,
+        "member_positives": 3395,
+        "brier": 0.009685201909891824,
+        "bins": [
+          {
+            "left": 0.0,
+            "right": 0.1,
+            "count": 215397,
+            "positives": 6,
+            "mean_probability": 0.0060471101154087525
+          },
+          {
+            "left": 0.1,
+            "right": 0.5,
+            "count": 9066,
+            "positives": 32,
+            "mean_probability": 0.2494514454184924
+          },
+          {
+            "left": 0.5,
+            "right": 0.9,
+            "count": 4084,
+            "positives": 1106,
+            "mean_probability": 0.7243998797645065
+          },
+          {
+            "left": 0.9,
+            "right": 1.0,
+            "count": 2313,
+            "positives": 2251,
+            "mean_probability": 0.9372429352171535
+          }
+        ],
+        "cells": {
+          "equivalent:different/1": {
+            "pairs": 2,
+            "mean_gap": 0.0014920532703399658,
+            "pairs_accepting_0_1_2": [
+              0,
+              0,
+              2
+            ]
+          },
+          "exact:different/0": {
+            "pairs": 160,
+            "mean_gap": 0.07758060513588134,
+            "pairs_accepting_0_1_2": [
+              159,
+              1,
+              0
+            ]
+          },
+          "exact:different/1": {
+            "pairs": 140,
+            "mean_gap": 0.017410568254334586,
+            "pairs_accepting_0_1_2": [
+              7,
+              7,
+              126
+            ]
+          }
+        },
+        "false_accepts": 247,
+        "negative_trials": 227465,
+        "true_accepts": 2846
+      }
+    },
+    "select": {
+      "choice_f1": 0.9225667564063187,
+      "accuracy": 0.9334315169366716,
+      "choice_n": 3395,
+      "positive_brier": 0.021761469542980194,
+      "negative_brier": 0.008414098061621189,
+      "member_n": 3395,
+      "cells": {
+        "equivalent:different/1": {
+          "n": 2,
+          "p90": 0.00847625732421875,
+          "weak": 0.8693650960922241
+        },
+        "exact:different/0": {
+          "n": 160,
+          "p90": 0.18023337423801422,
+          "weak": 0.829611599445343
+        },
+        "exact:different/1": {
+          "n": 140,
+          "p90": 0.04250270128250122,
+          "weak": 0.9012529850006104
+        }
+      },
+      "calibration": {
+        "threshold": 0.8366340398788453,
+        "negative_trials": 159929,
+        "false_accepts": 159
+      },
+      "operating": {
+        "member_recordings": 3395,
+        "member_positives": 3395,
+        "brier": 0.008610382236214173,
+        "bins": [
+          {
+            "left": 0.0,
+            "right": 0.1,
+            "count": 216050,
+            "positives": 7,
+            "mean_probability": 0.006051234784527981
+          },
+          {
+            "left": 0.1,
+            "right": 0.5,
+            "count": 8810,
+            "positives": 36,
+            "mean_probability": 0.24432191262180228
+          },
+          {
+            "left": 0.5,
+            "right": 0.9,
+            "count": 3953,
+            "positives": 1346,
+            "mean_probability": 0.7309843208890549
+          },
+          {
+            "left": 0.9,
+            "right": 1.0,
+            "count": 2047,
+            "positives": 2006,
+            "mean_probability": 0.9349994897900643
+          }
+        ],
+        "cells": {
+          "equivalent:different/1": {
+            "pairs": 2,
+            "mean_gap": 0.0056403279304504395,
+            "pairs_accepting_0_1_2": [
+              0,
+              0,
+              2
+            ]
+          },
+          "exact:different/0": {
+            "pairs": 160,
+            "mean_gap": 0.07221922298049321,
+            "pairs_accepting_0_1_2": [
+              158,
+              2,
+              0
+            ]
+          },
+          "exact:different/1": {
+            "pairs": 140,
+            "mean_gap": 0.019826549291610717,
+            "pairs_accepting_0_1_2": [
+              5,
+              9,
+              126
+            ]
+          }
+        },
+        "false_accepts": 273,
+        "negative_trials": 227465,
+        "true_accepts": 2889
+      }
+    },
+    "joint": {
+      "choice_f1": 0.9232004699778502,
+      "accuracy": 0.9337260677466863,
+      "choice_n": 3395,
+      "positive_brier": 0.02223755605518818,
+      "negative_brier": 0.008267797529697418,
+      "member_n": 3395,
+      "cells": {
+        "equivalent:different/1": {
+          "n": 2,
+          "p90": 0.009281635284423828,
+          "weak": 0.8667001724243164
+        },
+        "exact:different/0": {
+          "n": 160,
+          "p90": 0.17512744665145874,
+          "weak": 0.8318836092948914
+        },
+        "exact:different/1": {
+          "n": 140,
+          "p90": 0.043573617935180664,
+          "weak": 0.8997899889945984
+        }
+      },
+      "calibration": {
+        "threshold": 0.8354710340499879,
+        "negative_trials": 159929,
+        "false_accepts": 159
+      },
+      "operating": {
+        "member_recordings": 3395,
+        "member_positives": 3395,
+        "brier": 0.008473235841984153,
+        "bins": [
+          {
+            "left": 0.0,
+            "right": 0.1,
+            "count": 216206,
+            "positives": 7,
+            "mean_probability": 0.005997102583362336
+          },
+          {
+            "left": 0.1,
+            "right": 0.5,
+            "count": 8703,
+            "positives": 38,
+            "mean_probability": 0.2442195372906181
+          },
+          {
+            "left": 0.5,
+            "right": 0.9,
+            "count": 3930,
+            "positives": 1368,
+            "mean_probability": 0.7318490697530693
+          },
+          {
+            "left": 0.9,
+            "right": 1.0,
+            "count": 2021,
+            "positives": 1982,
+            "mean_probability": 0.9350106102708895
+          }
+        ],
+        "cells": {
+          "equivalent:different/1": {
+            "pairs": 2,
+            "mean_gap": 0.006924808025360107,
+            "pairs_accepting_0_1_2": [
+              0,
+              0,
+              2
+            ]
+          },
+          "exact:different/0": {
+            "pairs": 160,
+            "mean_gap": 0.0715908668556949,
+            "pairs_accepting_0_1_2": [
+              158,
+              2,
+              0
+            ]
+          },
+          "exact:different/1": {
+            "pairs": 140,
+            "mean_gap": 0.02012975343636104,
+            "pairs_accepting_0_1_2": [
+              5,
+              9,
+              126
+            ]
+          }
+        },
+        "false_accepts": 268,
+        "negative_trials": 227465,
+        "true_accepts": 2891
+      }
+    }
+  },
+  "joint_minus_select": {
+    "choice_groups": 1358,
+    "pair_groups": 108,
+    "columns": [
+      "f1",
+      "gap_p90",
+      "weak"
+    ],
+    "percentile95": [
+      [
+        -0.0036891585624875905,
+        0.003708615433979419
+      ],
+      [
+        -0.0008527636528015137,
+        0.003958284854888916
+      ],
+      [
+        -0.002026631351856915,
+        -0.0008629564828437412
+      ]
+    ]
+  },
+  "gates": {
+    "choice": false,
+    "positive_pair": false,
+    "negative_pair": true,
+    "negative_gap": true,
+    "false_accept": false,
+    "boundary": false
+  },
+  "joint_credit": [
+    {
+      "select_step": 0.5353926420211792,
+      "choice_step": 0.13384811580181122,
+      "true_select_gradient_dot_extra": -2.5836345685092965e-06,
+      "choice_gradient_dot_extra": -1.5268502465914935e-05,
+      "select_gradient_dot_base": -0.00012406895984895527
+    },
+    {
+      "select_step": 0.5330220460891724,
+      "choice_step": 0.1332554966211319,
+      "true_select_gradient_dot_extra": -2.733762357820524e-06,
+      "choice_gradient_dot_extra": -1.583031735208351e-05,
+      "select_gradient_dot_base": -0.00011977642134297639
+    },
+    {
+      "select_step": 0.5300493836402893,
+      "choice_step": 0.13251231610774994,
+      "true_select_gradient_dot_extra": -2.8741399091813946e-06,
+      "choice_gradient_dot_extra": -1.692254954832606e-05,
+      "select_gradient_dot_base": -0.00011513765639392659
+    },
+    {
+      "select_step": 0.5262463688850403,
+      "choice_step": 0.13156159222126007,
+      "true_select_gradient_dot_extra": -2.9354546313697938e-06,
+      "choice_gradient_dot_extra": -1.7829872376751155e-05,
+      "select_gradient_dot_base": -0.00011029704910470173
+    },
+    {
+      "select_step": 0.5217205286026001,
+      "choice_step": 0.13043011724948883,
+      "true_select_gradient_dot_extra": -2.875609879993135e-06,
+      "choice_gradient_dot_extra": -1.81564646482002e-05,
+      "select_gradient_dot_base": -0.00010538862989051268
+    },
+    {
+      "select_step": 0.5167771577835083,
+      "choice_step": 0.12919430434703827,
+      "true_select_gradient_dot_extra": -2.7100763873022515e-06,
+      "choice_gradient_dot_extra": -1.793963383533992e-05,
+      "select_gradient_dot_base": -0.0001005324738798663
+    },
+    {
+      "select_step": 0.5116657018661499,
+      "choice_step": 0.12791644036769867,
+      "true_select_gradient_dot_extra": -2.5167621515720384e-06,
+      "choice_gradient_dot_extra": -1.75737077370286e-05,
+      "select_gradient_dot_base": -9.577853052178398e-05
+    },
+    {
+      "select_step": 0.5064512491226196,
+      "choice_step": 0.1266128271818161,
+      "true_select_gradient_dot_extra": -2.334242708457168e-06,
+      "choice_gradient_dot_extra": -1.7262091205338947e-05,
+      "select_gradient_dot_base": -9.116617002291605e-05
+    },
+    {
+      "select_step": 0.5011064410209656,
+      "choice_step": 0.125276580452919,
+      "true_select_gradient_dot_extra": -2.177287115046056e-06,
+      "choice_gradient_dot_extra": -1.7068126908270642e-05,
+      "select_gradient_dot_base": -8.671917021274567e-05
+    },
+    {
+      "select_step": 0.4956270158290863,
+      "choice_step": 0.12390672415494919,
+      "true_select_gradient_dot_extra": -2.047994030363043e-06,
+      "choice_gradient_dot_extra": -1.698814594419673e-05,
+      "select_gradient_dot_base": -8.246071956818923e-05
+    },
+    {
+      "select_step": 0.4900455176830292,
+      "choice_step": 0.1225113794207573,
+      "true_select_gradient_dot_extra": -1.936679836944677e-06,
+      "choice_gradient_dot_extra": -1.697035986580886e-05,
+      "select_gradient_dot_base": -7.840544276405126e-05
+    },
+    {
+      "select_step": 0.4844036102294922,
+      "choice_step": 0.12110089510679245,
+      "true_select_gradient_dot_extra": -1.8289991885467316e-06,
+      "choice_gradient_dot_extra": -1.694997990853153e-05,
+      "select_gradient_dot_base": -7.456900493707508e-05
+    },
+    {
+      "select_step": 0.47873175144195557,
+      "choice_step": 0.11968293786048889,
+      "true_select_gradient_dot_extra": -1.7230822777491994e-06,
+      "choice_gradient_dot_extra": -1.6896390661713667e-05,
+      "select_gradient_dot_base": -7.094543252605945e-05
+    },
+    {
+      "select_step": 0.4730762243270874,
+      "choice_step": 0.11826904863119125,
+      "true_select_gradient_dot_extra": -1.6153549040609505e-06,
+      "choice_gradient_dot_extra": -1.6777761629782617e-05,
+      "select_gradient_dot_base": -6.752953777322546e-05
+    },
+    {
+      "select_step": 0.4674746096134186,
+      "choice_step": 0.11686862260103226,
+      "true_select_gradient_dot_extra": -1.5057448763400316e-06,
+      "choice_gradient_dot_extra": -1.66027202794794e-05,
+      "select_gradient_dot_base": -6.431495421566069e-05
+    },
+    {
+      "select_step": 0.4619596004486084,
+      "choice_step": 0.11548992246389389,
+      "true_select_gradient_dot_extra": -1.3958250519863213e-06,
+      "choice_gradient_dot_extra": -1.6388232324970886e-05,
+      "select_gradient_dot_base": -6.129048415459692e-05
+    },
+    {
+      "select_step": 0.4565579295158386,
+      "choice_step": 0.11413948982954025,
+      "true_select_gradient_dot_extra": -1.2873400692114956e-06,
+      "choice_gradient_dot_extra": -1.614392749615945e-05,
+      "select_gradient_dot_base": -5.84417866775766e-05
+    },
+    {
+      "select_step": 0.4512830078601837,
+      "choice_step": 0.11282074451446533,
+      "true_select_gradient_dot_extra": -1.1818997336376924e-06,
+      "choice_gradient_dot_extra": -1.587657243362628e-05,
+      "select_gradient_dot_base": -5.5754295317456126e-05
+    },
+    {
+      "select_step": 0.4461369216442108,
+      "choice_step": 0.1115342453122139,
+      "true_select_gradient_dot_extra": -1.080614765669452e-06,
+      "choice_gradient_dot_extra": -1.5594039723509923e-05,
+      "select_gradient_dot_base": -5.321625212673098e-05
+    },
+    {
+      "select_step": 0.44111672043800354,
+      "choice_step": 0.1102791577577591,
+      "true_select_gradient_dot_extra": -9.841284054346033e-07,
+      "choice_gradient_dot_extra": -1.530484041722957e-05,
+      "select_gradient_dot_base": -5.081740891910158e-05
+    },
+    {
+      "select_step": 0.43621626496315,
+      "choice_step": 0.10905405133962631,
+      "true_select_gradient_dot_extra": -8.93122773959476e-07,
+      "choice_gradient_dot_extra": -1.5016243196441792e-05,
+      "select_gradient_dot_base": -4.854793951380998e-05
+    },
+    {
+      "select_step": 0.431427925825119,
+      "choice_step": 0.10785698890686035,
+      "true_select_gradient_dot_extra": -8.087577612059249e-07,
+      "choice_gradient_dot_extra": -1.4733294847246725e-05,
+      "select_gradient_dot_base": -4.639788676286116e-05
+    },
+    {
+      "select_step": 0.42674434185028076,
+      "choice_step": 0.10668608546257019,
+      "true_select_gradient_dot_extra": -7.311801368814486e-07,
+      "choice_gradient_dot_extra": -1.4459348676609807e-05,
+      "select_gradient_dot_base": -4.435966184246354e-05
+    },
+    {
+      "select_step": 0.4221593737602234,
+      "choice_step": 0.10553985089063644,
+      "true_select_gradient_dot_extra": -6.600307074222656e-07,
+      "choice_gradient_dot_extra": -1.4193434253684245e-05,
+      "select_gradient_dot_base": -4.242649447405711e-05
+    }
+  ],
+  "output_sha256": "eb70aeb0855d6e4936a7d298fb36c8ab72a889e8cc025d312cba193d335999d4",
+  "elapsed_seconds": 21.396670879796147
+}

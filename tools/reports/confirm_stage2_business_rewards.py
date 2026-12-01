@@ -156,7 +156,7 @@ def fit(data,gold,panel,weights,cfg,rev,arm,tol):
 
 
 
-def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol):
+def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol, reward_fn=step_rewards):
     prob,x,h=data
     model=BoundedActor(x.shape[1],h.shape[1],rev)
     params=list(model.parameters())
@@ -170,7 +170,7 @@ def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol):
         logits=model(z,x,h)
         def credit(branch):
             p=logits.detach().sigmoid().requires_grad_()
-            cost,rho=step_rewards(p,gold,panel,tol,weights,rev,branch)
+            cost,rho=reward_fn(p,gold,panel,tol,weights,rev,branch)
             grad=torch.autograd.grad(cost,p)[0]
             with torch.no_grad():
                 delta=torch.where(rho>0,-grad/rho.clamp_min(1e-20)/weights['kl_strength'],0.)
@@ -183,6 +183,10 @@ def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol):
         g,actual=credit(main)
         if main=='choice':
             g=g*mask
+        if arm=='scale':
+            # BoundedActor.shared stores the global offset followed by the slope.
+            scale_mask = flat([torch.tensor([0., 1.]) if v is model.shared else torch.zeros_like(v) for v in params])
+            g = g * scale_mask
         choice=credit('choice')[0] if arm=='joint' else None
         before=flat([v.detach() for v in params])
         for v,part in zip(params,g.split([v.numel() for v in params]),strict=True):
