@@ -56,7 +56,7 @@ def train_host(c,h):
         for node in [*(f'/dev/davinci{dev}' for dev in devs),'/dev/davinci_manager','/dev/devmm_svm','/dev/hisi_hdc']:cmd+=['--device',node+':'+node]
         for mount in [*d['mounts'],work+':/work',work+'/code:/code:ro']:cmd+=['-v',mount]
         cmd+=['-w','/code','-e','PYTHONPATH=/code:/code/src','-e','PYTHONDONTWRITEBYTECODE=1','-e','GLOO_SOCKET_IFNAME=lo',
-              d['image'],'python','-u','-m','torch.distributed.run','--standalone','--nproc-per-node',str(w),'--module','tools.reports.dynamic_menu_worker',arm]
+              d['image'],'python','-u','-m','torch.distributed.run','--master-addr','127.0.0.1','--nproc-per-node',str(w),'--module','tools.reports.dynamic_menu_worker',arm]
         cid=remote(d,*cmd);remote(d,'docker','start',cid);print(arm,cid,flush=True)
         wait=remote(d,'docker','wait',cid)
         if wait!='0' or remote(d,'docker','inspect','--format','{{.State.Status}} {{.State.ExitCode}} {{.Image}}',cid)!='exited 0 '+d['image']:
