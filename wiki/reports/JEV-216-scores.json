@@ -1,0 +1,148 @@
+{
+  "plan_sha256": "77b2aadb73247e6e5fc5af622359014bb59ec4696065fe697c72bcaffb51f7ff",
+  "score_sha256": "4913d63239530d15e485ef26df585504d1c49f650f79ac9e2c2c2dedb6493d0a",
+  "protocol": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "model_calls": 0,
+  "panels": {
+    "SLURP_clean_TEST60": {
+      "population": 12991,
+      "accepted": 12341,
+      "groups": 2947,
+      "errors": [
+        1494,
+        1469,
+        1419
+      ],
+      "exchanges_each_way": 364,
+      "cutoffs": [
+        {
+          "score": 0.7146280407905579,
+          "tied": 9,
+          "tied_accepted": 6
+        },
+        {
+          "score": 0.8791466951370239,
+          "tied": 6,
+          "tied_accepted": 4
+        }
+      ],
+      "differences": {
+        "ranking": {
+          "delta": -0.004051535531966615,
+          "ci": [
+            -0.007843529665291267,
+            -0.0008978384996007644
+          ]
+        },
+        "system": {
+          "delta": -0.006077303297949923,
+          "ci": [
+            -0.01411339286890034,
+            0.0023841633229172224
+          ]
+        },
+        "answer": {
+          "delta": -0.0020257677659833075,
+          "ci": [
+            -0.008742357786081735,
+            0.0057560691562284615
+          ]
+        }
+      },
+      "net_fewer_per_10000": 57.7322761912093,
+      "bootstrap_counts_sha256": "3260ce9c8bbe5f3bf7714dd28ec0417c7c6869def8686a74eb0fa20741aa8096",
+      "arms": {
+        "stage1": {
+          "queries": 12991,
+          "policy_id": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+          "top1_accuracy": 0.85820952967439,
+          "mean_top1_probability": 0.8672917038552133,
+          "candidate_brier": 0.01257209357667556,
+          "accepted_accuracy": 0.8789401183048375
+        },
+        "tpo": {
+          "queries": 12991,
+          "policy_id": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
+          "top1_accuracy": 0.8622123008236472,
+          "mean_top1_probability": 0.9691725482209426,
+          "candidate_brier": 0.007748544600801168,
+          "accepted_accuracy": 0.8850174216027875
+        }
+      },
+      "seal_sha256": "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea"
+    },
+    "MINDS_native14": {
+      "population": 3270,
+      "accepted": 3106,
+      "groups": 14,
+      "errors": [
+        623,
+        702,
+        698
+      ],
+      "exchanges_each_way": 65,
+      "cutoffs": [
+        {
+          "score": 0.4877343773841858,
+          "tied": 1,
+          "tied_accepted": 1
+        },
+        {
+          "score": 0.09534946829080582,
+          "tied": 1,
+          "tied_accepted": 1
+        }
+      ],
+      "differences": {
+        "ranking": {
+          "delta": -0.00128783000643915,
+          "ci": [
+            -0.00584141867240389,
+            0.0010043858620341739
+          ]
+        },
+        "system": {
+          "delta": 0.02414681262073406,
+          "ci": [
+            0.010799482894504048,
+            0.03890029568833018
+          ]
+        },
+        "answer": {
+          "delta": 0.025434642627173213,
+          "ci": [
+            0.01355124779362919,
+            0.040384239395478465
+          ]
+        }
+      },
+      "net_fewer_per_10000": -229.3577981651376,
+      "bootstrap_counts_sha256": "a7b7cb2159714d5bbdfdaffbe19b3244fa5901d8ce8a541e70fff618fb9ef074",
+      "arms": {
+        "stage1": {
+          "queries": 3270,
+          "policy_id": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+          "top1_accuracy": 0.7740061162079511,
+          "mean_top1_probability": 0.778363723442847,
+          "candidate_brier": 0.28799543303490843,
+          "accepted_accuracy": 0.7994204764971024
+        },
+        "tpo": {
+          "queries": 3270,
+          "policy_id": "567bf1a82a27e8807e9e15e70ae58a0aebf3e1a5565dc7e6d9306fc4ac6c9138",
+          "top1_accuracy": 0.754434250764526,
+          "mean_top1_probability": 0.7662996437847728,
+          "candidate_brier": 0.12495180857693619,
+          "accepted_accuracy": 0.7752736638763683
+        }
+      },
+      "seal_sha256": "31f5b64b70f48227932828fa0c775f264973479cbeb66eacbfbe10313970adea"
+    }
+  },
+  "baseline": "stage1"
+}
