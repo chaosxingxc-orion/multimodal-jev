@@ -1,0 +1,481 @@
+{
+  "evidence": {
+    "source_policy": "3cd184f9de86014ca04ff2dd54d592a7ac68aa1aa0de17ba6a61d32776015f79",
+    "speech_policy": "9ae74d8c8ec28cde8ccc2ce43b92040bb2690fca29f46e2f451920e6424bddab",
+    "acoustic_sha256": "ee84685a2c83503648b4dc6f4805ef74e3ce3206e2ad8f55b374ea0ab2cd294d",
+    "training_score_sha256": "027391f686a87f027c9d029dc9408561fe71e2c6d2f608e8d949b8b2deaa8200"
+  },
+  "protocol_sha256": "42978064ab5d206d8006381e48a44ce38b27676f3b1653a1e8309a271aab9214",
+  "reward_sha256": "bcb951159c538d87f7b670cbf270039c79f6c20974c75ae4e6ec76263a887ce0",
+  "tolerances": {
+    "exact:different/1": 0.08228135108947754,
+    "exact:different/0": 0.2838357090950012,
+    "exact:same/1": 0.053717613220214844,
+    "exact:same/0": 0.17484021186828613,
+    "equivalent:different/1": 0.07060688734054565,
+    "boundary:different": 0.0
+  },
+  "splits": {
+    "train": {
+      "n": 4840,
+      "ids_sha": "be2a72cfd9fafc86da242c435783a82b4f30d70cdd8cc6574823c6a2406cb455",
+      "groups": 1217,
+      "choice": 1800,
+      "member": 1200,
+      "pairs": {
+        "exact:different/1": 750,
+        "exact:different/0": 750,
+        "exact:same/1": 737,
+        "exact:same/0": 750,
+        "equivalent:different/1": 216,
+        "boundary:different": 36
+      }
+    },
+    "holdout": {
+      "n": 4008,
+      "ids_sha": "482a17be60a2607b2a5ffc2f7023283bf7d95a493d7c5d44a51e4f5ea8105db2",
+      "groups": 954,
+      "choice": 1600,
+      "member": 1800,
+      "pairs": {
+        "exact:different/1": 800,
+        "exact:different/0": 800,
+        "exact:same/1": 421,
+        "exact:same/0": 489,
+        "equivalent:different/1": 60,
+        "boundary:different": 0
+      }
+    }
+  },
+  "arms": {
+    "baseline": {
+      "choice_f1": 0.5886800220637644,
+      "accuracy": 0.561875,
+      "choice_n": 1600,
+      "positive_brier": 0.03131702169775963,
+      "negative_brier": 0.011438935063779354,
+      "member_n": 1800,
+      "cells": {
+        "exact:different/1": {
+          "n": 800,
+          "p90": 0.08864247798919678,
+          "weak": 0.8445138335227966
+        },
+        "exact:different/0": {
+          "n": 800,
+          "p90": 0.2595720887184143,
+          "weak": 0.7591519355773926
+        },
+        "exact:same/1": {
+          "n": 421,
+          "p90": 0.05095595121383667,
+          "weak": 0.8608614206314087
+        },
+        "exact:same/0": {
+          "n": 489,
+          "p90": 0.187933087348938,
+          "weak": 0.7694925665855408
+        },
+        "equivalent:different/1": {
+          "n": 60,
+          "p90": 0.029729723930358887,
+          "weak": 0.9023743867874146
+        }
+      }
+    },
+    "choice": {
+      "choice_f1": 0.5742336990924507,
+      "accuracy": 0.5775,
+      "choice_n": 1600,
+      "positive_brier": 0.03821994364261627,
+      "negative_brier": 0.008503715507686138,
+      "member_n": 1800,
+      "cells": {
+        "exact:different/1": {
+          "n": 800,
+          "p90": 0.13012224435806274,
+          "weak": 0.828469455242157
+        },
+        "exact:different/0": {
+          "n": 800,
+          "p90": 0.26647764444351196,
+          "weak": 0.814652681350708
+        },
+        "exact:same/1": {
+          "n": 421,
+          "p90": 0.07409191131591797,
+          "weak": 0.849332332611084
+        },
+        "exact:same/0": {
+          "n": 489,
+          "p90": 0.17039231956005096,
+          "weak": 0.826708972454071
+        },
+        "equivalent:different/1": {
+          "n": 60,
+          "p90": 0.06508135795593262,
+          "weak": 0.9028747081756592
+        }
+      },
+      "train_objective": [
+        1.5556188821792603,
+        1.2632911205291748
+      ]
+    },
+    "select": {
+      "choice_f1": 0.577607185568556,
+      "accuracy": 0.568125,
+      "choice_n": 1600,
+      "positive_brier": 0.027573788538575172,
+      "negative_brier": 0.010359365493059158,
+      "member_n": 1800,
+      "cells": {
+        "exact:different/1": {
+          "n": 800,
+          "p90": 0.10332256555557251,
+          "weak": 0.8652288913726807
+        },
+        "exact:different/0": {
+          "n": 800,
+          "p90": 0.28675445914268494,
+          "weak": 0.7907131314277649
+        },
+        "exact:same/1": {
+          "n": 421,
+          "p90": 0.05277615785598755,
+          "weak": 0.8860794901847839
+        },
+        "exact:same/0": {
+          "n": 489,
+          "p90": 0.204065203666687,
+          "weak": 0.8123385906219482
+        },
+        "equivalent:different/1": {
+          "n": 60,
+          "p90": 0.058213770389556885,
+          "weak": 0.9281324744224548
+        }
+      },
+      "train_objective": [
+        0.04236817732453346,
+        0.022806884720921516
+      ]
+    },
+    "joint": {
+      "choice_f1": 0.5739558816749167,
+      "accuracy": 0.58125,
+      "choice_n": 1600,
+      "positive_brier": 0.03649477660655975,
+      "negative_brier": 0.00859913695603609,
+      "member_n": 1800,
+      "cells": {
+        "exact:different/1": {
+          "n": 800,
+          "p90": 0.12559258937835693,
+          "weak": 0.8343425989151001
+        },
+        "exact:different/0": {
+          "n": 800,
+          "p90": 0.2697731852531433,
+          "weak": 0.812472403049469
+        },
+        "exact:same/1": {
+          "n": 421,
+          "p90": 0.07538217306137085,
+          "weak": 0.8554590940475464
+        },
+        "exact:same/0": {
+          "n": 489,
+          "p90": 0.17350876331329346,
+          "weak": 0.826610267162323
+        },
+        "equivalent:different/1": {
+          "n": 60,
+          "p90": 0.08146482706069946,
+          "weak": 0.8985224962234497
+        }
+      },
+      "train_objective": [
+        1.5979869365692139,
+        1.2947431802749634
+      ]
+    }
+  },
+  "intervals": {
+    "choice_groups": 761,
+    "pair_groups": 385,
+    "columns": [
+      "f1",
+      "gap_p90",
+      "weak"
+    ],
+    "percentile95": [
+      [
+        -0.03873540990840217,
+        0.003080949280870269
+      ],
+      [
+        0.023706495761871338,
+        0.055564266443252554
+      ],
+      [
+        -0.016089174701134048,
+        -0.004419314311362701
+      ]
+    ]
+  },
+  "flips": {
+    "fixed": 122,
+    "regressed": 91,
+    "by_card": {
+      "alarm_query": [
+        0,
+        0
+      ],
+      "alarm_remove": [
+        0,
+        3
+      ],
+      "alarm_set": [
+        1,
+        1
+      ],
+      "audio_volume_down": [
+        0,
+        2
+      ],
+      "audio_volume_mute": [
+        0,
+        1
+      ],
+      "audio_volume_other": [
+        0,
+        0
+      ],
+      "audio_volume_up": [
+        0,
+        6
+      ],
+      "calendar_query": [
+        13,
+        1
+      ],
+      "calendar_remove": [
+        8,
+        5
+      ],
+      "calendar_set": [
+        3,
+        0
+      ],
+      "cooking_query": [
+        0,
+        0
+      ],
+      "cooking_recipe": [
+        2,
+        1
+      ],
+      "datetime_convert": [
+        0,
+        0
+      ],
+      "datetime_query": [
+        1,
+        2
+      ],
+      "email_addcontact": [
+        0,
+        1
+      ],
+      "email_query": [
+        0,
+        0
+      ],
+      "email_querycontact": [
+        1,
+        0
+      ],
+      "email_sendemail": [
+        0,
+        1
+      ],
+      "general_greet": [
+        0,
+        0
+      ],
+      "general_joke": [
+        1,
+        0
+      ],
+      "general_quirky": [
+        30,
+        6
+      ],
+      "iot_cleaning": [
+        0,
+        0
+      ],
+      "iot_coffee": [
+        0,
+        0
+      ],
+      "iot_hue_lightchange": [
+        0,
+        1
+      ],
+      "iot_hue_lightdim": [
+        0,
+        2
+      ],
+      "iot_hue_lightoff": [
+        1,
+        1
+      ],
+      "iot_hue_lighton": [
+        0,
+        4
+      ],
+      "iot_hue_lightup": [
+        0,
+        12
+      ],
+      "iot_wemo_off": [
+        0,
+        0
+      ],
+      "iot_wemo_on": [
+        0,
+        0
+      ],
+      "lists_createoradd": [
+        0,
+        2
+      ],
+      "lists_query": [
+        0,
+        0
+      ],
+      "lists_remove": [
+        0,
+        2
+      ],
+      "music_dislikeness": [
+        0,
+        0
+      ],
+      "music_likeness": [
+        1,
+        0
+      ],
+      "music_query": [
+        0,
+        2
+      ],
+      "music_settings": [
+        1,
+        0
+      ],
+      "news_query": [
+        0,
+        3
+      ],
+      "play_audiobook": [
+        5,
+        0
+      ],
+      "play_game": [
+        1,
+        1
+      ],
+      "play_music": [
+        0,
+        10
+      ],
+      "play_podcasts": [
+        1,
+        0
+      ],
+      "play_radio": [
+        1,
+        0
+      ],
+      "qa_currency": [
+        1,
+        0
+      ],
+      "qa_definition": [
+        3,
+        0
+      ],
+      "qa_factoid": [
+        36,
+        11
+      ],
+      "qa_maths": [
+        0,
+        0
+      ],
+      "qa_stock": [
+        2,
+        0
+      ],
+      "recommendation_events": [
+        5,
+        0
+      ],
+      "recommendation_locations": [
+        1,
+        0
+      ],
+      "recommendation_movies": [
+        0,
+        0
+      ],
+      "social_post": [
+        1,
+        3
+      ],
+      "social_query": [
+        0,
+        3
+      ],
+      "takeaway_order": [
+        0,
+        2
+      ],
+      "takeaway_query": [
+        0,
+        0
+      ],
+      "transport_query": [
+        0,
+        0
+      ],
+      "transport_taxi": [
+        1,
+        0
+      ],
+      "transport_ticket": [
+        1,
+        0
+      ],
+      "transport_traffic": [
+        0,
+        0
+      ],
+      "weather_query": [
+        0,
+        2
+      ]
+    }
+  },
+  "parameters": 4706,
+  "gates": {
+    "choice": false,
+    "select": false,
+    "weak": false,
+    "positive_brier": false,
+    "negative_brier": true
+  }
+}
