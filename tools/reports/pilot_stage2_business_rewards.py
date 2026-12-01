@@ -1,8 +1,7 @@
 """Train a shared residual readout with business rewards on grouped source TRAIN recordings."""
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from functools import partial
 import hashlib
 import json
 from pathlib import Path
@@ -12,7 +11,6 @@ import torch
 from torch import nn
 
 from tools.reports.audit_choice_select_credit import read
-from tools.reports.audit_stage2_business_rewards import paired_risk
 from tools.reports.audit_card_scoring_benchmark import validate_block
 from tools.reports.card_scoring_multihost import block_tasks
 
@@ -304,7 +302,7 @@ def execute(args):
             result['parameters']=sum(x.numel() for x in model.parameters())
             args.artifacts.mkdir(parents=True,exist_ok=True)
             torch.save(model.state_dict(),args.artifacts/'pilot-head.pt')
-            np.savez(args.artifacts/'frozen-predictions.npz',uids=ids,baseline=p,joint=pred,gold=g if len(g)==len(ids) else gold.numpy())
+            np.savez(args.artifacts/'frozen-predictions.npz',uids=ids,baseline=p,joint=pred,gold=gold.numpy())
     base,joint=[result['arms'][k] for k in ('baseline','joint')]
     cell='exact:different/1'
     result['gates']=dict(choice=joint['choice_f1']>base['choice_f1']+cfg['choice_threshold'],

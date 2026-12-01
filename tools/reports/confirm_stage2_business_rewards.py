@@ -1,7 +1,8 @@
 """Confirm the revised shared policy on source TRAIN groups isolated from the first pilot."""
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
+import hashlib
 import json
 
 import numpy as np
@@ -154,11 +155,72 @@ def fit(data,gold,panel,weights,cfg,rev,arm,tol):
         return model(z,x,h).sigmoid().numpy(),scale,model
 
 
+
+def protected_fit(data,gold,panel,weights,cfg,rev,assignment,arm,tol):
+    prob,x,h=data
+    model=BoundedActor(x.shape[1],h.shape[1],rev)
+    params=list(model.parameters())
+    z=prob.logit()
+    opt=torch.optim.Adam(params,lr=cfg['learning_rate'])
+    history=[]
+    def flat(tensors):
+        return torch.cat([v.reshape(-1) for v in tensors])
+    mask=flat([torch.full_like(v,0. if v is model.shared else 1.) for v in params])
+    for step in range(1,cfg['iterations']+1):
+        logits=model(z,x,h)
+        def credit(branch):
+            p=logits.detach().sigmoid().requires_grad_()
+            cost,rho=step_rewards(p,gold,panel,tol,weights,rev,branch)
+            grad=torch.autograd.grad(cost,p)[0]
+            with torch.no_grad():
+                delta=torch.where(rho>0,-grad/rho.clamp_min(1e-20)/weights['kl_strength'],0.)
+                target=(logits.detach()+delta.clamp(-weights['max_logit_step'],weights['max_logit_step'])).sigmoid()
+                u=(p.detach()-target)*rho/rho.sum()
+            surrogate=flat(torch.autograd.grad(logits,params,grad_outputs=u,retain_graph=True))
+            true=flat(torch.autograd.grad(logits,params,grad_outputs=grad*p.detach()*(1-p.detach()),retain_graph=True))
+            return surrogate,true
+        main='choice' if arm=='choice' else 'select'
+        g,actual=credit(main)
+        if main=='choice':
+            g=g*mask
+        choice=credit('choice')[0] if arm=='joint' else None
+        before=flat([v.detach() for v in params])
+        for v,part in zip(params,g.split([v.numel() for v in params]),strict=True):
+            v.grad=part.reshape_as(v).clone()
+        opt.step()
+        with torch.no_grad():
+            ds=flat([v.detach() for v in params])-before
+            if choice is not None:
+                scale=flat([opt.state[v]['exp_avg_sq'].sqrt()/np.sqrt(1-opt.param_groups[0]['betas'][1]**step) for v in params])
+                proposed=(-choice/(scale+opt.param_groups[0]['eps'])*mask).double()
+                # Closest correction in the intersection of two halfspaces in the
+                # restricted (ranking) subspace. The origin is always feasible.
+                normals=torch.stack([(-actual*mask).double(),(ds*mask).double()])
+                normals=normals/normals.norm(dim=1,keepdim=True).clamp_min(assignment['epsilon'])
+                candidates=[proposed,torch.zeros_like(proposed)]
+                for a in normals:
+                    candidates.append(proposed-proposed.dot(a)*a)
+                candidates.append(proposed-normals.T@(torch.linalg.pinv(normals@normals.T)@(normals@proposed)))
+                ok=[d for d in candidates if bool((normals@d>=-1e-9).all())]
+                dc=min(ok,key=lambda d:float((d-proposed).square().sum()))
+                radius=assignment['choice_relative_radius']*ds.norm()
+                dc=(dc*min(1.,float(radius/dc.norm().clamp_min(1e-15)))).float()
+                for v,part in zip(params,dc.split([v.numel() for v in params]),strict=True):
+                    v.add_(part.reshape_as(v))
+                history.append(dict(select_step=float(ds.norm()),choice_step=float(dc.norm()),
+                    true_select_gradient_dot_extra=float(actual.dot(dc)),choice_gradient_dot_extra=float(choice.dot(dc)),
+                    select_gradient_dot_base=float(actual.dot(ds))))
+    with torch.no_grad():
+        scale=(1+model.scale_limit*torch.tanh(model.shared[1])).item()
+        return model(z,x,h).sigmoid().numpy(),scale,model,history
+
 def run(args):
     cfg=load(args.config); rev=load(args.revision); weights=load(args.reward)
     torch.set_num_threads(cfg['threads'])
     panels,groups,labels,real,bank=partitions(args.package,cfg,args.annotation,args.release)
-    confirm=confirmation_panel(args,cfg,rev,panels,groups,real,labels,rev['final_source_calibration_folds'])
+    assign=load(args.assignment) if getattr(args,'assignment',None) else None
+    folds=assign['confirmation_folds'] if assign else rev['final_source_calibration_folds']
+    confirm=confirmation_panel(args,cfg,rev,panels,groups,real,labels,folds)
     panels['holdout']=confirm
     data,gold,ix,ids,proof=assemble(args.package,args.speech,cfg,panels,labels,bank,real)
     probs=data[0].numpy()
@@ -168,8 +230,16 @@ def run(args):
         tol[name]=0. if name.startswith('boundary') else float(np.quantile(abs(probs[i,c]-probs[j,c]),.9,method='inverted_cdf'))
     outputs={'baseline':metrics(probs,gold,ix['holdout'])}
     result=dict(evidence=proof,arms=outputs,confirmation_roster_sha=key(confirm['ids']),tolerances=tol)
+    if assign:
+        result['config_hashes']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in
+                                  [args.config,args.revision,args.reward,args.assignment]}
+        result['folds']=folds
     for arm in ('choice','select','joint'):
-        pred,scale,model=fit(data,gold,ix['train'],weights,cfg,rev,arm,tol)
+        if assign:
+            pred,scale,model,history=protected_fit(data,gold,ix['train'],weights,cfg,rev,assign,arm,tol)
+            if history: result['gradient_audit']=history
+        else:
+            pred,scale,model=fit(data,gold,ix['train'],weights,cfg,rev,arm,tol)
         outputs[arm]=metrics(pred,gold,ix['holdout'])
         outputs[arm]['shared_scale']=scale
         if arm=='joint':
@@ -195,4 +265,5 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     for keyname in ('package','speech','annotation','speakers','cards','release','reward','config','revision','artifacts','output'):
         ap.add_argument(keyname,type=Path)
+    ap.add_argument('--assignment',type=Path)
     run(ap.parse_args())
