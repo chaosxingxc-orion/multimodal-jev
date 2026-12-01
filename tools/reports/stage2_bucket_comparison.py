@@ -58,6 +58,16 @@ def execute(c):
             raise ValueError('invalid case name')
         tag = parent['tag']+'-probe-'+case['name']
         dst = out/case['name']
+        if (dst/'result.json').exists():
+            prior = read(dst/'result.json')
+            receipt = dst/'ops/finite-collected.json'
+            if (prior['case'] != case or prior['outcome'] != 'passed' or file_hash(receipt) != prior['receipt_sha']
+                    or read(receipt)['binding']['target_sha'] != proof['binding']['target_sha']
+                    or read(receipt)['binding']['source'] != proof['binding']['source']
+                    or read(dst/'ops/terminal.json').get('exit_code') != 0):
+                raise ValueError('previous case is not a verified successful run')
+            results.append(prior)
+            continue
         dst.mkdir()
         plan = replay_plan(read(entry/'optimizer-buckets.json'), case['widths'], case['indices'])
         changes = {}
@@ -107,5 +117,5 @@ def execute(c):
             summary = dict(case=case, outcome='passed', updates=updates, receipt_sha=file_hash(dst/'ops/finite-collected.json'))
         results.append(summary)
         commit_json(dst/'result.json', summary)
-        commit_json(out/'results.json', results)
+    commit_json(out/'completed-results.json', results)
     return results
