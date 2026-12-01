@@ -1,0 +1,20 @@
+{
+  "seed": 1201317,
+  "fold_count": 10,
+  "fit_folds": [0, 1, 2],
+  "calibrate_folds": [3, 4, 5],
+  "confirm_folds": [6, 7, 8, 9],
+  "prior_predictions": [
+    ["shared-actor/frozen-predictions.npz", "uids", "44032364a3c30cf3bbb1cff79f0a1ccbeaebb8715fc06427c070c2cfb07bb87f"],
+    ["shared-confirm/predictions.npz", "ids", "0f0f49678832564e204d24bc487950e0b30c19a5025a8afb1cec35b2fc71aa95"],
+    ["shared-credit/predictions.npz", "ids", "3a425d1f682233ff3e88cfe56d9c8fad10318fcd581fa53df193d997c1978e76"]
+  ],
+  "pilot_config": "configs/reviews/stage2-business-reward-pilot.json",
+  "actor_config": "configs/reviews/stage2-business-reward-confirm.json",
+  "credit_config": "configs/reviews/stage2-business-credit-assignment.json",
+  "reward_config": "configs/reviews/stage2-business-rewards.json",
+  "negative_card_false_accept_budget": 0.001,
+  "select_member_share": 0.5,
+  "arms": ["baseline", "scale", "select", "joint"],
+  "reliability_bins": [0.0, 0.1, 0.5, 0.9, 1.0]
+}
