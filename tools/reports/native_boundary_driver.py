@@ -191,7 +191,17 @@ if __name__=='__main__':
     result=handler(cfg)
     if cfg.get('screen') and args.phase=='audit':
         from tools.reports.four_path_screen import compare
+        if cfg.get('screen_reference') == 'baseline':
+            cfg = dict(cfg, probe_pairs=[('baseline', arm) for arm in cfg['arms']])
+            result['shared_baseline'] = dict(minimum_fewer_errors=cfg['minimum_fewer_errors'])
         result['exploration']=compare(cfg,result)
+        if 'confidence_observation' in cfg:
+            baseline=result['results']['baseline'][0]
+            result['probability_candidates']=[
+                row['candidate'] for row in result['exploration']
+                if row['try_three_folds'] and
+                (m:=row['pooled']['metrics'])['confident_and_separated']>baseline['confident_and_separated']
+                and m['confident_errors']<=baseline['confident_errors'] and m['hard_false']<=baseline['hard_false']]
         result.pop('pass_pilot')
         result['validation_candidates']=[v['candidate'] for v in result['exploration'] if v['try_three_folds']]
     commit_json(Path(cfg['output'])/(args.phase+'.json'),result)

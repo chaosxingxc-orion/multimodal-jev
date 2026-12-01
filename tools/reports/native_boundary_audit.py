@@ -48,6 +48,15 @@ def audit(cfg, section=None):
             extra=dict(macro_f1=float(f1),scored_labels=len(labels),mean_top1_probability=float(p.max(1).mean()))
         else:
             extra={}
+        if 'confidence_observation' in cfg:
+            threshold=cfg['confidence_observation']
+            strongest=np.where(neg,p,-1).max(1)
+            confident=p.max(1)>=threshold
+            confident_and_separated=(p[ix,y]>=threshold)&(p[ix,y]-strongest>=cfg['probability_margin'])
+            extra.update(confident_count=int(confident.sum()), confident_errors=int((confident&~hit).sum()),
+                         confident_and_separated=int(confident_and_separated.sum()),
+                         gold_rival_gap_p10=float(np.quantile(p[ix,y]-strongest,.1)),
+                         low_four_gap_count=int((gaps.min(1)<cfg['probability_margin']).sum()))
         return dict(**extra,queries=n,correct=int(hit.sum()),errors=int((~hit[accepted]).sum()),accepted=len(accepted),
                     fixed=int((~base_hit&hit).sum()),lost=int((base_hit&~hit).sum()),
                     gold_brier=float(np.mean((1-p[ix,y])**2)),wrong_brier=float(np.mean(p[neg]**2)),

@@ -34,6 +34,14 @@ def render(audit):
             lines.append(f"| {name} | {m['errors']} | {fewer:+d} | {m['correct']} | {m['fixed']} / {m['lost']} | "
                          f"{m['gold_brier']-base['gold_brier']:+.5f} | {gap} | {'入围' if qualify else '未入围'} |")
         lines += ['', '进入三折验证：' + ('、'.join(candidates) if candidates else '无') + '。单折仅筛选，不证明跨任务收益。']
+        if 'probability_candidates' in audit:
+            lines += ['', '| 方案 | 高置信且分离的真规约 | 高置信错答 / 高置信总数 | 原强错规约越线 | 四个方向同时满足间隔 |',
+                      '| --- | ---: | ---: | ---: | ---: |']
+            for arm in ['baseline', *names]:
+                m=audit['results'][arm][0]
+                lines.append(f"| {arm} | {m['confident_and_separated']} | {m['confident_errors']} / "
+                             f"{m['confident_count']} | {m['hard_false']} | {m['queries']-m['low_four_gap_count']} |")
+            lines += ['', '同时达到单折业务与概率判据：'+('、'.join(audit['probability_candidates']) or '无')+'。']
         return '\n'.join(lines)
     names = [name for r in rows for name in (r['control'], r['candidate'])]
     if len(names) != len(set(names)) or set(names) != set(audit['results']) - {'baseline'}:

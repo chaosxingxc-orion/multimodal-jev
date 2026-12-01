@@ -1,0 +1,285 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "revision": "business-counterfactual-v1",
+  "protocol": "experiments/214-acoustic-rule.md",
+  "stages": {
+    "data": [
+      {
+        "id": "prepare",
+        "config": "configs/reviews/214-acoustic-rule.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-acoustic-rule.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${RULE_OUTPUT}/prepare.json",
+            "equals": [
+              [
+                [
+                  "confirm"
+                ],
+                1024
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "train": [
+      {
+        "id": "npu",
+        "config": "configs/reviews/214-acoustic-rule.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-acoustic-rule.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "npu"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${RULE_OUTPUT}/npu.json",
+            "equals": [
+              [
+                [
+                  "completed"
+                ],
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "audit",
+        "config": "configs/reviews/214-acoustic-rule.json",
+        "python": "${AUDIT_PYTHON}",
+        "requires_current_dispatch": true,
+        "run": [
+          [
+            "tools.reports.native_boundary_driver",
+            "configs/reviews/214-acoustic-rule.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "audit"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${RULE_OUTPUT}/audit.json",
+            "equals": [
+              [
+                [
+                  "audited"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "panels": [
+          {
+            "id": "source-train-confirm",
+            "scope": "源 TRAIN 单折探索，仅作三折验证候选筛选",
+            "population": 1024,
+            "primary": "接收正确率",
+            "arms": [
+              {
+                "label": "cross_guard_equiv",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "cross_guard_equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "cross_guard_equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "baseline",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "baseline"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "baseline",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "rows",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "rows"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "rows",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "cross",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "cross"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "cross",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "rows_guard",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "rows_guard"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "rows_guard",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "cross_guard",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "cross_guard"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "cross_guard",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "rows_equiv",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "rows_equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "rows_equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "cross_equiv",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "cross_equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "cross_equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              },
+              {
+                "label": "rows_guard_equiv",
+                "proof": 0,
+                "path": [
+                  "arms",
+                  "rows_guard_equiv"
+                ],
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "arms",
+                    "rows_guard_equiv",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "接收正确率": "accepted_accuracy",
+                  "Top-1": "accuracy"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

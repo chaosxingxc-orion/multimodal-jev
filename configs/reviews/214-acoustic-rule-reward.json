@@ -1,0 +1,123 @@
+{
+  "routing_temperature": 0.1,
+  "normalized_utility_weight": 0.25,
+  "gradient_tolerance": 1e-10,
+  "threads": 2,
+  "io_workers": 4,
+  "objective_family": "positive_select",
+  "positive_hard_share": 0.5,
+  "probability_margin": 0.3,
+  "margin_weight": 0.25,
+  "equivalence_weight": 2.0,
+  "arms": {
+    "rows": {
+      "select": true,
+      "margin": false,
+      "equivalence": false,
+      "crossed": {
+        "audio_swap": false,
+        "false_accept_cost": false
+      }
+    },
+    "cross": {
+      "select": true,
+      "margin": false,
+      "equivalence": false,
+      "crossed": {
+        "audio_swap": true,
+        "false_accept_cost": false
+      }
+    },
+    "rows_guard": {
+      "select": true,
+      "margin": false,
+      "equivalence": false,
+      "crossed": {
+        "audio_swap": false,
+        "false_accept_cost": true
+      }
+    },
+    "cross_guard": {
+      "select": true,
+      "margin": false,
+      "equivalence": false,
+      "crossed": {
+        "audio_swap": true,
+        "false_accept_cost": true
+      }
+    },
+    "rows_equiv": {
+      "select": true,
+      "margin": false,
+      "equivalence": true,
+      "crossed": {
+        "audio_swap": false,
+        "false_accept_cost": false
+      }
+    },
+    "cross_equiv": {
+      "select": true,
+      "margin": false,
+      "equivalence": true,
+      "crossed": {
+        "audio_swap": true,
+        "false_accept_cost": false
+      }
+    },
+    "rows_guard_equiv": {
+      "select": true,
+      "margin": false,
+      "equivalence": true,
+      "crossed": {
+        "audio_swap": false,
+        "false_accept_cost": true
+      }
+    },
+    "cross_guard_equiv": {
+      "select": true,
+      "margin": false,
+      "equivalence": true,
+      "crossed": {
+        "audio_swap": true,
+        "false_accept_cost": true
+      }
+    }
+  },
+  "false_accept_probability": 0.8233283758163453,
+  "false_accept_weight": 1.0,
+  "confidence_observation": 0.9,
+  "fold_tasks": [
+    {
+      "arm": "rows",
+      "fold": 0
+    },
+    {
+      "arm": "cross",
+      "fold": 0
+    },
+    {
+      "arm": "rows_guard",
+      "fold": 0
+    },
+    {
+      "arm": "cross_guard",
+      "fold": 0
+    },
+    {
+      "arm": "rows_equiv",
+      "fold": 0
+    },
+    {
+      "arm": "cross_equiv",
+      "fold": 0
+    },
+    {
+      "arm": "rows_guard_equiv",
+      "fold": 0
+    },
+    {
+      "arm": "cross_guard_equiv",
+      "fold": 0
+    }
+  ]
+}
