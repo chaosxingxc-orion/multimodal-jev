@@ -38,6 +38,11 @@ def prepare_full(c,root):
     rows.extend(dict(r,group=cal[r['id']]['source_group'],gold=labels.index(r['intent'])) for _,r in keep)
     commit_json(root/'panel.json',dict(rows=rows,hold_offset=n,labels=labels,source_policy=m['source_policy']))
     commit_file(root/'panel.npz',lambda f:np.savez(f,ids=[r['id'] for r in rows],groups=[r['group'] for r in rows],gold=[r['gold'] for r in rows],baseline=np.vstack([ref,val])))
+    if 'bucket_training' in c:
+        if 'episodes_per_rank' in c or 'steps' in c:raise ValueError('bucket epoch sets its own update count')
+        from multimodal_jev.card_tpo_schedule import geometry
+        geometry(c['bucket_training']['design'])
+        return {k:file_hash(root/k) for k in ('panel.json','panel.npz')}
     steps=math.ceil(n/(c['width']*c['episodes_per_rank']))
     if steps!=c['steps']:raise ValueError('formal schedule differs from complete population')
     return {k:file_hash(root/k) for k in ('panel.json','panel.npz')}

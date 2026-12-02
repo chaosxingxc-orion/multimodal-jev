@@ -51,8 +51,8 @@ def remote(d,*args):
     return subprocess.check_output(['ssh','-o','BatchMode=yes',d['host'],shlex.join(map(str,args))],text=True).strip()
 
 
-def train_host(c,h):
-    root=Path(c['output']);d=h['train'];work=d['remote']
+def train_host(c,h,finite=False):
+    root=Path(c['output']);d=h['train'];work=d['remote']+('-finite' if finite else '')
     prep=read(root/'prepare.json')
     remote(d,'mkdir','-p',work+'/code')
     for name in ('config.json','panel.npz','panel.json','source.tgz'):
@@ -61,21 +61,40 @@ def train_host(c,h):
     remote(d,'tar','-xzf',work+'/source.tgz','-C',work+'/code')
     def one(entry):
         i,arm=entry;w=c['width'];devs=d['devices'][i*w:(i+1)*w]
-        cmd=['docker','create','--name',d['tag']+'-'+arm,'--network','none','--memory',d['memory'],'--cpus',d['cpus'],'--shm-size',d['shm']]
+        cmd=['docker','create','--name',d['tag']+'-'+arm+('-finite' if finite else ''),'--network','none','--memory',d['memory'],'--cpus',d['cpus'],'--shm-size',d['shm']]
         for node in [*(f'/dev/davinci{dev}' for dev in devs),'/dev/davinci_manager','/dev/devmm_svm','/dev/hisi_hdc']:cmd+=['--device',node+':'+node]
         for mount in [*d['mounts'],work+':/work',work+'/code:/code:ro']:cmd+=['-v',mount]
         cmd+=['-w','/code','-e','PYTHONPATH=/code:/code/src','-e','PYTHONDONTWRITEBYTECODE=1','-e','GLOO_SOCKET_IFNAME=lo',
               d['image'],'python','-u','-m','torch.distributed.run','--master-addr','127.0.0.1','--nproc-per-node',str(w),'--module','tools.reports.dynamic_menu_worker',arm]
+        if finite:cmd.append('--finite')
         cid=remote(d,*cmd);remote(d,'docker','start',cid);print(arm,cid,flush=True)
         wait=remote(d,'docker','wait',cid)
         if wait!='0' or remote(d,'docker','inspect','--format','{{.State.Status}} {{.State.ExitCode}} {{.Image}}',cid)!='exited 0 '+d['image']:
             raise RuntimeError(arm+' '+remote(d,'docker','logs','--tail','15',cid))
+        if finite:
+            from multimodal_jev.bucket_menu_training import check_epoch
+            sub=root/(arm+'-finite');sub.mkdir()
+            receipt=sub/'finite.json'
+            subprocess.run(['scp','-q',d['host']+':'+work+'/'+sub.name+'/finite.json',str(receipt)],check=True)
+            result=read(receipt)
+            if (result['config']!=prep['config'] or result['source']!=prep['source'] or result['world']!=w
+                    or len(result['trace'])!=c['bucket_training']['finite_updates']
+                    or not all(np.isfinite(row['loss']) and np.isfinite(row['norm']) and
+                               -c['projection_parity']<=row['kl']<=c['max_step_kl'] for row in result['trace'])):
+                raise ValueError('invalid finite bucket training')
+            check_epoch(result['trace'],read(root/'panel.json')['hold_offset'],w,c['bucket_training']['design'],finite=True)
+            return dict(arm=arm,cid=cid,receipt=file_hash(receipt))
         sub=root/arm;sub.mkdir()
         for name in ('fit.json','weights.pt'):
             subprocess.run(['scp','-q',d['host']+':'+work+'/'+arm+'/'+name,str(sub)],check=True)
         fit=read(sub/'fit.json')
+        if 'bucket_training' in c:
+            from multimodal_jev.bucket_menu_training import check_epoch
+            check_epoch(fit['trace'],read(root/'panel.json')['hold_offset'],w,c['bucket_training']['design'])
+            steps=len(fit['trace'])
+        else:steps=c['steps']
         if (fit['source']!=prep['source'] or fit['config']!=prep['config'] or fit['weights']!=file_hash(sub/'weights.pt') or
-            len(fit['trace'])!=c['steps'] or len({x['rank'] for x in fit['ranks']})!=w or fit['final']['updates']!=c['steps']+1 or
+            len(fit['trace'])!=steps or len({x['rank'] for x in fit['ranks']})!=w or fit['final']['updates']!=steps+1 or
             fit['initial']['distribution_sha256']==fit['final']['distribution_sha256']):raise ValueError('invalid trained endpoint')
         return dict(arm=arm,cid=cid,devices=devs,weights=fit['weights'])
     with ExitStack() as locks:
@@ -104,7 +123,15 @@ def eval_host(c,h):
 def run(c,phase):
     if phase=='prepare':return prepare(c)
     with ThreadPoolExecutor(max_workers=len(c['hosts'])) as pool:
+        if phase=='finite':
+            return dict(admitted=True,hosts=list(pool.map(lambda h:train_host(c,h,True),c['hosts'])),
+                        prepare=file_hash(Path(c['output'])/'prepare.json'))
         if phase=='train':
+            if 'bucket_training' in c:
+                root=Path(c['output'])
+                admission=read(root/'finite.json')
+                if not admission['admitted'] or admission['prepare']!=file_hash(root/'prepare.json'):
+                    raise ValueError('missing finite admission for this candidate')
             hosts=list(pool.map(lambda h:train_host(c,h),c['hosts']))
             root=Path(c['output'])
             with np.load(root/'panel.npz',allow_pickle=False) as f:

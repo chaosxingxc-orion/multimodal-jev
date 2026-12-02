@@ -72,3 +72,26 @@ def edited_select_cost(edited_logits,on,off,positive,suppression,select):
     pos=select['margin_weight']*true_select_shortfall(edited_logits.sigmoid(),select)
     neg=suppression_cost(on,off,torch.zeros_like(positive),suppression)
     return torch.where(positive,pos,neg)
+
+
+def sampled_rivals(effects, row, gold, probabilities, positive_pool, rng):
+    """A listed global winner consumes the only slot, even when other rivals exceed the cap."""
+    p = np.asarray(probabilities)
+    y = int(gold[row])
+    if (p.shape != (len(effects.labels),) or not np.isfinite(p).all()
+            or (p < 0).any() or (p > 1).any() or effects.hard_cap is None):
+        raise ValueError('complete current actor probabilities required')
+    candidates = [o for o in range(len(p)) if o != y]
+    strongest = max(candidates, key=p.__getitem__)  # stable original menu order on ties
+    name = effects.labels[y]
+    strongest_card = effects.bank[effects.labels[strongest]]
+    if name in strongest_card['active_peers']:
+        picks = [(strongest, 'listed')] if effects.edges[y, strongest] and len(positive_pool.get(strongest, ())) else []
+    else:
+        listed = [int(o) for o in np.flatnonzero(effects.edges[y]) if len(positive_pool.get(o, ()))]
+        picks = [(int(rng.choice(listed)), 'listed')] if listed else []
+        if (p[strongest] > np.asarray(effects.hard_cap, dtype=p.dtype)
+                and strongest_card['supported'] and effects.bank[name]['supported']
+                and len(positive_pool.get(strongest, ()))):
+            picks.append((strongest, 'temp'))
+    return [(o, y, kind, int(rng.choice(positive_pool[o]))) for o, kind in picks]

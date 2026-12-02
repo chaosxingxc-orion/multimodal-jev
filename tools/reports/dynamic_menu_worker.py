@@ -21,7 +21,7 @@ from tools.reports.context_transfer_macro_parity import load_native_reference
 from tools.reports.native_boundary_worker import get
 
 
-def train(root,arm):
+def train(root,arm,finite=False):
     import torch_npu
     c=json.loads((root/'config.json').read_bytes())
     rank=int(os.environ['LOCAL_RANK']); world=int(os.environ['WORLD_SIZE'])
@@ -67,7 +67,7 @@ def train(root,arm):
     spec=dict(model=parent['model'],snapshot=parent['source_policy'],policy_id=pid,contract=parent['source_contract'],
               eval_single_validation=True,base_id=parent['base_id'])
     bundle=read_execution_bundle(spec['snapshot'],expected_policy_id=pid,expected_contract=spec['contract'],expected_base_id=spec['base_id'])
-    dest=root/arm;dest.mkdir(exist_ok=True)
+    dest=root/(arm+'-finite' if finite else arm);dest.mkdir(exist_ok=True)
     runtime=dest/f'rank-{rank}';runtime.mkdir()
     provider=resolve_provider(spec)
     model,_,backbone,handle=load_native_reference(spec,bundle,runtime,device)
@@ -140,10 +140,22 @@ def train(root,arm):
     def native(batch):return provider.forward(model,batch,device=device,dtype=torch.bfloat16,policy_id=pid,**opt).flatten().float()
     trace=[]; k=len(tiles)
     formal=c.get('formal')
-    if formal:
+    bucketed = 'bucket_training' in c
+    if bucketed:
+        from multimodal_jev.bucket_menu_training import fit_epoch
+        trace = fit_epoch(c,arm,rows,ids,y,ref,n,sampler,replay,model,pack,tiles,effects,train_pool,
+                          edge,opt,pid,device,params,master,optimizer,rank,world,average,gather,
+                          dest,file_hash(root/'config.json'),render,finite)
+        if finite:
+            if rank==0:
+                commit_json(dest/'finite.json',dict(trace=trace,world=world,config=file_hash(root/'config.json'),source=file_hash(root/'source.tgz')))
+            dist.barrier()
+            handle.remove();dist.destroy_process_group()
+            return
+    elif formal:
         order=np.random.default_rng(c['seed']).permutation(n)
         if len(sampler.classes)!=len(set(y[:n])) or c['episodes_per_rank']!=1:raise ValueError('incomplete formal anchor support')
-    for step in range(c['steps']):
+    for step in range(0 if bucketed else c['steps']):
         anchors=None;active=world;scale=1.
         if formal:
             part=order[step*world:(step+1)*world];active=len(part)
@@ -281,4 +293,4 @@ def train(root,arm):
     handle.remove();dist.destroy_process_group()
 
 
-if __name__=='__main__':train(Path('/work'),sys.argv[1])
+if __name__=='__main__':train(Path('/work'),sys.argv[1],sys.argv[2:]==['--finite'])

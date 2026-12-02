@@ -55,17 +55,24 @@ def reward_terms(z,y,cfg,arm,edge=None):
     ys=y.reshape(-1,4)
     if not ((ys[:,0]==ys[:,1])&(ys[:,2]==ys[:,3])&(ys[:,0]!=ys[:,2])).all():
         raise ValueError('incorrect pair labels')
+    terms={key:value.mean() for key,value in menu_row_terms(z,y,cfg,arm,edge).items()}
+    if arm['consistency']:
+        truth=z.sigmoid().gather(1,y[:,None]).flatten()
+        terms['consistency']=cfg['consistency_weight']*(truth[::2]-truth[1::2]).square().mean()
+    return sum(terms.values()),terms
+
+
+def menu_row_terms(z,y,cfg,arm,edge=None):
+    """Independent row terms of the complete-menu objective, before any reduction."""
     p=z.sigmoid()
     truth=p.gather(1,y[:,None]).flatten()
     q=(z/cfg['temperature']).softmax(-1).gather(1,y[:,None]).flatten()
-    terms={'rank':-q.mean()}
+    terms={'rank':-q}
     if arm['margin']:
         wrong=p.masked_fill(F.one_hot(y,z.shape[1]).bool(),-torch.inf).amax(-1)
         cost=(wrong-cfg['negative_cap']).relu()
         if arm.get('named_boundary'):
             if edge is None:raise ValueError('missing directed exclusions')
             cost=boundary_cost(p,y,wrong,truth,edge,cfg)
-        terms['margin']=cfg['margin_weight']*(true_select_shortfall(truth,cfg)+cost).mean()
-    if arm['consistency']:
-        terms['consistency']=cfg['consistency_weight']*(truth[::2]-truth[1::2]).square().mean()
-    return sum(terms.values()),terms
+        terms['margin']=cfg['margin_weight']*(true_select_shortfall(truth,cfg)+cost)
+    return terms

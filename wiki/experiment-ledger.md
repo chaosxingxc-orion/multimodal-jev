@@ -46,6 +46,7 @@
 | JEV-214-CONFIRM | 51 | complete | [Select 的三折独立复验](../experiments/214-confirm-select.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-CONFIRM.md) |
 | JEV-214-ACOUSTIC | 51 | complete | [以音频反事实分离高置信业务规约](../experiments/214-acoustic-rule.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC.md) |
 | JEV-214-FULL-CF | 51 | in_progress | [214 正式 Stage2 全视图反事实 Select](../experiments/214-full-cf.md) | claim claimed。[执行报告](reports/JEV-214-FULL-CF.md) |
+| JEV-214-FULL-CF-BUCKETS | 51 | planned | [214 同视图分桶与反事实稀疏采样](../experiments/214-full-cf-buckets.md) | 214 分支，181 两次有限更新待验收。[运行配置](../configs/reviews/214-full-cf-buckets.json) |
 | JEV-214-EDITED | 51 | in_progress | [反事实新规约的正例 Select](../experiments/214-edited-select.md) | train failed。[执行报告](reports/JEV-214-EDITED.md) |
 | JEV-214-BOUNDARY | 51 | complete | [全量点名边界与正例不变性](../experiments/214-named-boundary.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-BOUNDARY.md) |
 | JEV-214-DYNAMIC | 51 | complete | [动态 EMA 采样下的 Choice 与 Select](../experiments/214-dynamic-menu.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-DYNAMIC.md) |

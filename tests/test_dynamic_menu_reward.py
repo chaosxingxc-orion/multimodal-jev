@@ -101,3 +101,67 @@ def test_full_anchor_order_keeps_each_audio_once_with_dynamic_partners():
         draws.extend(r[:len(part),0])
         assert np.all(y[r[:,0]]!=y[r[:,2]]) and np.all(r[:,0]!=r[:,1])
     assert list(perm)==draws
+
+
+def test_bucket_cf_shares_complete_menu_and_matches_dense_gradient():
+    from multimodal_jev.boundary_interventions import Interventions,sampled_rivals,edited_select_cost
+    from multimodal_jev.bucket_menu_training import episode_backward
+    labels=list('abcd')
+    edge=np.zeros((4,4),bool);edge[0,1]=True
+    bank={k:dict(active_peers=['a'] if k=='b' else [],supported=True) for k in labels}
+    effects=Interventions(labels,bank,edge,None,None,None,.6)
+    pools={i:[2*i] for i in range(4)}
+    y=np.repeat(np.arange(4),2)
+    rows=[0,1,2,3]
+    values=torch.tensor([[.65,.84,.65,.90]]*8,dtype=torch.double).logit()
+    values[1,0]=-.3
+    cfg=dict(temperature=.7,positive_floor=.9,negative_cap=.6,consistency_weight=1.3,margin_weight=.8,named_weight=.35)
+    sc=dict(weight=.3,cap=.6,fraction=.5,positive_tolerance=.02)
+    arm=dict(margin=True,consistency=True,named_boundary=True)
+    z=values.clone().requires_grad_()
+    edit=torch.zeros_like(z,requires_grad=True)
+    called=[]
+    def score(r,cols):
+        called.extend((r,o) for o in cols)
+        return z[r,cols]
+    def edited(r,o,b,k):return edit[r,o]
+    args=(effects,0,y,z[0].detach().sigmoid().numpy(),pools)
+    picks=sampled_rivals(*args,np.random.default_rng(9))
+    assert [v[0] for v in picks]==[1,3]  # outside global winner plus one listed
+    data=episode_backward(rows,y,4,score,edited,effects,pools,np.random.default_rng(9),
+                          cfg,arm,torch.tensor(edge),sc,.75)
+    assert sorted(called)==[(r,c) for r in rows for c in range(4)]
+    assert data[2]==2
+    torch.testing.assert_close(data[0],values[rows])
+    zz=values.clone().requires_grad_(); ee=torch.zeros_like(zz,requires_grad=True)
+    expected,_=reward_terms(zz[rows],torch.tensor(y[rows]),cfg,arm,torch.tensor(edge))
+    for o,_,kind,r in picks:
+        ed=ee[[0,r],o]
+        orig=zz[[0,r],o].sigmoid()
+        on,off=(orig,ed.sigmoid()) if kind=='listed' else (ed.sigmoid(),orig)
+        expected=expected+sc['weight']*edited_select_cost(ed,on,off,torch.tensor([False,True]),sc,cfg).sum()/4
+    (expected*.75).backward()
+    torch.testing.assert_close(data[1],expected)
+    torch.testing.assert_close(z.grad,zz.grad)
+    torch.testing.assert_close(edit.grad,ee.grad)
+    p=values[0].sigmoid().numpy();p[1]=.94
+    assert [v[0] for v in sampled_rivals(effects,0,y,p,pools,np.random.default_rng(9))]==[1]
+    p[1]=.5;p[2:]=.6
+    assert [v[0] for v in sampled_rivals(effects,0,y,p,pools,np.random.default_rng(9))]==[1]
+    assert not sampled_rivals(effects,0,y,p,{},np.random.default_rng(9))
+
+
+def test_bucketed_episodes_size_on_longest_partner_and_cover_all_anchors():
+    from multimodal_jev.bucket_menu_training import episode_batches,check_epoch
+    y=np.repeat(np.arange(3),5)
+    sampler=MenuSampler(list('abc'),y,np.arange(len(y)),np.tile([.2,.3,.4],(len(y),1)),
+                        dict(decay=.8,temperature=.5,uniform_mix=.1,min_shared_coordinates=2,max_staleness_updates=1))
+    lengths=np.array([9,13,18,11,12]*3)
+    design=dict(lookahead_batches=2,buckets=[dict(max_tokens=13,batch_size_per_rank=3,microbatch_per_rank=1),
+                                             dict(max_tokens=None,batch_size_per_rank=1,microbatch_per_rank=1)])
+    trace=[]
+    for step,(episodes,bucket,maximum) in enumerate(episode_batches(sampler,len(y),lengths,design,2,16),1):
+        assert maximum==lengths[episodes].max()
+        trace.append(dict(step=step,ema_updates=step+1,bucket=bucket,max_tokens=maximum,anchors=len(episodes),
+                          counterfactual_cards=0,roster=episodes.flatten().tolist()))
+    check_epoch(trace,len(y),2,design)
