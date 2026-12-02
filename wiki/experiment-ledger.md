@@ -47,7 +47,7 @@
 | JEV-214-ACOUSTIC | 51 | complete | [以音频反事实分离高置信业务规约](../experiments/214-acoustic-rule.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC.md) |
 | JEV-214-FULL-CF | 51 | stopped | [214 正式 Stage2 全视图反事实 Select](../experiments/214-full-cf.md) | 已按新版派发要求停止，后续由分桶版接续。[执行报告](reports/JEV-214-FULL-CF.md) |
 | JEV-214-FULL-CF-BUCKETS | 51 | stopped | [214 同视图分桶与反事实稀疏采样](../experiments/214-full-cf-buckets.md) | 按指令切换至分项信用候选，旧训练已停；未完成端点评测。[执行报告](reports/JEV-214-FULL-CF-BUCKETS.md) |
-| JEV-214-FULL-CF-CREDIT | 51 | planned | [214 分项业务信用与条款配对](../experiments/214-full-cf-credit.md) | 源 TRAIN 统计与 CPU 梯度已复核；独立候选，未派发。 |
+| JEV-214-FULL-CF-CREDIT | 51 | in_progress | [214 分项业务信用与条款配对](../experiments/214-full-cf-credit.md) | 181 八卡通过有限验收，已核验正式前三个 loss，训练继续。[执行报告](reports/JEV-214-FULL-CF-CREDIT.md) |
 | JEV-214-EDITED | 51 | in_progress | [反事实新规约的正例 Select](../experiments/214-edited-select.md) | train failed。[执行报告](reports/JEV-214-EDITED.md) |
 | JEV-214-BOUNDARY | 51 | complete | [全量点名边界与正例不变性](../experiments/214-named-boundary.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-BOUNDARY.md) |
 | JEV-214-DYNAMIC | 51 | complete | [动态 EMA 采样下的 Choice 与 Select](../experiments/214-dynamic-menu.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-DYNAMIC.md) |
