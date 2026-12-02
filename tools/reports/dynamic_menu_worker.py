@@ -96,6 +96,36 @@ def train(root,arm):
                     for j in (pos,pos+1,other,other+1):
                         out.append((j,owner,peer,j in (pos,pos+1)))
         return out
+    experiment=policy.get('interventions') if 'boundary_policy' in c else None
+    if experiment:
+        from multimodal_jev.boundary_interventions import Interventions,paired_cost,pair_summary
+        effects=Interventions(panel['labels'],policy['bank']['cards'],e,processor.tokenizer,tiles,cards['config']['question'])
+        cf_cfg=policy['suppression']
+        train_pool={j:np.flatnonzero(y[:n]==j) for j in np.unique(y[:n])}
+        hold_pool={j:held[y[held]==j] for j in np.unique(y[held])}
+    def interventions(local,raw,selection,pool,with_temp):
+        all_cases=[]; batches=[]; anchors=[]
+        for j,i in enumerate(local):
+            cases=effects.cases(int(i),y,selection[j],pool,with_temp)
+            for r,o,b,kind,positive in cases:
+                # Temporary true-member guards can be outside this batch. Compute their
+                # original score at this very checkpoint, never use a stored parent score.
+                t=effects.edited(o,b,kind)
+                item=pack.read(ids[r])
+                batches.append(next(render(item,[t],opt,ids[r],pid)))
+                batches[-1]['request_id']+=f':intervention-{len(batches)}'
+                if r==i:anchors.append(raw[j,o])
+                else:
+                    with torch.no_grad():anchors.append(native(list(render(item,[tiles[o]],opt,ids[r],pid)))[0])
+            all_cases.extend(cases)
+        return all_cases,batches,anchors
+    def logits_for(items):
+        return torch.cat([native(items[i:i+c['forward_cards']]) for i in range(0,len(items),c['forward_cards'])])
+    def pair_values(cases,edits,anchors):
+        orig=torch.stack(anchors).sigmoid()
+        edited=edits.sigmoid()
+        listed=torch.tensor([k=='listed' for _,_,_,k,_ in cases],device=device)
+        return torch.where(listed,orig,edited),torch.where(listed,edited,orig)
     params={}
     for name,p in model.named_parameters():
         layer=re.search(r'language_model\.layers\.(\d+)\.',name)
@@ -119,7 +149,29 @@ def train(root,arm):
         z=old.detach().requires_grad_()
         loss,terms=reward_terms(z,torch.tensor(y[local],device=device),c['reward'],c['arms'][arm],edge)
         cf_stats={}
-        if use_cf:
+        extra_batches=[]; extra_credit=None
+        if experiment and use_cf:
+            cases,extra_batches,anchors=interventions(local,z,old.detach().cpu().numpy(),train_pool,c['arms'][arm]['temporary'])
+            if cases:
+                with torch.no_grad():extra_raw=torch.cat([native([v]) for v in extra_batches])
+                edit=extra_raw.detach().requires_grad_()
+                on,off=pair_values(cases,edit,anchors)
+                positive=torch.tensor([v[4] for v in cases],device=device)
+                # Equal budget per anchor regardless of its number of directed edges.
+                weights=[]
+                for i,row in enumerate(local):
+                    count=len(effects.cases(int(row),y,old[i].detach().cpu().numpy(),train_pool,c['arms'][arm]['temporary']))
+                    weights.extend([1/(len(local)*max(count,1))]*count)
+                if c['arms'][arm]['positive_guard']:
+                    pc=paired_cost(on,off,positive,cf_cfg)
+                else:
+                    pc=torch.where(positive,torch.zeros_like(on),suppression_cost(on,off,positive,cf_cfg))
+                paired=(pc*torch.tensor(weights,device=device)).sum()*cf_cfg['weight']
+                # Deleted-clause controls are detached in paired_cost; added-clause ON needs backprop.
+                extra_credit=torch.autograd.grad(paired,edit,retain_graph=True)[0].detach()
+                loss=loss+paired
+                cf_stats={'rank0_pairs':len(cases),'rank0_true':int(positive.sum())}
+        elif use_cf:
             pairs=cf_pairs(local)
             # The macro denominator is fixed, including episodes with no admitted edge.
             # At most two directions * four recordings per episode.
@@ -149,6 +201,9 @@ def train(root,arm):
         credit=torch.autograd.grad(loss,z)[0].flatten()
         for p in params.values():p.grad=None
         for b,g in zip(chunks,credit.split([len(b) for b in chunks]),strict=True):native(b).backward(g)
+        if extra_credit is not None:
+            for v,g in zip(extra_batches,extra_credit.split(1),strict=True):
+                if g.any():native([v]).backward(g)
         optimizer.zero_grad()
         prev=[v.detach().clone() for v in master]
         for p,v in zip(params.values(),master,strict=True):
@@ -171,10 +226,23 @@ def train(root,arm):
                           roster=roster.tolist(),**({'counterfactual':cf_stats} if use_cf else {})))
         if rank==0:print(arm,step+1,mean,kl.item(),flush=True)
     with torch.no_grad():
-        vals=[]
+        vals=[]; local_pairs=[]
         for i in np.split(held,world)[rank]:
             seq=list(render(pack.read(ids[i]),tiles,opt,ids[i],pid))
-            vals.append(torch.cat([native(seq[j:j+c['forward_cards']]) for j in range(0,k,c['forward_cards'])]).sigmoid())
+            raw=logits_for(seq)
+            vals.append(raw.sigmoid())
+            if experiment:
+                # Use frozen Stage1 winners for identical held-out interventions across arms.
+                cases,items,anchors=interventions([i],raw[None],[ref[i]],hold_pool,True)
+                if cases:
+                    on,off=pair_values(cases,torch.cat([native([v]) for v in items]),anchors)
+                    for row,a,b in zip(cases,on.cpu().tolist(),off.cpu().tolist(),strict=True):
+                        r,o,peer,kind,pos=row
+                        local_pairs.append([int(r),int(o),int(peer),kind,pos,a,b])
+        if experiment:
+            collected=[None]*world
+            dist.all_gather_object(collected,local_pairs)
+            held_pairs=[v for part in collected for v in part]
         valid=gather(torch.stack(vals)).numpy()
     state={k:p.detach().cpu().clone() for k,p in params.items()}
     from multimodal_jev.span_request_identity import tensor_identity
@@ -188,7 +256,7 @@ def train(root,arm):
         if any(v['policy']!=ident or v['ema']!=finish['values_sha256'] for v in ranks):raise ValueError('DP ranks disagree')
         commit_file(dest/'weights.pt',lambda f:torch.save({arm:state},f))
         commit_json(dest/'fit.json',dict(trace=trace,initial=start,final=finish,ranks=ranks,weights=file_hash(dest/'weights.pt'),
-                                         validation=dict(indices=held.tolist(),prob=valid.tolist()),eligible=sampler.classes.tolist(),config=file_hash(root/'config.json'),source=file_hash(root/'source.tgz')))
+                                         validation=dict(indices=held.tolist(),prob=valid.tolist(),**(dict(pairs=held_pairs,pair_summary=pair_summary(held_pairs,cf_cfg['cap'],cf_cfg['positive_tolerance'])) if experiment else {})),eligible=sampler.classes.tolist(),config=file_hash(root/'config.json'),source=file_hash(root/'source.tgz')))
     handle.remove();dist.destroy_process_group()
 
 

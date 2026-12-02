@@ -41,30 +41,41 @@
     "confidence": 0.95
   },
   "arms": {
-    "three": {
-      "margin": true,
-      "consistency": true,
-      "boundary_sampling": false,
-      "named_boundary": false
-    },
-    "three_sample": {
-      "margin": true,
-      "consistency": true,
-      "boundary_sampling": true,
-      "named_boundary": false
-    },
-    "three_named_sample": {
-      "margin": true,
-      "consistency": true,
-      "boundary_sampling": true,
-      "named_boundary": true
-    },
-    "three_named_sample_cf": {
+    "named_base": {
       "margin": true,
       "consistency": true,
       "boundary_sampling": true,
       "named_boundary": true,
-      "counterfactual": true
+      "counterfactual": false,
+      "temporary": false,
+      "positive_guard": false
+    },
+    "listed_guard": {
+      "margin": true,
+      "consistency": true,
+      "boundary_sampling": true,
+      "named_boundary": true,
+      "counterfactual": true,
+      "temporary": false,
+      "positive_guard": true
+    },
+    "all_no_guard": {
+      "margin": true,
+      "consistency": true,
+      "boundary_sampling": true,
+      "named_boundary": true,
+      "counterfactual": true,
+      "temporary": true,
+      "positive_guard": false
+    },
+    "all_guard": {
+      "margin": true,
+      "consistency": true,
+      "boundary_sampling": true,
+      "named_boundary": true,
+      "counterfactual": true,
+      "temporary": true,
+      "positive_guard": true
     }
   },
   "hosts": [
@@ -73,8 +84,8 @@
       "train": "${BOUNDARY_TRAIN_A}",
       "eval": "${BOUNDARY_EVAL_A}",
       "arms": [
-        "three",
-        "three_sample"
+        "named_base",
+        "listed_guard"
       ]
     },
     {
@@ -82,8 +93,8 @@
       "train": "${BOUNDARY_TRAIN_B}",
       "eval": "${BOUNDARY_EVAL_B}",
       "arms": [
-        "three_named_sample",
-        "three_named_sample_cf"
+        "all_no_guard",
+        "all_guard"
       ]
     }
   ],
@@ -121,7 +132,9 @@
       "cap": 0.6,
       "fraction": 0.5,
       "positive_tolerance": 0.02,
-      "weight": 0.35
-    }
+      "weight": 0.35,
+      "positive_weight": 1.0
+    },
+    "interventions": "all-directed-v1"
   }
 }

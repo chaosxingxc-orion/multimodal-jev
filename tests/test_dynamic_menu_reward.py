@@ -55,3 +55,17 @@ def test_audio_weights_refresh_and_keep_support():
     after=r.distribution(ix,1)
     assert before[1]>before[0]>0 and after[0]>after[1]>0
     np.testing.assert_allclose(r.competing(1,np.arange(2),np.array([1.,0])),[1.,0])
+
+
+def test_true_member_edits_pull_toward_unchanged_probability_from_both_sides():
+    from multimodal_jev.boundary_interventions import paired_cost,pair_summary
+    cfg=dict(cap=.6,fraction=.5,positive_weight=1.,positive_tolerance=.02)
+    base=torch.tensor([.9,.9,.9],requires_grad=True)
+    edit=torch.tensor([.8,.95,.9],requires_grad=True)
+    cost=paired_cost(edit,base,torch.ones(3,dtype=torch.bool),cfg)
+    cost.sum().backward()
+    torch.testing.assert_close(edit.grad,torch.tensor([-1.,1.,0.]))
+    assert base.grad is None
+    rows=[[0,1,2,'temp',False,.59,.6],[1,1,2,'temp',False,.60,.55]]
+    s=pair_summary(rows,.60,.02)['temp_wrong']
+    assert s['rescued']==s['introduced']==s['at_risk']==1
