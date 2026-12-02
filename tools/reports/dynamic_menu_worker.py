@@ -139,8 +139,17 @@ def train(root,arm):
     optimizer=torch.optim.Adam(master,lr=c['lr'])
     def native(batch):return provider.forward(model,batch,device=device,dtype=torch.bfloat16,policy_id=pid,**opt).flatten().float()
     trace=[]; k=len(tiles)
+    formal=c.get('formal')
+    if formal:
+        order=np.random.default_rng(c['seed']).permutation(n)
+        if len(sampler.classes)!=len(set(y[:n])) or c['episodes_per_rank']!=1:raise ValueError('incomplete formal anchor support')
     for step in range(c['steps']):
-        roster=sampler.draw(c['seed'],step,c['episodes_per_rank']*world)
+        anchors=None;active=world;scale=1.
+        if formal:
+            part=order[step*world:(step+1)*world];active=len(part)
+            anchors=np.resize(part,world)
+            scale=world/active if rank<active else 0.
+        roster=sampler.draw(c['seed'],step,c['episodes_per_rank']*world,anchors)
         local=np.split(roster,world)[rank]
         chunks=[]
         for i in local:
@@ -203,6 +212,8 @@ def train(root,arm):
             keys=('negative','positive','delta','off_sum','on_sum','true_drop','excess_off','excess_on','rescued','at_risk','new_breaches','true_harm')
             totals=torch.tensor([cf_stats.get(k,0) for k in keys],dtype=torch.float64)
             dist.all_reduce(totals);cf_stats=dict(zip(keys,totals.tolist()))
+        loss=loss*scale
+        if extra_credit is not None:extra_credit=extra_credit*scale
         credit=torch.autograd.grad(loss,z)[0].flatten()
         for p in params.values():p.grad=None
         for b,g in zip(chunks,credit.split([len(b) for b in chunks]),strict=True):native(b).backward(g)
@@ -220,16 +231,21 @@ def train(root,arm):
                 for p,v,a,d in zip(params.values(),master,prev,delta):v.copy_(a+2**(-back)*d);p.copy_(v)
                 new=torch.cat([native(b) for b in chunks]).reshape_as(old)
                 kl=(torch.nn.functional.softplus(new)-torch.nn.functional.softplus(old)-old.sigmoid()*(new-old)).mean()
-                kl=average(kl)
+                kl=average(kl*scale)
                 if -c['projection_parity']<=kl.item()<=c['max_step_kl']:break
             else:raise ValueError('global KL exceeded')
             global_logits=gather(new)
-            sampler.observe(y[roster],global_logits)
-            if replay is not None:replay.refresh(roster,global_logits)
+            observed=roster[:active*4] if formal else roster
+            sampler.observe(y[observed],global_logits[:len(observed)])
+            if replay is not None:replay.refresh(observed,global_logits[:len(observed)])
             mean=average(loss).item()
         trace.append(dict(step=step+1,loss=mean,kl=kl.item(),norm=norm.item(),ema_updates=sampler.ema.updates,
                           roster=roster.tolist(),**({'counterfactual':cf_stats} if use_cf else {})))
-        if rank==0:print(arm,step+1,mean,kl.item(),flush=True)
+        if rank==0:
+            if formal and (step+1)%formal['save_every']==0:
+                commit_file(dest/f'update-{step+1}.pt',lambda f:torch.save(dict(step=step+1,master=[v.detach().cpu() for v in master],
+                    optimizer=optimizer.state_dict(),ema=sampler.ema.state_dict(),replay=replay.p,config=file_hash(root/'config.json')),f))
+            print(arm,step+1,mean,kl.item(),flush=True)
     with torch.no_grad():
         vals=[]; local_pairs=[]
         for i in np.split(held,world)[rank]:

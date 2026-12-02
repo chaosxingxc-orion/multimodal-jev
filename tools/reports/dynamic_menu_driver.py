@@ -26,16 +26,21 @@ def prepare(c):
     for h in c['hosts']:
         devices=h['train']['devices']
         if len(set(devices))!=len(devices) or len(devices)!=c['width']*len(h['arms']) or devices!=h['eval']['devices']:raise ValueError('device geometry')
-    for name,pin in c['panel_pins'].items():
-        p=Path(c['panel'])/name
-        if file_hash(p)!=pin:raise ValueError('unverified source population')
-        shutil.copyfile(p,root/name)
+    if 'formal' in c:
+        from tools.reports.full_menu_panel import prepare_full
+        pins=prepare_full(c,root)
+    else:
+        pins=c['panel_pins']
+        for name,pin in c['panel_pins'].items():
+            p=Path(c['panel'])/name
+            if file_hash(p)!=pin:raise ValueError('unverified source population')
+            shutil.copyfile(p,root/name)
     control={k:v for k,v in c.items() if k not in ('hosts','output','panel','archive_local','resources','archive_config')}
     if 'boundary_policy' in c:
         spec=c['boundary_policy']; bank=Path(spec['bank_path'])
         if file_hash(bank)!=spec['bank_sha256']:raise ValueError('boundary bank changed')
         control['boundary_policy']=dict(spec,bank=read(bank))
-    control.update(panel_sha=c['panel_pins']['panel.json'],arrays_sha=c['panel_pins']['panel.npz'])
+    control.update(panel_sha=pins['panel.json'],arrays_sha=pins['panel.npz'])
     commit_json(root/'config.json',control)
     with tarfile.open(root/'source.tgz','w:gz') as tar:
         for k in ('src','tools'):tar.add(k,arcname=k,filter=lambda x:None if '__pycache__' in x.name else x)

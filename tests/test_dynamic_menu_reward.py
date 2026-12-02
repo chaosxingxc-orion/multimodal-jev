@@ -88,3 +88,16 @@ def test_edited_select_targets_new_card_even_when_both_probabilities_are_low():
         cases=ops.cases(0,[0,1,2],np.array([.9,prob,.4],dtype=np.float32),{1:[1]},True)
         assert len(cases)==n
         if n:assert cases[1]==(1,1,0,'temp',True)
+
+
+def test_full_anchor_order_keeps_each_audio_once_with_dynamic_partners():
+    from multimodal_jev.dynamic_menu_reward import MenuSampler
+    y=np.repeat(np.arange(3),3)
+    s=MenuSampler(list('abc'),y,np.arange(9),np.tile([.3,.6,.8],(9,1)),dict(decay=.8,temperature=.5,uniform_mix=.1,min_shared_coordinates=2,max_staleness_updates=1))
+    perm=np.random.default_rng(33).permutation(len(y))
+    draws=[]
+    for j in range(0,len(y),4):
+        part=perm[j:j+4];r=s.draw(33,j,4,np.resize(part,4)).reshape(-1,4)
+        draws.extend(r[:len(part),0])
+        assert np.all(y[r[:,0]]!=y[r[:,2]]) and np.all(r[:,0]!=r[:,1])
+    assert list(perm)==draws

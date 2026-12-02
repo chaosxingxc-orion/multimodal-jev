@@ -28,18 +28,18 @@ class MenuSampler:
         counts=torch.bincount(y,minlength=k)[:,None].expand(k,k)
         self.ema.update(sums,counts)
 
-    def draw(self, seed, step, size):
+    def draw(self, seed, step, size, anchors=None):
         rng=np.random.default_rng(np.random.SeedSequence([seed,step]))
         q=self.ema.probabilities()
         result=[]
-        for _ in range(size):
-            a=int(rng.choice(self.classes))
+        for j in range(size):
+            a=int(rng.choice(self.classes) if anchors is None else self.y[anchors[j]])
             weights=q[a,self.classes]
             b=int(rng.choice(self.classes,p=(self.replay.competing(a,self.classes,weights)
                                       if self.replay else weights/weights.sum())))
             for c in (a,b):
                 ix=self.pool[c]
-                left=rng.choice(ix)
+                left=anchors[j] if anchors is not None and c==a else rng.choice(ix)
                 eligible=ix[self.groups[ix]!=self.groups[left]]
                 right=rng.choice(eligible,p=self.replay.distribution(eligible,b if c==a else a) if self.replay else None)
                 result.extend((left,right))

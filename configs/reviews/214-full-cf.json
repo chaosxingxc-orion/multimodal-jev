@@ -1,0 +1,107 @@
+{
+  "parent_sha": "e4bd40674e8d653ff172808839195b579da748b011e8658ae6bbf7d914644bcd",
+  "cards_sha": "954cee889190c12238f2c1a937f86231805713bd2e6fda6624a4b4635d7cdb7f",
+  "card_arm": "rules",
+  "buckets_sha": "5bdf82c784c894a2f97c2ae75ddec425a5c114d3a9592fe27350af0fe4e05c8c",
+  "panel_pins": {
+    "panel.npz": "f1440d6c7d2dcb86c46f3955a9084e23c88904115a2b05aff301d7ea2626859e",
+    "panel.json": "1c837241a6f33c1658baf17bc054f44eb5c210a5e9f3f17d13854b59d600472f"
+  },
+  "projection_parity": 1e-06,
+  "layer_count": 4,
+  "lr": 8e-05,
+  "grad_clip": 1.0,
+  "max_step_kl": 0.001,
+  "max_backtracks": 10,
+  "forward_cards": 32,
+  "seed": 2141204,
+  "archive_config": "configs/reviews/214-transfer-reversals.json",
+  "archive_local": "${OBS_ARCHIVE_LOCAL}",
+  "resources": {
+    "MINDS_native14": {
+      "package": "${OBS_NATIVE}",
+      "entry": "/archive-native",
+      "worker_sha256": "66ce3a9f7a28a98205265f7812ac281d7e2fefc004f8a50c99b6e14f9288a2a3"
+    },
+    "SIB_FLEURS_eng_topic7": {
+      "package": "${OBS_TAIL}",
+      "entry": "/archive-tail",
+      "worker_sha256": "aa04ef0dcfe6293ec4885d457cc9dd6fa1e2b83a718a3ad8a0d3c82e5a3cbe90"
+    },
+    "MMSU_polysemy": {
+      "package": "${OBS_TAIL}",
+      "entry": "/archive-tail",
+      "worker_sha256": "aa04ef0dcfe6293ec4885d457cc9dd6fa1e2b83a718a3ad8a0d3c82e5a3cbe90"
+    }
+  },
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "arms": {
+    "formal_cf": {
+      "margin": true,
+      "consistency": true,
+      "boundary_sampling": true,
+      "named_boundary": true,
+      "counterfactual": true,
+      "temporary": true
+    }
+  },
+  "hosts": [
+    {
+      "tag": "host-B",
+      "train": "${FORMAL_TRAIN}",
+      "eval": "${FORMAL_EVAL}",
+      "arms": [
+        "formal_cf"
+      ]
+    }
+  ],
+  "panel": "${SEALED_SOURCE_PANEL}",
+  "output": "${FORMAL_OUTPUT}",
+  "width": 8,
+  "episodes_per_rank": 1,
+  "steps": 1458,
+  "threads": 2,
+  "validation_queries": 128,
+  "validation_seed": 247,
+  "ema": {
+    "decay": 0.9,
+    "temperature": 0.1,
+    "uniform_mix": 0.1,
+    "min_shared_coordinates": 2,
+    "max_staleness_updates": 1
+  },
+  "reward": {
+    "temperature": 1.0,
+    "positive_floor": 0.9,
+    "negative_cap": 0.6,
+    "margin_weight": 1.0,
+    "consistency_weight": 1.0,
+    "named_weight": 0.35
+  },
+  "boundary_policy": {
+    "bank_path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+    "bank_sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899",
+    "sampling": {
+      "peer_mix": 0.35,
+      "uniform_audio": 0.5
+    },
+    "suppression": {
+      "cap": 0.6,
+      "fraction": 0.5,
+      "positive_tolerance": 0.02,
+      "weight": 0.35,
+      "positive_weight": 1.0
+    },
+    "interventions": "edited-positive-select-v2"
+  },
+  "formal": {
+    "view": "${FORMAL_VIEW}",
+    "manifest": "ebc4deb8b713d1bc16199c2afb6f3fa4fdc9920c0304796a98c6efe86f6c1432",
+    "save_every": 128
+  }
+}
