@@ -31,6 +31,10 @@ def prepare(c):
         if file_hash(p)!=pin:raise ValueError('unverified source population')
         shutil.copyfile(p,root/name)
     control={k:v for k,v in c.items() if k not in ('hosts','output','panel','archive_local','resources','archive_config')}
+    if 'boundary_policy' in c:
+        spec=c['boundary_policy']; bank=Path(spec['bank_path'])
+        if file_hash(bank)!=spec['bank_sha256']:raise ValueError('boundary bank changed')
+        control['boundary_policy']=dict(spec,bank=read(bank))
     control.update(panel_sha=c['panel_pins']['panel.json'],arrays_sha=c['panel_pins']['panel.npz'])
     commit_json(root/'config.json',control)
     with tarfile.open(root/'source.tgz','w:gz') as tar:

@@ -24,3 +24,34 @@ def test_choice_and_select_credit_have_separate_meanings():
     g=torch.autograd.grad(t['margin'],z,retain_graph=True)[0]
     assert g[1,0]<0 and g[2,0]>0 and not g[0].any()
     e=torch.autograd.grad(t['consistency'],z)[0];assert e[0,0]>0 and e[1,0]<0
+
+
+def test_exclusion_credit_is_directed_and_cannot_raise_comparator():
+    from multimodal_jev.named_boundary import suppression_cost,boundary_cost
+    off=torch.tensor([.81,.52,.45,.93,.90],requires_grad=True)
+    on=torch.tensor([.52,.52,.75,.72,.81],requires_grad=True)
+    positive=torch.tensor([False,False,False,True,False])
+    c=suppression_cost(on,off,positive,dict(cap=.6,fraction=.5,positive_tolerance=.02))
+    torch.testing.assert_close(c.detach(),torch.tensor([-.105,0,.15,.19,-.09]))
+    c.sum().backward()
+    assert off.grad is None and on.grad[2]>0 and on.grad[3]<0 and on.grad[4]>0
+    # The off-list maximal rival and the smaller on-list breach both get credit.
+    p=torch.tensor([[.80,.75,.85]],requires_grad=True)
+    cost=boundary_cost(p,torch.tensor([0]),p[:,2],p[:,0],
+                       torch.tensor([[False,True,False],[False]*3,[False]*3]),
+                       dict(negative_cap=.6,positive_floor=.9,named_weight=.35))
+    cost.backward()
+    assert p.grad[0,1]>0 and p.grad[0,2]>0 and p.grad[0,0]<0
+
+
+def test_audio_weights_refresh_and_keep_support():
+    from multimodal_jev.named_boundary import BoundaryReplay
+    edge=np.array([[False,True],[False,False]])
+    p=np.array([[.95,.1],[.8,.7],[.1,.95]])
+    r=BoundaryReplay([0,0,1],p,edge,dict(peer_mix=.4,uniform_audio=.5),dict(positive_floor=.9,negative_cap=.6))
+    ix=np.array([0,1])
+    before=r.distribution(ix,1)
+    r.refresh([0,1],torch.tensor([[.1,.95],[.95,.1]]).logit())
+    after=r.distribution(ix,1)
+    assert before[1]>before[0]>0 and after[0]>after[1]>0
+    np.testing.assert_allclose(r.competing(1,np.arange(2),np.array([1.,0])),[1.,0])

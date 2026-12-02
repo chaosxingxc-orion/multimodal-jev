@@ -49,7 +49,17 @@ def train(root,arm):
     held=np.sort(np.random.default_rng(c['validation_seed']).choice(np.arange(n,len(rows)),size=c['validation_queries'],replace=False))
     if len(held)%world:raise ValueError('validation shards must be equal')
     if list(ids)!=[a['id'] for a in rows]:raise ValueError('TRAIN order differs')
-    sampler=MenuSampler(panel['labels'],y[:n],groups[:n],ref[:n],c['ema'])
+    edge=replay=None
+    if 'boundary_policy' in c:
+        from multimodal_jev.named_boundary import named_edges,BoundaryReplay
+        if c['card_arm']!='rules':raise ValueError('boundary supervision requires the frozen rules menu')
+        policy=c['boundary_policy']
+        if cards['config']['train_derived']['bank']['sha256']!=policy['bank_sha256']:raise ValueError('bank not used by the actor')
+        e=named_edges(policy['bank'],panel['labels'])
+        edge=torch.as_tensor(e,device=device)
+        if c['arms'][arm].get('boundary_sampling'):
+            replay=BoundaryReplay(y[:n],ref[:n],e,policy['sampling'],c['reward'])
+    sampler=MenuSampler(panel['labels'],y[:n],groups[:n],ref[:n],c['ema'],replay)
     start=sampler.ema.receipt(c['ema'])
     pid=parent['source_policy_id']
     if rank==0 and checkpoint_identity(parent['model'])[0]!=parent['base_id']:raise ValueError('base identity differs')
@@ -61,9 +71,31 @@ def train(root,arm):
     runtime=dest/f'rank-{rank}';runtime.mkdir()
     provider=resolve_provider(spec)
     model,_,backbone,handle=load_native_reference(spec,bundle,runtime,device)
-    opt=provider.collation(backbone,provider.processor(bundle['processor']),model)
+    processor=provider.processor(bundle['processor'])
+    opt=provider.collation(backbone,processor,model)
     pack=PackedAcoustics(get(base/'optimizer-buckets.json',c['buckets_sha'])['cache'],{r['id']:r for r in rows},opt['audio_token_id'],allow_subset=True)
     tiles=[tuple(torch.tensor(cards['catalog'][j][s]) for s in ('prefix','suffix')) for j in cards['arms'][c['card_arm']]]
+    cf_tiles={}
+    use_cf=c['arms'][arm].get('counterfactual',False)
+    if use_cf:
+        from multimodal_jev.named_boundary import control_tile,suppression_cost
+        bank=policy['bank']['cards']; labels=panel['labels']; cf_cfg=policy['suppression']
+        if cf_cfg['cap']!=c['reward']['negative_cap'] or not 0<cf_cfg['weight']<=1:
+            raise ValueError('incompatible counterfactual budget')
+        for peer,owner in np.argwhere(e):
+            name=labels[peer]
+            clause=' Distinguish from '+name.replace('_',' ')+': '+bank[name]['membership']
+            cf_tiles[peer,owner]=control_tile(processor.tokenizer,tiles[owner],clause)
+    def cf_pairs(local):
+        # For each directed pair present in this episode, score both negative and true-member audio.
+        out=[]
+        for start in range(0,len(local),4):
+            for pos,other in ((start,start+2),(start+2,start)):
+                owner,peer=y[local[pos]],y[local[other]]
+                if (peer,owner) in cf_tiles:
+                    for j in (pos,pos+1,other,other+1):
+                        out.append((j,owner,peer,j in (pos,pos+1)))
+        return out
     params={}
     for name,p in model.named_parameters():
         layer=re.search(r'language_model\.layers\.(\d+)\.',name)
@@ -85,7 +117,35 @@ def train(root,arm):
         with torch.no_grad():old=torch.cat([native(b) for b in chunks]).reshape(-1,k)
         if step==0 and float(np.abs(old.sigmoid().cpu().numpy()-ref[local]).max())>c['projection_parity']:raise ValueError('native pre-update logits differ')
         z=old.detach().requires_grad_()
-        loss,terms=reward_terms(z,torch.tensor(y[local],device=device),c['reward'],c['arms'][arm])
+        loss,terms=reward_terms(z,torch.tensor(y[local],device=device),c['reward'],c['arms'][arm],edge)
+        cf_stats={}
+        if use_cf:
+            pairs=cf_pairs(local)
+            # The macro denominator is fixed, including episodes with no admitted edge.
+            # At most two directions * four recordings per episode.
+            if pairs:
+                controls=[next(render(pack.read(ids[local[j]]),[cf_tiles[peer,owner]],opt,ids[local[j]],pid))
+                          for j,owner,peer,_ in pairs]
+                with torch.no_grad():
+                    off=torch.cat([native(controls[i:i+c['forward_cards']]) for i in range(0,len(controls),c['forward_cards'])]).sigmoid()
+                on=torch.stack([z[j,owner] for j,owner,_,_ in pairs]).sigmoid()
+                positive=torch.tensor([v[3] for v in pairs],device=device)
+                loss=loss+cf_cfg['weight']*suppression_cost(on,off,positive,cf_cfg).sum()/(2*len(local))
+                neg=~positive
+                cf_stats=dict(negative=int(neg.sum()),positive=int(positive.sum()),
+                              delta=float((off[neg]-on[neg]).detach().sum()),
+                              off_sum=float(off[neg].sum()),on_sum=float(on[neg].detach().sum()),
+                              true_drop=float((off[positive]-on[positive]).detach().sum()),
+                              excess_off=float((off[neg]-cf_cfg['cap']).relu().sum()),
+                              excess_on=float((on[neg]-cf_cfg['cap']).detach().relu().sum()),
+                              rescued=int(((off[neg]>cf_cfg['cap'])&(on[neg]<=cf_cfg['cap'])).sum()),
+                              at_risk=int((off[neg]>cf_cfg['cap']).sum()),
+                              new_breaches=int(((off[neg]<=cf_cfg['cap'])&(on[neg]>cf_cfg['cap'])).sum()),
+                              true_harm=int((on[positive]<off[positive]-cf_cfg['positive_tolerance']).sum()))
+            # Log whole-macro sums, including ranks without a pair.
+            keys=('negative','positive','delta','off_sum','on_sum','true_drop','excess_off','excess_on','rescued','at_risk','new_breaches','true_harm')
+            totals=torch.tensor([cf_stats.get(k,0) for k in keys],dtype=torch.float64)
+            dist.all_reduce(totals);cf_stats=dict(zip(keys,totals.tolist()))
         credit=torch.autograd.grad(loss,z)[0].flatten()
         for p in params.values():p.grad=None
         for b,g in zip(chunks,credit.split([len(b) for b in chunks]),strict=True):native(b).backward(g)
@@ -103,10 +163,12 @@ def train(root,arm):
                 kl=average(kl)
                 if -c['projection_parity']<=kl.item()<=c['max_step_kl']:break
             else:raise ValueError('global KL exceeded')
-            sampler.observe(y[roster],gather(new))
+            global_logits=gather(new)
+            sampler.observe(y[roster],global_logits)
+            if replay is not None:replay.refresh(roster,global_logits)
             mean=average(loss).item()
         trace.append(dict(step=step+1,loss=mean,kl=kl.item(),norm=norm.item(),ema_updates=sampler.ema.updates,
-                          roster=roster.tolist()))
+                          roster=roster.tolist(),**({'counterfactual':cf_stats} if use_cf else {})))
         if rank==0:print(arm,step+1,mean,kl.item(),flush=True)
     with torch.no_grad():
         vals=[]

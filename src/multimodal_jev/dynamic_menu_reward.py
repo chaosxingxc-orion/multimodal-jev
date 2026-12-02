@@ -3,11 +3,13 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from .named_boundary import boundary_cost
 from .class_logit_ema import ClassLogitEMA
 
 
 class MenuSampler:
-    def __init__(self, labels, y, groups, probabilities, config):
+    def __init__(self, labels, y, groups, probabilities, config, replay=None):
+        self.replay=replay
         self.ema = ClassLogitEMA(labels, **config)
         self.y = np.asarray(y)
         self.groups = np.asarray(groups)
@@ -33,16 +35,18 @@ class MenuSampler:
         for _ in range(size):
             a=int(rng.choice(self.classes))
             weights=q[a,self.classes]
-            b=int(rng.choice(self.classes,p=weights/weights.sum()))
+            b=int(rng.choice(self.classes,p=(self.replay.competing(a,self.classes,weights)
+                                      if self.replay else weights/weights.sum())))
             for c in (a,b):
                 ix=self.pool[c]
                 left=rng.choice(ix)
-                right=rng.choice(ix[self.groups[ix]!=self.groups[left]])
+                eligible=ix[self.groups[ix]!=self.groups[left]]
+                right=rng.choice(eligible,p=self.replay.distribution(eligible,b if c==a else a) if self.replay else None)
                 result.extend((left,right))
         return np.asarray(result,dtype=np.int64)
 
 
-def reward_terms(z,y,cfg,arm):
+def reward_terms(z,y,cfg,arm,edge=None):
     if z.ndim!=2 or len(z)%4 or y.shape!=(len(z),):raise ValueError('expected two paired classes per episode')
     ys=y.reshape(-1,4)
     if not ((ys[:,0]==ys[:,1])&(ys[:,2]==ys[:,3])&(ys[:,0]!=ys[:,2])).all():
@@ -53,7 +57,11 @@ def reward_terms(z,y,cfg,arm):
     terms={'rank':-q.mean()}
     if arm['margin']:
         wrong=p.masked_fill(F.one_hot(y,z.shape[1]).bool(),-torch.inf).amax(-1)
-        terms['margin']=cfg['margin_weight']*((cfg['positive_floor']-truth).relu()+(wrong-cfg['negative_cap']).relu()).mean()
+        cost=(wrong-cfg['negative_cap']).relu()
+        if arm.get('named_boundary'):
+            if edge is None:raise ValueError('missing directed exclusions')
+            cost=boundary_cost(p,y,wrong,truth,edge,cfg)
+        terms['margin']=cfg['margin_weight']*((cfg['positive_floor']-truth).relu()+cost).mean()
     if arm['consistency']:
         terms['consistency']=cfg['consistency_weight']*(truth[::2]-truth[1::2]).square().mean()
     return sum(terms.values()),terms
