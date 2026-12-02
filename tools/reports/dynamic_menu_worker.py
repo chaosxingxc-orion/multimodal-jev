@@ -98,8 +98,10 @@ def train(root,arm):
         return out
     experiment=policy.get('interventions') if 'boundary_policy' in c else None
     if experiment:
-        from multimodal_jev.boundary_interventions import Interventions,paired_cost,pair_summary
-        effects=Interventions(panel['labels'],policy['bank']['cards'],e,processor.tokenizer,tiles,cards['config']['question'])
+        from multimodal_jev.boundary_interventions import Interventions,paired_cost,pair_summary,edited_select_cost
+        edited_select=experiment=='edited-positive-select-v2'
+        effects=Interventions(panel['labels'],policy['bank']['cards'],e,processor.tokenizer,tiles,cards['config']['question'],
+                              c['reward']['negative_cap'] if edited_select else None)
         cf_cfg=policy['suppression']
         train_pool={j:np.flatnonzero(y[:n]==j) for j in np.unique(y[:n])}
         hold_pool={j:held[y[held]==j] for j in np.unique(y[held])}
@@ -151,7 +153,8 @@ def train(root,arm):
         cf_stats={}
         extra_batches=[]; extra_credit=None
         if experiment and use_cf:
-            cases,extra_batches,anchors=interventions(local,z,old.detach().cpu().numpy(),train_pool,c['arms'][arm]['temporary'])
+            selection=(old.sigmoid() if edited_select else old).detach().cpu().numpy()
+            cases,extra_batches,anchors=interventions(local,z,selection,train_pool,c['arms'][arm]['temporary'])
             if cases:
                 with torch.no_grad():extra_raw=torch.cat([native([v]) for v in extra_batches])
                 edit=extra_raw.detach().requires_grad_()
@@ -160,9 +163,11 @@ def train(root,arm):
                 # Equal budget per anchor regardless of its number of directed edges.
                 weights=[]
                 for i,row in enumerate(local):
-                    count=len(effects.cases(int(row),y,old[i].detach().cpu().numpy(),train_pool,c['arms'][arm]['temporary']))
+                    count=len(effects.cases(int(row),y,selection[i],train_pool,c['arms'][arm]['temporary']))
                     weights.extend([1/(len(local)*max(count,1))]*count)
-                if c['arms'][arm]['positive_guard']:
+                if edited_select:
+                    pc=edited_select_cost(edit,on,off,positive,cf_cfg,c['reward'])
+                elif c['arms'][arm]['positive_guard']:
                     pc=paired_cost(on,off,positive,cf_cfg)
                 else:
                     pc=torch.where(positive,torch.zeros_like(on),suppression_cost(on,off,positive,cf_cfg))

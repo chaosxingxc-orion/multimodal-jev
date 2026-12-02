@@ -69,3 +69,22 @@ def test_true_member_edits_pull_toward_unchanged_probability_from_both_sides():
     rows=[[0,1,2,'temp',False,.59,.6],[1,1,2,'temp',False,.60,.55]]
     s=pair_summary(rows,.60,.02)['temp_wrong']
     assert s['rescued']==s['introduced']==s['at_risk']==1
+
+
+def test_edited_select_targets_new_card_even_when_both_probabilities_are_low():
+    from multimodal_jev.boundary_interventions import edited_select_cost,Interventions
+    for listed in (False,True):
+        z=torch.logit(torch.tensor([.7,.95])).requires_grad_()
+        orig=z.detach().sigmoid().requires_grad_()
+        on,off=(orig,z.sigmoid()) if listed else (z.sigmoid(),orig)
+        loss=edited_select_cost(z,on,off,torch.ones(2,dtype=torch.bool),
+            dict(cap=.6,fraction=.5,positive_tolerance=.02),dict(positive_floor=.9,margin_weight=1.))
+        torch.testing.assert_close(loss,torch.tensor([.2,0.]))
+        loss.sum().backward()
+        assert z.grad[0]<0 and z.grad[1]==0
+    bank={k:dict(active_peers=[],supported=True) for k in 'abc'}
+    ops=Interventions(list('abc'),bank,np.zeros((3,3),bool),None,None,None,.6)
+    for prob,n in ((.6,0),(.601,2)):
+        cases=ops.cases(0,[0,1,2],np.array([.9,prob,.4],dtype=np.float32),{1:[1]},True)
+        assert len(cases)==n
+        if n:assert cases[1]==(1,1,0,'temp',True)

@@ -6,7 +6,8 @@ from .named_boundary import control_tile, suppression_cost
 
 
 class Interventions:
-    def __init__(self, labels, bank, edges, tokenizer, tiles, question):
+    def __init__(self, labels, bank, edges, tokenizer, tiles, question, hard_cap=None):
+        self.hard_cap=hard_cap
         self.labels=labels; self.bank=bank; self.edges=edges
         self.tokenizer=tokenizer; self.tiles=tiles; self.question=question
         self.edited=lru_cache(maxsize=None)(self._edited)
@@ -23,11 +24,18 @@ class Interventions:
         """(original row, owner, peer, intervention, true-member guard)."""
         label=int(y[i]);obs=[]
         for o in np.flatnonzero(self.edges[label]):
+            if self.hard_cap is not None:
+                pos=pool.get(int(o),())
+                if not len(pos):continue
+                obs.append((int(pos[i%len(pos)]),o,label,'listed',True))
             obs.append((i,o,label,'listed',False))
         for peer in np.flatnonzero(self.edges[:,label]):
             obs.append((i,label,peer,'listed',True))
         if include_temp:
             owner=int(np.where(np.arange(len(scores))!=label,scores,-np.inf).argmax())
+            if self.hard_cap is not None:
+                if np.any((scores<0)|(scores>1)) or not np.isfinite(scores).all():raise ValueError('probabilities required')
+                if not (scores[owner]>np.asarray(self.hard_cap,dtype=scores.dtype)) or not len(pool.get(owner,())):return obs
             a,b=self.labels[owner],self.labels[label]
             if b not in self.bank[a]['active_peers'] and self.bank[a]['supported'] and self.bank[b]['supported']:
                 obs.append((i,owner,label,'temp',False))
@@ -57,3 +65,10 @@ def pair_summary(rows,cap,tol):
                 rescued=int(((off>=cap)&(on<cap)).sum()),introduced=int(((off<cap)&(on>=cap)).sum()),
                 strictly_suppressed_safe=int(((on<off)&(on<cap)).sum()))
     return out
+
+def edited_select_cost(edited_logits,on,off,positive,suppression,select):
+    """Gold audio of the edited card uses the ordinary positive Select target."""
+    from .dynamic_menu_reward import true_select_shortfall
+    pos=select['margin_weight']*true_select_shortfall(edited_logits.sigmoid(),select)
+    neg=suppression_cost(on,off,torch.zeros_like(positive),suppression)
+    return torch.where(positive,pos,neg)

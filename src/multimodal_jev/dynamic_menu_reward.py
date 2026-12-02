@@ -46,6 +46,10 @@ class MenuSampler:
         return np.asarray(result,dtype=np.int64)
 
 
+def true_select_shortfall(prob,cfg):
+    return (cfg["positive_floor"]-prob).relu()
+
+
 def reward_terms(z,y,cfg,arm,edge=None):
     if z.ndim!=2 or len(z)%4 or y.shape!=(len(z),):raise ValueError('expected two paired classes per episode')
     ys=y.reshape(-1,4)
@@ -61,7 +65,7 @@ def reward_terms(z,y,cfg,arm,edge=None):
         if arm.get('named_boundary'):
             if edge is None:raise ValueError('missing directed exclusions')
             cost=boundary_cost(p,y,wrong,truth,edge,cfg)
-        terms['margin']=cfg['margin_weight']*((cfg['positive_floor']-truth).relu()+cost).mean()
+        terms['margin']=cfg['margin_weight']*(true_select_shortfall(truth,cfg)+cost).mean()
     if arm['consistency']:
         terms['consistency']=cfg['consistency_weight']*(truth[::2]-truth[1::2]).square().mean()
     return sum(terms.values()),terms
