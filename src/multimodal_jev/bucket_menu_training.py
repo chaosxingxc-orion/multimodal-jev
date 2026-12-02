@@ -5,6 +5,7 @@ import numpy as np
 import torch
 
 from .boundary_interventions import sampled_rivals
+from .business_credit import CREDIT_TERMS, consistency_deficit, edited_deficit, row_deficits, validate
 from .card_token_buckets import BucketCursor
 from .card_tpo_schedule import geometry
 from .dynamic_menu_reward import menu_row_terms, true_select_shortfall
@@ -32,7 +33,7 @@ def episode_batches(sampler, population, lengths, design, world, seed):
 
 
 def episode_backward(rows, gold, columns, score, edited_score, effects, pool, rng,
-                     cfg, arm, edge, suppression, scale):
+                     cfg, arm, edge, suppression, scale, credit_trace=None):
     """Share gold logits between all terms, free each full row's graph after its backward."""
     labels = [int(gold[r]) for r in rows]
     if labels[0] != labels[1] or labels[2] != labels[3] or labels[0] == labels[2]:
@@ -40,9 +41,13 @@ def episode_backward(rows, gold, columns, score, edited_score, effects, pool, rn
     gold_graph = torch.stack([score(r, [y])[0] for r, y in zip(rows, labels, strict=True)])
     leaf = gold_graph.detach().requires_grad_()
     truth = leaf.sigmoid()
-    consistency = cfg['consistency_weight'] * (truth[::2] - truth[1::2]).square().mean()
-    (consistency * scale).backward()
-    loss = consistency.detach()
+    credit = cfg.get('business_credit')
+    weights = credit['weights'] if credit else None
+    consistency = (weights['consistency'] * consistency_deficit(truth) if credit else
+                   cfg['consistency_weight'] * (truth[::2] - truth[1::2]).square().mean())
+    loss = leaf.new_zeros(())
+    contributions = leaf.new_zeros(len(CREDIT_TERMS)) if credit_trace is not None else None
+    denominator = 1.
     old = []
     picked = []
     for j, (r, y) in enumerate(zip(rows, labels, strict=True)):
@@ -51,7 +56,14 @@ def episode_backward(rows, gold, columns, score, edited_score, effects, pool, rn
         row = torch.cat((wrong[:y], leaf[j:j+1], wrong[y:]))
         old.append(row.detach())
         target = torch.tensor([y], device=row.device)
-        total = sum(menu_row_terms(row[None], target, cfg, arm, edge).values()).sum() / len(rows)
+        if credit:
+            deficits = row_deficits(row, y, cfg, edge, credit['choice_power'])
+            parts = torch.stack([weights[k] * d for k, d in zip(CREDIT_TERMS[:3], deficits, strict=True)]) / len(rows)
+            total = parts.sum()
+            if contributions is not None:
+                contributions[:3] += parts.detach()
+        else:
+            total = sum(menu_row_terms(row[None], target, cfg, arm, edge).values()).sum() / len(rows)
         if j == 0:  # Only the registered anchor chooses counterfactual cards.
             picked = sampled_rivals(effects, r, gold, row.detach().sigmoid().cpu().numpy(), pool, rng)
             for owner, peer, kind, true_row in picked:
@@ -62,12 +74,27 @@ def episode_backward(rows, gold, columns, score, edited_score, effects, pool, rn
                     edit = edited_score(r, owner, peer, kind)
                 base = row[owner].sigmoid()
                 on, off = (base, edit.sigmoid()) if with_clause else (edit.sigmoid(), base)
-                neg = suppression_cost(on, off, torch.zeros_like(on, dtype=torch.bool), suppression)
-                pos = cfg['margin_weight'] * true_select_shortfall(
-                    edited_score(true_row, owner, peer, kind).sigmoid(), cfg)
-                total = total + suppression['weight'] * (neg + pos) / (2 * len(picked))
+                true = edited_score(true_row, owner, peer, kind).sigmoid()
+                if credit:
+                    cost = weights['counterfactual'] * edited_deficit(
+                        on, off, true, cfg, credit['edit_margin']) / len(picked)
+                    total = total + cost
+                    if contributions is not None:
+                        contributions[4] += cost.detach()
+                else:
+                    neg = suppression_cost(on, off, torch.zeros_like(on, dtype=torch.bool), suppression)
+                    pos = cfg['margin_weight'] * true_select_shortfall(true, cfg)
+                    total = total + suppression['weight'] * (neg + pos) / (2 * len(picked))
+            if credit and not picked:
+                denominator = sum(w for k, w in weights.items() if k != 'counterfactual')
+            total = total + consistency
+        total = total / denominator
         (total * scale).backward()
         loss = loss + total.detach()
+    if contributions is not None:
+        contributions[3] = consistency.detach()
+        credit_trace[:len(CREDIT_TERMS)] += contributions / denominator
+        credit_trace[-1] += bool(picked)
     gold_graph.backward(leaf.grad)
     return torch.stack(old), loss, len(picked)
 
@@ -118,6 +145,8 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
             or policy['interventions'] != 'edited-positive-select-v2'
             or c['bucket_training']['interventions'] != 'one-listed-one-outside-anchor-v1'):
         raise ValueError('incompatible bucketed reward contract')
+    if 'business_credit' in c['reward']:
+        validate(c['reward']['business_credit'], c['reward'])
     width = c['forward_cards']
     max_prompt = max(len(pre) + len(post) for pre, post in tiles)
     lengths = np.array([max_prompt + pack.entries[r['id']][4] for r in rows[:n]])
@@ -138,12 +167,14 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
         old = []
         loss = torch.zeros((), device=device)
         pairs = 0
+        credit_trace = (loss.new_zeros(len(CREDIT_TERMS) + 1)
+                        if 'business_credit' in c['reward'] else None)
         for episode in local:
             rng = np.random.default_rng([c['seed'], step, int(episode[0])])
             for p in params.values():
                 p.grad = None
             logits, cost, edits = episode_backward(episode, y, len(columns), scorer.score, scorer.edited,
-                effects, pool, rng, c['reward'], arm, edge, policy['suppression'], world/count)
+                effects, pool, rng, c['reward'], arm, edge, policy['suppression'], world/count, credit_trace)
             for p, v in zip(params.values(), master, strict=True):
                 if p.grad is not None:
                     v.grad.add_(p.grad.detach().float())
@@ -185,6 +216,10 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
         trace.append(dict(step=step+1,loss=mean,kl=kl.item(),norm=norm.item(),ema_updates=sampler.ema.updates,
             roster=roster.tolist(),anchors=count,bucket=bucket,max_tokens=maximum,backtracks=back,
             counterfactual_cards=pairs,seconds=time.monotonic()-start))
+        if credit_trace is not None:
+            totals = gather(credit_trace).reshape(world, -1).sum(0)
+            trace[-1]['weighted_deficits'] = dict(zip(CREDIT_TERMS, (totals[:-1] / count).tolist(), strict=True))
+            trace[-1]['counterfactual_anchors'] = int(totals[-1])
         if rank == 0:
             if (step+1)%c['formal']['save_every']==0:
                 commit_file(dest/f'update-{step+1}.pt',lambda f:torch.save(dict(step=step+1,master=[v.detach().cpu() for v in master],
@@ -196,7 +231,7 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
     return trace
 
 
-def check_epoch(trace, n, world, design, *, finite=False):
+def check_epoch(trace, n, world, design, *, finite=False, credit=False):
     """Audit variable steps, real population, geometry and the per-anchor CF budget."""
     from bisect import bisect_left
     spec, _ = geometry(design)
@@ -211,6 +246,15 @@ def check_epoch(trace, n, world, design, *, finite=False):
                 or roster.shape != (4*count,) or not np.issubdtype(roster.dtype,np.integer)
                 or (roster < 0).any() or (roster >= n).any()):
             raise ValueError('invalid bucket update')
+        if credit:
+            parts = row['weighted_deficits']
+            active = row['counterfactual_anchors']
+            if (set(parts) != set(CREDIT_TERMS)
+                    or not all(np.isfinite(v) and 0 <= v <= 1 for v in parts.values())
+                    or not 0 <= active <= count
+                    or not active <= row['counterfactual_cards'] <= 2 * active
+                    or not np.isclose(sum(parts.values()), row['loss'], rtol=1e-5, atol=1e-6)):
+                raise ValueError('inconsistent business credit accounting')
         anchors.extend(roster[::4])
     if len(anchors) != len(set(anchors)) or (not finite and sorted(anchors) != list(range(n))):
         raise ValueError('incomplete or repeated anchors')

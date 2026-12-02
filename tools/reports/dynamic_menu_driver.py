@@ -82,7 +82,8 @@ def train_host(c,h,finite=False):
                     or not all(np.isfinite(row['loss']) and np.isfinite(row['norm']) and
                                -c['projection_parity']<=row['kl']<=c['max_step_kl'] for row in result['trace'])):
                 raise ValueError('invalid finite bucket training')
-            check_epoch(result['trace'],read(root/'panel.json')['hold_offset'],w,c['bucket_training']['design'],finite=True)
+            check_epoch(result['trace'],read(root/'panel.json')['hold_offset'],w,c['bucket_training']['design'],
+                        finite=True, credit='business_credit' in c['reward'])
             return dict(arm=arm,cid=cid,receipt=file_hash(receipt))
         sub=root/arm;sub.mkdir()
         for name in ('fit.json','weights.pt'):
@@ -90,7 +91,8 @@ def train_host(c,h,finite=False):
         fit=read(sub/'fit.json')
         if 'bucket_training' in c:
             from multimodal_jev.bucket_menu_training import check_epoch
-            check_epoch(fit['trace'],read(root/'panel.json')['hold_offset'],w,c['bucket_training']['design'])
+            check_epoch(fit['trace'],read(root/'panel.json')['hold_offset'],w,c['bucket_training']['design'],
+                        credit='business_credit' in c['reward'])
             steps=len(fit['trace'])
         else:steps=c['steps']
         if (fit['source']!=prep['source'] or fit['config']!=prep['config'] or fit['weights']!=file_hash(sub/'weights.pt') or
