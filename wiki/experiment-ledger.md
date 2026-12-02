@@ -62,6 +62,8 @@
 状态使用 `planned`、`in_progress`、`blocked`、`complete`、`failed` 或 `stopped`；
 `planned` 专用于协议、依赖与预算已登记、可准备且尚未开工的行。领取时保存对应台账提交、行和冻结协议。
 
+214 后续 Stage2 候选的优化目标与验收，见[训练梯度审查](reports/JEV-214-FULL-CF-BUCKETS.md#stage2-梯度审查与下一版验收)。
+
 ## 已登记的实验
 
 | 实验 ID | 研究问题与预算 | 训练 / 评测状态 | 已知结果与决定 |
