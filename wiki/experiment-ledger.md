@@ -45,7 +45,7 @@
 | JEV-214-TRANSFER | 51 | complete | [八组冻结权重的跨库与跨任务观察](../experiments/214-probe-transfer.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-TRANSFER.md) |
 | JEV-214-CONFIRM | 51 | complete | [Select 的三折独立复验](../experiments/214-confirm-select.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-CONFIRM.md) |
 | JEV-214-ACOUSTIC | 51 | complete | [以音频反事实分离高置信业务规约](../experiments/214-acoustic-rule.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC.md) |
-| JEV-214-BOUNDARY | 51 | planned | [全量点名边界与正例不变性](../experiments/214-named-boundary.md) | 四组分离名单、临时错卡与正例约束。 |
+| JEV-214-BOUNDARY | 51 | complete | [全量点名边界与正例不变性](../experiments/214-named-boundary.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-BOUNDARY.md) |
 | JEV-214-DYNAMIC | 51 | complete | [动态 EMA 采样下的 Choice 与 Select](../experiments/214-dynamic-menu.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-DYNAMIC.md) |
 | JEV-214-REPLAY | 51 | complete | [代表性回放与业务反事实信用](../experiments/214-replay-member.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-REPLAY.md) |
 | JEV-214-ACOUSTIC-TRANSFER | 51 | complete | [反事实入围端点的四卡外域评测](../experiments/214-acoustic-transfer.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC-TRANSFER.md) |
