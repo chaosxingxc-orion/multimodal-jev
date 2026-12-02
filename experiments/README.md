@@ -10,6 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
+| [JEV-216 预登记](216-linear-readout.md) | 移除 Transformer 判决头，两阶段共用线性 logit 读出和全部 Q/V LoRA，按真实长度验证扩批 |
 | [214 尾部验证](stage1-positive-select-214.md) | 冻结端点测试跨任务泛化；[路由基线](../wiki/reports/JEV-214-results.md#固定-95-接收预算的路由结论) |
 | [语义规约执行参数](card-execution-config.md) | 参数来源、操作配置覆盖、断点兼容性与自检 |
 | [JEV-209 预登记](stage1-cards-tpo-209.md) | 0.6B r128 语义规约 Stage1 与融合 206、208 的单次 Stage2 |

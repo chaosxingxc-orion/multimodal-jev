@@ -1,0 +1,94 @@
+{
+  "schema": "jev-experiment-design-v1",
+  "experiment_id": "JEV-216",
+  "model": {
+    "source": "JEV-214",
+    "family": "Qwen3-ASR",
+    "size": "0.6B",
+    "num_language_layers": 28,
+    "hidden_size": 1024,
+    "readout": {
+      "kind": "linear_marker",
+      "transformer_layers": 0,
+      "bias": true,
+      "initialization": "214_step0_projection",
+      "input": "last_hidden_state_at_decision_marker",
+      "output": "independent_sigmoid"
+    },
+    "lora": {
+      "rank": 128,
+      "alpha": 256,
+      "target_modules": ["q_proj", "v_proj"],
+      "target_language_layers": "all",
+      "expected_targets": 56
+    }
+  },
+  "stage_transition": {
+    "reuse_stage1_adapter": true,
+    "reuse_stage1_readout": true,
+    "same_trainable_parameter_set": true,
+    "reset_optimizer": true
+  },
+  "execution": {
+    "data_parallel_width": 8,
+    "runtime": "freeze_approved_image_at_packaging"
+  },
+  "stage1": {
+    "objective_config": "configs/portable/operations/card-stage1-all-positive-214.json",
+    "source_train_population": 109610,
+    "epochs": 2,
+    "speech_representation": "mean_backbone_audio_tokens_on_shared_audio_only_prompt",
+    "baseline_token_buckets": {
+      "max_tokens": [116, 136, 165],
+      "max_anchors": [32, 24, 16, 8],
+      "lookahead_batches": 2
+    },
+    "candidate_token_buckets": {
+      "max_tokens": [116, 136, 165],
+      "max_anchors": [40, 32, 24, 12],
+      "lookahead_batches": 2
+    }
+  },
+  "stage2": {
+    "objective_config": "configs/reviews/214-full-cf-credit.json",
+    "epochs": 1,
+    "sampling_fractions": {"hard": 0.8, "replay": 0.2},
+    "candidate_bucket_geometry": {
+      "lookahead_batches": 2,
+      "buckets": [
+        {"max_tokens": 116, "batch_size_per_rank": 32, "microbatch_per_rank": 1},
+        {"max_tokens": 136, "batch_size_per_rank": 24, "microbatch_per_rank": 1},
+        {"max_tokens": 165, "batch_size_per_rank": 24, "microbatch_per_rank": 1},
+        {"max_tokens": null, "batch_size_per_rank": 12, "microbatch_per_rank": 1}
+      ]
+    }
+  },
+  "probe": {
+    "source": "TRAIN",
+    "seed": 317,
+    "warmup_updates_per_bucket": 2,
+    "min_timed_updates_per_bucket": 3,
+    "parity_probability_atol": 0.000001,
+    "finite_inference_passes": 4,
+    "finite_training_updates": 2,
+    "stage2_priority_bucket_indices": [2, 3],
+    "stage2_batched_graph_candidate": {
+      "bucket_index": 2,
+      "microbatch_per_rank": 2
+    }
+  },
+  "evaluation": {
+    "endpoints": ["stage1_epoch2", "stage2_final"],
+    "panels": {
+      "SLURP_clean_selection": 9226,
+      "SLURP_clean_TEST": 12991,
+      "MINDS_native14": 3270,
+      "SIB_FLEURS_eng_topic7": 320,
+      "MMSU_polysemy": 39
+    },
+    "primary_source_metric": "top1_macro_f1",
+    "routing_acceptance_fraction": 0.95,
+    "bootstrap_replicates": 2000,
+    "bootstrap_confidence": 0.95
+  }
+}
