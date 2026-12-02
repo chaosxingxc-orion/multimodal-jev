@@ -1,6 +1,6 @@
 # 研究结论与证据
 
-先读[研究综述](research-synthesis.md)。下表按可复用的结论索引独立报告，具体实验的策略、执行提交和评分收据从[实验台账](../experiment-ledger.md)定位。
+研究结论先读[研究综述](research-synthesis.md)，当前训练配方见[两阶段算法与数学公式](two-stage-business-credit.md)。下表按可复用的结论索引独立报告，具体实验的策略、执行提交和评分收据从[实验台账](../experiment-ledger.md)定位。
 
 | 研究结论 | 证据入口 |
 | --- | --- |
