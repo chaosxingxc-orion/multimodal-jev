@@ -5,14 +5,54 @@
 <!-- experiment-package:begin -->
 ## 实验入口执行记录
 
-队列状态 **in_progress**。领取提交 `966eb6159e407a560cae279024dba26bd27b4cee`，台账行 SHA-256 `758a372f58d072d87a891a8e99140c0c86bd6034c04fa432b3f762fea97f50cb`，协议 SHA-256 `2014827af2612a27284b6bc7d6515a21599998783cb8b0116cb8a86a0e9021ce`。
+队列状态 **complete**。领取提交 `966eb6159e407a560cae279024dba26bd27b4cee`，台账行 SHA-256 `758a372f58d072d87a891a8e99140c0c86bd6034c04fa432b3f762fea97f50cb`，协议 SHA-256 `2014827af2612a27284b6bc7d6515a21599998783cb8b0116cb8a86a0e9021ce`。
 执行提交 `966eb6159e407a560cae279024dba26bd27b4cee`，配置 SHA-256 `d273112dd98d624501ad60c8694445cac4f1c0dbd21666e4fe091aa8a2328c09`。
 
 | 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
 | --- | --- | --- | --- | --- |
-| ledger | claim | claimed | — |  |
+| data | prepare | audited | executed | `prepare.json` SHA-256 `3ee239e9138b7f416b0bd67a385eaa38bd44bb0aab804da83deab72aa7d9ea87` |
+| train | finite | audited | executed | `finite.json` SHA-256 `22b8bb0a6a35717345bb8180c089ef73fb214c308c7fff9bf1903a8c47d5a3a7` |
+| train | train | audited | executed | `train.json` SHA-256 `95af293509ec6764f4f9e0f1e518fe3e8a6af70134804ba0461927e8ab5cfc6f` |
+| evaluate | audit | audited | executed | `audit.json` SHA-256 `036cc3dd0843743d4c6273836c22258f8207564c4cb9cc6dc3fc2c95a0514ad0` |
 
-尚有预登记项目待审核，研究结论待完整证据。
+### MINDS_native14
+
+封存外域诊断，不参与选模。配对人口 3,270。
+
+| 策略 | 指标 |
+| --- | --- |
+| formal_cf | 准确率 74.83%、最高概率 70.54%、接收正确率 77.40%、macro-F1 74.19% |
+| baseline | 准确率 77.40%、最高概率 77.84%、接收正确率 79.94%、macro-F1 76.74% |
+
+相对 baseline，准确率 -2.57 个百分点、最高概率 -7.30 个百分点、接收正确率 -2.54 个百分点、macro-F1 -2.55 个百分点。
+
+相对主对照，封存外域诊断，不参与选模的 macro-F1 下降。
+
+### SIB_FLEURS_eng_topic7
+
+封存外域诊断，不参与选模。配对人口 320。
+
+| 策略 | 指标 |
+| --- | --- |
+| formal_cf | 准确率 62.81%、最高概率 67.61%、接收正确率 63.82%、macro-F1 62.29% |
+| baseline | 准确率 69.38%、最高概率 75.48%、接收正确率 70.72%、macro-F1 68.07% |
+
+相对 baseline，准确率 -6.56 个百分点、最高概率 -7.87 个百分点、接收正确率 -6.91 个百分点、macro-F1 -5.78 个百分点。
+
+相对主对照，封存外域诊断，不参与选模的 macro-F1 下降。
+
+### MMSU_polysemy
+
+封存外域诊断，不参与选模。配对人口 39。
+
+| 策略 | 指标 |
+| --- | --- |
+| formal_cf | 准确率 74.36%、最高概率 73.53%、接收正确率 75.68% |
+| baseline | 准确率 79.49%、最高概率 80.77%、接收正确率 78.38% |
+
+相对 baseline，准确率 -5.13 个百分点、最高概率 -7.24 个百分点、接收正确率 -2.70 个百分点。
+
+相对主对照，封存外域诊断，不参与选模的 准确率 下降。
 <!-- experiment-package:end -->
 
 ## 181 正式训练启动验收
