@@ -10,7 +10,9 @@
 
 | 阶段 | 步骤 | 状态 | 执行方式 | 证据或待办 |
 | --- | --- | --- | --- | --- |
-| ledger | claim | claimed | — |  |
+| data | prepare | audited | executed | `prepare.json` SHA-256 `88ab1cb719ab74f60323efc372520ab1c059f4f1f372392acbe01b953e9e9648` |
+| train | train | failed | — | See train.log |
+| evaluate | audit | waiting_for_dependency | — |  |
 
 尚有预登记项目待审核，研究结论待完整证据。
 <!-- experiment-package:end -->
