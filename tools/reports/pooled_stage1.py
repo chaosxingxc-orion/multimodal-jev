@@ -287,6 +287,15 @@ def execute(config):
     if not plan.exists():
         prepare(config)
     nodes = audit_plan(config)
+    finished = root/'training-finished.json'
+    expected = dict(passed=True, nodes=[n['node'] for n in nodes])
+    if finished.exists():
+        if json.loads(finished.read_bytes()) != expected:
+            raise ValueError('completed Stage1 does not match the configured nodes')
+        collect_endpoint(config, nodes)
+        return
+    if any((Path(n['deployment']['operations'])/'formal-launch.json').exists() for n in nodes):
+        raise ValueError('existing Stage1 launch without completed training evidence; do not redispatch')
     started = set()
     lock = Lock()
     defaults = settings('startup_audit', {})
@@ -311,7 +320,11 @@ def execute(config):
             future.result()
         elif not (root/'first-updates.json').exists():
             finish_first_updates()
-    save_once(root/'training-finished.json', dict(passed=True, nodes=[n['node'] for n in nodes]))
+    save_once(finished, expected)
+    collect_endpoint(config, nodes)
+
+
+def collect_endpoint(config, nodes):
     if 'endpoint' in config and not (Path(config['endpoint'])/'receipt.json').is_file():
         from tools.reports.audit_card_training_endpoint import audit
         audit(dict(operations=nodes[0]['deployment']['operations'], output=config['endpoint'],

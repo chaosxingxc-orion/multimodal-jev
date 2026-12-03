@@ -212,6 +212,7 @@ def preflight(spec, macros, selection):
     """Check every stage before claiming cards, without reading future artifacts."""
     paths = set(git_output("ls-tree", "-r", "--name-only", "-z", selection["commit"]).decode().split("\0"))
     fingerprints, errors, allocations = [], [], {}
+    runtime_image = None
     for phase in PHASES:
         for template in spec["stages"][phase]:
             name = template["id"]
@@ -249,13 +250,25 @@ def preflight(spec, macros, selection):
                 output_checks(step, resources)
                 if 'device_plan' in resources:
                     allocations[name] = resources['device_plan']
+                    if spec.get('single_runtime_image'):
+                        runtime_image = check_runtime_image(config, resources['device_plan'], runtime_image)
                 fingerprints.append([name, fingerprint([step, config])])
             except (KeyError, IndexError, TypeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
                 errors.append(dict(id=name, stage=phase, detail=str(exc)))
     result = dict(binding_sha256=fingerprint(fingerprints), errors=errors)
     if allocations:
         result['device_plans'] = allocations
+    if runtime_image:
+        result['runtime_image'] = runtime_image
     return result
+
+
+def check_runtime_image(config, plan, expected):
+    image = config['deployment']['image']
+    if (not re.fullmatch(r'sha256:[0-9a-f]{64}', image) or expected not in (None, image)
+            or any(config['node_bindings'][n['node']].get('image', image) != image for n in plan['nodes'])):
+        raise ValueError('all stages and nodes must use a single immutable runtime image')
+    return image
 
 
 def resolve_registered_step(template, macros):

@@ -1,9 +1,10 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/216-linear-readout.md",
-  "revision": "linear-readout-workflow-v1",
+  "revision": "linear-readout-workflow-v2",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
+  "single_runtime_image": true,
   "stages": {
     "data": [
       {
@@ -129,10 +130,7 @@
           "PHASE_PREPARED": "${PROFILE_PREPARED}",
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
           "PHASE_PROJECTED_AUDIO_RECEIPT": "${PROFILE_PROJECTION_ROOT}/receipt.json"
-        },
-        "dispatch_guards": [
-          "${MODEL_ROOT}/pooled/node-0/ops/formal-launch.json"
-        ]
+        }
       },
       {
         "id": "score",

@@ -117,7 +117,7 @@ def run(c, provenance, *, verify=False, resume=False):
         def factory():
             raise ValueError('missing frozen evaluation input')
     else:
-        cache = EncodedAudioCache(root/'cache')
+        cache = EncodedAudioCache(root/'cache', publish=True)
 
         def factory():
             return provider.processor(source/'processor')

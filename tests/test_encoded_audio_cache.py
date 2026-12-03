@@ -63,3 +63,17 @@ def test_prefetch_exception_never_skips_failed_item_and_resume_cursor():
     assert queue.closed
     with OrderedPrefetch(lambda x:x,range(4,6),ahead=1) as resumed:
         assert list(resumed)==[4,5]
+
+
+def test_published_cache_can_be_read_by_a_different_uid_without_changing_private_caches(tmp_path):
+    import os
+    from stat import S_IMODE
+    old = os.umask(0o077)
+    try:
+        args = fixture()
+        private = EncodedAudioCache(tmp_path/'private').write(*args)
+        published = EncodedAudioCache(tmp_path/'shared', publish=True).write(*args)
+    finally:
+        os.umask(old)
+    assert S_IMODE(private.stat().st_mode) == 0o600
+    assert S_IMODE(published.stat().st_mode) == 0o644

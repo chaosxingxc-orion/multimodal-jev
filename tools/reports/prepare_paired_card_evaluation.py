@@ -132,6 +132,25 @@ def bind_shared_evaluation_inputs(ports, publication, shared_root, *, io_workers
     return mounts
 
 
+def bind_evaluation_inputs(ports, publication, shared_root, pool, *, io_workers):
+    if 'local_root' not in publication:
+        return bind_shared_evaluation_inputs(ports, publication, shared_root, io_workers=io_workers)
+    # One verified controller copy; every runtime gets an explicit read-only replica.
+    if not pool or set(publication) != {'local_root', 'datasets'}:
+        raise ValueError('local evaluation inputs require a registered replica pool')
+    root = Path(publication['local_root'])
+    if not root.is_absolute() or root.resolve().is_relative_to(Path(shared_root).resolve()):
+        raise ValueError('local evaluation root must be absolute and outside shared storage')
+    required = {v['output'] for v in publication['datasets'].values()}
+    required.update(ports[name]['cache']['seal']['root'] for name, v in publication['datasets'].items()
+                    if 'seal_replica' in v and name in ports)
+    for node, deploy in pool:
+        paths = deploy.get('evaluation_input_paths', {})
+        if not required <= paths.keys() or any(not Path(paths[k]).is_absolute() for k in required):
+            raise ValueError('missing local evaluation cache or seal binding on ' + node)
+    return bind_shared_evaluation_inputs(ports, publication['datasets'], str(root), io_workers=io_workers)
+
+
 def extend_official(entry, inputs, clean):
     """Evaluate only the extra official rows; share the clean predictions."""
     name = inputs['dataset']
@@ -485,8 +504,8 @@ def run(c):
         partitions = {name: partitions[name] for name in subset}
     shared_seals = {}
     if 'shared_evaluation_inputs' in c:
-        shared_seals = bind_shared_evaluation_inputs(ports, c['shared_evaluation_inputs'],
-                                                     deployment['shared_root'], io_workers=c['io_workers'])
+        shared_seals = bind_evaluation_inputs(ports, c['shared_evaluation_inputs'],
+                                              deployment['shared_root'], pool, io_workers=c['io_workers'])
     test_rosters = c.get('test_rosters', {})
     if set(test_rosters) - ports.keys() or set(test_rosters) & c.get('train_derived_overlays', {}).keys():
         raise ValueError('TEST roster needs one unambiguous sealed panel')

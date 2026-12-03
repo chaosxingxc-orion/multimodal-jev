@@ -42,8 +42,9 @@ class EncodedAudioCache:
     copy without corrupting future epochs. Optional metadata never enters inputs.
     Concurrent writers must produce identical entries for the same binding.
     """
-    def __init__(self, root):
+    def __init__(self, root, *, publish=False):
         self.root = Path(root)
+        self.publish = publish
         self.root.mkdir(parents=True, exist_ok=True)
 
     @staticmethod
@@ -92,6 +93,9 @@ class EncodedAudioCache:
         try:
             with os.fdopen(fd, 'wb') as stream:
                 torch.save(value, stream)
+                if self.publish:
+                    # Share sealed features with host auditors, never expose a partial tensor.
+                    os.fchmod(stream.fileno(), 0o644)
                 stream.flush()
                 os.fsync(stream.fileno())
             try:

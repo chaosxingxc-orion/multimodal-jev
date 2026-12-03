@@ -328,6 +328,7 @@ def worker(c, output, ordinal, lane=None):
                                                   mounted_physical=devices, visible_ordinal=str(ordinal)))
     output.mkdir()
     provider, model, device, _, collate, handle = start_model(model_config, output)
+    rows = panel['rows'][ordinal::len(devices)]
     packed = c.get('packed_acoustics')
     if packed is None:
         cache = {False: ReadOnlyEncodedAudioCache(train['encoded_audio_cache']),
@@ -337,6 +338,10 @@ def worker(c, output, ordinal, lane=None):
 
         part = pinned(c['full_shards'][ordinal])
         manifest = {row['id']: row for row in part['rows']}
+        for row in rows:
+            uid, sha = row['id'], row['binding']['audio_sha256']
+            if manifest.setdefault(uid, {'audio_sha256': sha})['audio_sha256'] != sha:
+                raise ValueError('admission panel and full TRAIN shard disagree on the recording')
         pack = PackedAcoustics(packed, manifest, collate['audio_token_id'], allow_subset=True)
     projection = None
     if 'projected_audio' in c:
@@ -344,7 +349,6 @@ def worker(c, output, ordinal, lane=None):
         from multimodal_jev.card_training_acoustics import collate_projected, release_frozen_tower
 
         projection = ProjectedAudioPack(c['projected_audio'], manifest, collate['audio_token_id'], allow_subset=True)
-    rows = panel['rows'][ordinal::len(devices)]
     cards = [tuple(torch.tensor(card[k]) for k in ('prefix', 'suffix')) for card in catalog]
 
     def encode(row, projected=False):

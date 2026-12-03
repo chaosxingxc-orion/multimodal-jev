@@ -1,16 +1,38 @@
 """Collect the exact completed Stage1 checkpoint and frozen inputs for scoring."""
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 
 from multimodal_jev.baseline import file_hash
-from multimodal_jev.local_checkpoint import commit_json
+from multimodal_jev.local_checkpoint import commit_json, sync_directory
 from multimodal_jev.local_config import load_config
 from tools.reports.native_seal_operations import verify_memory
 from tools.reports.stop_card_stage1_at_epoch import endpoint, inspect, read, remote
 
 
 def audit(c):
-    operations, output = Path(c['operations']), Path(c['output'])
+    final = Path(c['output'])
+    final.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix='.'+final.name+'-', dir=final.parent) as tmp:
+        work = Path(tmp)/'endpoint'
+        _audit(c, work, final)
+        if final.exists():
+            # Accept only the exact one-file prefix left by the former auditor.
+            if (final.is_symlink() or not final.is_dir() or {p.name for p in final.iterdir()} != {'training.json'}
+                    or (final/'training.json').is_symlink()
+                    or file_hash(final/'training.json') != file_hash(work/'training.json')):
+                raise ValueError('existing endpoint is not the verified legacy training prefix')
+            backup = final.with_name(final.name+'.legacy-prefix')
+            if backup.exists():
+                raise FileExistsError(backup)
+            final.rename(backup)
+        work.rename(final)
+        sync_directory(final.parent)
+
+
+def _audit(c, output, final):
+    operations = Path(c['operations'])
     handle_path = operations/'formal-launch.json'
     launch = read(handle_path)
     host, cid = launch['host'], launch['container_id']
@@ -50,6 +72,8 @@ def audit(c):
             if (any(h[k] != node['deployment'][k] for k in ('host', 'remote_root'))
                     or state['State']['Status'] != 'exited' or state['State']['ExitCode'] != 0
                     or state['State']['Running'] or state['State']['Pid'] != 0
+                    or read(op/'formal-wait.json') != {'exit_code': 0}
+                    or read(op/'formal-inspect.json')['Id'] != h['container_id']
                     or local['replicated_ranks'] != node['ranks']
                     or local['config_sha256'] != config_sha or shared(config) != shared(train)
                     or any(local[k] != collected[k] for k in ('updates', 'epoch_end_updates'))):
@@ -98,10 +122,10 @@ def audit(c):
                 digest = file_hash(local)
                 if expected is not None and digest != expected:
                     raise ValueError(f'endpoint input changed: {filename}')
-                return dict(path=str(local), sha256=digest)
+                return dict(path=str(final/filename), sha256=digest)
         raise ValueError('endpoint input was not mounted in the stopped container')
 
-    inputs = {'training': dict(path=str(training), sha256=file_hash(training))}
+    inputs = {'training': dict(path=str(final/'training.json'), sha256=file_hash(training))}
     for key, name in [('single_card', 'cards'), ('layout_cache', 'acoustics')]:
         source = train[key]
         inputs[name] = collect(source['path'], name+'.json', source['sha256'])
@@ -114,14 +138,14 @@ def audit(c):
         inputs[name] = dict(path=str(path), sha256=expected)
     (output/'source').mkdir()
     manifest = collect(str(Path(train['source_policy'])/'MANIFEST.json'), 'source/MANIFEST.json')
-    source = read(Path(manifest['path']))
+    source = read(output/'source/MANIFEST.json')
     if (source['policy_id'] != train['source_policy_id'] or source['contract'] != train['source_contract']):
         raise ValueError('fresh source manifest differs from the training contract')
     checkpoint_manifest = output/'endpoint-manifest.json'
     checkpoint_manifest.write_bytes(remote(host, 'cat', str(Path(proof['policy'])/'MANIFEST.json')).stdout)
     if file_hash(checkpoint_manifest) != proof['manifest_sha256']:
         raise ValueError('checkpoint manifest changed after audit')
-    inputs.update(policy=str(output/'source'), policy_sha256=manifest['sha256'])
+    inputs.update(policy=str(final/'source'), policy_sha256=manifest['sha256'])
     commit_json(output/'inputs.json', inputs)
     commit_json(output/'inspect.json', original)
     if 'stage1_instance_epoch' in evidence:
