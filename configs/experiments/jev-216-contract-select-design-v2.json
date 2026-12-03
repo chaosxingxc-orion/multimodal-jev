@@ -1,7 +1,7 @@
 {
   "experiment": "JEV-216",
   "arm": "stage2-contract-select",
-  "status": "full_train_partner_candidate_pending_capacity_admission",
+  "status": "full_train_partner_single_npu_buckets_measured_pending_distributed_admission",
   "initialization": "same_216_stage1_endpoint_reset_optimizer",
   "credit_terms": [
     "positive",
@@ -78,8 +78,10 @@
     "seed": 216,
     "activation_checkpointing": true,
     "parity_atol": 1e-06,
-    "status": "measured",
-    "lr_scale": 1.0
+    "status": "measured_full_train_partners",
+    "lr_scale": 1.0,
+    "evidence": "experiments/results/216-full-train-support-buckets.json",
+    "evidence_sha256": "9d2b2ef2a03048a5705c8e0f661bbf201db579a8ed2805a164304d8dabffdcce"
   },
   "bucket_training": {
     "max_tokens": [
@@ -89,10 +91,10 @@
       null
     ],
     "microbatch_per_rank": [
-      32,
       24,
       16,
-      16
+      16,
+      8
     ],
     "layout_sha256": "1bd19292e4feabd6797395a78078864f00699695189d5e79ed31bf3e954d5e41",
     "activation_checkpointing": true,
