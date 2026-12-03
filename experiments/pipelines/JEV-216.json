@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/216-linear-readout.md",
-  "revision": "contract-select-v1",
+  "revision": "contract-select-eval-v2",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "single_runtime_image": true,
@@ -227,7 +227,8 @@
                 ],
                 true
               ]
-            ]
+            ],
+            "sha256": "3dd0d07b54b09d6ec974d0cfd4cd6d77e51902569485fdfad62c9d99b14bfbbe"
           }
         ],
         "bindings": {
@@ -238,8 +239,7 @@
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
           "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
           "PHASE_PROJECTED_AUDIO_RECEIPT": "${PROFILE_PROJECTION_ROOT}/receipt.json"
-        },
-        "requires_current_dispatch": true
+        }
       },
       {
         "id": "stage2-finite",
@@ -266,7 +266,8 @@
             ],
             "device_pool_field": [
               "device_pool"
-            ]
+            ],
+            "sha256": "2ff27a25dbf64a201583be8f7fd42f3179ce27d08671a679e8b2dc908792fb6b"
           }
         ],
         "bindings": {
@@ -277,8 +278,7 @@
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
           "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
           "PHASE_PROJECTED_AUDIO_RECEIPT": "${PROFILE_PROJECTION_ROOT}/receipt.json"
-        },
-        "requires_current_dispatch": true
+        }
       },
       {
         "id": "stage2-train",
@@ -305,7 +305,8 @@
             ],
             "device_pool_field": [
               "device_pool"
-            ]
+            ],
+            "sha256": "a4aa1c653150c8dca91d5497091c912c94f8c7cf59e248c198a9eaac9945f12b"
           }
         ],
         "bindings": {
@@ -316,8 +317,7 @@
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
           "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
           "PHASE_PROJECTED_AUDIO_RECEIPT": "${PROFILE_PROJECTION_ROOT}/receipt.json"
-        },
-        "requires_current_dispatch": true
+        }
       }
     ],
     "evaluate": [
@@ -335,7 +335,7 @@
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/evaluation-contract-select-v1/metrics.json",
+            "path": "${MODEL_ROOT}/evaluation-contract-select-v2/metrics.json",
             "equals": [
               [
                 [
@@ -476,7 +476,8 @@
         ],
         "input_sha256_macros": {
           "JEV216_STAGE2_RESULT_SHA": 0
-        }
+        },
+        "requires_current_dispatch": true
       }
     ]
   },

@@ -829,6 +829,12 @@ def run(c):
         s2 = read_pinned(completed['stage2_result'])
         endpoint_hosts = {parent['source_policy']: s1['host']}
         endpoint_hosts.update({p['root']: s2['host'] for p in training_args['audited_endpoints'].values()})
+        # Scope the host replica catalog to this evaluated subset. Required inputs
+        # were checked above; the multihost packer still rejects unbound targets.
+        if 'local_root' in c.get('shared_evaluation_inputs', {}):
+            required = {port['cache']['output'] for port in ports.values()} | set(shared_seals)
+            pool = [(node, dict(d, evaluation_input_paths={k:v for k,v in
+                     d['evaluation_input_paths'].items() if k in required})) for node,d in pool]
         from tools.reports.card_evaluation_multihost import prepare
         return prepare(root, pool, mounts, pre, prep, checks, calibration if cal_groups and 'reuse' not in c else [],
                        workers, score_jobs, fit_harness and 'reuse' not in c, finite, admission,
