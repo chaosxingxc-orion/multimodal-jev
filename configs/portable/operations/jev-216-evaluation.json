@@ -37,7 +37,7 @@
     ],
     "batches_per_block": 4,
     "prefetch": 16,
-    "replicas_per_device": "${S212_EVAL_REPLICAS}"
+    "replicas_per_device": "${JEV216_EVAL_REPLICAS}"
   },
   "cache_container": {
     "cpus": 8,
@@ -110,5 +110,6 @@
     "stage2_result": "${JEV216_STAGE2_RESULT}",
     "stage2_arm": "formal_cf"
   },
-  "deployment_namespace": "probe-scaled-v1"
+  "deployment_namespace": "probe-scaled-v1",
+  "require_concurrent_workers": "${JEV216_EVAL_REPLICAS}"
 }
