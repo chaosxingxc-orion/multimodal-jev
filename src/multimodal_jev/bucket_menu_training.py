@@ -17,12 +17,16 @@ from .grouped_menu_training import (
     average_gradients, backward_group, bounded_update, kl_search_start, score_recording_menus, stage_recording_menus,
 )
 from .stage2_menu_inputs import MenuInputs
+from .stage2_step_control import PROBE_SCALED_ADAM, number
 
 
 def menu_runtime(bucket_training, reward):
     """Validate execution-only settings against the number of length buckets."""
     _, micros = geometry(bucket_training['design'])
     runtime = bucket_training.get('grouped_menus')
+    if ('formal_step_control' in bucket_training
+            and (bucket_training['formal_step_control'] != PROBE_SCALED_ADAM or runtime is None)):
+        raise ValueError('invalid formal Stage2 step control')
     if runtime is None:
         if any(m != 1 for m in micros):
             raise ValueError('grouped_menus must be configured for multiple episodes per microbatch')
@@ -338,7 +342,7 @@ class RecordingScorer:
 
 def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, tiles,
               effects, pool, edge, opt, pid, device, params, master, optimizer,
-              rank, world, average, gather, dest, config_sha, render, finite=False):
+              rank, world, average, gather, dest, config_sha, render, finite=False, *, step_scale=None):
     import time
     from .local_checkpoint import commit_file
     arm = c['arms'][arm_name]
@@ -357,6 +361,15 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
     seen = set()
     design = c['bucket_training']['design']
     micros_by_bucket, runtime = menu_runtime(c['bucket_training'], c['reward'])
+    fixed_step = not finite and c['bucket_training'].get('formal_step_control') == PROBE_SCALED_ADAM
+    if fixed_step != (step_scale is not None):
+        raise ValueError('formal Stage2 step scale does not match the frozen mode')
+    if fixed_step:
+        if not number(step_scale) or not 0 < step_scale <= 1:
+            raise ValueError('invalid formal step scale')
+        # In Adam without weight decay the learning rate scales the proposed delta.
+        for group in optimizer.param_groups:
+            group['lr'] = c['lr'] * step_scale
     if runtime is not None and model.training:
         raise ValueError('menu batching and score reuse require deterministic evaluation mode')
     compact_by_bucket = (runtime or {}).get('compact_inputs_by_bucket', [False] * len(micros_by_bucket))
@@ -429,7 +442,7 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
             errors = gather(torch.tensor([gap.max().item() if gap.numel() else 0.]))
             if not torch.isfinite(errors).all() or errors.max().item() > c['projection_parity']: raise ValueError('bucket actor probability parity')
         train_scored_rows, train_padded_tokens = scorer.scored_rows, scorer.padded_tokens
-        prev = [v.detach().clone() for v in master]
+        prev = None if fixed_step else [v.detach().clone() for v in master]
         sync_start = time.monotonic()
         gradient_bucket = runtime.get('gradient_bucket_bytes', 0) if runtime is not None else 0
         if gradient_bucket:
@@ -442,36 +455,45 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
         norm = torch.nn.utils.clip_grad_norm_(master, c['grad_clip'], error_if_nonfinite=True)
         optimizer.step()
         with torch.no_grad():
-            kl_start = time.monotonic()
-            options = dict(grouped=runtime is not None,
-                           reuse_recordings=runtime is not None and runtime['reuse_kl_recordings'])
-            check_prefix = search_state is None and early_kl_by_bucket[bucket]
-            score = (stage_recording_menus(scorer, local, columns, **options, check_prefix=check_prefix)
-                     if runtime is not None and runtime.get('reuse_kl_inputs', False) else
-                     lambda: score_recording_menus(scorer, local, columns, **options))
-            new, search_state = bounded_update(
-                params.values(), master, prev, old, score,
-                lambda total: average(total * (world / (episodes.size * len(columns)))),
-                max_step_kl=c['max_step_kl'], negative_tolerance=c['projection_parity'],
-                max_backtracks=c['max_backtracks'], start=kl_search_start(search_cfg, search_state),
-                early_rejection=check_prefix)
-            kl_seconds = time.monotonic() - kl_start
-            del score
+            if fixed_step:
+                for parameter, value in zip(params.values(), master, strict=True):
+                    parameter.copy_(value)
+                # The next batch samples from logits observed one update earlier.
+                observed = old
+                step_evidence = dict(kl=None, kl_checks=0, step_scale=step_scale, backtracks=0,
+                                     effective_lr=optimizer.param_groups[0]['lr'])
+                kl_seconds = 0.
+            else:
+                kl_start = time.monotonic()
+                options = dict(grouped=runtime is not None,
+                               reuse_recordings=runtime is not None and runtime['reuse_kl_recordings'])
+                check_prefix = search_state is None and early_kl_by_bucket[bucket]
+                score = (stage_recording_menus(scorer, local, columns, **options, check_prefix=check_prefix)
+                         if runtime is not None and runtime.get('reuse_kl_inputs', False) else
+                         lambda: score_recording_menus(scorer, local, columns, **options))
+                observed, search_state = bounded_update(
+                    params.values(), master, prev, old, score,
+                    lambda total: average(total * (world / (episodes.size * len(columns)))),
+                    max_step_kl=c['max_step_kl'], negative_tolerance=c['projection_parity'],
+                    max_backtracks=c['max_backtracks'], start=kl_search_start(search_cfg, search_state),
+                    early_rejection=check_prefix)
+                step_evidence = dict(search_state, backtracks=search_state['step_halvings'])
+                kl_seconds = time.monotonic() - kl_start
+                del score
             # Pad only the collective buffer. Never train or refresh EMA on a padded row.
             slots = -(-count//world)
-            padded = new.new_zeros((slots,4,len(columns)))
-            padded[:len(local)] = new.reshape(-1,4,len(columns))
-            all_new = gather(padded).reshape(world,slots,4,-1).transpose(0,1).reshape(-1,4,len(columns))[:count]
+            padded = observed.new_zeros((slots,4,len(columns)))
+            padded[:len(local)] = observed.reshape(-1,4,len(columns))
+            gathered = gather(padded).reshape(world,slots,4,-1).transpose(0,1).reshape(-1,4,len(columns))[:count]
             roster = episodes.flatten()
-            sampler.observe(y[roster], all_new.flatten(0,1))
-            replay.refresh(roster, all_new.flatten(0,1))
+            sampler.observe(y[roster], gathered.flatten(0,1))
+            replay.refresh(roster, gathered.flatten(0,1))
             mean = average(loss).item()
             pairs = int(gather(torch.tensor([pairs])).sum())
         scorer.clear()
         trace.append(dict(step=step+1,loss=mean,norm=norm.item(),ema_updates=sampler.ema.updates,
             roster=roster.tolist(),anchors=count,bucket=bucket,max_tokens=maximum,
-            backtracks=search_state['step_halvings'],
-            kl_seconds=kl_seconds, **search_state,
+            kl_seconds=kl_seconds, **step_evidence,
             gradient_sync_seconds=gradient_sync_seconds,
             rank_train_scored_rows=train_scored_rows, rank_train_padded_tokens=train_padded_tokens,
             rank_kl_scored_rows=scorer.scored_rows-train_scored_rows,
@@ -487,8 +509,8 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
             if (step+1)%c['formal']['save_every']==0:
                 commit_file(dest/f'update-{step+1}.pt',lambda f:torch.save(dict(step=step+1,master=[v.detach().cpu() for v in master],
                     optimizer=optimizer.state_dict(),ema=sampler.ema.state_dict(),replay=replay.p,config=config_sha,
-                    kl_search=search_state),f))
-            print(arm_name,step+1,count,mean,search_state['kl'],trace[-1]['seconds'],flush=True)
+                    kl_search=search_state,step_scale=step_scale),f))
+            print(arm_name,step+1,count,mean,step_evidence['kl'],trace[-1]['seconds'],flush=True)
         if finite and len(trace) == c['bucket_training']['finite_updates']:
             return trace
     if len(seen) != n: raise ValueError('incomplete TRAIN epoch')

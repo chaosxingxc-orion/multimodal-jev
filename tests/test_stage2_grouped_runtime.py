@@ -282,3 +282,72 @@ def test_coalesced_gradient_mean_preserves_each_tensor_and_bounds_collectives():
     assert collective_sizes == [7, 8]
     for i, p in enumerate(parameters):
         torch.testing.assert_close(p.grad, torch.full_like(p, (i + 3) / 2.))
+
+
+@pytest.mark.parametrize('halvings,expected', [([0, 0], 1.), ([3, 2], .125), ([2, 3], .125)])
+def test_finite_probe_injects_only_observed_scale(tmp_path, halvings, expected):
+    from tools.reports.dynamic_menu_driver import formal_optimizer
+    from multimodal_jev.stage2_step_control import probe_scale, worker_scale
+
+    worker = dict(width=1, distributed_devices=[[0]], lr=1e-3, max_step_kl=.001,
+                  max_backtracks=10, projection_parity=1e-6, bucket_training={'finite_updates':2})
+    rows = [dict(step=i+1, step_halvings=h, backtracks=h, kl_search_start=0, kl_checks=h+1,
+                 kl_trace=[.01]*h+[.0005], kl_prefix_rejections=[], kl=.0005, loss=.3, norm=1.)
+            for i, h in enumerate(halvings)]
+    prep = dict(config='c', source='s'); geometry = [dict(node='node', devices=[0])]
+    path = tmp_path/'finite.json'
+    path.write_text(json.dumps(dict(**prep, world=1, trace=rows)))
+    control = formal_optimizer(worker, prep, path, geometry, 'runtime')
+    assert worker_scale(control, worker, 'c', 's') == expected
+    assert control['effective_lr'] == expected * worker['lr']
+    with pytest.raises(ValueError):
+        worker_scale(control, worker, 'other', 's')
+    with pytest.raises(ValueError):
+        formal_optimizer(worker, prep, path, [dict(node='node', devices=[1])], 'runtime')
+    for bad in ([], rows[:1], [dict(rows[0], kl=float('nan')), rows[1]],
+                [dict(rows[0], step_halvings=-1), rows[1]], [dict(rows[0], kl_checks=0), rows[1]]):
+        with pytest.raises(ValueError):
+            probe_scale(worker, bad)
+
+
+@pytest.mark.parametrize('scale', [1., 1/16])
+def test_formal_epoch_updates_without_rescoring(monkeypatch, tmp_path, scale):
+    from multimodal_jev import bucket_menu_training as t
+    from multimodal_jev.stage2_step_control import audit_updates
+
+    c=json.loads(Path('configs/portable/operations/jev-216-stage2.json').read_text())
+    c['lr']=.016
+    c['bucket_training'].update(design=dict(lookahead_batches=1, buckets=[dict(max_tokens=None,
+        batch_size_per_rank=2,microbatch_per_rank=2)]), grouped_menus=dict(menu_batch_rows_by_bucket=[16],
+        kl_growth_fraction=.25,reuse_kl_recordings=True,activation_checkpointing=False))
+    model=torch.nn.Linear(1,1,bias=False).eval()
+    model.weight.data.zero_()
+    master=torch.nn.Parameter(model.weight.detach().clone()); optim=torch.optim.Adam([master], lr=c['lr'])
+    calls=[]
+    class Scorer:
+        def __init__(self, *args, **kwargs): self.scored_rows=self.padded_tokens=0
+        def menus(self, requests):
+            calls.append(len(requests)); self.scored_rows+=len(requests)*2
+            return model.weight.expand(len(requests), 2) + 0.
+        def clear(self): pass
+    monkeypatch.setattr(t, 'RecordingScorer', Scorer)
+    y=np.array([0,0,1,1]); ids=list(range(4)); ema=SimpleNamespace(updates=1); observed=[]; refreshed=[]
+    def observe(_, logits):
+        observed.append(logits.clone()); ema.updates+=1
+    sampler=SimpleNamespace(ema=ema, observe=observe, draw=lambda seed,step,n,anchors: np.asarray([
+        [i, i^1, i^2, i^3] for i in anchors]))
+    effects=SimpleNamespace(labels=['a','b'], bank={k:dict(supported=True,active_peers=[]) for k in ('a','b')},
+                            edges=np.zeros((2,2),dtype=bool), hard_cap=.6)
+    trace=t.fit_epoch(c,'formal_cf',[dict(id=i) for i in ids],ids,y,np.full((4,2),.5),4,sampler,
+        SimpleNamespace(refresh=lambda _,v:refreshed.append(v.clone())),model,
+        SimpleNamespace(entries={i:(0,0,0,0,1) for i in ids}), [([1],[2])]*2,effects,{},
+        torch.zeros((2,2),dtype=torch.bool),{},'p','cpu',{'weight':model.weight},[master],optim,
+        0,1,lambda v:v,lambda v:v,tmp_path,'c',None,step_scale=scale)
+    audit_updates(c,trace,scale)
+    assert len(trace)==2 and calls==[8,8]
+    assert torch.count_nonzero(observed[0])==0
+    assert torch.allclose(observed[1], torch.full_like(observed[1], c['lr']*scale), atol=1e-7)
+    assert model.weight.item()>observed[1].max() and torch.equal(model.weight,master)
+    assert all(torch.equal(a,b) for a,b in zip(observed,refreshed,strict=True))
+    with pytest.raises(ValueError):
+        audit_updates(c,[dict(trace[0], rank_kl_scored_rows=1)],scale)

@@ -1,5 +1,6 @@
 """Resolve the accelerator allocation for each phase of an experiment."""
 import json
+import re
 from pathlib import Path
 
 from .baseline import file_hash
@@ -60,4 +61,12 @@ def deployments(config, phase):
     if bound is None:
         return None
     template = config['deployment']
-    return [(node, dict(template, **binding)) for node, binding in bound]
+    pool = [(node, dict(template, **binding)) for node, binding in bound]
+    if 'deployment_namespace' in config:
+        suffix = config['deployment_namespace']
+        if not isinstance(suffix, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', suffix):
+            raise ValueError('invalid deployment namespace')
+        for _, deployment in pool:
+            for key in ('remote_root', 'tag'):
+                deployment[key] += '-' + suffix
+    return pool

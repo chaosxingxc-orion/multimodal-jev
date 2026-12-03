@@ -15,6 +15,7 @@ import numpy as np
 from multimodal_jev.baseline import file_hash
 from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.local_config import load_config
+from multimodal_jev.stage2_step_control import CONTROL_FILE, PROBE_SCALED_ADAM, enabled, probe_scale, audit_updates
 from tools.reports.transfer_probe_observation import historical, transfer_plan, measure, audit, read
 from tools.reports.audit_transfer_reversals import read_endpoints
 
@@ -229,6 +230,18 @@ def eval_host(c,h):
     return audit(ec)
 
 
+def formal_optimizer(worker, prepared, path, geometry, runtime_sha):
+    proof = read(path)
+    if (proof['config'] != prepared['config'] or proof['source'] != prepared['source']
+            or proof['world'] != worker['width'] or [g['devices'] for g in geometry] != worker['distributed_devices']):
+        raise ValueError('KL probe does not belong to the prepared worker and device pool')
+    audit_updates(worker, proof['trace'])
+    scale = probe_scale(worker, proof['trace'])
+    return dict(mode=PROBE_SCALED_ADAM, config=proof['config'], source=proof['source'],
+                runtime_sha256=runtime_sha, device_pool=geometry, finite_trace_sha256=file_hash(path),
+                base_lr=worker['lr'], step_scale=scale, effective_lr=worker['lr'] * scale)
+
+
 def train_pool(c, phase):
     from multimodal_jev.experiment_device_plan import deployments
     from multimodal_jev.source_snapshot import freeze
@@ -237,11 +250,13 @@ def train_pool(c, phase):
     from multimodal_jev.bucket_menu_training import check_epoch
 
     pool = deployments(c, 'stage2')
+    geometry = [dict(node=node, devices=d['devices']) for node, d in pool]
     root = Path(c['output'])
     prepared = read(root/'prepare.json')
     if phase == 'train':
-        finite = read(root/'finite.json')
-        if not finite['admitted'] or finite['prepare'] != file_hash(root/'prepare.json'):
+        admission = read(root/'finite.json')
+        if (admission['admitted'] is not True or admission['prepare'] != file_hash(root/'prepare.json')
+                or admission['device_pool'] != geometry):
             raise ValueError('Stage2 requires finite admission for this exact configuration')
     finite = phase == 'finite'
     arm, = c['arms']
@@ -267,6 +282,14 @@ def train_pool(c, phase):
     if (pins['config.json'] != prepared['config'] or pins['source.tgz'] != prepared['source']
             or worker['distributed_devices'] != c['distributed_devices']):
         raise ValueError('Stage2 pooled inputs differ from the prepared configuration')
+    control = None
+    if not finite and enabled(worker):
+        probe = root/'cluster-finite/node-0/ops/finite-collected.json'
+        control = formal_optimizer(worker, prepared, probe, geometry, snap['manifest_sha256'])
+        if control != admission.get('formal_optimizer'):
+            raise ValueError('formal optimizer differs from admitted probe, code or hardware')
+        save_once(common/CONTROL_FILE, control)
+        pins[CONTROL_FILE] = file_hash(common/CONTROL_FILE)
     endpoint = read(Path(c['completed_stage1_endpoint'])/'receipt.json')
     endpoint_path = Path(endpoint['policy'])
     pack_sha = read(common/'frozen/optimizer-buckets.json')['cache']['sha256']
@@ -311,6 +334,10 @@ def train_pool(c, phase):
                   inputs='/jev-entry', work='/jev-work', pins=pins, nodes=len(pool),
                   devices_per_node=len(deployment['devices']), io_workers=c['io_workers'],
                   source=dict(root='/jev-entry/source', sha256=snap['manifest_sha256'])))
+        if control is not None:
+            from tools.reports.card_evaluation_multihost import spec
+            if spec(entry, phase)['pins'] != pins or file_hash(entry/CONTROL_FILE) != pins[CONTROL_FILE]:
+                raise ValueError('staged formal optimizer pin differs')
         job = dict(c['container'], name=phase, devices=deployment['devices'])
         if rank == 0:
             job['collect'] = receipt
@@ -322,18 +349,22 @@ def train_pool(c, phase):
     run_pool(requests)
     primary = requests[0]
     proof = read(Path(primary['operations'])/(phase+'-collected.json'))
-    if (proof['config'] != prepared['config'] or proof['source'] != prepared['source']
-            or not all(np.isfinite(row['loss']) and np.isfinite(row['norm'])
-                       and -c['projection_parity'] <= row['kl'] <= c['max_step_kl'] for row in proof['trace'])):
+    if proof['config'] != prepared['config'] or proof['source'] != prepared['source']:
         raise ValueError('invalid pooled Stage2 update evidence')
+    audit_updates(worker, proof['trace'], control['step_scale'] if control is not None else None)
     check_epoch(proof['trace'], read(root/'panel.json')['hold_offset'], c['width'],
                 c['bucket_training']['design'], finite=finite, credit='business_credit' in c['reward'])
     observed = [read(Path(r['operations'])/(phase+'-launch.json'))['container_id'] for r in requests]
-    geometry = [dict(node=node, devices=deployment['devices']) for node, deployment in pool]
     if finite:
         if proof['world'] != c['width'] or len(proof['trace']) != c['bucket_training']['finite_updates']:
             raise ValueError('incomplete finite Stage2 pool evidence')
-        return dict(admitted=True, prepare=file_hash(root/'prepare.json'), device_pool=geometry, containers=observed)
+        result = dict(admitted=True, prepare=file_hash(root/'prepare.json'), device_pool=geometry, containers=observed)
+        if enabled(worker):
+            result['formal_optimizer'] = formal_optimizer(worker, prepared,
+                Path(primary['operations'])/'finite-collected.json', geometry, snap['manifest_sha256'])
+        return result
+    if control is not None and any(r.get('formal_optimizer_sha256') != pins[CONTROL_FILE] for r in proof['ranks']):
+        raise ValueError('not every rank used the admitted optimizer')
     if {r['rank'] for r in proof['ranks']} != set(range(c['width'])):
         raise ValueError('incomplete formal Stage2 rank set')
     collect_once(primary, primary['remote_root'], root/arm, [arm+'/weights.pt', arm+'/fit.json',
@@ -343,6 +374,7 @@ def train_pool(c, phase):
             or file_hash(collected/'policy/MANIFEST.json') != proof['policy_manifest_sha256']):
         raise ValueError('transferred Stage2 policy did not match the formal run')
     return dict(passed=True, endpoint=proof['policy_id'], device_pool=geometry, containers=observed,
+                **({'formal_optimizer':control} if control is not None else {}),
                 host=primary['host'], remote_root=primary['remote_root'], fit=str(collected/'fit.json'),
                 receipt=str(collected/'receipt.json'), policy_manifest=str(collected/'policy/MANIFEST.json'))
 

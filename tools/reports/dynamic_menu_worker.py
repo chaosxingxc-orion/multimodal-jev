@@ -15,6 +15,7 @@ from multimodal_jev.context_policy_artifacts import read_execution_bundle
 from multimodal_jev.dynamic_menu_reward import MenuSampler, reward_terms
 from multimodal_jev.local_checkpoint import commit_file, commit_json
 from multimodal_jev.policy_identity import checkpoint_identity
+from multimodal_jev.stage2_step_control import CONTROL_FILE, enabled, worker_scale, audit_updates
 from multimodal_jev.model_provider import resolve_provider
 from tools.reports.card_scoring_benchmark import render
 from tools.reports.context_transfer_macro_parity import load_native_reference
@@ -27,6 +28,11 @@ def train(root,arm,finite=False,*,inputs=None):
     config_sha = file_hash(inputs/'config.json')
     source_sha = file_hash(inputs/'source.tgz')
     c=json.loads((inputs/'config.json').read_bytes())
+    control_sha = step_scale = None
+    if not finite and enabled(c):
+        path = inputs/CONTROL_FILE
+        step_scale = worker_scale(json.loads(path.read_bytes()), c, config_sha, source_sha)
+        control_sha = file_hash(path)
     rank = int(os.environ['RANK'])
     local_rank = int(os.environ['LOCAL_RANK'])
     world = int(os.environ['WORLD_SIZE'])
@@ -190,7 +196,9 @@ def train(root,arm,finite=False,*,inputs=None):
         from multimodal_jev.bucket_menu_training import fit_epoch
         trace = fit_epoch(c,arm,rows,ids,y,ref,n,sampler,replay,model,pack,tiles,effects,train_pool,
                           edge,opt,pid,device,params,master,optimizer,rank,world,average,gather,
-                          dest,config_sha,render,finite)
+                          dest,config_sha,render,finite,step_scale=step_scale)
+        if step_scale is not None:
+            audit_updates(c, trace, step_scale)
         if finite:
             if rank==0:
                 commit_json(dest/'finite.json',dict(trace=trace,world=world,config=config_sha,source=source_sha))
@@ -333,6 +341,8 @@ def train(root,arm,finite=False,*,inputs=None):
     ident=hashlib.sha256(''.join(tensor_identity(p)['sha256'] for p in state.values()).encode()).hexdigest()
     finish=sampler.ema.receipt(c['ema'])
     done = dict(policy=ident,ema=finish['values_sha256'],rank=rank,world=world,steps=len(trace))
+    if step_scale is not None:
+        done['formal_optimizer_sha256'] = control_sha
     commit_json(runtime/'done.json', done)
     ranks = [None] * world
     dist.all_gather_object(ranks, done)

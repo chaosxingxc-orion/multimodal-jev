@@ -24,7 +24,7 @@
       "temporary": true
     }
   },
-  "output": "${MODEL_ROOT}/stage2",
+  "output": "${MODEL_ROOT}/stage2-probe-scaled-v1",
   "threads": 2,
   "validation_queries": 128,
   "validation_seed": 247,
@@ -101,7 +101,8 @@
       ]
     },
     "interventions": "one-listed-one-outside-anchor-v1",
-    "finite_updates": 2
+    "finite_updates": 2,
+    "formal_step_control": "probe_scaled_adam"
   },
   "execution_design": "${JEV216_DESIGN}",
   "node_bindings": "${PHASE_NODES}",
@@ -128,5 +129,6 @@
   "completed_train_score": "${MODEL_ROOT}/train-score",
   "completed_stage1_endpoint": "${MODEL_ROOT}/endpoint",
   "projected_audio_receipt": "${PHASE_PROJECTED_AUDIO_RECEIPT}",
-  "packed_acoustics": "${PHASE_ACOUSTICS}"
+  "packed_acoustics": "${PHASE_ACOUSTICS}",
+  "deployment_namespace": "probe-scaled-v1"
 }

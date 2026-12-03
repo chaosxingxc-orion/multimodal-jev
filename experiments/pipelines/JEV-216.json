@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/216-linear-readout.md",
-  "revision": "linear-readout-workflow-v2",
+  "revision": "linear-readout-workflow-v3",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "single_runtime_image": true,
@@ -219,7 +219,7 @@
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/stage2/prepare.json",
+            "path": "${MODEL_ROOT}/stage2-probe-scaled-v1/prepare.json",
             "equals": [
               [
                 [
@@ -254,13 +254,20 @@
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/stage2/finite.json",
+            "path": "${MODEL_ROOT}/stage2-probe-scaled-v1/finite.json",
             "equals": [
               [
                 [
                   "admitted"
                 ],
                 true
+              ],
+              [
+                [
+                  "formal_optimizer",
+                  "mode"
+                ],
+                "probe_scaled_adam"
               ]
             ],
             "device_pool_field": [
@@ -292,13 +299,20 @@
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/stage2/train.json",
+            "path": "${MODEL_ROOT}/stage2-probe-scaled-v1/train.json",
             "equals": [
               [
                 [
                   "passed"
                 ],
                 true
+              ],
+              [
+                [
+                  "formal_optimizer",
+                  "mode"
+                ],
+                "probe_scaled_adam"
               ]
             ],
             "device_pool_field": [
@@ -332,7 +346,7 @@
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/evaluation/metrics.json",
+            "path": "${MODEL_ROOT}/evaluation-probe-scaled-v1/metrics.json",
             "equals": [
               [
                 [
@@ -352,7 +366,7 @@
           "PHASE_NODES": "${PROFILE_EVAL_NODES}",
           "PHASE_DEPLOYMENT": "${PROFILE_EVAL_DEPLOYMENT}",
           "JEV216_STAGE2_RESULT": {
-            "path": "${MODEL_ROOT}/stage2/train.json",
+            "path": "${MODEL_ROOT}/stage2-probe-scaled-v1/train.json",
             "sha256": "${JEV216_STAGE2_RESULT_SHA}"
           }
         },
@@ -648,7 +662,7 @@
         ],
         "inputs": [
           {
-            "path": "${MODEL_ROOT}/stage2/train.json",
+            "path": "${MODEL_ROOT}/stage2-probe-scaled-v1/train.json",
             "equals": [
               [
                 [

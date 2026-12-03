@@ -1,5 +1,5 @@
 {
-  "output": "${MODEL_ROOT}/evaluation",
+  "output": "${MODEL_ROOT}/evaluation-probe-scaled-v1",
   "deployment": "${PHASE_DEPLOYMENT}",
   "fit_harness_thresholds": false,
   "eval_single_validation": true,
@@ -109,5 +109,6 @@
     "stage1_receipt": "${MODEL_ROOT}/endpoint/receipt.json",
     "stage2_result": "${JEV216_STAGE2_RESULT}",
     "stage2_arm": "formal_cf"
-  }
+  },
+  "deployment_namespace": "probe-scaled-v1"
 }
