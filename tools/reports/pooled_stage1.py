@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+from subprocess import CalledProcessError
 import tarfile
 
 from multimodal_jev.baseline import file_hash
@@ -13,6 +14,115 @@ from tools.reports.card_evaluation_multihost import replica, spec, write
 from tools.reports.card_scoring_multihost import remote
 from tools.reports.native_seal_operations import save_once, validate_entry
 from tools.reports.watch_stage1_first_updates import REMOTE
+
+
+def host_asset(path, mounts):
+    """Resolve a runtime input using the most specific container bind mount."""
+    expected = Path(path)
+    for container, host in sorted(mounts.items(), key=lambda item: -len(item[0].parts)):
+        if expected.is_relative_to(container):
+            return host / expected.relative_to(container)
+    raise ValueError(f'Stage1 input is outside the declared mounts: {path}')
+
+
+def release_assets(training, read_pinned):
+    """Collect the original provenance needed even when audio features are packed."""
+    from multimodal_jev.slurp_official_training import SCHEMA as legacy_schema
+
+    root = Path(training['release'])
+    manifest_path = root/'MANIFEST.json'
+    digest = training.get('mixed', {}).get('real_release_sha256', training['release_sha256'])
+    manifest = read_pinned(manifest_path, digest)
+    assets = {root/name: sha for name, sha in manifest['files'].items()}
+    assets[manifest_path] = digest
+    if manifest['schema'] == legacy_schema:
+        config_path = root/'publication-config.json'
+        config = read_pinned(config_path, assets[config_path])
+        assets.update({Path(name): sha for name, sha in config['pins'].items()})
+        source = Path(config['source'])
+        source_manifest_path = source/'MANIFEST.json'
+        source_manifest = read_pinned(source_manifest_path, assets[source_manifest_path])
+        for role in ('learning', 'selection'):
+            for kind in ('requests', 'targets'):
+                name = f'{role}.{kind}.jsonl'
+                assets[source/name] = source_manifest['files'][name]
+    return assets
+
+
+def verify_prepared_inputs(pool, training, receipt, prepared_paths, receipt_sha, timeout):
+    def bindings(deploy, prepared):
+        shared = Path(deploy['shared_root'])
+        result = {shared: shared, Path('/jev-work/prepare'): Path(prepared)}
+        for bind in deploy['read_only_mounts']:
+            host, container = map(Path, bind.split(':'))
+            if container in result:
+                raise ValueError(f'duplicate Stage1 mount destination: {container}')
+            result[container] = host
+        return result
+
+    first_node, first_deploy = pool[0]
+    coordinator = bindings(first_deploy, prepared_paths[first_node])
+
+    def read_pinned(path, sha):
+        raw = remote(first_deploy, 'cat', '--', str(host_asset(path, coordinator)), timeout=timeout)
+        if hashlib.sha256(raw.encode()).hexdigest() != sha:
+            raise ValueError(f'Stage1 prepared input changed: {path}')
+        return json.loads(raw)
+
+    assets = release_assets(training, read_pinned)
+    assets.update({Path(p): sha for p, sha in training['pins'].items()})
+    packed = receipt['packed_acoustics']
+    index = Path(packed['path'])
+    prepared = Path('/jev-work/prepare')
+    assets.update({index: packed['sha256'], prepared/'receipt.json': receipt_sha,
+                   prepared/'card-cache.json': receipt['cache_sha256'],
+                   prepared/'single.json': receipt['single_sha256']})
+    policy_path = prepared/'policy/MANIFEST.json'
+    policy_raw = remote(first_deploy, 'cat', '--', str(host_asset(policy_path, coordinator)), timeout=timeout)
+    policy = json.loads(policy_raw)
+    if policy['policy_id'] != receipt['policy_id'] or policy['contract']['base_id'] != training['base_id']:
+        raise ValueError('prepared policy identity differs')
+    assets[policy_path] = hashlib.sha256(policy_raw.encode()).hexdigest()
+    assets.update({policy_path.parent/name: sha for name, sha in policy['files'].items()})
+    entries = read_pinned(index, packed['sha256'])['entries']
+    part_sizes = {}
+    for part, offset, size, *_ in entries.values():
+        part_sizes[part] = max(part_sizes.get(part, 0), offset + size)
+    if len(entries) != receipt['population'] or len(part_sizes) != packed['parts']:
+        raise ValueError('incomplete prepared Stage1 acoustic index')
+
+    def verify(item):
+        node, deploy = item
+        try:
+            mounts = bindings(deploy, prepared_paths[node])
+            # The process runs as the image user, which can differ from the SSH
+            # account. Verify from the same mount namespace without any devices.
+            for path in assets:
+                host_asset(path, mounts)
+            args = ['docker', 'run', '--rm', '--pull=never', '--network=none']
+            for container, host in mounts.items():
+                args += ['--mount', f'type=bind,source={host},target={container},readonly']
+            targets = {str(p): h for p, h in assets.items()}
+            got = {p: h for h, p in (line.split(maxsplit=1) for line in
+                                    remote(deploy, *args, '--entrypoint', '/usr/bin/sha256sum',
+                                           deploy['image'], '--', *targets, timeout=timeout).splitlines())}
+            if got != targets:
+                raise ValueError('content differs: ' + ', '.join(p for p in targets if got.get(p) != targets[p]))
+            parts = {str(host_asset(index.parent/f'part-{part}.bin', mounts)): length
+                     for part, length in part_sizes.items()}
+            got = {p: int(n) for n, p in (line.split(maxsplit=1) for line in
+                                         remote(deploy, 'stat', '-c', '%s %n', '--', *parts,
+                                                timeout=timeout).splitlines())}
+            if got != parts:
+                raise ValueError('acoustic shard size differs: ' + ', '.join(p for p in parts if got.get(p) != parts[p]))
+            return node, dict(pinned_files=len(targets), acoustic_parts=len(parts))
+        except CalledProcessError as exc:
+            raise ValueError(f'Stage1 prepared input check exited {exc.returncode} on {node}; see stderr') from None
+        except Exception as exc:
+            raise ValueError(f'Stage1 prepared input check failed on {node}: {exc}') from exc
+
+    with ThreadPoolExecutor(max_workers=len(pool)) as threads:
+        return dict(threads.map(verify, pool))
 
 
 def prepare(config):
@@ -37,25 +147,18 @@ def prepare(config):
             or receipt['base_id'] != training['base_id']
             or options['compiled_single']['sha256'] != receipt['single_sha256']):
         raise ValueError('prepared policy, cards or TRAIN population differ')
+    for _, deploy in pool:
+        if deploy['image'] != base['image'] or deploy['shared_root'] != base['shared_root']:
+            raise ValueError('Stage1 pool must preserve the admitted image and shared input paths')
+    inputs = verify_prepared_inputs(pool, training, receipt, prior['by_node'], prior['receipt_sha256'],
+                                    config['hash_timeout_seconds'])
     result = []
     start = 0
     for rank, (node, deploy) in enumerate(pool):
         mounts = deploy['read_only_mounts']
-        if deploy['image'] != base['image'] or deploy['shared_root'] != base['shared_root']:
-            raise ValueError('Stage1 pool must preserve the admitted image and shared input paths')
         prepared = prior['by_node'][node]
-        targets = {prepared+'/receipt.json': hashlib.sha256(receipt_raw).hexdigest(),
-                   prepared+'/card-cache.json': receipt['cache_sha256'],
-                   prepared+'/single.json': receipt['single_sha256']}
-        packed = receipt['packed_acoustics']
-        mount, = [m.split(':')[0] for m in mounts if m.endswith(':/jev-prior')]
-        targets[mount + packed['path'].removeprefix('/jev-prior')] = packed['sha256']
-        got = {p: h for h, p in (line.split(maxsplit=1) for line in
-                                remote(deploy, 'sha256sum', '--', *targets).splitlines())}
-        if got != targets:
-            raise ValueError('reused prepared Stage1 bytes differ on '+node)
         paths = {p.name: file_hash(p) for p in (source/'training.json', source/'card-plan.json')}
-        prepared_input = dict(root='/jev-work/prepare', receipt_sha256=targets[prepared+'/receipt.json'],
+        prepared_input = dict(root='/jev-work/prepare', receipt_sha256=prior['receipt_sha256'],
                               input_pins=paths)
         local = root/f'node-{rank}'
         entry = local/'entry'
@@ -82,6 +185,7 @@ def prepare(config):
         result.append(dict(node=node, ranks=ranks, deployment=out))
         from tools.reports.prepare_tpo_windows import macros
         save_once(local/'operations-local.json', macros('NATIVE_SEAL_OPERATIONS_CONFIG', out))
+    save_once(root/'prepared-inputs.json', inputs)
     save_once(root/'pool.json', result)
     return result
 
@@ -117,23 +221,31 @@ def first_updates(nodes, count, timeout):
         observed = json.loads(remote(d, 'python3', '-c', REMOTE.replace('CONFIG', repr(opts), 1),
                                      timeout=timeout+30))
         raw = remote(d, 'cat', base+'/config.json').encode()
-        finite = json.loads((op/'finite-collected.json').read_bytes())
-        if finite['replicated_ranks'] != node['ranks'] or finite['updates'] != 2 or not finite['engineering_prefix']:
+        config = json.loads(raw)
+        finite_raw = (op/'finite-collected.json').read_bytes()
+        finite = json.loads(finite_raw)
+        if (finite['replicated_ranks'] != node['ranks'] or finite['updates'] != 2
+                or finite['engineering_prefix'] is not True or config['engineering_prefix'] is not False
+                or config['training_dispatch_allowed'] is not True):
             raise ValueError('missing finite admission for a formal Stage1 node')
-        return raw, handle['container_id'], observed['records']
+        admission = config.pop('finite_graph_admission', None)
+        if admission is not None and admission != dict(
+                path='/jev-work/finite/receipt.json', sha256=hashlib.sha256(finite_raw).hexdigest()):
+            raise ValueError('formal Stage1 used a different local finite receipt')
+        return config, hashlib.sha256(raw).hexdigest(), handle['container_id'], observed['records']
 
     with ThreadPoolExecutor(max_workers=len(nodes)) as pool:
         results = list(pool.map(observe, nodes))
-    configs, ids, records = zip(*results, strict=True)
-    if len(set(configs)) != 1:
+    configs, config_shas, ids, records = zip(*results, strict=True)
+    if any(c != configs[0] for c in configs):
         raise ValueError('Stage1 replicas used different formal configs')
-    config = json.loads(configs[0])
+    config = configs[0]
     rows = []
     for i in range(count):
         batch = [r for node, group in zip(nodes, records, strict=True)
                  for r in group[i*len(node['ranks']):(i+1)*len(node['ranks'])]]
         rows.append(summarize(batch, i+1, config))
-    return dict(updates=rows, containers=list(ids), config_sha256=hashlib.sha256(configs[0]).hexdigest())
+    return dict(updates=rows, containers=list(ids), config_sha256=list(config_shas))
 
 
 def execute(config):

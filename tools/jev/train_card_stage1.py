@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import time
+import traceback
 
 from multimodal_jev.baseline import atomic_json,file_hash
 
@@ -396,12 +397,18 @@ def run(c,root):
                         slot_request=layout_reader,
                         start_update=start_update,stop_update=stop_update,global_batch=c['global_batch'])
                 signal[0]=dict(error=None,schedule=manifest)
-            except Exception as exc:signal[0]=dict(error=repr(exc))
+            except Exception:
+                signal[0] = dict(error=traceback.format_exc())
         if triplet:
             errors = [None]*world
             dist.all_gather_object(errors,signal[0]['error'])
             if any(errors):
-                raise ValueError(str(errors))
+                grouped = {}
+                for peer, error in enumerate(errors):
+                    if error:
+                        grouped.setdefault(error, []).append(peer)
+                details = '\n'.join(f'ranks {ranks}:\n{error}' for error, ranks in grouped.items())
+                raise ValueError(f'Stage1 schedule preparation failed:\n{details}')
         else:
             dist.broadcast_object_list(signal,src=0)
         if signal[0]['error']:raise ValueError(signal[0]['error'])
