@@ -423,3 +423,23 @@ with (root/'calls').open('a') as out: out.write('resume\\n')
     assert json.loads(cli('resume').stdout)['status'] == 'complete'
     assert marker.stat().st_ino == before
     assert (state/'calls').read_text().splitlines() == ['data', 'resume', 'evaluate']
+
+
+def test_single_model_profiles_bind_all_phases_without_scheduling_the_other_model():
+    from tools.reports import experiment_package as runner
+    spec = json.loads(Path('experiments/pipelines/JEV-216.json').read_bytes())
+    phases = []
+    for key, tag, foreign in [('0p6b', 'SMALL', 'LARGE'), ('1p7b', 'LARGE', 'SMALL')]:
+        selected = runner.selected_workflow(dict(spec, selected_profile=key))
+        local = selected['operation_bindings']
+        assert selected['revision'].endswith('-' + key)
+        assert local['PROFILE_MODEL_SIZE'] == {'0p6b': '0.6B', '1p7b': '1.7B'}[key]
+        assert all('JEV216_' + foreign not in str(v) for v in local.values())
+        expected = ['projected-audio', 'stage1-package', 'stage1', 'score', 'stage2-view',
+                    'stage2-prepare', 'stage2-finite', 'stage2-train', 'paired-endpoints']
+        jobs = [job for group in selected['stages'].values() for job in group]
+        assert [job['id'] for job in jobs] == expected
+        for job in jobs:
+            assert runner.resolve(job['bindings']['MODEL_ROOT'], dict(local, **{'JEV216_' + tag + '_ROOT': key}))[0] == key
+        phases.append(selected['stages'])
+    assert phases[0] == phases[1]

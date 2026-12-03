@@ -99,6 +99,23 @@ def attest(checks):
     return proofs, missing
 
 
+def selected_workflow(spec):
+    """Use one committed model profile for all stages and isolate its journal."""
+    if 'profiles' not in spec and 'selected_profile' not in spec:
+        return spec
+    selected = spec.get('selected_profile')
+    profiles = spec.get('profiles')
+    if (not isinstance(selected, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', selected)
+            or not isinstance(profiles, dict) or selected not in profiles):
+        raise ValueError('Unknown workflow profile')
+    profile = profiles[selected]
+    aliases = spec.get('operation_bindings', {})
+    if not isinstance(profile, dict) or not profile or profile.keys() & aliases.keys():
+        raise ValueError('Invalid workflow profile bindings')
+    return dict(spec, revision=spec['revision'] + '-' + selected,
+                operation_bindings=dict(aliases, **profile))
+
+
 def validate(spec, selection):
     if (spec["schema"] != "jev-experiment-package-v1"
             or spec["protocol"] != selection["plan"]):
@@ -653,7 +670,7 @@ def execute(action, experiment, local, *, publish=False, wait_for_ledger=False, 
         selection = plan(experiment, states=(*ACTIVE, "complete", "blocked", "failed", "stopped"))
         raw = committed(selection["commit"], REGISTRY / f"{experiment}.json")
         selection = dict(selection, pipeline_sha256=digest(raw))
-        spec = json.loads(raw)
+        spec = selected_workflow(json.loads(raw))
         binding = json.loads(local.read_bytes())
         workspace, _ = resolve(spec["state_root"], binding["macros"])
         with (Path(workspace) / "ledger.lock").open("r") as lock:
@@ -669,7 +686,7 @@ def execute(action, experiment, local, *, publish=False, wait_for_ledger=False, 
         return dict(selection, status="unbound", detail=f"Register {path}")
     raw = committed(selection["commit"], path)
     selection = dict(selection, pipeline_sha256=digest(raw))
-    spec = json.loads(raw)
+    spec = selected_workflow(json.loads(raw))
     validate(spec, selection)
     if through is not None and (action not in {"run", "resume"} or
             through not in {s["id"] for group in spec["stages"].values() for s in group}):

@@ -1,5 +1,8 @@
 # JEV-216 单层线性读出与两阶段同范围更新
 
+本轮只派发 0.6B r256：Stage1 两轮 → 本轮末点批量推理全 TRAIN → 分层构建 8:2 难例和回放视图 → Stage2 → 两个末点的批量评测。全链路从根目录 `run_experiment.py` 执行。先验收 0.6B 的完整结果，再开展 1.7B；不把 1.7B 作为 0.6B 的前置依赖。[流水线](pipelines/JEV-216.json)的 `selected_profile` 选择 `0p6b` 或 `1p7b`，每个模型使用独立产物和运行记录。后续扩模时在台账开放派发后选择对应配置，沿用同一组步骤和评测口径。
+
+
 验证删除额外的 Jev Transformer 后，原主干能否独立完成语义规约与音频的交互，为 Harness 提供成员分数。验证对象为 Qwen3-ASR 0.6B（LoRA r256）和 1.7B（r512）。正式训练的批量与并行宽度由真实 TRAIN 容量和稳态吞吐确定。[设计配置](../configs/experiments/jev-216-linear-readout.json) · [214 端点收据](../wiki/reports/JEV-214-FULL-CF-CREDIT.md)
 
 ## 两阶段共用的模型
