@@ -8,7 +8,7 @@ import time
 from multimodal_jev.card_scoring_settings import scoring_settings
 from multimodal_jev.baseline import file_hash
 from multimodal_jev.local_checkpoint import commit_json
-from tools.reports.card_scoring_benchmark import load_panel, pinned, render
+from tools.reports.card_scoring_benchmark import load_panel, pinned, render, scoring_audio_reader
 
 
 def reference(c, output):
@@ -17,7 +17,6 @@ def reference(c, output):
     import torch_npu  # noqa: F401
     from multimodal_jev.context_audio_collate import collate_context_audio
     from multimodal_jev.policy_identity import checkpoint_identity
-    from multimodal_jev.readonly_encoded_audio_cache import ReadOnlyEncodedAudioCache
     from multimodal_jev.span_runtime_profile import (
         SHORT_AUDIO_PROFILE, configure_actor_profile, initialize_verl_preserving_qwen3,
     )
@@ -60,8 +59,7 @@ def reference(c, output):
         collate = provider.collation(base, provider.processor(bundle['processor']), model)
         wrapped, _, _ = wrap_actor(model, device, {}, build_optimizer=False)
         wrapped.eval()
-        cache = {False: ReadOnlyEncodedAudioCache(train['encoded_audio_cache']),
-                 True: ReadOnlyEncodedAudioCache(c['synthetic_cache'])}
+        raw_audio, _ = scoring_audio_reader(c, train, panel['rows'], collate['audio_token_id'])
         cards = [tuple(torch.tensor(card[k]) for k in ('prefix', 'suffix')) for card in catalog]
         width = scoring_settings(train, c.get('scoring_reference'))['forward_rows']
         rows = panel['rows']
@@ -72,7 +70,7 @@ def reference(c, output):
             for offset in range(0, len(rows), world):
                 index = offset+rank
                 row = rows[min(index, len(rows)-1)]
-                features, _, _ = cache[row['synthetic']].read(row['binding'])
+                features = raw_audio(row)
                 items = list(render(features, cards, collate, row['id'], policy))
                 values = []
                 for k in range(0, len(items), width):

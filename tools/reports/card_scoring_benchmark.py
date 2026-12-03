@@ -104,6 +104,28 @@ def load_panel(c):
     return panel, [cards['catalog'][i] for i in indices]
 
 
+def scoring_audio_reader(c, train, panel_rows, audio_token, shard=None):
+    """Read authenticated pre-projection features for the reference and scorer."""
+    if 'packed_acoustics' not in c:
+        from multimodal_jev.readonly_encoded_audio_cache import ReadOnlyEncodedAudioCache
+
+        caches = {False: ReadOnlyEncodedAudioCache(train['encoded_audio_cache']),
+                  True: ReadOnlyEncodedAudioCache(c['synthetic_cache'])}
+        return lambda row: caches[row['synthetic']].read(row['binding'])[0], None
+
+    from multimodal_jev.card_acoustic_pack import PackedAcoustics
+
+    manifest = {}
+    if shard is not None:
+        manifest.update((row['id'], row) for row in pinned(c['full_shards'][shard])['rows'])
+    for row in panel_rows:
+        sha = row['binding']['audio_sha256']
+        if manifest.setdefault(row['id'], {'audio_sha256': sha})['audio_sha256'] != sha:
+            raise ValueError('admission panel and full TRAIN shard disagree on the recording')
+    pack = PackedAcoustics(c['packed_acoustics'], manifest, audio_token, allow_subset=True)
+    return lambda row: pack.read(row['id']), manifest
+
+
 def render(inputs, cards, collate, uid, policy):
     import torch
 
@@ -300,7 +322,6 @@ def worker(c, output, ordinal, lane=None):
     from contextlib import nullcontext
     from multimodal_jev.ordered_prefetch import OrderedPrefetch
     from multimodal_jev.policy_identity import checkpoint_identity
-    from multimodal_jev.readonly_encoded_audio_cache import ReadOnlyEncodedAudioCache
     from tools.reports.evaluate_tpo_endpoints import start_model
 
     start = time.monotonic()
@@ -329,20 +350,7 @@ def worker(c, output, ordinal, lane=None):
     output.mkdir()
     provider, model, device, _, collate, handle = start_model(model_config, output)
     rows = panel['rows'][ordinal::len(devices)]
-    packed = c.get('packed_acoustics')
-    if packed is None:
-        cache = {False: ReadOnlyEncodedAudioCache(train['encoded_audio_cache']),
-                 True: ReadOnlyEncodedAudioCache(c['synthetic_cache'])}
-    else:
-        from multimodal_jev.card_acoustic_pack import PackedAcoustics
-
-        part = pinned(c['full_shards'][ordinal])
-        manifest = {row['id']: row for row in part['rows']}
-        for row in rows:
-            uid, sha = row['id'], row['binding']['audio_sha256']
-            if manifest.setdefault(uid, {'audio_sha256': sha})['audio_sha256'] != sha:
-                raise ValueError('admission panel and full TRAIN shard disagree on the recording')
-        pack = PackedAcoustics(packed, manifest, collate['audio_token_id'], allow_subset=True)
+    raw_audio, manifest = scoring_audio_reader(c, train, rows, collate['audio_token_id'], ordinal)
     projection = None
     if 'projected_audio' in c:
         from multimodal_jev.projected_audio_pack import ProjectedAudioPack
@@ -354,10 +362,8 @@ def worker(c, output, ordinal, lane=None):
     def encode(row, projected=False):
         if projected:
             inputs = projection.read(row['id'])
-        elif packed is None:
-            inputs, _, _ = cache[row['synthetic']].read(row['binding'])
         else:
-            inputs = pack.read(row['id'])
+            inputs = raw_audio(row)
         return row['id'], list(render(inputs, cards, collate, row['id'], pid))
 
     streaming = c.get('streaming')

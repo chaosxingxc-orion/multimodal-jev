@@ -26,6 +26,20 @@ def test_exact_single_card_input_and_tampered_payload(tmp_path):
     assert torch.equal(old['positions'],new['positions'])
     for k,v in old['inputs'].items():
         assert torch.equal(v,new['inputs'][k]) and v.dtype==new['inputs'][k].dtype
+    # A packed-only deployment has neither historical cache mounted. Both the
+    # independent reference and scorer must render the original acoustic tensors.
+    from tools.reports.card_scoring_benchmark import scoring_audio_reader
+    row = dict(id='a', synthetic=True, binding={'audio_sha256': 'sha'})
+    shard = tmp_path/'shard.json'
+    shard.write_text(json.dumps({'rows': [{'id': 'a', 'audio_sha256': 'sha'}]}))
+    cfg = dict(packed_acoustics=pin, full_shards=[dict(path=str(shard), sha256=file_hash(shard))])
+    for ordinal in (None, 0):
+        read, _ = scoring_audio_reader(cfg, {}, [row], 2, ordinal)
+        features = read(row)
+        assert torch.equal(features['input_features'], native['input_features'])
+        assert torch.equal(features['input_features_mask'], native['input_features_mask'])
+    with pytest.raises(ValueError, match='disagree'):
+        scoring_audio_reader(cfg, {}, [dict(row, binding={'audio_sha256': 'wrong'})], 2, 0)
     with data.open('r+b') as f:
         f.write(b'xx')
     with pytest.raises(ValueError,match='changed'):
