@@ -29,7 +29,7 @@ def collect(root, design, layout):
         steps = result['trace'][cfg['warmup_updates']:]
         n = cfg['measured_anchors_per_bucket']
         if (result['task'] != task or result['population'] != plan['counts'][b] or sum(s['anchors'] for s in steps) != n
-                or any(s['anchors'] != m or not 0 <= s['loss'] <= 1 or not math.isfinite(s['norm'])
+                or any(s['anchors'] != m or not 0 <= s['loss'] < math.inf or not math.isfinite(s['norm'])
                        or not 0 < s['seconds'] < math.inf for s in steps)
                 or samples.setdefault(b,result['sample_sha256']) != result['sample_sha256']):
             raise ValueError('incompatible exposures or updates')

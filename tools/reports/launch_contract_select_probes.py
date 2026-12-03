@@ -71,7 +71,7 @@ def run(cluster, bindings, design, layout, pairs, output, tag):
             d.mkdir()
             task = {p:measured[p] for p in ('seed','warmup_updates','measured_anchors_per_bucket',
                                              'activation_checkpointing','parity_atol','lr_scale')}
-            task.update(bucket=b,micro=m,layout_sha256=digest)
+            task.update(bucket=b,micro=m,layout_sha256=digest,objective_weights=read(design)['select']['weights'])
             put(d/'task.json',task)
             cmds += [f'mkdir -p {k}/out {k}/tmp']
             cmd = ['docker','create','--pull=never','--network=none','--name',tag+'-'+k,

@@ -1,23 +1,32 @@
 {
   "experiment": "JEV-216",
   "arm": "stage2-contract-select",
-  "status": "single_npu_bucket_probe_completed",
+  "status": "revised_objective_pending_distributed_admission",
   "initialization": "same_216_stage1_endpoint_reset_optimizer",
   "credit_terms": [
-    "unified_select"
+    "positive",
+    "contract_negative",
+    "positive_consistency"
   ],
   "select": {
     "probability": "raw_independent_sigmoid",
-    "cost": "squared_error",
     "positive_target": 1,
     "negative_target": 0,
-    "positive_share": 0.5,
-    "negative_share": 0.5,
     "reduce": "mean_per_side_then_mean_over_real_anchors",
     "deduplicate_on": [
       "recording_id",
       "specification_version"
-    ]
+    ],
+    "weights": {
+      "positive": 0.5,
+      "negative": 0.5,
+      "consistency": 0.1
+    },
+    "positive_loss": "softplus_negative_logit",
+    "negative_loss": "mean_contract_negative_probability_squared",
+    "consistency_loss": "detached_stronger_to_weaker_bernoulli_kl",
+    "pairing": "disjoint_same_card_different_recordings_in_global_macro",
+    "consistency_reduction": "mean_over_global_actual_pairs_zero_if_empty"
   },
   "sampling": {
     "negative_set": "union_of_stage1_strongest_wrong_and_all_wrong_strictly_over_threshold",
@@ -86,6 +95,8 @@
   "trainer": {
     "epochs": 1,
     "lr_scale": 1.0,
-    "finite_updates": 2
+    "finite_updates": 2,
+    "collective_backend": "gloo",
+    "collective_timeout_seconds": 180
   }
 }

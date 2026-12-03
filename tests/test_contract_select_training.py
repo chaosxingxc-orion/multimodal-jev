@@ -16,3 +16,29 @@ def test_tail_batches_keep_real_anchors():
     batches = epoch_batches(lengths,[4],[2,1],2,91)
     assert sorted(k for _,uids in batches for k in uids) == sorted(lengths)
     assert all(all((lengths[k] > 4) == b for k in uids) for b,uids in batches)
+
+
+def test_one_way_gradient_and_low_probability_recovery():
+    from multimodal_jev.contract_select_training import macro_objective
+    z = torch.tensor([-10.,0.,2.,0.],requires_grad=True)
+    parts, loss = macro_objective(z,[2,2],[0,1],z[[0,2]].detach(),[(0,1)],[.5,.5,.1])
+    aux, = torch.autograd.grad(parts[2],z,retain_graph=True)
+    assert aux[0] < -.8 and torch.all(aux[1:] == 0)
+    loss.backward()
+    assert z.grad[0] < -.24 and z.grad[2] < 0 and z.grad[1] > 0
+
+
+def test_uneven_rank_gradients_sum_to_serial_objective():
+    from multimodal_jev.contract_select_training import macro_objective, same_card_pairs
+    params = torch.tensor([-.8,.5],requires_grad=True)
+    xs = [torch.tensor(v) for v in ([[1.,2.],[2.,0.]], [[-2.,0.],[1.,1.],[1.,3.]], [[0.,1.],[-1.,2.]])]
+    widths = list(map(len,xs)); whole = torch.stack([(v@params)[0].detach() for v in xs]); labels=['A','A','Z']
+    peers=same_card_pairs(labels,['one','two','three']);assert peers==[(0,1)]
+    def objective(ids):
+        logits=torch.cat([xs[i]@params for i in ids]) if ids else params[:0]
+        return macro_objective(logits,[widths[i] for i in ids],ids,whole,peers,[.5,.5,.1])[1]
+    for partitions in (([0,2],[1]),([0],[1],[2],[])):
+        torch.testing.assert_close(sum(objective(r) for r in partitions),objective([0,1,2]))
+        ref=torch.autograd.grad(objective([0,1,2]),params)[0]
+        got=sum(torch.autograd.grad(objective(r),params)[0] for r in partitions)
+        torch.testing.assert_close(got,ref)

@@ -11,15 +11,66 @@ def select_loss(logits, widths):
     return ((p - p.new_tensor(target)).square() * p.new_tensor(weight)).sum() / len(widths)
 
 
-def optimizer_step(logits, widths, params, master, optimizer, clip, *, macro_count=None, reduce_sum=None):
+def same_card_pairs(labels, identities):
+    """Pair distinct recordings once, in shuffled global macro order."""
+    if len(labels) != len(identities) or len(set(identities)) != len(identities):
+        raise ValueError('expected unique macro recordings')
+    pending, pairs = {}, []
+    for i, label in enumerate(labels):
+        if label in pending:
+            pairs.append((pending.pop(label), i))
+        else:
+            pending[label] = i
+    return pairs
+
+
+def positive_logits(logits, widths):
+    from itertools import accumulate
+    if logits.shape != (sum(widths),) or any(n < 2 for n in widths):
+        raise ValueError('invalid sparse contract layout')
+    offsets = list(accumulate([0, *widths]))[:-1]
+    return logits.float().index_select(0,torch.tensor(offsets,device=logits.device,dtype=torch.long))
+
+
+def macro_objective(logits, widths, positions, whole_z, pairs, weights):
+    """Local contributions, divided by GLOBAL counts before gradient SUM."""
+    import torch.nn.functional as F
+    z = positive_logits(logits,widths)
+    if len(positions) != len(widths) or not len(whole_z):
+        raise ValueError('expected global anchor positions')
+    positive = F.softplus(-z).sum() / len(whole_z)
+    neg_weights = [v for n in widths for v in (0., *([1./(n-1)]*(n-1)))]
+    negative = (logits.float().sigmoid().square()*logits.new_tensor(neg_weights,dtype=torch.float32)).sum()/len(whole_z)
+    # One directed KL per disjoint pair. Equal logits have exactly zero gradient.
+    peers = {i:j for a,b in pairs for i,j in ((a,b),(b,a))}
+    local = [i for i,k in enumerate(positions) if k in peers]
+    if local:
+        src = torch.tensor(local,dtype=torch.long,device=z.device)
+        dst = torch.tensor([peers[positions[i]] for i in local],dtype=torch.long,device=z.device)
+        w = z.index_select(0,src)
+        v = whole_z.detach().index_select(0,dst)
+        t = v.sigmoid()
+        kl = t*(F.logsigmoid(v)-F.logsigmoid(w)) + (1-t)*(F.logsigmoid(-v)-F.logsigmoid(-w))
+        aux = torch.where(w.detach()<v,kl,0.).sum()/len(pairs)
+    else:
+        aux = z.new_zeros(())
+    parts = torch.stack((positive,negative,aux))
+    return parts, (parts*parts.new_tensor(weights)).sum()
+
+
+def optimizer_step(logits, widths, params, master, optimizer, clip, *, macro_count=None, reduce_sum=None, objective=None):
     optimizer.zero_grad(set_to_none=True)
     for p in params:
         p.grad = None
     if (macro_count is None) != (reduce_sum is None):
         raise ValueError('global anchor denominator and gradient sum must be supplied together')
-    loss = select_loss(logits, widths) if widths else master[0].new_zeros(())
+    if objective is None:
+        loss = select_loss(logits, widths) if widths else master[0].new_zeros(())
+        value = loss if macro_count is None else loss * (len(widths) / macro_count)
+    else:
+        value = loss = objective
     if widths:
-        (loss if macro_count is None else loss * (len(widths) / macro_count)).backward()
+        value.backward()
     for p, m in zip(params, master, strict=True):
         if widths and p.grad is None:
             raise ValueError('contract select lost a trainable gradient')

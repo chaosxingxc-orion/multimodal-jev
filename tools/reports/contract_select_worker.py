@@ -11,7 +11,7 @@ from multimodal_jev.baseline import file_hash
 from multimodal_jev.bucket_menu_training import RecordingScorer
 from multimodal_jev.card_training_acoustics import release_frozen_tower
 from multimodal_jev.context_policy_artifacts import read_execution_bundle
-from multimodal_jev.contract_select_training import optimizer_step
+from multimodal_jev.contract_select_training import optimizer_step, macro_objective, positive_logits, same_card_pairs
 from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.model_provider import resolve_provider
 from multimodal_jev.projected_audio_pack import ProjectedAudioPack
@@ -115,7 +115,11 @@ def run(task, entry, data, output):
         started = time.monotonic()
         prev_pad = scorer.padded_tokens
         scores = scorer.sparse(requests)
-        loss, norm = optimizer_step(scores,widths,params,master,optimizer,c['grad_clip'])
+        peer_pairs = same_card_pairs([cols[i][0] for i in group],[ids[i] for i in group])
+        weights = [task['objective_weights'][k] for k in ('positive','negative','consistency')]
+        _, objective = macro_objective(scores,widths,range(len(group)),positive_logits(scores,widths).detach(),
+                                      peer_pairs,weights)
+        loss, norm = optimizer_step(scores,widths,params,master,optimizer,c['grad_clip'],objective=objective)
         torch.npu.synchronize()
         duration = time.monotonic() - started
         actual = sum(bank[j]['input_ids'].numel()+len(pre)+len(post) for j,(pre,post) in requests)
