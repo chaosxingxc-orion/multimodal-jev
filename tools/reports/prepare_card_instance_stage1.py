@@ -313,6 +313,8 @@ def package(c):
             ops.update(finite_updates=admission['finite_training_updates'],
                        parity_passes=admission['finite_inference_passes'],
                        parity_probability_atol=admission['parity_probability_atol'])
+            if 'finite_inference_batch_rows' in admission:
+                ops['parity_batch_rows'] = admission['finite_inference_batch_rows']
             if role != 'finite':
                 ops.pop('finite_pressure', None)
         commit_json(entry/name,macros('NATIVE_SEAL_CONTAINER_CONFIG',ops))

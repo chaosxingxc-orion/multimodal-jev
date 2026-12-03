@@ -329,13 +329,21 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
         probe = probes > 0
         if probe:
             with torch.no_grad():
-                parity_inputs, parity_positions = inputs,positions
                 if 'training_acoustic_engine' in config:
-                    native, parity_positions = collate_context_audio(rows,policy_id=policy,**collation)
-                    parity_inputs = {k:v.to(device=device,dtype=torch.bfloat16 if v.is_floating_point() else v.dtype) for k,v in native.items()}
-                    parity_positions = parity_positions.to(device)
-                references = [model(parity_inputs,parity_positions).detach() for _ in range(probes)]
-                del parity_inputs,parity_positions
+                    limit = config.get('parity_batch_rows', len(rows))
+                    if type(limit) is not int or limit < 1:
+                        raise ValueError('positive finite inference batch size required')
+                    references = [[] for _ in range(probes)]
+                    for begin in range(0, len(rows), limit):
+                        native, pos = collate_context_audio(rows[begin:begin+limit],policy_id=policy,**collation)
+                        native = {k:v.to(device=device,dtype=torch.bfloat16 if v.is_floating_point() else v.dtype) for k,v in native.items()}
+                        pos = pos.to(device)
+                        for result in references:
+                            result.append(model(native,pos).detach())
+                        del native, pos
+                    references = [torch.cat(result) for result in references]
+                else:
+                    references = [model(inputs,positions).detach() for _ in range(probes)]
         if directions:
             if directions.speech:
                 if matched:

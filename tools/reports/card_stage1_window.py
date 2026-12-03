@@ -261,6 +261,8 @@ def run(c):
         checkpoint_interval=c['finite_updates'] if finite else c['checkpoint_interval'],evaluation_steps=c['evaluation_steps'],
         reference_endpoint=budget,selection_rule='predeclared_final_endpoint',parity_passes=c['parity_passes'] if finite else 0,
         parity_probability_atol=c['parity_probability_atol'])
+    if finite and 'parity_batch_rows' in c:
+        parent['parity_batch_rows'] = c['parity_batch_rows']
     if c.get('mixed'):
         parent['mixed'].update(entry=str(entry),cache=str(acoustic/'synthetic-cache'))
     if 'single_card' in c:

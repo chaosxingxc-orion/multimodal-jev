@@ -49,7 +49,8 @@ def release_assets(training, read_pinned):
     return assets
 
 
-def verify_prepared_inputs(pool, training, receipt, prepared_paths, receipt_sha, timeout):
+def verify_prepared_inputs(pool, training, receipt, prior, timeout):
+    prepared_paths = prior['by_node']
     def bindings(deploy, prepared):
         shared = Path(deploy['shared_root'])
         result = {shared: shared, Path('/jev-work/prepare'): Path(prepared)}
@@ -74,9 +75,15 @@ def verify_prepared_inputs(pool, training, receipt, prepared_paths, receipt_sha,
     packed = receipt['packed_acoustics']
     index = Path(packed['path'])
     prepared = Path('/jev-work/prepare')
-    assets.update({index: packed['sha256'], prepared/'receipt.json': receipt_sha,
+    assets.update({index: packed['sha256'], prepared/'receipt.json': prior['receipt_sha256'],
                    prepared/'card-cache.json': receipt['cache_sha256'],
                    prepared/'single.json': receipt['single_sha256']})
+    seed = prior.get('ema_seed')
+    if seed is not None:
+        seed_root = Path(seed['root'])
+        proof_path = seed_root/'base-means.json'
+        proof = read_pinned(proof_path, seed['sha256'])
+        assets.update({proof_path: seed['sha256'], seed_root/'base-means.pt': proof['sha256']})
     policy_path = prepared/'policy/MANIFEST.json'
     policy_raw = remote(first_deploy, 'cat', '--', str(host_asset(policy_path, coordinator)), timeout=timeout)
     policy = json.loads(policy_raw)
@@ -150,8 +157,7 @@ def prepare(config):
     for _, deploy in pool:
         if deploy['image'] != base['image'] or deploy['shared_root'] != base['shared_root']:
             raise ValueError('Stage1 pool must preserve the admitted image and shared input paths')
-    inputs = verify_prepared_inputs(pool, training, receipt, prior['by_node'], prior['receipt_sha256'],
-                                    config['hash_timeout_seconds'])
+    inputs = verify_prepared_inputs(pool, training, receipt, prior, config['hash_timeout_seconds'])
     result = []
     start = 0
     for rank, (node, deploy) in enumerate(pool):
@@ -166,6 +172,10 @@ def prepare(config):
         for role in ('finite', 'formal'):
             opts = spec(source, role)
             opts['prepared_input'] = prepared_input
+            if 'ema_seed' in prior:
+                if 'base_means' in opts:
+                    raise ValueError('multiple Stage1 EMA seeds configured')
+                opts['base_means'] = prior['ema_seed']
             write(entry, role, opts)
         jobs = {job['name']: dict(job, devices=deploy['devices']) for group in base['chains'][0]
                 for job in group if job['name'] in ('finite', 'formal')}
