@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/216-linear-readout.md",
-  "revision": "contract-select-eval-v3",
+  "revision": "contract-select-nll-v1",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "single_runtime_image": true,
@@ -207,19 +207,19 @@
       },
       {
         "id": "stage2-prepare",
-        "config": "configs/portable/operations/jev-216-contract-train.json",
+        "config": "configs/portable/operations/jev-216-contract-nll-train.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-train.json",
+            "configs/portable/operations/jev-216-contract-nll-train.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "prepare"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-select-v1/prepare.json",
+            "path": "${MODEL_ROOT}/contract-select-nll-v1/prepare.json",
             "equals": [
               [
                 [
@@ -227,8 +227,7 @@
                 ],
                 true
               ]
-            ],
-            "sha256": "3dd0d07b54b09d6ec974d0cfd4cd6d77e51902569485fdfad62c9d99b14bfbbe"
+            ]
           }
         ],
         "bindings": {
@@ -239,23 +238,24 @@
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
           "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
           "PHASE_PROJECTED_AUDIO_RECEIPT": "${PROFILE_PROJECTION_ROOT}/receipt.json"
-        }
+        },
+        "requires_current_dispatch": true
       },
       {
         "id": "stage2-finite",
-        "config": "configs/portable/operations/jev-216-contract-train.json",
+        "config": "configs/portable/operations/jev-216-contract-nll-train.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-train.json",
+            "configs/portable/operations/jev-216-contract-nll-train.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "finite"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-select-v1/finite.json",
+            "path": "${MODEL_ROOT}/contract-select-nll-v1/finite.json",
             "equals": [
               [
                 [
@@ -266,8 +266,7 @@
             ],
             "device_pool_field": [
               "device_pool"
-            ],
-            "sha256": "2ff27a25dbf64a201583be8f7fd42f3179ce27d08671a679e8b2dc908792fb6b"
+            ]
           }
         ],
         "bindings": {
@@ -278,23 +277,24 @@
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
           "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
           "PHASE_PROJECTED_AUDIO_RECEIPT": "${PROFILE_PROJECTION_ROOT}/receipt.json"
-        }
+        },
+        "requires_current_dispatch": true
       },
       {
         "id": "stage2-train",
-        "config": "configs/portable/operations/jev-216-contract-train.json",
+        "config": "configs/portable/operations/jev-216-contract-nll-train.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-train.json",
+            "configs/portable/operations/jev-216-contract-nll-train.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "train"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-select-v1/train.json",
+            "path": "${MODEL_ROOT}/contract-select-nll-v1/train.json",
             "equals": [
               [
                 [
@@ -305,8 +305,7 @@
             ],
             "device_pool_field": [
               "device_pool"
-            ],
-            "sha256": "a4aa1c653150c8dca91d5497091c912c94f8c7cf59e248c198a9eaac9945f12b"
+            ]
           }
         ],
         "bindings": {
@@ -317,25 +316,26 @@
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
           "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
           "PHASE_PROJECTED_AUDIO_RECEIPT": "${PROFILE_PROJECTION_ROOT}/receipt.json"
-        }
+        },
+        "requires_current_dispatch": true
       }
     ],
     "evaluate": [
       {
         "id": "paired-endpoints",
-        "config": "configs/portable/operations/jev-216-contract-evaluation.json",
+        "config": "configs/portable/operations/jev-216-contract-nll-evaluation.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_paired_card_evaluation",
-            "configs/portable/operations/jev-216-contract-evaluation.json",
+            "configs/portable/operations/jev-216-contract-nll-evaluation.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "--execute"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/evaluation-contract-select-v3/metrics.json",
+            "path": "${MODEL_ROOT}/evaluation-contract-select-nll-v1/metrics.json",
             "equals": [
               [
                 [
@@ -355,7 +355,7 @@
           "PHASE_NODES": "${PROFILE_EVAL_NODES}",
           "PHASE_DEPLOYMENT": "${PROFILE_EVAL_DEPLOYMENT}",
           "JEV216_STAGE2_RESULT": {
-            "path": "${MODEL_ROOT}/contract-select-v1/train.json",
+            "path": "${MODEL_ROOT}/contract-select-nll-v1/train.json",
             "sha256": "${JEV216_STAGE2_RESULT_SHA}"
           },
           "JEV216_EVAL_REPLICAS": 6
@@ -463,7 +463,7 @@
         ],
         "inputs": [
           {
-            "path": "${MODEL_ROOT}/contract-select-v1/train.json",
+            "path": "${MODEL_ROOT}/contract-select-nll-v1/train.json",
             "equals": [
               [
                 [

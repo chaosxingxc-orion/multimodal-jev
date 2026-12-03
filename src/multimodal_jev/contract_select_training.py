@@ -106,7 +106,7 @@ def epoch_batches(lengths, bounds, micros, world, seed):
     return schedule
 
 
-def support_objective(scores, sides, macro_count, pair_count, weights):
+def support_objective(scores, sides, macro_count, pair_count, weights, *, negative_loss):
     """Equal anchor mass per side, even if a source partner is unavailable."""
     import torch.nn.functional as F
     if len(scores) != sum(a+b for a,b in sides) or any(a not in (1,2) or b<1 for a,b in sides):
@@ -124,7 +124,14 @@ def support_objective(scores, sides, macro_count, pair_count, weights):
     z = scores.float()
     take = lambda ix: z.index_select(0,torch.tensor(ix,device=z.device,dtype=torch.long))
     pos = (F.softplus(-take(positives))*z.new_tensor(pw)).sum()/macro_count
-    neg = (take(negatives).sigmoid().square()*z.new_tensor(nw)).sum()/macro_count
+    negative_logits = take(negatives)
+    if negative_loss == 'mean_contract_negative_probability_squared':
+        penalties = negative_logits.sigmoid().square()
+    elif negative_loss == 'mean_contract_negative_softplus_logit':
+        penalties = F.softplus(negative_logits)
+    else:
+        raise ValueError(f'unknown contract negative loss: {negative_loss}')
+    neg = (penalties*z.new_tensor(nw)).sum()/macro_count
     aux = z.new_zeros(())
     if pairs:
         left,right = (take(ix) for ix in zip(*pairs))

@@ -73,6 +73,7 @@ def run(cluster, bindings, design, layout, pairs, output, tag):
             task = {p:measured[p] for p in ('seed','warmup_updates','measured_anchors_per_bucket',
                                              'activation_checkpointing','parity_atol','lr_scale')}
             task.update(bucket=b,micro=m,layout_sha256=digest,objective_weights=read(design)['select']['weights'],
+                        negative_loss=read(design)['select']['negative_loss'],
                         **{k:read(design)['sampling'][k] for k in ('support_sha256','context_limit')})
             put(d/'task.json',task)
             cmds += [f'mkdir -p {k}/out {k}/tmp']

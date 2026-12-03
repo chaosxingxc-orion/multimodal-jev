@@ -58,9 +58,27 @@ def test_full_source_support_respects_edge_direction_and_aliases():
 def test_support_loss_side_reduction_and_weak_end_direction():
     from multimodal_jev.contract_select_training import support_objective
     z=torch.tensor([-2.,1.,0.,0.,-.2,2.],requires_grad=True)
-    parts,total=support_objective(z,[(2,2),(1,1)],2,1,[.5,.5,.1])
+    parts,total=support_objective(z,[(2,2),(1,1)],2,1,[.5,.5,.1],negative_loss='mean_contract_negative_probability_squared')
     grad=torch.autograd.grad(parts[2],z,retain_graph=True)[0]
     assert grad[0]<0 and torch.all(grad[1:]==0)
-    split=sum(support_objective(x,[w],2,1,[.5,.5,.1])[1] for x,w in zip(z.split([4,2]),[(2,2),(1,1)]))
+    split=sum(support_objective(x,[w],2,1,[.5,.5,.1],negative_loss='mean_contract_negative_probability_squared')[1] for x,w in zip(z.split([4,2]),[(2,2),(1,1)]))
     torch.testing.assert_close(split,total)
     torch.testing.assert_close(torch.autograd.grad(split,z)[0],torch.autograd.grad(total,z)[0])
+
+
+def test_high_confidence_negative_gradient_and_global_weighting():
+    import pytest
+    from multimodal_jev.contract_select_training import support_objective
+    z = torch.tensor([1., 1000., -1000., -2., 4.59512], requires_grad=True)
+    def obj(x, w, mode):
+        return support_objective(x, w, 2, 0, [.5,.5,.1], negative_loss=mode)[1]
+    mode = 'mean_contract_negative_softplus_logit'
+    loss = obj(z, [(1,2),(1,1)], mode)
+    split = obj(z[:3], [(1,2)], mode) + obj(z[3:], [(1,1)], mode)
+    torch.testing.assert_close(loss, split)
+    g = torch.autograd.grad(loss, z)[0]
+    assert torch.isfinite(loss) and torch.isfinite(g).all()
+    torch.testing.assert_close(g[[1,2,4]], z.detach()[[1,2,4]].sigmoid()*torch.tensor([.125,.125,.25]))
+    assert g[4] > 45 * torch.autograd.grad(obj(z, [(1,2),(1,1)], 'mean_contract_negative_probability_squared'), z)[0][4]
+    with pytest.raises(ValueError, match='unknown contract negative loss'):
+        obj(z, [(1,2),(1,1)], 'typo')

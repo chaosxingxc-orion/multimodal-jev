@@ -1,0 +1,110 @@
+{
+  "experiment": "JEV-216",
+  "arm": "stage2-contract-select",
+  "status": "registered_matched_negative_loss_revision",
+  "initialization": "same_216_stage1_endpoint_reset_optimizer",
+  "credit_terms": [
+    "positive",
+    "contract_negative",
+    "positive_consistency"
+  ],
+  "select": {
+    "probability": "raw_independent_sigmoid",
+    "positive_target": 1,
+    "negative_target": 0,
+    "reduce": "mean_per_side_then_mean_over_real_anchors",
+    "deduplicate_on": [
+      "recording_id",
+      "specification_version"
+    ],
+    "weights": {
+      "positive": 0.5,
+      "negative": 0.5,
+      "consistency": 0.1
+    },
+    "positive_loss": "softplus_negative_logit",
+    "negative_loss": "mean_contract_negative_softplus_logit",
+    "consistency_loss": "detached_stronger_to_weaker_bernoulli_kl",
+    "pairing": "anchor_and_sampled_source_positive",
+    "consistency_reduction": "mean_over_global_actual_pairs_zero_if_empty"
+  },
+  "sampling": {
+    "negative_set": "union_of_stage1_strongest_wrong_and_all_wrong_strictly_over_threshold",
+    "scope": "stage2_anchors_with_full_eligible_source_train_support",
+    "online_menu": false,
+    "online_edits": false,
+    "support_sha256": "4d9f2276329cedf9100bc3791a9106c5b88601639b27aecdccad5a5ff0f536c3",
+    "context_limit": 4096,
+    "resampling": "deterministic_per_seed_epoch_and_anchor",
+    "positive_partner": "distinct_audio_same_gold",
+    "negative_partner": "distinct_audio_other_gold_where_anchor_card_is_in_frozen_H",
+    "missing_partner": "omit_only_missing_side_partner"
+  },
+  "independent_edit_delta_reward": false,
+  "freeze_before_dispatch": [
+    "sparse_trainer_acceptance",
+    "bucket_throughput",
+    "regression_bounds",
+    "training_budget"
+  ],
+  "terminal_evaluation": [
+    "SLURP_clean_TEST60",
+    "MINDS_native14",
+    "SIB_FLEURS_eng_topic7"
+  ],
+  "mining": {
+    "bank": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+    "bank_sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899",
+    "threshold": 0.6,
+    "score": "frozen_stage1_raw_sigmoid_source_train",
+    "exclude_calibration": true
+  },
+  "microbatch_probe": {
+    "bucket_quantiles": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "micro_candidates": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "measured_anchors_per_bucket": 96,
+    "warmup_updates": 1,
+    "seed": 216,
+    "activation_checkpointing": true,
+    "parity_atol": 1e-06,
+    "status": "measured_full_train_partners",
+    "lr_scale": 1.0,
+    "evidence": "experiments/results/216-full-train-support-buckets.json",
+    "evidence_sha256": "9d2b2ef2a03048a5705c8e0f661bbf201db579a8ed2805a164304d8dabffdcce"
+  },
+  "bucket_training": {
+    "max_tokens": [
+      316,
+      366,
+      473,
+      null
+    ],
+    "microbatch_per_rank": [
+      24,
+      16,
+      16,
+      8
+    ],
+    "layout_sha256": "1bd19292e4feabd6797395a78078864f00699695189d5e79ed31bf3e954d5e41",
+    "activation_checkpointing": true,
+    "exact_length_attention": true
+  },
+  "trainer": {
+    "epochs": 1,
+    "lr_scale": 1.0,
+    "finite_updates": 2,
+    "collective_backend": "gloo",
+    "collective_timeout_seconds": 180
+  }
+}

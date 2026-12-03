@@ -82,7 +82,8 @@ def train(work, arm, finite, *, inputs):
                 logits = scorer.sparse(requests).index_select(0,torch.tensor(restore,
                                           device=device,dtype=torch.long))
                 pair_count = sum(len(episodes[k][0]) == 2 for k in macro)
-                parts, local_loss = support_objective(logits,widths,len(macro),pair_count,weights)
+                parts, local_loss = support_objective(logits,widths,len(macro),pair_count,weights,
+                                                      negative_loss=design['select']['negative_loss'])
                 _,norm = optimizer_step(logits,widths,params,master,optimizer,c['grad_clip'],
                     macro_count=len(macro),reduce_sum=sum_grads,objective=local_loss)
                 stats = sum_tensor(torch.cat((local_loss.detach().reshape(1),parts.detach()))).tolist()

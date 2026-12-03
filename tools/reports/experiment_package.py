@@ -392,6 +392,11 @@ def evaluate_panel(panel, proofs):
                 raise ValueError(f"{panel['id']}: invalid metric {key}")
             metrics[label] = number
         rows.append(dict(label=arm["label"], policy_id=policy, metrics=metrics))
+    if panel.get('single_endpoint') is True:
+        if len(rows) != 1 or panel['primary'] not in rows[0]['metrics']:
+            raise ValueError(f"{panel['id']}: expected one measured endpoint and its primary metric")
+        return dict(id=panel['id'], scope=panel['scope'], population=panel['population'],
+                    primary=panel['primary'], delta=None, rows=rows)
     if len(rows) < 2 or len({row["label"] for row in rows}) != len(rows):
         raise ValueError(f"{panel['id']}: target and distinct comparisons required")
     primary = panel["primary"]
@@ -533,7 +538,9 @@ def step_result(template, macros, state, selection, lock, upstream, resume=False
                                   for label, path in check["report"].items()}
     result = dict(id=name, status="audited", evidence=evidence,
                   mode="executed" if intent.exists() else "reused",
-                  panels=evaluate_panels(step.get("panels", []), proofs))
+                  panels=evaluate_panels([dict(panel, single_endpoint=True) if
+                      (config or {}).get('final_stage2_only') is True else panel
+                      for panel in step.get("panels", [])], proofs))
     receipt = dict(binding_sha256=binding, result=result)
     if pinned is not None and pinned != receipt:
         raise ValueError(f"Previously audited stage changed: {name}")
@@ -597,11 +604,13 @@ def report_block(claim, selection, results, status):
     for row in results:
         for panel in row.get("panels", []):
             lines += ["", f"### {panel['id']}", "",
-                      f"{panel['scope']}。配对人口 {panel['population']:,}。",
+                      f"{panel['scope']}。评测样本 {panel['population']:,}。",
                       "", "| 策略 | 指标 |", "| --- | --- |"]
             for arm in panel["rows"]:
                 metrics = "、".join(f"{key} {value:.2%}" for key, value in arm["metrics"].items())
                 lines.append(f"| {arm['label']} | {metrics} |")
+            if panel["delta"] is None:
+                continue
             target, baseline, *others = panel["rows"]
             for comparison in (baseline, *others):
                 deltas = "、".join(f"{metric} {(v - comparison['metrics'][metric]) * 100:+.2f} 个百分点"

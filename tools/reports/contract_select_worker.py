@@ -124,7 +124,8 @@ def run(task, entry, data, output):
         prev_pad = scorer.padded_tokens
         scores = scorer.sparse(requests).index_select(0,restore)
         weights = [task['objective_weights'][k] for k in ('positive','negative','consistency')]
-        _,objective = support_objective(scores,widths,len(group),sum(a==2 for a,b in widths),weights)
+        _,objective = support_objective(scores,widths,len(group),sum(a==2 for a,b in widths),weights,
+                                        negative_loss=task['negative_loss'])
         loss, norm = optimizer_step(scores,widths,params,master,optimizer,c['grad_clip'],objective=objective)
         torch.npu.synchronize()
         duration = time.monotonic() - started
