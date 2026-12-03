@@ -9,7 +9,9 @@ from tools.reports.build_stage2_contract_select import load
 
 
 def collect(root, design, layout):
-    cfg = load(design)['microbatch_probe']
+    design = load(design)
+    cfg = design['microbatch_probe']
+    counts = maximum = None
     plan = load(layout)
     expected = {(b,m) for b in range(len(plan['counts'])) for m in cfg['micro_candidates']}
     cells, samples = {}, {}
@@ -20,6 +22,8 @@ def collect(root, design, layout):
         if (state['Running'] or state['Status'] != 'exited' or state['ExitCode'] != int((lane/'exit').read_text())
                 or key not in expected or key in cells or task['layout_sha256'] != file_hash(layout)):
             raise ValueError('invalid terminal lane')
+        if 'support_sha256' in design['sampling'] and task.get('support_sha256') != design['sampling']['support_sha256']:
+            raise ValueError('probe omitted or changed full-TRAIN support')
         if state['ExitCode']:
             if 'torch.OutOfMemoryError: NPU out of memory' not in (lane/'worker.log').read_text():
                 raise ValueError('unexpected worker failure')
@@ -28,7 +32,13 @@ def collect(root, design, layout):
         result = load(lane/'out/result.json')
         steps = result['trace'][cfg['warmup_updates']:]
         n = cfg['measured_anchors_per_bucket']
-        if (result['task'] != task or result['population'] != plan['counts'][b] or sum(s['anchors'] for s in steps) != n
+        current = result.get('epoch_bucket_counts',plan['counts'])
+        upper = result.get('epoch_max_tokens',max(plan['lengths'].values()))
+        if counts is None:
+            counts,maximum = current,upper
+        if current != counts or upper != maximum or sum(counts) != len(plan['lengths']):
+            raise ValueError('inconsistent sampled population')
+        if (result['task'] != task or result['population'] != counts[b] or sum(s['anchors'] for s in steps) != n
                 or any(s['anchors'] != m or not 0 <= s['loss'] < math.inf or not math.isfinite(s['norm'])
                        or not 0 < s['seconds'] < math.inf for s in steps)
                 or samples.setdefault(b,result['sample_sha256']) != result['sample_sha256']):
@@ -42,9 +52,9 @@ def collect(root, design, layout):
     if set(cells) != expected:
         raise ValueError('incomplete probe matrix')
     rows = []
-    for b,count in enumerate(plan['counts']):
+    for b,count in enumerate(counts):
         ok = [m for m in cfg['micro_candidates'] if cells[b,m]['status']=='passed']
-        rows.append(dict(anchors=count,max_tokens=(plan['bounds']+[max(plan['lengths'].values())])[b],
+        rows.append(dict(anchors=count,max_tokens=(plan['bounds']+[maximum])[b],
                     selected=max(ok,key=lambda m: cells[b,m]['anchors_per_second']),largest_passed=max(ok),
                     exposure_sha256=samples[b],cells={m:cells[b,m] for m in cfg['micro_candidates']}))
     return dict(stage1=plan['stage1'],layout_sha256=file_hash(layout),worker_archive_sha256=file_hash(root/'worker.tgz'),

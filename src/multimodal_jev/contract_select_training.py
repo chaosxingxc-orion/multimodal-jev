@@ -104,3 +104,32 @@ def epoch_batches(lengths, bounds, micros, world, seed):
         schedule.extend((b,pool[i:i+size]) for i in range(0,len(pool),size))
     rng.shuffle(schedule)
     return schedule
+
+
+def support_objective(scores, sides, macro_count, pair_count, weights):
+    """Equal anchor mass per side, even if a source partner is unavailable."""
+    import torch.nn.functional as F
+    if len(scores) != sum(a+b for a,b in sides) or any(a not in (1,2) or b<1 for a,b in sides):
+        raise ValueError('invalid support episode')
+    positives, negatives, pairs, pw, nw = [], [], [], [], []
+    cursor = 0
+    for a,b in sides:
+        positives.extend(range(cursor,cursor+a))
+        negatives.extend(range(cursor+a,cursor+a+b))
+        if a==2:
+            pairs.append((cursor,cursor+1))
+        pw.extend([1/a]*a)
+        nw.extend([1/b]*b)
+        cursor += a+b
+    z = scores.float()
+    take = lambda ix: z.index_select(0,torch.tensor(ix,device=z.device,dtype=torch.long))
+    pos = (F.softplus(-take(positives))*z.new_tensor(pw)).sum()/macro_count
+    neg = (take(negatives).sigmoid().square()*z.new_tensor(nw)).sum()/macro_count
+    aux = z.new_zeros(())
+    if pairs:
+        left,right = (take(ix) for ix in zip(*pairs))
+        w,v = torch.minimum(left,right),torch.maximum(left,right).detach()
+        t = v.sigmoid()
+        aux = (t*(F.logsigmoid(v)-F.logsigmoid(w))+(1-t)*(F.logsigmoid(-v)-F.logsigmoid(-w))).sum()/pair_count
+    parts = torch.stack((pos,neg,aux))
+    return parts,(parts*parts.new_tensor(weights)).sum()

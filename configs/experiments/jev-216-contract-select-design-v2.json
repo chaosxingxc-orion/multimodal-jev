@@ -1,7 +1,7 @@
 {
   "experiment": "JEV-216",
   "arm": "stage2-contract-select",
-  "status": "revised_objective_pending_distributed_admission",
+  "status": "full_train_partner_candidate_pending_capacity_admission",
   "initialization": "same_216_stage1_endpoint_reset_optimizer",
   "credit_terms": [
     "positive",
@@ -25,14 +25,20 @@
     "positive_loss": "softplus_negative_logit",
     "negative_loss": "mean_contract_negative_probability_squared",
     "consistency_loss": "detached_stronger_to_weaker_bernoulli_kl",
-    "pairing": "disjoint_same_card_different_recordings_in_global_macro",
+    "pairing": "anchor_and_sampled_source_positive",
     "consistency_reduction": "mean_over_global_actual_pairs_zero_if_empty"
   },
   "sampling": {
     "negative_set": "union_of_stage1_strongest_wrong_and_all_wrong_strictly_over_threshold",
-    "scope": "per_recording_from_frozen_contract",
+    "scope": "stage2_anchors_with_full_eligible_source_train_support",
     "online_menu": false,
-    "online_edits": false
+    "online_edits": false,
+    "support_sha256": "4d9f2276329cedf9100bc3791a9106c5b88601639b27aecdccad5a5ff0f536c3",
+    "context_limit": 4096,
+    "resampling": "deterministic_per_seed_epoch_and_anchor",
+    "positive_partner": "distinct_audio_same_gold",
+    "negative_partner": "distinct_audio_other_gold_where_anchor_card_is_in_frozen_H",
+    "missing_partner": "omit_only_missing_side_partner"
   },
   "independent_edit_delta_reward": false,
   "freeze_before_dispatch": [

@@ -41,6 +41,7 @@ def run(cluster, bindings, design, layout, pairs, output, tag):
             t.add(REPO/rel,arcname='source/'+rel)
         t.add(layout,arcname='layout.json')
         t.add(pairs,arcname='pairs.json')
+        t.add(pairs.with_name('support.json'),arcname='support.json')
     digest = hashlib.sha256(layout.read_bytes()).hexdigest()
 
     def dispatch(node_idx, n):
@@ -71,7 +72,8 @@ def run(cluster, bindings, design, layout, pairs, output, tag):
             d.mkdir()
             task = {p:measured[p] for p in ('seed','warmup_updates','measured_anchors_per_bucket',
                                              'activation_checkpointing','parity_atol','lr_scale')}
-            task.update(bucket=b,micro=m,layout_sha256=digest,objective_weights=read(design)['select']['weights'])
+            task.update(bucket=b,micro=m,layout_sha256=digest,objective_weights=read(design)['select']['weights'],
+                        **{k:read(design)['sampling'][k] for k in ('support_sha256','context_limit')})
             put(d/'task.json',task)
             cmds += [f'mkdir -p {k}/out {k}/tmp']
             cmd = ['docker','create','--pull=never','--network=none','--name',tag+'-'+k,

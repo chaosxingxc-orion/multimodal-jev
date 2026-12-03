@@ -39,7 +39,7 @@ def build(root, cfg, output):
     if not hold <= targets.keys() or not anchors.keys() <= targets.keys() or hold & anchors.keys():
         raise ValueError('invalid fitting and held-out populations')
     freq = [Counter() for _ in labels]
-    pairs = {}
+    pairs, support = {}, {}
     all_widths, view_widths = Counter(), Counter()
     for digest, path, lineage, ids, menu, width, settings in block_tasks(score,spec,full,audit):
         if file_hash(path) != digest:
@@ -51,6 +51,9 @@ def build(root, cfg, output):
             y = targets[uid]
             other = [j for j in range(len(labels)) if j != y]
             hard = {max(other,key=p.__getitem__)} | {j for j in other if p[j] > cfg['threshold']}
+            if uid in support:
+                raise ValueError('duplicate scored recording in eligible TRAIN')
+            support[uid] = dict(positive=labels[y], negative=[labels[j] for j in sorted(hard)])
             freq[y].update(hard)
             all_widths[1+len(hard)] += 1
             if uid in anchors:
@@ -81,7 +84,11 @@ def build(root, cfg, output):
         if any(k not in bank2[y]['confusable_labels'] or y not in bank2[k]['excludes'] for k in row['negative']):
             raise ValueError('pair not bound to an explicit directed rule')
     commit_json(output/'pairs.json',pairs)
-    commit_json(output/'receipt.json',dict(stage1=audit['policy_id'],rules_sha256=file_hash(output/'rules.json'),
+    if support.keys() != targets.keys() - hold or not all(support[u] == v for u,v in pairs.items()):
+        raise ValueError('full eligible TRAIN partner pool differs from mined scores')
+    sha_by_id = {r['id']: r['audio_sha256'] for r in full['rows']}
+    commit_json(output/'support.json', {u:dict(v,audio_sha256=sha_by_id[u]) for u,v in sorted(support.items())})
+    commit_json(output/'receipt.json',dict(support_sha256=file_hash(output/'support.json'),stage1=audit['policy_id'],rules_sha256=file_hash(output/'rules.json'),
                 pairs_sha256=file_hash(output/'pairs.json'),threshold=cfg['threshold'],held_out=len(hold),
                 fit_widths=dict(sorted(all_widths.items())),anchor_widths=dict(sorted(view_widths.items()))))
 

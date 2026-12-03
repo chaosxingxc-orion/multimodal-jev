@@ -10,10 +10,11 @@ import torch.distributed as dist
 from multimodal_jev.baseline import file_hash
 from multimodal_jev.bucket_menu_training import RecordingScorer
 from multimodal_jev.context_checkpoint_policy import export_checkpoint_policy
-from multimodal_jev.contract_select_training import epoch_batches, optimizer_step, same_card_pairs, macro_objective, positive_logits
+from multimodal_jev.contract_select_training import epoch_batches, optimizer_step, support_objective
 from multimodal_jev.grouped_menu_training import average_gradients
 from multimodal_jev.local_checkpoint import commit_json
-from tools.reports.build_stage2_contract_select import load
+from multimodal_jev.contract_partner_sampling import PartnerPool, epoch_view, pack_rows
+from tools.reports.build_stage2_contract_select import load, pinned
 from tools.reports.card_scoring_benchmark import render
 from tools.reports.contract_select_worker import load_trainer
 
@@ -48,6 +49,10 @@ def train(work, arm, finite, *, inputs):
             cfg, inputs, inputs, runtime, device)
         if geometry['max_tokens'] != [*layout['bounds'],None]:
             raise ValueError('bucket geometry belongs to a different layout')
+        support = pinned(inputs/'support.json',design['sampling']['support_sha256'])
+        if any(pack.entries[u][3] != row['audio_sha256'] for u,row in support.items()):
+            raise ValueError('source support recording differs from projected bank')
+        pool = PartnerPool(support)
         micros = geometry['microbatch_per_rank']
         trace = []
         def sum_tensor(x):
@@ -57,29 +62,27 @@ def train(work, arm, finite, *, inputs):
         def sum_grads(values):
             average_gradients(values,sum_tensor,c['bucket_training']['grouped_menus']['gradient_bucket_bytes'])
         for epoch in range(cfg['epochs']):
-            batches = epoch_batches(layout['lengths'],layout['bounds'],micros,world,c['seed']+epoch)
+            episodes,lengths = epoch_view(pairs,pool,pack,tiles,c['seed'],epoch,design['sampling']['context_limit'])
+            batches = epoch_batches(lengths,layout['bounds'],micros,world,c['seed']+epoch)
             for bucket, macro in batches:
                 uids = macro[rank::world]
-                cols = [[pairs[k]['positive'],*pairs[k]['negative']] for k in uids]
-                requests = [(i,tiles[k]) for i,labels in enumerate(cols) for k in labels]
-                scorer = RecordingScorer(model,pack,uids,list(tiles.values()),None,opt,parent['policy_id'],
+                widths,unique,restore = pack_rows([episodes[k] for k in uids])
+                audio = list(dict.fromkeys(r for r,_ in unique))
+                audio_i = {k:j for j,k in enumerate(audio)}
+                requests = [(audio_i[r],tiles[k]) for r,k in unique]
+                scorer = RecordingScorer(model,pack,audio,list(tiles.values()),None,opt,parent['policy_id'],
                     device,max(1,len(requests)),render,recompute=geometry['activation_checkpointing'],
                     compact_inputs=True,exact_length_attention=geometry['exact_length_attention'])
-                logits = scorer.sparse(requests)
-                widths = list(map(len,cols))
-                positions = list(range(rank,len(macro),world))
-                truth = positive_logits(logits,widths)
-                buffer = truth.new_zeros(len(macro))
-                buffer[rank::world] = truth.detach()
-                whole = sum_tensor(buffer).to(device)
-                peer_pairs = same_card_pairs([pairs[k]['positive'] for k in macro],macro)
-                parts, local_loss = macro_objective(logits,widths,positions,whole,peer_pairs,weights)
+                logits = scorer.sparse(requests).index_select(0,torch.tensor(restore,
+                                          device=device,dtype=torch.long))
+                pair_count = sum(len(episodes[k][0]) == 2 for k in macro)
+                parts, local_loss = support_objective(logits,widths,len(macro),pair_count,weights)
                 _,norm = optimizer_step(logits,widths,params,master,optimizer,c['grad_clip'],
                     macro_count=len(macro),reduce_sum=sum_grads,objective=local_loss)
                 stats = sum_tensor(torch.cat((local_loss.detach().reshape(1),parts.detach()))).tolist()
                 trace.append(dict(step=len(trace)+1,bucket=bucket,anchors=len(macro),loss=stats[0],
                                   positive=stats[1],negative=stats[2],consistency=stats[3],
-                                  pair_count=len(peer_pairs),norm=float(norm)))
+                                  pair_count=pair_count,norm=float(norm)))
                 if rank==0:
                     print(arm,trace[-1],flush=True)
                 scorer.clear()

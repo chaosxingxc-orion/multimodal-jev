@@ -11,7 +11,7 @@ from multimodal_jev.baseline import file_hash
 from multimodal_jev.bucket_menu_training import RecordingScorer
 from multimodal_jev.card_training_acoustics import release_frozen_tower
 from multimodal_jev.context_policy_artifacts import read_execution_bundle
-from multimodal_jev.contract_select_training import optimizer_step, macro_objective, positive_logits, same_card_pairs
+from multimodal_jev.contract_select_training import optimizer_step, support_objective
 from multimodal_jev.local_checkpoint import commit_json
 from multimodal_jev.model_provider import resolve_provider
 from multimodal_jev.projected_audio_pack import ProjectedAudioPack
@@ -76,7 +76,11 @@ def run(task, entry, data, output):
     pid = spec['policy_id']
     keys = list(tiles)
     micro, bucket = task['micro'], task['bucket']
-    lengths = layout['lengths']
+    from multimodal_jev.contract_partner_sampling import PartnerPool, epoch_view, pack_rows
+    support = pinned(data/'support.json',task['support_sha256'])
+    if any(pack.entries[u][3] != row['audio_sha256'] for u,row in support.items()):
+        raise ValueError('source support differs from feature bank')
+    episodes,lengths = epoch_view(pairs,PartnerPool(support),pack,tiles,c['seed'],0,task['context_limit'])
     pool = sorted(k for k in pairs if np.searchsorted(layout['bounds'],lengths[k]) == bucket)
     rng = np.random.default_rng([task['seed'],bucket])
     rng.shuffle(pool)
@@ -88,18 +92,23 @@ def run(task, entry, data, output):
     j = pool.index(hardest)
     pool[0],pool[j] = pool[j],pool[0]
     ids = pool[:exposure+micro]
-    bank = [pack.read(uid) for uid in ids]
-    cols = [[pairs[u]['positive'],*pairs[u]['negative']] for u in ids]
-    max_rows = max(sum(len(cols[j]) for j in group) for group in
-                   [range(i,i+micro) for i in range(0,len(ids),micro)])
-    scorer = RecordingScorer(model,pack,ids,list(tiles.values()),None,opt,pid,device,max_rows,render,
+    audio = list(dict.fromkeys(u for uid in ids for side in episodes[uid] for u,k in side))
+    ix = {u:i for i,u in enumerate(audio)}
+    bank = [pack.read(uid) for uid in audio]
+    def block(group):
+        sides, unique, restore = pack_rows([episodes[ids[j]] for j in group])
+        return sides,[(ix[u],tiles[k]) for u,k in unique],torch.tensor(restore,device=device,dtype=torch.long)
+    max_rows = max(len(block(range(i,i+micro))[1]) for i in range(0,len(ids),micro))
+    scorer = RecordingScorer(model,pack,audio,list(tiles.values()),None,opt,pid,device,max_rows,render,
                 recording_source=lambda i:(bank[i],bank[i]['projected_audio']),
                 recompute=task['activation_checkpointing'], compact_inputs=True, exact_length_attention=True)
-    # An independent full menu on a real recording, same refreshed texts, before updating.
     with torch.no_grad():
-        full = scorer.menus([(0,list(range(len(keys))))])[0]
-        picked = scorer.sparse([(i,tiles[k]) for i in range(micro) for k in cols[i]])[:len(cols[0])]
-        delta = float((picked.sigmoid()-full[[keys.index(k) for k in cols[0]]].sigmoid()).abs().max())
+        sides, requests, restore = block(range(micro))
+        picked = scorer.sparse(requests).index_select(0,restore)
+        witness = sum(episodes[ids[0]],[])
+        references = {u:scorer.menus([(ix[u],list(range(len(keys))))])[0] for u in dict.fromkeys(u for u,k in witness)}
+        ref = torch.stack([references[u][keys.index(k)] for u,k in witness])
+        delta = float((picked[:len(ref)].sigmoid()-ref.sigmoid()).abs().max())
     parity_ok = delta <= task['parity_atol']
     commit_json(output/'parity.json',dict(max_probability_error=delta,passed=parity_ok))
     torch.npu.empty_cache()
@@ -107,18 +116,15 @@ def run(task, entry, data, output):
     groups = [range(exposure,exposure+micro)] * task['warmup_updates'] + [
         range(i,i+micro) for i in range(0,exposure,micro)]
     for step, group in enumerate(groups):
-        requests = [(j,tiles[k]) for j in group for k in cols[j]]
-        widths = [len(cols[j]) for j in group]
+        widths,requests,restore = block(group)
         scorer.clear()
         torch.npu.synchronize()
         torch.npu.reset_peak_memory_stats()
         started = time.monotonic()
         prev_pad = scorer.padded_tokens
-        scores = scorer.sparse(requests)
-        peer_pairs = same_card_pairs([cols[i][0] for i in group],[ids[i] for i in group])
+        scores = scorer.sparse(requests).index_select(0,restore)
         weights = [task['objective_weights'][k] for k in ('positive','negative','consistency')]
-        _, objective = macro_objective(scores,widths,range(len(group)),positive_logits(scores,widths).detach(),
-                                      peer_pairs,weights)
+        _,objective = support_objective(scores,widths,len(group),sum(a==2 for a,b in widths),weights)
         loss, norm = optimizer_step(scores,widths,params,master,optimizer,c['grad_clip'],objective=objective)
         torch.npu.synchronize()
         duration = time.monotonic() - started
@@ -131,7 +137,7 @@ def run(task, entry, data, output):
     commit_json(output/'result.json',dict(task=task,trace=trace,parity=delta,passed=parity_ok,
                 sample_sha256=hashlib.sha256(json.dumps(ids[:exposure]).encode()).hexdigest(),
                 anchors_per_second=exposure/sum(r['seconds'] for r in measured),
-                population=len(pool),max_sample_tokens=max(lengths[u] for u in ids)))
+                population=len(pool),epoch_bucket_counts=np.bincount(np.searchsorted(layout['bounds'],list(lengths.values())),minlength=len(layout['bounds'])+1).tolist(),epoch_max_tokens=max(lengths.values()),max_sample_tokens=max(lengths[u] for u in ids)))
     handle.remove()
 
 

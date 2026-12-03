@@ -42,3 +42,25 @@ def test_uneven_rank_gradients_sum_to_serial_objective():
         ref=torch.autograd.grad(objective([0,1,2]),params)[0]
         got=sum(torch.autograd.grad(objective(r),params)[0] for r in partitions)
         torch.testing.assert_close(got,ref)
+
+
+def test_full_source_support_respects_edge_direction_and_aliases():
+    from multimodal_jev.contract_partner_sampling import PartnerPool,episode_rows
+    rows = {u:dict(positive=k,negative=[v],audio_sha256=h) for u,k,v,h in (
+        ('x','A','B','1'),('alias','A','B','1'),('y','A','B','2'),
+        ('out','B','C','3'),('in','C','A','4'))}
+    pool=PartnerPool(rows)
+    draw=pool.epoch({'x':rows['x']},16,0)['x']
+    assert draw==('y','in')
+    assert episode_rows('x',rows['x'],draw)==([('x','A'),('y','A')],[('x','B'),('in','A')])
+
+
+def test_support_loss_side_reduction_and_weak_end_direction():
+    from multimodal_jev.contract_select_training import support_objective
+    z=torch.tensor([-2.,1.,0.,0.,-.2,2.],requires_grad=True)
+    parts,total=support_objective(z,[(2,2),(1,1)],2,1,[.5,.5,.1])
+    grad=torch.autograd.grad(parts[2],z,retain_graph=True)[0]
+    assert grad[0]<0 and torch.all(grad[1:]==0)
+    split=sum(support_objective(x,[w],2,1,[.5,.5,.1])[1] for x,w in zip(z.split([4,2]),[(2,2),(1,1)]))
+    torch.testing.assert_close(split,total)
+    torch.testing.assert_close(torch.autograd.grad(split,z)[0],torch.autograd.grad(total,z)[0])
