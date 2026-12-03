@@ -71,6 +71,15 @@ def prepare(root, pool, mounts, pre, prep, checks, calibration, workers, score_j
             options['pool_parity_shards'] = world
         resume = deploy.get('evaluation_resume_from')
         lane_mounts = list(mounts)
+        witness_plan = []
+        if resume is not None and checks:
+            # HF must evaluate its selected rows even if their predictions were restored.
+            # Give the witness its own empty queue with the identical logical plan.
+            witness_queue = dict(options['queue'], root='/jev-work/parity-blocks')
+            name = 'parity-block-plan'
+            write(lane, name, dict(options, queue=witness_queue, pool_stripe=stripe,
+                                   result_path='/jev-work/parity-planned.json'))
+            witness_plan = [[dict(prep, name=name, collect='parity-planned.json')]]
         if resume is not None:
             prior = Path(resume)
             target = Path(deploy['remote_root'])
@@ -92,6 +101,8 @@ def prepare(root, pool, mounts, pre, prep, checks, calibration, workers, score_j
                 role = f'hf-check-{j}'
                 witness = dict(original_checks[0], devices=[dev], output='/jev-work/'+role,
                                result_path='/jev-work/'+role+'.json')
+                if witness_plan:
+                    witness['queue'] = witness_queue
                 if finite:
                     witness['finite_policy_parity'] = dict(witness['finite_policy_parity'],
                                                            shard=first+j, shards=world)
@@ -119,7 +130,7 @@ def prepare(root, pool, mounts, pre, prep, checks, calibration, workers, score_j
                        for source, target in (p.split(':') for p in lane_mounts)]
         lane_mounts.extend(f'{staged}:{path}' for path, staged in asset_paths.items())
         common = dict(deploy, operations=str(local/'inference'))
-        sealed = archive(local, lane, common, [*pre, [prep], *([parity] if parity else []),
+        sealed = archive(local, lane, common, [*pre, [prep], *witness_plan, *([parity] if parity else []),
                                                *([cal] if cal else []), jobs], lane_mounts)
         lanes.append(dict(node=node, deployment=sealed, assets=asset_paths,
                           resume=bool(resume), workers=jobs, calibration=cal))
