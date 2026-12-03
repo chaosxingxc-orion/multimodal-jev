@@ -25,6 +25,9 @@ from tools.reports.native_boundary_worker import get
 def train(root,arm,finite=False,*,inputs=None):
     import torch_npu
     inputs = inputs or root
+    if arm == 'stage2-contract-select':
+        from tools.reports.fit_contract_select import train as train_contract
+        return train_contract(root, arm, finite, inputs=inputs)
     config_sha = file_hash(inputs/'config.json')
     source_sha = file_hash(inputs/'source.tgz')
     c=json.loads((inputs/'config.json').read_bytes())

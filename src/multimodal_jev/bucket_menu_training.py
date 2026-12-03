@@ -183,7 +183,7 @@ class RecordingScorer:
     """Reuse frozen audio and batch full menus over recordings and rule cards."""
     def __init__(self, model, pack, ids, tiles, effects, opt, pid, device, batch_rows, render, *,
                  recording_source=None, collate=None, recompute=False, pack_by_length=False,
-                 kl_batch_rows=None, compact_inputs=False):
+                 kl_batch_rows=None, compact_inputs=False, exact_length_attention=False):
         from itertools import islice
 
         from .card_training_acoustics import frozen_frames
@@ -258,8 +258,12 @@ class RecordingScorer:
                 slots = model.backbone.get_placeholder_mask(tokens, embed, audio)
                 embed = embed.masked_scatter(slots, audio)
             def backbone(embeds, attention, positions):
-                return model.backbone(inputs_embeds=embeds, attention_mask=attention,
-                                      position_ids=positions, use_cache=False, return_dict=True).last_hidden_state
+                from contextlib import nullcontext
+                from .card_attention_groups import by_length
+                # Scope identical kernel geometry to both forward and autograd recomputation.
+                with by_length(contiguous=True) if exact_length_attention else nullcontext():
+                    return model.backbone(inputs_embeds=embeds, attention_mask=attention,
+                                          position_ids=positions, use_cache=False, return_dict=True).last_hidden_state
             args = (embed, mask, pos)
             if recompute and torch.is_grad_enabled():
                 from torch.utils.checkpoint import checkpoint
@@ -270,7 +274,7 @@ class RecordingScorer:
 
         def plan(rows, limit):
             rows = list(rows)
-            if not pack_by_length or len(rows) <= limit:
+            if not exact_length_attention and (not pack_by_length or len(rows) <= limit):
                 return iter(rows), None
             sizes = [recording(int(r))[1].shape[0] + len(pre) + len(post)
                      for r, (pre, post) in rows]
@@ -328,6 +332,7 @@ class RecordingScorer:
             return checked
 
         self.score = lambda r, cols: menus([(int(r), list(cols))])[0]
+        self.sparse = score_rows
         self.menus = menus
         self.stage_menus = stage_menus
         self.edited_many = lambda requests: score_rows((int(r), effects.edited(o, b, kind))
