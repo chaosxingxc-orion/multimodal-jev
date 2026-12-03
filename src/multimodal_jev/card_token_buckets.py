@@ -77,7 +77,7 @@ class BucketCursor:
 
 class OnlineBuckets:
     """One lookahead thread plans with a bounded-lag EMA snapshot; only local audio is read."""
-    def __init__(self, stream, ema, first, stop, pending=None, state=None):
+    def __init__(self, stream, ema, first, stop, pending=None, state=None, *, audio_only_template=None):
         from .ordered_prefetch import OrderedPrefetch
         epochs = [[] for _ in range(stream.config['batch_config']['epochs'])]
         for b in stream.batches:
@@ -94,6 +94,7 @@ class OnlineBuckets:
         self.stream = stream
         self.cursor = BucketCursor(epochs, stream.config['token_buckets'], stream.world, state)
         self.lengths = [len(p)+len(s) for p,s in stream.templates]
+        self.audio_only_tokens = sum(map(len, audio_only_template)) if audio_only_template is not None else None
         self.source = (None, None) if self.fixed else (ema.updates, ema.distribution())
         def items():
             for step in range(first, stop):
@@ -118,6 +119,9 @@ class OnlineBuckets:
             lengths[uid] = max(stream.packed.entries[audio][4] + self.lengths[
                 stream.spec['arms'][stream.card_arm(pairs,card,epoch)][stream.label_index[label]]]
                 for audio,label,card in pairs)
+            if self.audio_only_tokens is not None:
+                lengths[uid] = max(lengths[uid], self.audio_only_tokens
+                                   + max(stream.packed.entries[audio][4] for audio, _, _ in pairs))
             return lengths[uid]
         ids, local_epoch, bucket, end, maximum = self.cursor.take(measure)
         epoch = local_epoch + epoch_offset
@@ -127,6 +131,9 @@ class OnlineBuckets:
         slots.extend(dict(id=ids[0], weight=0) for _ in range((-count) % stream.world))
         groups = stream.render_slots(step, epoch, slots[stream.rank::stream.world], distribution, plans)
         actual = [max(row['inputs']['input_ids'].shape[-1] for row in rows) for rows,*_ in groups]
+        if self.audio_only_tokens is not None:
+            actual = [max(length, self.audio_only_tokens + max(stream.packed.entries[uid][4] for uid in recordings))
+                      for length, (_, _, recordings, *_) in zip(actual, groups, strict=True)]
         if actual != [lengths[s['id']] for s in slots[stream.rank::stream.world]]:
             raise ValueError('rendered and planned group lengths differ')
         local_max = max(actual)

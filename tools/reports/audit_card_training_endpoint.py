@@ -27,6 +27,22 @@ def audit(c):
     training.write_bytes(remote(host, 'cat', str(root/'formal/config.json')).stdout)
     train = read(training)
     collected = read(operations/'formal-collected.json')
+    nodes = c.get('replicated_nodes')
+    if nodes:
+        if nodes[0]['deployment']['operations'] != str(operations):
+            raise ValueError('the primary operation must be first in the Stage1 pool')
+        for node in nodes:
+            op = Path(node['deployment']['operations'])
+            h = read(op/'formal-launch.json')
+            state = inspect(h)
+            verify_memory(state, h['argv'])
+            local = read(op/'formal-collected.json')
+            if (any(h[k] != node['deployment'][k] for k in ('host', 'remote_root'))
+                    or state['State']['Status'] != 'exited' or state['State']['ExitCode'] != 0
+                    or state['State']['Running'] or state['State']['Pid'] != 0
+                    or local['replicated_ranks'] != node['ranks']
+                    or any(local[k] != collected[k] for k in ('updates', 'epoch_end_updates', 'config_sha256'))):
+                raise ValueError('Stage1 node did not commit the common endpoint')
     dynamic = 'token_buckets' in train
     evidence = {}
     if dynamic:
@@ -52,7 +68,8 @@ def audit(c):
             or read(operations/'formal-collected.json')['stop_update' if train['start_update'] else 'updates'] != updates):
         raise ValueError('training receipt differs from the registered endpoint')
     proof = endpoint(dict(updates=updates, training=dict(sha256=file_hash(training)),
-                          hash_timeout_seconds=c['hash_timeout_seconds'], completed_window=True, **evidence), train, launch)
+                          hash_timeout_seconds=c['hash_timeout_seconds'], completed_window=True,
+                          replicated_nodes=nodes, **evidence), train, launch)
     views = {'/jev-entry': root/'entry', '/jev-work': root}
     for mount in launch['argv']:
         if mount.endswith(':ro') and mount.count(':') == 2:
@@ -98,7 +115,8 @@ def audit(c):
     if 'stage1_instance_epoch' in evidence:
         proof['stage1_instance_epoch'] = evidence['stage1_instance_epoch']
     commit_json(output/'receipt.json', dict(proof, passed=True, container_exited=True,
-                 completed_window=True, ranks=len(train['physical_devices']), container_id=cid, host=host,
+                 completed_window=True, ranks=sum(len(n['ranks']) for n in nodes) if nodes else len(train['physical_devices']),
+                 container_id=cid, host=host,
                  launch_sha256=file_hash(handle_path), config_sha256=file_hash(training),
                  exit_code=0, inspect_sha256=file_hash(output/'inspect.json'),
                  inputs_sha256=file_hash(output/'inputs.json')))

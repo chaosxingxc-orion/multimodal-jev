@@ -1,6 +1,7 @@
 """Configured Stage1 instruction trainer for frozen card layouts."""
 import argparse
 import copy
+from contextlib import nullcontext
 from datetime import timedelta
 import json
 import os
@@ -63,7 +64,19 @@ def run(c,root):
     rank=int(os.environ['RANK']);world=int(os.environ['WORLD_SIZE']);local=int(os.environ['LOCAL_RANK'])
     from tools.reports.context_infonce_trainer import topology
     from multimodal_jev.context_warmup import learning_rate,set_learning_rate
-    layout=topology(c,world,[p.name for p in Path('/dev').glob('davinci[0-9]*')])
+    replicas = c.get('replicated_dp')
+    mounted = [p.name for p in Path('/dev').glob('davinci[0-9]*')]
+    if replicas is not None:
+        nodes = replicas['devices_by_node']
+        node, ordinal = divmod(rank, len(nodes[0]))
+        if (world != sum(map(len, nodes)) or len({len(x) for x in nodes}) != 1
+                or local != ordinal or node >= len(nodes) or replicas['backend'] != 'gloo'
+                or not triplet or not c.get('token_buckets')
+                or c.get('fixed_epoch_recovery') or c.get('continuation')):
+            raise ValueError('invalid replicated Stage1 topology')
+        layout=topology(dict(c, physical_devices=nodes[node]), world, mounted, local_width=len(nodes[node]))
+    else:
+        layout=topology(c,world,mounted)
     bucketed = 'token_buckets' in c
     if bucketed and (not c.get('packed_acoustics') or not triplet or c.get('continuation') or c['start_update'] and not fixed):
         raise ValueError('online bucket updates require their own fresh window and acoustic index')
@@ -72,7 +85,8 @@ def run(c,root):
         if file_hash(path)!=digest:raise ValueError('dependency changed: '+path)
     torch.set_num_threads(runtime['actor_threads']);torch.npu.set_device(local);device=torch.device('npu',local)
     torch.manual_seed(runtime['actor_seed']);torch.npu.manual_seed_all(runtime['actor_seed']);torch.use_deterministic_algorithms(True)
-    dist.init_process_group('hccl',timeout=timedelta(seconds=runtime['collective_timeout_seconds']))
+    dist.init_process_group(replicas['backend'] if replicas else 'hccl',
+                            timeout=timedelta(seconds=runtime['collective_timeout_seconds']))
     from multimodal_jev import window_recovery as recovery
     restart = recovery.restart_enabled(c.get('recovery'))
     out=root/f'rank-{rank}';out.mkdir(parents=True,exist_ok=restart)
@@ -142,12 +156,19 @@ def run(c,root):
             contract['source_order_block_size'] = contract.pop('global_batch')
             contract['bucket_max_anchors_per_rank'] = contract.pop('microbatch')
             contract['token_buckets'] = c['token_buckets']
+        if replicas:
+            contract['replicated_dp'] = replicas
         if bucketed and not c['engineering_prefix']:
             # At least one real anchor per update. Stop on source exhaustion, never this bound.
             stop_update = c['batch_config']['source_queries'] * c['batch_config']['epochs']
         window_start = start_update
         window_contract = dict(stage='stage1', config=content_hash(c), start=window_start, stop=stop_update)
         recovered = recovery.latest(root, window_contract, start_update, stop_update, world) if restart else None
+        if replicas and restart:
+            cursors = [None] * world
+            dist.all_gather_object(cursors, recovered)
+            if any(cursor != recovered for cursor in cursors):
+                raise ValueError('replicated Stage1 recovery cursors disagree')
         recovered_root=root
         recovered_contract=window_contract
         if not recovered and 'fixed_epoch_recovery' in c:
@@ -216,18 +237,13 @@ def run(c,root):
             lora_execution_dtype=lora['execution_dtype'])).eval()
         from multimodal_jev.context_model_profile import from_hf,build_head
         model_profile=from_hf(c['model'])
-        if any(bundle['contract']['branch'].get(k)!=v for k,v in model_profile.decision_head().items()):
-            raise ValueError('initial decision head differs from actual model geometry')
-        head=build_head(model_profile).to(device=device,dtype=torch.bfloat16).eval()
+        head=build_head(model_profile, bundle['contract']['branch']).to(device=device,dtype=torch.bfloat16).eval()
         model=ContextDecisionModel(adapted.get_base_model().model,head,bundle['contract']['token']['id']).eval()
         load_policy(c['source_policy'],model,expected_policy_id=c['source_policy_id'],
             expected_contract=c['source_contract'],expected_base_id=c['base_id'])
         runtime_handle,profile=install_actor(adapted,model,PROFILE,training_graph=c.get('training_graph'))
         atomic_json(out/'runtime.json',profile)
         # Entire head is one FSDP unit. MHA calls out_proj functionally.
-        units=context_fsdp_units(model)
-        for p in model.parameters():
-            if p.requires_grad:p.data=p.data.float()
         executions={}
         def capture_dtype(name):
             def hook(module,args):
@@ -236,18 +252,29 @@ def run(c,root):
                 executions[name]='bfloat16'
             return hook
         # These hooks are registered after FSDP so all-gather/casting occurs first.
-        wrapped=FSDP(model,auto_wrap_policy=CustomPolicy(lambda m:m in units),device_id=device,
-            sharding_strategy=ShardingStrategy.FULL_SHARD,use_orig_params=True,sync_module_states=True,
-            mixed_precision=MixedPrecision(param_dtype=torch.bfloat16,reduce_dtype=torch.float32,
-                buffer_dtype=torch.float32,cast_forward_inputs=True,keep_low_precision_grads=False),limit_all_gathers=True)
+        if replicas:
+            from multimodal_jev.card_replica_execution import CardReplicas
+            wrapped = CardReplicas(model, dist, world, replicas['gradient_bucket_bytes'])
+            head_module = model.decision_head
+            named = list(wrapped.masters.items())
+        else:
+            units=context_fsdp_units(model)
+            for p in model.parameters():
+                if p.requires_grad:p.data=p.data.float()
+            wrapped=FSDP(model,auto_wrap_policy=CustomPolicy(lambda m:m in units),device_id=device,
+                sharding_strategy=ShardingStrategy.FULL_SHARD,use_orig_params=True,sync_module_states=True,
+                mixed_precision=MixedPrecision(param_dtype=torch.bfloat16,reduce_dtype=torch.float32,
+                    buffer_dtype=torch.float32,cast_forward_inputs=True,keep_low_precision_grads=False),limit_all_gathers=True)
+            head_module = model.decision_head.module
+            named = [(n,p) for n,p in wrapped.named_parameters() if p.requires_grad]
         if 'activation_checkpointing' in c:
             from tools.reports.stage2_view_actor import configure_activation_checkpointing
             configure_activation_checkpointing(model, c['activation_checkpointing'])
-        model.decision_head.module.register_forward_pre_hook(capture_dtype('head'))
+        head_module.register_forward_pre_hook(capture_dtype('head'))
         for n,m in model.named_modules():
             if type(m) is torch.nn.Linear and ('lora_A.' in n or 'lora_B.' in n):
                 m.register_forward_pre_hook(capture_dtype(n))
-        parameters=[p for p in wrapped.parameters() if p.requires_grad]
+        parameters=[p for _,p in named]
         def optimizer():return adamw(parameters,runtime,learning_rate(c['lr_schedule'],max(0,start_update-1),max(stop_update,layout['total_updates'])))
         opt=optimizer()
         cfg=OmegaConf.create(dict(use_remove_padding=False,use_fused_kernels=False,
@@ -264,6 +291,19 @@ def run(c,root):
         collation=dict(decision_token_id=model.decision_token_id,pad_token_id=processor.tokenizer.pad_token_id,
             audio_token_id=base.config.audio_token_id,audio_chunk_size=base.config.audio_config.n_window*2,
             audio_infer_window=base.config.audio_config.n_window_infer)
+        audio_only = c.get('audio_only_prompt')
+        audio_only_template = None
+        if audio_only is not None:
+            if (bundle['contract']['branch'].get('kind') != 'linear_marker'
+                    or not isinstance(audio_only, dict) or set(audio_only) != {'prefix', 'suffix'}
+                    or any(type(value) is not str or not value for value in audio_only.values())):
+                raise ValueError('audio-only prompt requires the configured linear marker branch')
+            audio_only_template = tuple(torch.tensor(
+                processor.tokenizer.encode(audio_only[part], add_special_tokens=False), dtype=torch.long)
+                for part in ('prefix', 'suffix'))
+        elif (bundle['contract']['branch'].get('kind') == 'linear_marker'
+                and c.get('instruction_objective', {}).get('kind') == 'card_and_speech_infonce_v1'):
+            raise ValueError('linear speech contrast requires a configured audio-only prompt')
         progress('prepare_full_schedule')
         signal=[None];stream=None;class_ema=None
         if rank==0 or triplet:
@@ -323,8 +363,9 @@ def run(c,root):
                         if Path(r['local']).name!=r['sha256']+'.audio' or not Path(r['local']).is_absolute():
                             raise ValueError('mirror physical path differs')
                     audio_mirror=ReadOnlyAudioMirror(mirror_root/'audio')
-                cache=EncodedAudioCache(c['encoded_audio_cache'])
-                if c.get('mixed'):
+                packed_triplets = triplet and 'packed_acoustics' in c
+                cache = None if packed_triplets else EncodedAudioCache(c['encoded_audio_cache'])
+                if c.get('mixed') and not packed_triplets:
                     from multimodal_jev.stage1_mixed_cache import RoutedCache
                     cache=RoutedCache(cache,EncodedAudioCache(c['mixed']['cache']),{r['audio'] for r in extra})
                 layout_reader=None
@@ -332,8 +373,10 @@ def run(c,root):
                     from multimodal_jev.stage1_layout_cache import ViewCache,read_view
                     from multimodal_jev.stage1_training_layout import source_pin
                     layout_reader=Stage1TrainingLayout.open(c,list(population),task)
-                    cache=ViewCache(cache,read_view(source_pin(c,c['layout_cache']),layout_reader,c))
-                preparer=CachedContextPreparer(factory,cache,
+                    view = read_view(source_pin(c,c['layout_cache']),layout_reader,c)
+                    if not packed_triplets:
+                        cache = ViewCache(cache, view)
+                preparer = None if packed_triplets else CachedContextPreparer(factory,cache,
                     processor_sha256=processor_identity,decision_token_id=model.decision_token_id,
                     audio_token_id=base.config.audio_token_id,max_tokens=c['mixed']['input_limit'] if 'mixed' in c else c['input_limit'],audio_mirror=audio_mirror,prompt_layout=c.get('prompt_layout'))
                 if triplet:
@@ -369,7 +412,7 @@ def run(c,root):
             seed_path, proof_path = seed_dir/'base-means.pt', seed_dir/'base-means.json'
             if c['engineering_prefix'] and not proof_path.exists() and not start_update:
                 bootstrap(wrapped,stream,class_ema,pairs,device,c['source_policy_id'])
-                if rank == 0:
+                if rank == 0 or (replicas and local == 0):
                     commit_file(seed_path,lambda f:torch.save(class_ema.state_dict(),f))
                     commit_json(proof_path,dict(sha256=file_hash(seed_path),seed=class_ema.seed_info))
                 dist.barrier()
@@ -380,13 +423,14 @@ def run(c,root):
             class_ema.load_state_dict(torch.load(seed_path,map_location='cpu',weights_only=True))
             if class_ema.updates or proof['seed'] != class_ema.seed_info:
                 raise ValueError('expected the matched base state before optimizer updates')
-        named=[(n,p) for n,p in wrapped.named_parameters() if p.requires_grad]
         from multimodal_jev.context_lora_checkpoint_scope import validate_trainable_scope
         atomic_json(out/'checkpoint-scope.json',validate_trainable_scope(named))
         frozen={n:tensor_identity(p.detach().cpu()) for n,p in wrapped.named_parameters() if not p.requires_grad}
         if recovered:
             auxiliary = recovery.recover(recovered_root, recovered, named, opt, dict(rank=rank,world_size=world,
                                         completed_updates=start_update,contract=recovered_contract))
+            if replicas:
+                wrapped.publish()
             extra = {}
             if online:
                 class_ema.load_state_dict(auxiliary['ema'])
@@ -450,7 +494,8 @@ def run(c,root):
             if bucketed:
                 from multimodal_jev.card_token_buckets import OnlineBuckets
                 dynamic = OnlineBuckets(stream, class_ema, start_update, stop_update, pending,
-                                        auxiliary['bucket_cursor'] if recovered else None)
+                                        auxiliary['bucket_cursor'] if recovered else None,
+                                        audio_only_template=audio_only_template)
                 stream.queue = dynamic.queue
             for index in range(start_update,stop_update):
                 step_begin=time.monotonic();progress('prepare_batch',update=index)
@@ -509,7 +554,7 @@ def run(c,root):
                     if not bucketed and c['batch_config'].get('batch_rule') and len(groups) != c['microbatch']:
                         raise ValueError('local anchor count differs from the registered optimizer batch')
                     metrics,parity = update(wrapped,opt,groups,real_queries,dict(c,microbatch=len(groups)) if bucketed else c,collation,cfg.jev_policy_id,device,world,passes,
-                        **(dict(class_ema=class_ema) if online else {}))
+                        audio_only_template=audio_only_template, **(dict(class_ema=class_ema) if online else {}))
                     if online:
                         if bucketed:
                             pending_next = dynamic.source
@@ -585,7 +630,8 @@ def run(c,root):
                     state=capture(named,opt,rank=rank,world_size=world,completed_updates=index+1,
                                   contract=contract,**(dict(auxiliary=auxiliary) if auxiliary is not None else {}))
                     commit_file(out/f'checkpoint-{index+1:04d}.pt',lambda f:torch.save(state,f))
-                    with FSDP.summon_full_params(wrapped,writeback=False,rank0_only=False):
+                    context = nullcontext() if replicas else FSDP.summon_full_params(wrapped,writeback=False,rank0_only=False)
+                    with context:
                         full=canonical_execution({n:p.detach().cpu().to(torch.bfloat16).clone()
                             for n,p in model.named_parameters() if p.requires_grad})
                         hashes={n:tensor_identity(v) for n,v in full.items()};peers=[None]*world
@@ -595,11 +641,12 @@ def run(c,root):
                             commit_file(root/f'execution-{index+1:04d}.pt',lambda f:torch.save(full,f))
                             joint=export_checkpoint_policy(c['source_policy'],root/f'policy-{index+1:04d}',full,
                                 policy_id=c['source_policy_id'],contract=c['source_contract'],base_id=c['base_id'])
-                    dist.barrier()
+                    shards = [None] * world
+                    dist.all_gather_object(shards, file_hash(out/f'checkpoint-{index+1:04d}.pt'))
                     if rank==0:
                         commit_json(root/f'checkpoint-{index+1:04d}-committed.json',dict(updates=index+1,
                             contract=contract,rank_shards={f'rank-{r}/checkpoint-{index+1:04d}.pt':
-                                file_hash(root/f'rank-{r}/checkpoint-{index+1:04d}.pt') for r in range(world)},
+                                shards[r] for r in range(world)},
                             execution_file=f'execution-{index+1:04d}.pt',
                             joint_policy=joint,joint_policy_directory=f'policy-{index+1:04d}',
                             joint_policy_manifest_sha256=file_hash(root/f'policy-{index+1:04d}/MANIFEST.json'),
@@ -636,7 +683,7 @@ def run(c,root):
                     if bucketed:
                         sampler['bucket_cursor'] = bucket['cursor']
                     recovery.save(root, named, opt, dict(rank=rank,world_size=world,completed_updates=index+1,
-                                  contract=window_contract), sampler,dist)
+                                  contract=window_contract), sampler,dist, publish=local == 0 if replicas else None)
                     atomic_json(out/f'recovery-timing-{index+1:04d}.json',dict(seconds=time.monotonic()-checkpoint_begin))
                 if (triplet and not online and not fixed and not c['engineering_prefix'] and c.get('mine_after_window', True) and
                         (index+1 == len(batches) or batches[index+1]['epoch'] != batches[index]['epoch'])):
@@ -653,7 +700,7 @@ def run(c,root):
             atomic_json(out/'result.json',dict(passed=True,start_update=window_start,stop_update=stop_update,
                 executions=executions,scope='Native context instruction loop; task RL and efficacy separate'))
             dist.barrier()
-            if rank==0:atomic_json(root/'result.json',dict(passed=True,start_update=window_start,
+            if rank==0 or (replicas and local==0):atomic_json(root/'result.json',dict(passed=True,start_update=window_start,
                 stop_update=stop_update,schedule_updates=stop_update if bucketed else layout['total_updates'],learning_population=c['batch_config']['source_queries'],
                 engineering_prefix=c['engineering_prefix']))
         finally:

@@ -81,6 +81,12 @@ def finite_parity_keys(plan, spec):
             if not candidates:
                 raise ValueError(f'missing finite parity population: {dataset}/{arm}')
             selected.extend(dict.fromkeys((candidates[0]['key'], candidates[-1]['key'])))
+    size = spec.get('pool_parity_shards', 0)
+    if len(selected) < size:
+        used = set(selected)
+        remaining = (b['key'] for b in plan['blocks'] if b['key'] not in used)
+        from itertools import islice
+        selected.extend(islice(remaining, size - len(selected)))
     return selected
 
 
@@ -203,7 +209,9 @@ def build(spec):
             products = blocks.read_block(prior, manifest, block)
             blocks.publish(root, manifest, block, products)
             return 1
-        restored, _ = map_io(restore, plan['blocks'], workers=spec['io_workers'])
+        stripe = spec.get('pool_stripe')
+        assigned = blocks.pool_blocks(manifest, **stripe) if stripe else plan['blocks']
+        restored, _ = map_io(restore, assigned, workers=spec['io_workers'])
         reused = sum(restored)
     elif 'reuse_policy' in spec['queue']:
         reused = reuse_policy_blocks(root, manifest, spec['queue']['reuse_policy'], spec['io_workers'])
@@ -226,6 +234,8 @@ def worker(spec):
     root = Path(spec['queue']['root'])
     manifest = blocks.checked_plan(root, spec['queue']['namespace'])
     plan = manifest['plan']
+    stripe = spec.get('pool_stripe')
+    assigned = {b['key'] for b in blocks.pool_blocks(manifest, **stripe)} if stripe else None
     if plan.get('reference_inference') != spec.get('reference_inference'):
         raise ValueError('worker inference settings differ from the frozen block plan')
     outputs = Path(spec['output'])
@@ -260,6 +270,8 @@ def worker(spec):
     model_loading = None
     start = time.monotonic()
     for index, block in enumerate(plan['blocks']):
+        if assigned is not None and block['key'] not in assigned and not (finite or reference):
+            continue
         probe = spec.get('single_card_probe')
         if finite and block['key'] not in finite_blocks:
             continue
@@ -429,16 +441,20 @@ def audit_replica_group(manifest, contract):
     expected = {b['key']: b for b in plan['blocks'] if b['arm'] != reused}
     seen, devices, counts = set(), set(), {}
     replicas = contract['replicas_per_device']
+    hosted = any('host' in job for job in contract['workers'])
+    if hosted and not all('host' in job for job in contract['workers']):
+        raise ValueError('all evaluation workers require their host identity')
     for job in contract['workers']:
         row = blocks.read(Path(job['receipt']))
         device = job['device']
+        identity = (job['host'], device) if hosted else device
         counts_per_replica = row['replica_blocks']
-        if (device in devices or row['devices'] != [device] or row['plan_sha256'] != manifest['sha256']
+        if (identity in devices or row['devices'] != [device] or row['plan_sha256'] != manifest['sha256']
                 or row['replicas_per_device'] != replicas or len(counts_per_replica) != replicas
                 or any(type(n) is not int or n < 0 for n in counts_per_replica)
                 or sum(counts_per_replica) != len(row['blocks']) or row.get('singleton_differences')):
             raise ValueError('evaluation worker did not match the admitted concurrent deployment')
-        devices.add(device)
+        devices.add(identity)
         for observed in row['blocks']:
             key = observed['block']
             planned = expected.get(key)
@@ -451,7 +467,9 @@ def audit_replica_group(manifest, contract):
     if seen != expected.keys() or set(counts) != set(plan['policies']) - {reused}:
         scope = 'the newly inferred arms' if reused else 'both endpoints'
         raise ValueError('evaluation worker receipts do not cover ' + scope)
-    return dict(replicas_per_device=replicas, devices=sorted(devices), recordings_by_arm=counts,
+    scope = ([dict(host=host, device=device) for host, device in sorted(devices)]
+             if hosted else sorted(devices))
+    return dict(replicas_per_device=replicas, devices=scope, recordings_by_arm=counts,
                 blocks=len(seen), plan_sha256=manifest['sha256'],
                 **(dict(reused_arm=reused, reused_blocks=len(plan['blocks'])-len(expected)) if reused else {}))
 

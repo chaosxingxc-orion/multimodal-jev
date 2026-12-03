@@ -153,7 +153,24 @@ def check_commands(commands, checkout):
 
 
 def device_plan(step, config, local):
+    phases = {
+        'tools.reports.pooled_stage1': 'stage1',
+        'tools.reports.prepare_card_scoring_benchmark': 'train_scoring',
+        'tools.reports.dynamic_menu_driver': 'stage2',
+        'tools.reports.prepare_paired_card_evaluation': 'evaluation',
+    }
     for module, *args in step.get("run", []):
+        if module in phases and config and 'execution_design' in config:
+            from multimodal_jev.experiment_device_plan import deployments, equal_node_width
+
+            phase = phases[module]
+            nodes = deployments(config, phase)
+            if phase != 'evaluation':
+                equal_node_width([(node, d['devices']) for node, d in nodes])
+            cpu_only = '--prepare-only' in args or (phase == 'stage2' and args[-1:] == ['prepare'])
+            return {"device_plan": dict(phase=phase, devices=sum(len(d['devices']) for _, d in nodes),
+                                        nodes=[dict(node=n, devices=d['devices']) for n, d in nodes],
+                                        uses_accelerators=not cpu_only)}
         if module in TPO_TOOLS:
             if config is None or args != [step["config"], local]:
                 raise ValueError("Register the actual TPO package template as the step config")
@@ -162,10 +179,21 @@ def device_plan(step, config, local):
     return {}
 
 
+def output_checks(step, resources):
+    """Use the dispatch topology when checking the backend's audited card count."""
+    checks = []
+    for check in step['checks']:
+        selectors = {'device_count_field': 'devices', 'device_pool_field': 'nodes'}
+        derived = [(check[field], resources['device_plan'][key])
+                   for field, key in selectors.items() if field in check]
+        checks.append(dict(check, equals=[*check.get('equals', []), *derived]))
+    return checks
+
+
 def preflight(spec, macros, selection):
     """Check every stage before claiming cards, without reading future artifacts."""
     paths = set(git_output("ls-tree", "-r", "--name-only", "-z", selection["commit"]).decode().split("\0"))
-    fingerprints, errors = [], []
+    fingerprints, errors, allocations = [], [], {}
     for phase in PHASES:
         for template in spec["stages"][phase]:
             name = template["id"]
@@ -199,11 +227,17 @@ def preflight(spec, macros, selection):
                 # actual launch must bind the digest of the audited upstream file.
                 config, _ = registered_config(step, local, selection["commit"],
                                               [digest(str(i).encode()) for i in range(len(inputs))])
-                device_plan(step, config, local["EXPERIMENT_LOCAL_CONFIG"])
+                resources = device_plan(step, config, local["EXPERIMENT_LOCAL_CONFIG"])
+                output_checks(step, resources)
+                if 'device_plan' in resources:
+                    allocations[name] = resources['device_plan']
                 fingerprints.append([name, fingerprint([step, config])])
             except (KeyError, IndexError, TypeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
                 errors.append(dict(id=name, stage=phase, detail=str(exc)))
-    return dict(binding_sha256=fingerprint(fingerprints), errors=errors)
+    result = dict(binding_sha256=fingerprint(fingerprints), errors=errors)
+    if allocations:
+        result['device_plans'] = allocations
+    return result
 
 
 def resolve_registered_step(template, macros):
@@ -368,7 +402,8 @@ def step_result(template, macros, state, selection, lock, upstream, resume=False
     resource_plan = device_plan(step, config, macros["EXPERIMENT_LOCAL_CONFIG"])
     binding = fingerprint([step, config_hash, upstream, [p["sha256"] for p in prerequisites]])
     pinned = json.loads(done.read_bytes()) if done.is_file() else None
-    proofs, missing = attest(step["checks"])
+    checks = output_checks(step, resource_plan)
+    proofs, missing = attest(checks)
     if pinned is not None and missing:
         raise ValueError(f"Previously audited evidence missing for {name}")
     terminal = state / f"{name}.exit.json"
@@ -414,7 +449,7 @@ def step_result(template, macros, state, selection, lock, upstream, resume=False
             return dict(id=name, status="interrupted", detail="Use resume to reconcile the original container",
                         **resource_plan)
         if returned:
-            proofs, missing = attest(step["checks"])
+            proofs, missing = attest(checks)
             incomplete_command = False
         else:
             return dict(id=name, status="failed", detail=f"See {name}.log", **resource_plan)

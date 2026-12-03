@@ -65,7 +65,7 @@ def fixed_epoch_parent(config, world):
     return root, proof, contract
 
 
-def save(root, named, optimizer, identity, auxiliary, dist):
+def save(root, named, optimizer, identity, auxiliary, dist, *, publish=None):
     import torch
     from .context_training_checkpoint import capture
     rank, world, step = (identity[k] for k in ('rank','world_size','completed_updates'))
@@ -79,7 +79,7 @@ def save(root, named, optimizer, identity, auxiliary, dist):
     commit_file(path, lambda stream: torch.save(state, stream))
     hashes = [None]*world
     dist.all_gather_object(hashes, file_hash(path))
-    if rank == 0:
+    if (rank == 0 if publish is None else publish):
         # The new generation is durable before the prior generation can be retired.
         sync_directory(directory)
         commit_json(directory/f'step-{step}.json', dict(step=step, contract=identity['contract'],

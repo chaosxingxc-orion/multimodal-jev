@@ -17,6 +17,7 @@ def install_actor(adapted, model, name, *, training_graph=None, eval_single_vali
         raise ValueError('explicit context packed-row profile required')
     from .span_batch_candidate_runtime import install_candidate
     from .context_row_head import install_row_head
+    from .context_linear_readout import LinearMarkerReadout
     if training_graph not in (None, SHARED_SPLITS):
         raise ValueError('unknown training autograd graph')
     handle, components = install_candidate(adapted, model, shared_splits=training_graph == SHARED_SPLITS)
@@ -24,9 +25,12 @@ def install_actor(adapted, model, name, *, training_graph=None, eval_single_vali
         components['training_graph'] = training_graph
     if eval_single_validation and (model.training or training_graph is not None):
         raise ValueError('single head validation is for evaluation only')
-    components['head'] = install_row_head(model.decision_head, single_validation=eval_single_validation)
-    if eval_single_validation:
-        components['head']['single_validation'] = True
+    if isinstance(model.decision_head, LinearMarkerReadout):
+        components['head'] = dict(readout='linear_marker', backbone='unchanged', parameters='shared')
+    else:
+        components['head'] = install_row_head(model.decision_head, single_validation=eval_single_validation)
+        if eval_single_validation:
+            components['head']['single_validation'] = True
     return handle, dict(profile=PROFILE, components=components,
         scope='Complete BF16 prefills; batched backbone, shared per-request head; admission separate')
 

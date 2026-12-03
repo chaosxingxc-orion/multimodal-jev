@@ -19,13 +19,112 @@ from tools.reports.transfer_probe_observation import historical, transfer_plan, 
 from tools.reports.audit_transfer_reversals import read_endpoints
 
 
+def bind_execution(c):
+    """Compile a pinned experiment design into the existing menu worker config."""
+    from multimodal_jev.experiment_device_plan import bind_pool, equal_node_width
+
+    pool = bind_pool(c, 'stage2')
+    if pool is not None:
+        equal_node_width([(node, binding['devices']) for node, binding in pool])
+        c = dict(c, width=sum(len(binding['devices']) for _, binding in pool),
+                 distributed_devices=[binding['devices'] for _, binding in pool])
+    if 'stage2_execution_design' not in c:
+        return c
+    from multimodal_jev.bucket_menu_training import menu_runtime
+    from tools.reports.card_scoring_benchmark import pinned
+
+    c = dict(c)
+    binding = c.pop('stage2_execution_design')
+    design = pinned(binding)
+    if (design['schema'] != 'jev-experiment-design-v1' or not design['experiment_id']
+            or 'bucket_training' not in c or 'formal' not in c):
+        raise ValueError('a full-menu formal runtime is required for the Stage2 execution design')
+    stage = design['stage2']
+    if stage['epochs'] != 1:
+        raise ValueError('full-menu runtime executes a single view epoch')
+    model = design['model']
+    size = binding.get('model_size', model['size'])
+    profile = {k: model[k] for k in ('size', 'hidden_size')}
+    profile.update(lora_rank=model['lora']['rank'], lora_alpha=model['lora']['alpha'])
+    geometry, runtime = stage['candidate_bucket_geometry'], stage['grouped_menus']
+    if size != model['size']:
+        matches = [p for p in model.get('additional_probe_profiles', ()) if p['size'] == size]
+        if len(matches) != 1 or size not in stage.get('candidate_runtime_by_model', {}):
+            raise ValueError('no explicit Stage2 runtime for this model size')
+        profile = matches[0]
+        override = stage['candidate_runtime_by_model'][size]
+        micros = override['microbatch_per_rank_by_bucket']
+        geometry = dict(geometry, buckets=[dict(bucket, microbatch_per_rank=micro)
+                       for bucket, micro in zip(geometry['buckets'], micros, strict=True)])
+        runtime = dict(runtime, **override['grouped_menus'])
+    c['bucket_training'] = dict(c['bucket_training'], design=geometry, grouped_menus=runtime)
+    menu_runtime(c['bucket_training'], c['reward'])
+    if 'training_graph' in stage:
+        c['training_graph'] = stage['training_graph']
+    if design['stage_transition'].get('same_trainable_parameter_set'):
+        if (design['stage_transition'].get('reuse_stage1_adapter') is not True
+                or design['stage_transition'].get('reuse_stage1_readout') is not True
+                or model['lora']['target_language_layers'] != 'all'
+                or model['readout']['kind'] != 'linear_marker'):
+            raise ValueError('full shared Stage1 LoRA and linear readout contract required')
+        c['layer_count'] = model['num_language_layers']
+        c['train_from_stage1_scope'] = {k: profile[k] for k in ('hidden_size', 'lora_rank', 'lora_alpha')}
+    c['stage2_design_sha256'] = binding['sha256']
+    return c
+
+
+def bind_stage1_endpoint(c, root):
+    """Prepare Stage2 metadata from the audited endpoint and its mined TRAIN view."""
+    from tools.reports.card_scoring_benchmark import pinned
+    from tools.reports.native_seal_operations import save_once
+
+    endpoint = Path(c['completed_stage1_endpoint'])
+    score = Path(c['completed_train_score'])/'audit.json'
+    view = Path(c['formal']['view'])
+    receipt = read(endpoint/'receipt.json')
+    train = pinned(dict(path=endpoint/'training.json', sha256=receipt['config_sha256']))
+    policy = pinned(dict(path=endpoint/'endpoint-manifest.json', sha256=receipt['manifest_sha256']))
+    report = read(score)
+    manifest = read(view/'MANIFEST.json')
+    if (receipt['passed'] is not True or receipt['container_exited'] is not True or receipt['exit_code'] != 0
+            or report['passed'] is not True or report['container_exited'] is not True
+            or not receipt['policy_id'] == policy['policy_id'] == report['policy_id'] == manifest['source_policy']
+            or manifest['reference_sha256'] != file_hash(score)
+            or manifest['source_policy_sha256'] != receipt['manifest_sha256']
+            or manifest['card_input']['checkpoint_sha256'] != receipt['checkpoint_sha256']):
+        raise ValueError('Stage2 requires the corresponding audited Stage1 endpoint and TRAIN scores')
+    cards_sha = manifest['card_input']['cards_sha256']
+    cards = pinned(dict(path=view/'cards.json', sha256=cards_sha))
+    frozen = root/'frozen'
+    (frozen/'targets').mkdir(parents=True, exist_ok=True)
+    parent = dict(model=train['model'], base_id=train['base_id'], source_policy='/jev-endpoint',
+                  source_policy_id=policy['policy_id'], source_contract=policy['contract'])
+    save_once(frozen/'parent.json', parent)
+    target = frozen/'targets/cards.json'
+    if not target.exists():
+        target.hardlink_to(view/'cards.json')
+    if (file_hash(target) != cards_sha or train['single_card']['sha256'] != cards_sha
+            or cards['labels'] != manifest['candidate_ids']):
+        raise ValueError('Stage2 menu differs from the audited Stage1 cards')
+    packed = dict(train['packed_acoustics'], path='/jev-stage2-acoustics/index.json')
+    save_once(frozen/'optimizer-buckets.json', dict(cache=packed))
+    return dict(c, formal=dict(c['formal'], manifest=file_hash(view/'MANIFEST.json')),
+                parent_sha=file_hash(frozen/'parent.json'), cards_sha=cards_sha,
+                buckets_sha=file_hash(frozen/'optimizer-buckets.json'))
+
+
 def prepare(c):
     root=Path(c['output']);root.mkdir(parents=True,exist_ok=True)
-    if sorted(a for h in c['hosts'] for a in h['arms'])!=sorted(c['arms']):raise ValueError('incorrect assignment')
-    if len({h['train']['host'] for h in c['hosts']})!=len(c['hosts']):raise ValueError('duplicate host')
-    for h in c['hosts']:
-        devices=h['train']['devices']
-        if len(set(devices))!=len(devices) or len(devices)!=c['width']*len(h['arms']) or devices!=h['eval']['devices']:raise ValueError('device geometry')
+    if 'distributed_devices' not in c:
+        if sorted(a for h in c['hosts'] for a in h['arms'])!=sorted(c['arms']):raise ValueError('incorrect assignment')
+        if len({h['train']['host'] for h in c['hosts']})!=len(c['hosts']):raise ValueError('duplicate host')
+        for h in c['hosts']:
+            devices=h['train']['devices']
+            if len(set(devices))!=len(devices) or len(devices)!=c['width']*len(h['arms']) or devices!=h['eval']['devices']:raise ValueError('device geometry')
+    elif len(c['arms']) != 1:
+        raise ValueError('a distributed Stage2 pool runs one strategy at a time')
+    if 'completed_stage1_endpoint' in c:
+        c = bind_stage1_endpoint(c, root)
     if 'formal' in c:
         from tools.reports.full_menu_panel import prepare_full
         pins=prepare_full(c,root)
@@ -35,7 +134,9 @@ def prepare(c):
             p=Path(c['panel'])/name
             if file_hash(p)!=pin:raise ValueError('unverified source population')
             shutil.copyfile(p,root/name)
-    control={k:v for k,v in c.items() if k not in ('hosts','output','panel','archive_local','resources','archive_config')}
+    control={k:v for k,v in c.items() if k not in (
+        'hosts','output','panel','archive_local','resources','archive_config','node_bindings','deployment',
+        'packed_acoustics')}
     if 'boundary_policy' in c:
         spec=c['boundary_policy']; bank=Path(spec['bank_path'])
         if file_hash(bank)!=spec['bank_sha256']:raise ValueError('boundary bank changed')
@@ -122,8 +223,130 @@ def eval_host(c,h):
     return audit(ec)
 
 
+def train_pool(c, phase):
+    from multimodal_jev.experiment_device_plan import deployments
+    from multimodal_jev.source_snapshot import freeze
+    from tools.reports.card_evaluation_multihost import archive, replica, write
+    from tools.reports.native_seal_operations import run_pool, save_once
+    from multimodal_jev.bucket_menu_training import check_epoch
+
+    pool = deployments(c, 'stage2')
+    root = Path(c['output'])
+    prepared = read(root/'prepare.json')
+    if phase == 'train':
+        finite = read(root/'finite.json')
+        if not finite['admitted'] or finite['prepare'] != file_hash(root/'prepare.json'):
+            raise ValueError('Stage2 requires finite admission for this exact configuration')
+    finite = phase == 'finite'
+    arm, = c['arms']
+    receipt = arm+'-finite/finite.json' if finite else arm+'/fit.json'
+    package = root/('cluster-'+phase)
+    common = package/'common'
+    names = ('config.json', 'panel.json', 'panel.npz', 'source.tgz')
+    repo = Path(__file__).resolve().parents[2]
+    if not common.exists():
+        common.mkdir(parents=True)
+        shutil.copyfile(repo/'configs/portable/operations/native-seal-container.json',
+                        common/'native-seal-container.json')
+        snap = freeze(repo, common/'source', patterns=c['source_patterns'], io_workers=c['io_workers'])
+        for name in names:
+            (common/name).hardlink_to(root/name)
+        from tools.reports.card_evaluation_multihost import replica
+
+        replica(root/'frozen', common/'frozen')
+        save_once(package/'source.json', snap)
+    snap = read(package/'source.json')
+    pins = {name: file_hash(common/name) for name in names}
+    worker = read(common/'config.json')
+    if (pins['config.json'] != prepared['config'] or pins['source.tgz'] != prepared['source']
+            or worker['distributed_devices'] != c['distributed_devices']):
+        raise ValueError('Stage2 pooled inputs differ from the prepared configuration')
+    endpoint = read(Path(c['completed_stage1_endpoint'])/'receipt.json')
+    endpoint_path = Path(endpoint['policy'])
+    pack_sha = read(common/'frozen/optimizer-buckets.json')['cache']['sha256']
+    from tools.reports.card_evaluation_multihost import collect_once, stage_asset
+    from tools.reports.card_scoring_multihost import remote
+
+    def mounts(item):
+        node, deployment = item
+        pack = c['packed_acoustics'][node]
+        policy = endpoint_path
+        if deployment['host'] != endpoint['host']:
+            policy = Path(deployment['remote_root']+'-stage1-policy')
+            stage_asset(deployment, package/'endpoint'/endpoint_path.name, str(policy))
+        for path, identity in ((str(policy/'MANIFEST.json'), endpoint['manifest_sha256']),
+                               (str(Path(pack)/'index.json'), pack_sha)):
+            if remote(deployment, 'sha256sum', '--', path).split()[0] != identity:
+                raise ValueError('Stage2 mounted artifact differs on ' + node)
+        return [*deployment['read_only_mounts'], f'{pack}:/jev-stage2-acoustics',
+                f'{policy}:/jev-endpoint']
+
+    if any(d['host'] != endpoint['host'] for _, d in pool):
+        collect_once(dict(host=endpoint['host']), str(endpoint_path.parent),
+                     package/'endpoint', [endpoint_path.name])
+    with ThreadPoolExecutor(max_workers=len(pool)) as executor:
+        node_mounts = list(executor.map(mounts, pool))
+    requests = []
+    for rank, (node, deployment) in enumerate(pool):
+        run_root = package/f'node-{rank}'
+        entry = run_root/'entry'
+        if not entry.exists():
+            replica(common, entry)
+            write(entry, phase, dict(phase='dynamic_menu_training', arm=arm, finite=finite,
+                  inputs='/jev-entry', work='/jev-work', pins=pins, nodes=len(pool),
+                  devices_per_node=len(deployment['devices']), io_workers=c['io_workers'],
+                  source=dict(root='/jev-entry/source', sha256=snap['manifest_sha256'])))
+        job = dict(c['container'], name=phase, devices=deployment['devices'])
+        if rank == 0:
+            job['collect'] = receipt
+        requests.append(archive(run_root, entry, dict(deployment, operations=str(run_root/'ops'),
+            remote_root=deployment['remote_root']+'-'+phase, tag=deployment['tag']+'-'+phase,
+            idle_devices=deployment['devices'], static_torchrun=dict(
+                rank=rank, rendezvous=c['rendezvous'], interface=deployment['interface'])),
+            [[job]], node_mounts[rank]))
+    run_pool(requests)
+    primary = requests[0]
+    proof = read(Path(primary['operations'])/(phase+'-collected.json'))
+    if (proof['config'] != prepared['config'] or proof['source'] != prepared['source']
+            or not all(np.isfinite(row['loss']) and np.isfinite(row['norm'])
+                       and -c['projection_parity'] <= row['kl'] <= c['max_step_kl'] for row in proof['trace'])):
+        raise ValueError('invalid pooled Stage2 update evidence')
+    check_epoch(proof['trace'], read(root/'panel.json')['hold_offset'], c['width'],
+                c['bucket_training']['design'], finite=finite, credit='business_credit' in c['reward'])
+    observed = [read(Path(r['operations'])/(phase+'-launch.json'))['container_id'] for r in requests]
+    geometry = [dict(node=node, devices=deployment['devices']) for node, deployment in pool]
+    if finite:
+        if proof['world'] != c['width'] or len(proof['trace']) != c['bucket_training']['finite_updates']:
+            raise ValueError('incomplete finite Stage2 pool evidence')
+        return dict(admitted=True, prepare=file_hash(root/'prepare.json'), device_pool=geometry, containers=observed)
+    if {r['rank'] for r in proof['ranks']} != set(range(c['width'])):
+        raise ValueError('incomplete formal Stage2 rank set')
+    collect_once(primary, primary['remote_root'], root/arm, [arm+'/weights.pt', arm+'/fit.json',
+                                                              arm+'/policy', arm+'/receipt.json'])
+    collected = root/arm/arm
+    if (file_hash(collected/'weights.pt') != proof['weights'] or read(collected/'fit.json') != proof
+            or file_hash(collected/'policy/MANIFEST.json') != proof['policy_manifest_sha256']):
+        raise ValueError('transferred Stage2 policy did not match the formal run')
+    return dict(passed=True, endpoint=proof['policy_id'], device_pool=geometry, containers=observed,
+                host=primary['host'], remote_root=primary['remote_root'], fit=str(collected/'fit.json'),
+                receipt=str(collected/'receipt.json'), policy_manifest=str(collected/'policy/MANIFEST.json'))
+
+
 def run(c,phase):
+    c = bind_execution(c)
     if phase=='prepare':return prepare(c)
+    if 'stage2_design_sha256' in c:
+        root = Path(c['output'])
+        frozen = root/'config.json'
+        prep = read(root/'prepare.json')
+        worker = read(frozen)
+        if (file_hash(frozen) != prep['config'] or any(worker.get(key) != c.get(key) for key in
+                ('stage2_design_sha256', 'bucket_training', 'training_graph', 'layer_count', 'train_from_stage1_scope'))):
+            raise ValueError('Stage2 execution design differs from the prepared runtime')
+    if 'distributed_devices' in c:
+        if phase not in ('finite', 'train'):
+            raise ValueError('use the paired-endpoint evaluation entry for a pooled run')
+        return train_pool(c, phase)
     with ThreadPoolExecutor(max_workers=len(c['hosts'])) as pool:
         if phase=='finite':
             return dict(admitted=True,hosts=list(pool.map(lambda h:train_host(c,h,True),c['hosts'])),

@@ -40,6 +40,31 @@ def collate(rows, policy_id, *, speech_features=False, **options):
     return packed, positions
 
 
+def collate_audio_only(rows, policy_id, template, **options):
+    """Append one no-rule audio row per distinct recording in this microbatch."""
+    prefix, suffix = template
+    audio_token, marker = options['audio_token_id'], options['decision_token_id']
+    owners, lookup, speech = [], {}, []
+    for row in rows:
+        inp = row['inputs']
+        key = (id(inp['input_features']), id(inp['input_features_mask']))
+        if key not in lookup:
+            lookup[key] = len(speech)
+            sound = inp['input_ids'][inp['input_ids'] == audio_token]
+            ids = torch.cat((prefix, sound, suffix))[None, :]
+            pos = (ids[0] == marker).nonzero().T.contiguous()
+            if pos.shape != (1, 1) or int(pos[0, 0]) < len(prefix) + len(sound):
+                raise ValueError('audio-only template requires one marker after the audio')
+            speech.append(dict(request_id='audio-only:' + row['request_id'], policy_id=policy_id,
+                               positions=pos, inputs=dict(inp, input_ids=ids, attention_mask=torch.ones_like(ids))))
+        owners.append(lookup[key])
+    packed, positions = collate(rows + speech, policy_id, **options)
+    packed['speech_only_rows'] = torch.tensor(owners, dtype=torch.long)
+    packed['speech_only_audio_mask'] = ((packed['input_ids'][len(rows):] == audio_token)
+                                        & packed['attention_mask'][len(rows):].bool())
+    return packed, positions
+
+
 def frozen_frames(backbone, features, mask):
     tower, projector = backbone.audio_tower, backbone.multi_modal_projector
     if (tower.training or projector.training or

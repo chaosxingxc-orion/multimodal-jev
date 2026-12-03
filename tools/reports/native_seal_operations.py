@@ -1,7 +1,7 @@
 """Dispatch a single sealed dataset to its assigned host, with exact Docker handles."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 import fcntl
 import hashlib
 import json
@@ -139,6 +139,80 @@ def idle_npus(smi):
     return {int(i) for i in re.findall(r'No running processes found in NPU ([0-9]+)\b', smi)}
 
 
+@contextmanager
+def joint_device_lease(deployments):
+    """Acquire all declared scheduler locks or release the whole partial set."""
+    paths = set()
+    for node in deployments:
+        paths.add(node['lease'])
+        paths.update(node.get('leases', ()))
+    if not paths:
+        raise ValueError('joint device lease requires configured hosts')
+    with ExitStack() as stack:
+        for path in sorted(paths):
+            check_paths({'accelerator lease': Path(path)})
+            lock = stack.enter_context(Path(path).open('a'))
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ObservationInterrupted('configured resource pool is leased: '+path) from exc
+        yield
+
+
+def run_pool(deployments, *, on_started=None):
+    """Run one distributed job per host, with a barrier between job groups."""
+    from concurrent.futures import as_completed
+    from threading import Barrier, Event
+
+    if not deployments or len({d['host'] for d in deployments}) != len(deployments):
+        raise ValueError('distinct hosts are required for a pooled run')
+    existing = [Path(d['operations'])/'terminal.json' for d in deployments]
+    if any(p.exists() and read_json(p)['exit_code'] != 0 for p in existing):
+        raise ValueError('a pooled operation already terminated with a failure')
+    active = [(i, d) for i, d in enumerate(deployments) if not existing[i].exists()]
+    if not active:
+        return
+    barrier = Barrier(len(active))
+    cancelled = Event()
+
+    def stop_exact(d, handle):
+        ssh = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', d['host']]
+        cid = handle['container_id']
+        state, = json.loads(subprocess.check_output([*ssh, shlex.join(['docker','inspect',cid])], timeout=30))
+        inspect_runtime(state, handle, image=d['image'])
+        if state['Id'] != cid or handle['host'] != d['host'] or handle['remote_root'] != d['remote_root']:
+            raise ValueError('refusing to stop a container outside the failed pool')
+        if state['State']['Running']:
+            subprocess.run([*ssh, shlex.join(['docker','stop',cid])], check=True, timeout=30,
+                           stdout=subprocess.DEVNULL)
+
+    def launch(index, deployment):
+        def started(role):
+            if cancelled.is_set():
+                stop_exact(deployment, read_json(Path(deployment['operations'])/(role+'-launch.json')))
+            elif on_started is not None:
+                on_started(index, role)
+
+        code = run(deployment, on_started=started, resume=True, joint_lease=True,
+                   before_group=barrier.wait)
+        if code:
+            raise ValueError(f"{deployment['host']}: pooled job exit {code}")
+
+    with joint_device_lease(deployments):
+        with ThreadPoolExecutor(max_workers=len(active)) as pool:
+            pending = {pool.submit(launch, index, deployment) for index, deployment in active}
+            for future in as_completed(pending):
+                try:
+                    future.result()
+                except Exception:
+                    cancelled.set()
+                    barrier.abort()
+                    for _, deployment in active:
+                        for path in Path(deployment['operations']).glob('*-launch.json'):
+                            stop_exact(deployment, read_json(path))
+                    raise
+
+
 def container_memory(requested, minimum_gib):
     match = re.fullmatch(r'([1-9][0-9]*)([bkmg]?)', requested)
     if not match or type(minimum_gib) is not int or minimum_gib < 1:
@@ -207,7 +281,8 @@ def wait_for_devices(predecessors, checked, record):
             pass
 
 
-def run(c, on_started=None, *, resume=False, resumable_observation=False):
+def run(c, on_started=None, *, resume=False, resumable_observation=False, joint_lease=False,
+        before_group=None):
     memory_policy = json.loads(RESOURCE_POLICY.read_bytes())
     minimum_memory = memory_policy['minimum_memory_gib']
     limits = {job['name']: container_memory(job['memory'], minimum_memory)
@@ -272,11 +347,11 @@ def run(c, on_started=None, *, resume=False, resumable_observation=False):
                        memory=limits, owner=read_json(journal)['owner'] if journal.exists() else uuid4().hex)
         save_once(journal, attempt)
         return run_attempt(c, root, roles, attempt, group_lease, wait, predecessors, cache_store,
-                           on_started, resumable_observation or resume)
+                           on_started, resumable_observation or resume, joint_lease, before_group)
 
 
 def run_attempt(c, root, roles, attempt, group_lease, wait, predecessors, cache_store,
-                on_started, resumable_observation):
+                on_started, resumable_observation, joint_lease=False, before_group=None):
     host, remote_root = c['host'], c['remote_root']
     limits = attempt['memory']
     archive_sha = attempt['archive_sha256']
@@ -392,7 +467,11 @@ def run_attempt(c, root, roles, attempt, group_lease, wait, predecessors, cache_
 
     def command(job):
         role, devices = job['name'], job['devices']
-        argv = ['docker','create','--pull=never','--network=none','--name',c['tag']+'-'+role,
+        cluster = c.get('static_torchrun')
+        if cluster and (not devices or not joint_lease):
+            raise ValueError('static torchrun requires an externally held joint device lease')
+        network = 'host' if cluster else 'none'
+        argv = ['docker','create','--pull=never','--network='+network,'--name',c['tag']+'-'+role,
                 '--label', OWNER_LABEL+'='+attempt['owner'],
                 '--cpus',str(job['cpus']),'--memory',str(limits[role]),'--shm-size',job['shm'],
                 '--log-driver=json-file','--log-opt','max-size=100m','--log-opt','max-file=3']
@@ -413,6 +492,15 @@ def run_attempt(c, root, roles, attempt, group_lease, wait, predecessors, cache_
         env = dict(PYTHONPATH='/jev-entry/source/src:/jev-entry/source:/jev-entry/source/tools/jev',
                    PYTHONDONTWRITEBYTECODE='1',OMP_NUM_THREADS='2',HCCL_DETERMINISTIC='true',
                    HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',VLLM_WORKER_MULTIPROC_METHOD='spawn')
+        if cluster:
+            address, _, port = cluster['rendezvous'].rpartition(':')
+            if (not re.fullmatch(r'[\w.-]+', address) or not port.isdecimal() or not 1 <= int(port) <= 65535
+                    or type(cluster['rank']) is not int or cluster['rank'] < 0
+                    or not re.fullmatch(r'[\w.-]+', cluster['interface'])):
+                raise ValueError('an explicit static torchrun binding is required')
+            env.update(JEV_STAGE1_NODE_RANK=str(cluster['rank']),
+                       JEV_STAGE1_RENDEZVOUS=cluster['rendezvous'],
+                       GLOO_SOCKET_IFNAME=cluster['interface'])
         if 'visible_ordinal' in job:
             if len(devices) != 1 or job['visible_ordinal'] != '0':
                 raise ValueError('isolated single-device visibility requires container ordinal 0')
@@ -521,15 +609,17 @@ def run_attempt(c, root, roles, attempt, group_lease, wait, predecessors, cache_
                     or terminal.get('status') != status):
                 raise ValueError('exact prerequisite preparation did not finish successfully')
         deploy()
-        with nullcontext() if group_lease else lease():
+        with nullcontext() if group_lease or joint_lease else lease():
             if predecessors:
                 wait_for_devices(predecessors, checked,
                                  lambda name, value: save_once(root/name, value))
             def sequence(chain):
                 failed = {}
                 for group in chain:
+                    if before_group is not None:
+                        before_group()
                     needs_cards = group_lease and any(j['devices'] and j.get('lane') not in failed for j in group)
-                    with lease() if needs_cards else nullcontext():
+                    with lease() if needs_cards and not joint_lease else nullcontext():
                         if needs_cards and not any((root/(j['name']+'-intent.json')).exists() for j in group):
                             await_idle(group)
                         run_group(group, launch, failed)

@@ -113,3 +113,28 @@ def test_same_weight_shapes_different_lora_scaling_rejected(tmp_path,monkeypatch
     model.backbone.q_proj.scaling['default']=2.
     with pytest.raises(ValueError,match='LoRA execution'):
         snapshot.load_policy(path,model,expected_policy_id=identity,expected_contract=contract,expected_base_id='a'*64)
+
+
+def test_linear_marker_policy_exports_only_projection_and_reloads(tmp_path, monkeypatch):
+    from multimodal_jev.context_linear_readout import LinearMarkerReadout
+    from multimodal_jev.context_policy_artifacts import read_execution_bundle
+
+    model, processor, contract = setup(tmp_path, monkeypatch)
+    model.decision_head = LinearMarkerReadout(8).to(torch.bfloat16).eval()
+    contract.update(runtime_profile='provider:fixture', branch=model.decision_head.branch)
+    path = tmp_path / 'linear'
+    policy = snapshot.export_policy(path, model, processor, contract)
+    expected = dict(expected_policy_id=policy, expected_contract=contract, expected_base_id='a'*64)
+    bundle = read_execution_bundle(path, **expected)
+    assert {name for name in bundle['tensors'] if name.startswith('decision_head.')} == {
+        'decision_head.projection.weight', 'decision_head.projection.bias'}
+    tokens = torch.tensor([[1, 19, 2, 19]])
+    inputs = dict(input_ids=tokens, attention_mask=torch.ones_like(tokens))
+    positions = torch.tensor([[1, 3]])
+    with torch.no_grad():
+        probabilities = model(inputs, positions)
+        model.decision_head.projection.bias.add_(1.)
+        assert not torch.equal(model(inputs, positions), probabilities)
+    snapshot.load_policy(path, model, **expected)
+    with torch.no_grad():
+        torch.testing.assert_close(model(inputs, positions), probabilities, atol=0, rtol=0)

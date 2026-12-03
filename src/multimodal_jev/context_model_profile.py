@@ -72,6 +72,17 @@ class ModelProfile:
         return dict(hidden_size=self.hidden_size, num_heads=HEAD_HEADS,
                     ffn_size=self.hidden_size, residual_scale=HEAD_RESIDUAL_SCALE)
 
+    def decision_branch(self, kind):
+        if kind == 'linear_marker':
+            from .context_linear_readout import linear_branch
+            return linear_branch(self.hidden_size)
+        if kind != 'transformer':
+            raise ValueError('unknown decision branch')
+        return dict(self.decision_head(), layers=1,
+                    position_encoding='inherited_backbone_states_no_extra_branch_encoding',
+                    dropout=0., readout='decision_marker_itself',
+                    attention_scope='same_request_valid_causal_prefix_including_marker')
+
     def identity(self):
         """Bind geometry to the exact config and implementation that produced it."""
         payload = dict(schema=SCHEMA, model_type=self.model_type,
@@ -141,8 +152,15 @@ def from_hf(path):
         model_type=model_type, target_prefix=target_prefix)
 
 
-def build_head(profile):
+def build_head(profile, branch=None):
     """Construct the decision branch for this backbone (imports torch lazily)."""
+    if branch is not None and branch.get('kind') == 'linear_marker':
+        from .context_linear_readout import LinearMarkerReadout, linear_branch
+        if branch != linear_branch(profile.hidden_size):
+            raise ValueError('linear decision branch differs from model geometry')
+        return LinearMarkerReadout(profile.hidden_size)
+    if branch is not None and any(branch.get(k) != v for k, v in profile.decision_head().items()):
+        raise ValueError('decision branch differs from model geometry')
     from .context_decision_head import ContextDecisionHead
     return ContextDecisionHead(**profile.decision_head())
 

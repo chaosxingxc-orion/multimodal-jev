@@ -58,12 +58,18 @@ def read_execution_bundle(path, *, expected_policy_id, expected_contract, expect
     semantics = dict(layers=1,position_encoding='inherited_backbone_states_no_extra_branch_encoding',
         dropout=0.,readout='decision_marker_itself',
         attention_scope='same_request_valid_causal_prefix_including_marker')
-    if set(branch) != dimensions | semantics.keys() or any(branch[k] != v for k,v in semantics.items()):
-        raise ValueError('supported shared history branch required')
     # Shape validation must not consume the caller's RNG or allocate a fresh
     # real-sized head before authenticating all of its tensors.
     with torch.device('meta'):
-        head = ContextDecisionHead(**{k:branch[k] for k in dimensions})
+        if branch.get('kind') == 'linear_marker':
+            from .context_linear_readout import LinearMarkerReadout, linear_branch
+            if branch != linear_branch(branch.get('hidden_size')):
+                raise ValueError('invalid linear marker branch')
+            head = LinearMarkerReadout(branch['hidden_size'])
+        else:
+            if set(branch) != dimensions | semantics.keys() or any(branch[k] != v for k,v in semantics.items()):
+                raise ValueError('supported shared history branch required')
+            head = ContextDecisionHead(**{k:branch[k] for k in dimensions})
     shapes = {'decision_head.'+k:tuple(v.shape) for k,v in head.state_dict().items()}
     shapes['decision_token_row'] = (branch['hidden_size'],)
     lora = contract['lora']

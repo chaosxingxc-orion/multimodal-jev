@@ -55,7 +55,17 @@ def endpoint(c, train, launch):
     policy = root/expected
     manifest_path = policy/'MANIFEST.json'
     manifest = json.loads(remote(host, 'cat', str(manifest_path)).stdout)
-    world = len(train['physical_devices'])
+    nodes = c.get('replicated_nodes')
+    replicated = train.get('replicated_dp')
+    if bool(nodes) != bool(replicated):
+        raise ValueError('replicated Stage1 endpoint requires all node handles')
+    if nodes:
+        placements = {rank: node['deployment'] for node in nodes for rank in node['ranks']}
+        world = sum(map(len, replicated['devices_by_node']))
+        if set(placements) != set(range(world)) or sum(len(n['ranks']) for n in nodes) != world:
+            raise ValueError('incomplete Stage1 endpoint rank placement')
+    else:
+        world = len(train['physical_devices'])
     shards = {f'rank-{rank}/checkpoint-{update:04d}.pt' for rank in range(world)}
     hashes = {k: v for k, v in manifest.items() if k != 'policy_id'}
     from hashlib import sha256
@@ -81,7 +91,7 @@ def endpoint(c, train, launch):
         commit_path: sha256(raw).hexdigest(),
         manifest_path: ckpt['joint_policy_manifest_sha256'],
         root/ckpt['execution_file']: ckpt['execution_sha256'],
-        **{root/name: digest for name, digest in ckpt['rank_shards'].items()},
+        **({root/name: digest for name, digest in ckpt['rank_shards'].items()} if not nodes else {}),
     }
     for name, digest in manifest['files'].items():
         rel = Path(name)
@@ -94,11 +104,33 @@ def endpoint(c, train, launch):
     if actual != expected_files:
         raise ValueError('epoch checkpoint bytes differ from the commit')
 
-    rank_records = [root/f'rank-{rank}'/f'update-{update:04d}.json' for rank in range(world)]
-    output = remote(host, 'python3', '-c',
-                    'import json,sys; print(json.dumps([json.load(open(p)) for p in sys.argv[1:]]))',
-                    *map(str, rank_records))
-    rows = json.loads(output.stdout)
+    def records(host, rank_root, ranks):
+        paths = [rank_root/f'rank-{rank}'/f'update-{update:04d}.json' for rank in ranks]
+        output = remote(host, 'python3', '-c',
+                        'import json,sys; print(json.dumps([json.load(open(p)) for p in sys.argv[1:]]))',
+                        *map(str, paths))
+        return json.loads(output.stdout)
+
+    if nodes:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def verify(node):
+            placement = node['deployment']
+            ranks = node['ranks']
+            here = Path(placement['remote_root'])/'formal'
+            expected = {here/'config.json': c['training']['sha256']}
+            expected.update({here/'run'/name: digest for name, digest in ckpt['rank_shards'].items()
+                             if int(name.split('/')[0].split('-')[1]) in ranks})
+            listing = remote(placement['host'], 'sha256sum', '--', *map(str, expected),
+                             timeout=c['hash_timeout_seconds'])
+            if {Path(p): h for h, p in (line.split(maxsplit=1) for line in listing.stdout.decode().splitlines())} != expected:
+                raise ValueError('on-host replicated Stage1 checkpoint differs')
+            return records(placement['host'], here/'run', ranks)
+
+        with ThreadPoolExecutor(max_workers=len(nodes)) as executor:
+            rows = [r for group in executor.map(verify, nodes) for r in group]
+    else:
+        rows = records(host, root, range(world))
     if len(rows) != world or any(r['update'] != update or r['checkpoint'] is not True
             or not math.isfinite(r['metrics']['actor/pg_loss']) for r in rows):
         raise ValueError('missing or invalid all-rank epoch update records')

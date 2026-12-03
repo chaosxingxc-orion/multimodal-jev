@@ -33,3 +33,52 @@ def test_card_training_dedup_retains_order_padding_and_gradients():
     assert torch.equal(ref,out)
     for a,b in zip(torch.autograd.grad(ref.sum(),model.parameters()),torch.autograd.grad(out.sum(),model.parameters())):
         assert torch.equal(a,b)
+
+
+def test_audio_only_vectors_are_shared_between_cards_and_train_the_backbone():
+    from multimodal_jev.card_training_acoustics import collate_audio_only
+    from multimodal_jev.context_decision_model import ContextDecisionModel
+    from multimodal_jev.context_linear_readout import LinearMarkerReadout
+
+    class Backbone(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.audio_tower = nn.Identity()
+            self.multi_modal_projector = nn.Identity()
+            self.embedding = nn.Embedding(16, 2)
+            self.scale = nn.Parameter(torch.tensor([[1., 2.], [3., 4.]]))
+            self.owner_counts = []
+
+        def get_input_embeddings(self):
+            return self.embedding
+
+        def get_audio_features(self, features, mask, return_dict):
+            self.owner_counts.append(len(features))
+            audio = features[:, :2, 0]
+            return SimpleNamespace(pooler_output=audio)
+
+        def get_placeholder_mask(self, ids, embeds, audio):
+            return (ids == 8).unsqueeze(-1)
+
+        def forward(self, inputs_embeds, **kwargs):
+            return SimpleNamespace(last_hidden_state=inputs_embeds.cumsum(1) @ self.scale)
+
+    features = torch.ones((1, 2, 100))
+    mask = (torch.arange(100)[None] < 8).long()
+    options = dict(audio_token_id=8, decision_token_id=9, pad_token_id=0,
+                   audio_chunk_size=100, audio_infer_window=100)
+    rows = []
+    for uid, card in enumerate((2, 3)):
+        ids = torch.tensor([[card, 8, 9]])
+        rows.append(dict(request_id=str(uid), policy_id='policy', positions=torch.tensor([[2]]),
+                         inputs=dict(input_ids=ids, attention_mask=torch.ones_like(ids),
+                                     input_features=features, input_features_mask=mask)))
+    backbone = Backbone().eval()
+    model = ContextDecisionModel(backbone, LinearMarkerReadout(2), 9).eval()
+    packed, positions = collate_audio_only(rows, 'policy', (torch.tensor([1]), torch.tensor([9])), **options)
+    logits, vectors = model(packed, positions, return_logits=True, return_speech=True)
+    torch.testing.assert_close(vectors[0], vectors[1])
+    assert logits.shape == (2, 1)
+    assert backbone.owner_counts == [1]
+    vectors[:, 0].sum().backward()
+    assert backbone.scale.grad.abs().sum() > 0

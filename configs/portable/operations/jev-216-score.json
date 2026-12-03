@@ -1,0 +1,52 @@
+{
+  "output": "${MODEL_ROOT}/train-score",
+  "deployment": "${PHASE_DEPLOYMENT}",
+  "inputs": "${MODEL_ROOT}/endpoint/inputs.json",
+  "seed": 317,
+  "panel_per_class": 2,
+  "long_audio_count": 8,
+  "card_arm": "rules",
+  "widths": [
+    64
+  ],
+  "max_model_len": 4096,
+  "io_workers": 2,
+  "prefetch_audio": 4,
+  "streaming": {
+    "length_window": 8
+  },
+  "torch_threads": 1,
+  "worker_timeout_seconds": 54000,
+  "fsdp_timeout_seconds": 900,
+  "fsdp_master_addr": "127.0.0.1",
+  "fsdp_master_port": 29500,
+  "coordination_seconds": 2,
+  "probability_atol": 1e-06,
+  "resources": {
+    "cpus": 128,
+    "memory": "1024g",
+    "shm": "8g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py"
+  ],
+  "formal": {
+    "epoch_handoff": "${MODEL_ROOT}/endpoint",
+    "synthetic_cache": "${CARD_SCORE_SYNTHETIC_CACHE}"
+  },
+  "recordings_per_block": 64,
+  "cpu_workers": 8,
+  "audit_min_parallel_blocks": 16,
+  "concurrent_scoring": {
+    "replicas_per_device": "${CARD_SCALE_SCORE_REPLICAS}",
+    "max_batch_audio_chunks": 384,
+    "pilot_recordings": 3000
+  },
+  "execution_design": "${JEV216_DESIGN}",
+  "reuse_packed_acoustics": true,
+  "node_bindings": "${PHASE_NODES}"
+}

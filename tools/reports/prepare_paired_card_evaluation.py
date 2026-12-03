@@ -93,6 +93,45 @@ def settings(pin):
     return read_pinned(pin)['macros']['NATIVE_SEAL_CONTAINER_CONFIG']
 
 
+def bind_shared_evaluation_inputs(ports, publication, shared_root, *, io_workers):
+    """Bind read-only encoded inputs without changing a panel's sealed identity."""
+    from tools.reports.native_evaluation_cache import preflight
+
+    shared = Path(shared_root).resolve()
+    if set(publication) != set(ports):
+        raise ValueError('declare a shared evaluation cache for every selected dataset')
+    mounts = {}
+    for dataset, port in ports.items():
+        source = port['cache']
+        binding = publication[dataset]
+        if set(binding) - {'output', 'cache_identity', 'seal_replica'}:
+            raise ValueError('invalid shared evaluation input binding')
+
+        def location(value):
+            path = Path(value)
+            if not path.is_absolute() or not path.resolve().is_relative_to(shared):
+                raise ValueError('evaluation inputs must be published under the read-only shared root')
+            return str(path)
+
+        output = location(binding['output'])
+        existing = source['cache_identity']
+        if binding['cache_identity'] != existing:
+            raise ValueError('shared cache does not match the registered evaluation tensors')
+        cache = dict(source, output=output, cache_identity=existing)
+        if 'seal_replica' in binding:
+            canonical = source['seal']['root']
+            replica = location(binding['seal_replica'])
+            if canonical in mounts and mounts[canonical] != replica:
+                raise ValueError('one canonical evaluation seal has conflicting replicas')
+            mounts[canonical] = replica
+        # Full inventory verification runs once on the controller, without reserving cards.
+        checked = dict(cache, seal=dict(cache['seal'], root=mounts.get(cache['seal']['root'], cache['seal']['root'])))
+        preflight(checked, io_workers=io_workers)
+        port['cache'] = cache
+        port['cache_verification'] = str(Path(output)/'VERIFIED.json')
+    return mounts
+
+
 def extend_official(entry, inputs, clean):
     """Evaluate only the extra official rows; share the clean predictions."""
     name = inputs['dataset']
@@ -279,6 +318,8 @@ def single_endpoint(c):
 
 
 def paired_endpoints(c):
+    if 'pooled_stage2_endpoint' in c:
+        return pooled_endpoints(c)
     c = bind_completed_endpoints(c) if 'completed_endpoints' in c else c
     parent = read_pinned(c['old_parent'])
     policy_proof = read_pinned(c['stage1_audit'])
@@ -313,7 +354,47 @@ def paired_endpoints(c):
                                       binding=binding), {c['stage1_snapshot'], str(Path(trained_deploy['remote_root'])/'tpo')})
 
 
+def pooled_endpoints(c):
+    """Bind the menu trainer's independently audited endpoint to the paired scorer."""
+    completed = c['pooled_stage2_endpoint']
+    first = Path(completed['stage1_receipt'])
+    s1 = json.loads(first.read_bytes())
+    train = pinned(first.with_name('training.json'), s1['config_sha256'])
+    cards = pinned(first.with_name('inputs.json'), s1['inputs_sha256'])['cards']
+    manifest = pinned(first.with_name('endpoint-manifest.json'), s1['manifest_sha256'])
+    locations = read_pinned(completed['stage2_result'])
+    fit = json.loads(Path(locations['fit']).read_bytes())
+    receipt = Path(locations['receipt'])
+    s2 = json.loads(receipt.read_bytes())
+    if (s1['passed'] is not True or s1['container_exited'] is not True or s1['exit_code'] != 0
+            or completed_update(train, s1) != s1['updates'] or s1['policy_id'] != manifest['policy_id']
+            or train['single_card']['sha256'] != cards['sha256']
+            or locations['passed'] is not True or s2['passed'] is not True or s2['window'] != 'formal'
+            or s2['source_policy_id'] != s1['policy_id']
+            or s2['endpoint'] != locations['endpoint'] or s2['endpoint'] != fit['policy_id']
+            or s2['updates'] != len(fit['trace']) or s2['endpoint'] == s1['policy_id']
+            or file_hash(locations['policy_manifest']) != s2['manifest_sha256']):
+        raise ValueError('paired evaluation requires audited and related Stage1 and Stage2 endpoints')
+    root = str(Path(locations['remote_root'])/completed['stage2_arm'])
+    parent = read_pinned(c['old_parent'])
+    parent.update(model=train['model'], base_id=train['base_id'], source_policy=s1['policy'],
+                  source_policy_id=s1['policy_id'], source_contract=manifest['contract'])
+    args = dict(audited_endpoints=dict(tpo=dict(root=root, receipt_sha256=file_hash(receipt),
+                                    policy_id=s2['endpoint'], updates=s2['updates'])))
+    return (dict(c, stage1_snapshot=s1['policy'], cards=cards), parent,
+            dict(stage1=s1['policy_id'], tpo=s2['endpoint']), args, {s1['policy'], root})
+
+
 def run(c):
+    from multimodal_jev.experiment_device_plan import deployments
+
+    pool = deployments(c, 'evaluation')
+    if pool is not None:
+        blocks = dict(c['sample_blocks'], devices=pool[0][1]['devices'])
+        if ('resume_from' in blocks or set(c) & {'reuse_stage1_evaluation', 'performance_comparison',
+                                                'single_card_probe', 'exact_probability_archive'}):
+            raise ValueError('pooled evaluation requires new inference on a frozen block plan')
+        c = dict(c, sample_blocks=blocks, deployment=pool[0][1])
     deployment = dict(c['deployment'])
     evaluation = deployment.pop('evaluation_options', {})
     if (not isinstance(evaluation, dict)
@@ -322,6 +403,8 @@ def run(c):
             or evaluation.keys() & c.keys()):
         raise ValueError('invalid or duplicate evaluation options in the deployment binding')
     c = dict(c, deployment=deployment, **evaluation)
+    if pool is not None and set(evaluation) & {'reuse_stage1_evaluation', 'exact_probability_archive'}:
+        raise ValueError('pooled evaluation requires new inference on a frozen block plan')
     base = settings(c['eval_plan'])
     score_base = settings(c['eval_score'])
     cal_previous = settings(c['eval_calibration'])
@@ -400,6 +483,10 @@ def run(c):
             raise ValueError('explicit dataset subset must be in the sealed comparison')
         ports = {name: ports[name] for name in subset}
         partitions = {name: partitions[name] for name in subset}
+    shared_seals = {}
+    if 'shared_evaluation_inputs' in c:
+        shared_seals = bind_shared_evaluation_inputs(ports, c['shared_evaluation_inputs'],
+                                                     deployment['shared_root'], io_workers=c['io_workers'])
     test_rosters = c.get('test_rosters', {})
     if set(test_rosters) - ports.keys() or set(test_rosters) & c.get('train_derived_overlays', {}).keys():
         raise ValueError('TEST roster needs one unambiguous sealed panel')
@@ -683,20 +770,45 @@ def run(c):
     score_jobs = [] if probe else [[cpu('score','metrics.json')]]
     if checks:
         cal_groups = [checks, *cal_groups] if finite else [*cal_groups, checks]
-    with tarfile.open(root/'entry.tar', 'x') as archive:
-        archive.add(entry, arcname='entry')
     for port in ports.values():
         inputs.update((port['cache']['output'], port['cache']['seal']['root']))
+    mounts = [shared_seals.get(p, p)+':'+p for p in sorted(inputs)
+              if not any(Path(p).is_relative_to(r) for r in
+                         (deploy['shared_root'], '/jev-entry', '/jev-work'))]
+    if pool is not None:
+        from json import loads
+
+        completed = c['pooled_stage2_endpoint']
+        s1 = loads(Path(completed['stage1_receipt']).read_bytes())
+        s2 = read_pinned(completed['stage2_result'])
+        endpoint_hosts = {parent['source_policy']: s1['host']}
+        endpoint_hosts.update({p['root']: s2['host'] for p in training_args['audited_endpoints'].values()})
+        from tools.reports.card_evaluation_multihost import prepare
+        return prepare(root, pool, mounts, pre, prep, checks, calibration if cal_groups and 'reuse' not in c else [],
+                       workers, score_jobs, fit_harness and 'reuse' not in c, finite, admission,
+                       endpoint_hosts)
+    with tarfile.open(root/'entry.tar', 'x') as archive:
+        archive.add(entry, arcname='entry')
     entry_pins = {str(p.relative_to(entry)):file_hash(p) for p in
                   [*entry.glob('*.json'), *entry.glob('official-supplement/**/*.json'), entry/'source/FILES.json']}
     deploy.update(archive=str(root/'entry.tar'), entry_archive_sha256=file_hash(root/'entry.tar'), entry_pins=entry_pins,
                   chains=[[*pre, [prep], *cal_groups, workers, *score_jobs]],
-                  read_only_mounts=[p+':'+p for p in sorted(inputs)
-                                    if not any(Path(p).is_relative_to(r) for r in
-                                               (deploy['shared_root'], '/jev-entry','/jev-work'))],
+                  read_only_mounts=mounts,
                   wait_for_lease=True, device_group_lease=True)
     commit_json(root/'operations-local.json', macros('NATIVE_SEAL_OPERATIONS_CONFIG',deploy))
 
 
 if __name__ == '__main__':
-    run(load_config(*sys.argv[1:])[0])
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('config')
+    parser.add_argument('local')
+    parser.add_argument('--execute', action='store_true')
+    args = parser.parse_args()
+    c, _ = load_config(args.config, args.local)
+    if args.execute:
+        from tools.reports.card_evaluation_multihost import execute
+        path = Path(c['output'])/'multihost-evaluation.json'
+        execute(json.loads(path.read_bytes()) if path.exists() else run(c))
+    else:
+        run(c)

@@ -1,5 +1,8 @@
 """Complete-menu actor training with bounded graphs and sparse rule edits."""
+from collections import OrderedDict
 from functools import lru_cache
+from itertools import count as step_numbers
+from math import isfinite
 
 import numpy as np
 import torch
@@ -10,13 +13,53 @@ from .card_token_buckets import BucketCursor
 from .card_tpo_schedule import geometry
 from .dynamic_menu_reward import menu_row_terms, true_select_shortfall
 from .named_boundary import suppression_cost
+from .grouped_menu_training import (
+    average_gradients, backward_group, bounded_update, kl_search_start, score_recording_menus, stage_recording_menus,
+)
+from .stage2_menu_inputs import MenuInputs
+
+
+def menu_runtime(bucket_training, reward):
+    """Validate execution-only settings against the number of length buckets."""
+    _, micros = geometry(bucket_training['design'])
+    runtime = bucket_training.get('grouped_menus')
+    if runtime is None:
+        if any(m != 1 for m in micros):
+            raise ValueError('grouped_menus must be configured for multiple episodes per microbatch')
+    else:
+        required = {'menu_batch_rows_by_bucket', 'kl_growth_fraction', 'reuse_kl_recordings', 'activation_checkpointing'}
+        if (not isinstance(runtime, dict) or not required <= runtime.keys()
+                or runtime.keys() - required - {'pack_by_length', 'reuse_kl_inputs', 'gradient_bucket_bytes',
+                    'reuse_training_recordings', 'acoustic_cache_bytes', 'kl_menu_batch_rows_by_bucket',
+                    'compact_inputs_by_bucket', 'early_kl_rejection_by_bucket'}
+                or 'business_credit' not in reward):
+            raise ValueError('invalid grouped full-menu runtime')
+        widths = (runtime['menu_batch_rows_by_bucket'],
+                  runtime.get('kl_menu_batch_rows_by_bucket', runtime['menu_batch_rows_by_bucket']))
+        compact = runtime.get('compact_inputs_by_bucket', [False] * len(micros))
+        early_kl = runtime.get('early_kl_rejection_by_bucket', [False] * len(micros))
+        fraction = runtime['kl_growth_fraction']
+        if (any(not isinstance(group, list) or len(group) != len(micros)
+                or any(type(w) is not int or w < 1 for w in group) for group in widths)
+                or type(fraction) not in (int, float) or not isfinite(fraction) or not 0 <= fraction < 1
+                or type(runtime['reuse_kl_recordings']) is not bool
+                or type(runtime['activation_checkpointing']) is not bool
+                or any(type(runtime.get(key, 0)) is not int or runtime.get(key, 0) < 0
+                       for key in ('gradient_bucket_bytes', 'acoustic_cache_bytes'))
+                or any(type(runtime.get(key, False)) is not bool for key in
+                       ('pack_by_length', 'reuse_kl_inputs', 'reuse_training_recordings'))
+                or any(not isinstance(flags, list) or len(flags) != len(micros)
+                       or any(type(enabled) is not bool for enabled in flags)
+                       for flags in (compact, early_kl))
+                or (('kl_menu_batch_rows_by_bucket' in runtime or any(early_kl))
+                    and not runtime.get('reuse_kl_inputs', False))):
+            raise ValueError('invalid grouped full-menu runtime')
+    return micros, runtime
 
 
 def episode_batches(sampler, population, lengths, design, world, seed):
     """Choose all four recordings from the current EMA before measuring the longest row."""
-    spec, micros = geometry(design)
-    if any(m != 1 for m in micros):
-        raise ValueError('streaming actor expects one episode per graph')
+    spec, _ = geometry(design)
     order = np.random.default_rng(seed).permutation(population).tolist()
     cursor = BucketCursor([order], spec, world)
     step = 0
@@ -99,39 +142,193 @@ def episode_backward(rows, gold, columns, score, edited_score, effects, pool, rn
     return torch.stack(old), loss, len(picked)
 
 
+def projected_recordings(backbone, pack, ids, device, max_bytes):
+    """Cache model-bound projected audio on the host across macro batches."""
+    from .card_training_acoustics import frozen_frames
+
+    if type(max_bytes) is not int or max_bytes <= 0:
+        raise ValueError('positive acoustic cache capacity required')
+    cached, used = OrderedDict(), 0
+
+    def get(row):
+        nonlocal used
+        if row in cached:
+            cached.move_to_end(row)
+            return cached[row][0]
+        inputs = pack.read(ids[row])
+        frames = frozen_frames(backbone, inputs['input_features'].to(device),
+                               inputs['input_features_mask'].to(device)).cpu().contiguous()
+        if frames.ndim != 2 or frames.shape[0] != inputs['input_ids'].numel():
+            raise ValueError('frozen acoustic length differs')
+        # The raw pack owns the mapped acoustic inputs. Retain only lightweight
+        # views and account for owned token and projected-frame storage.
+        size = frames.untyped_storage().nbytes() + inputs['input_ids'].untyped_storage().nbytes()
+        result = inputs, frames
+        if size <= max_bytes:
+            while used + size > max_bytes:
+                _, (_, evicted) = cached.popitem(last=False)
+                used -= evicted
+            cached[row] = result, size
+            used += size
+        return result
+
+    return get
+
+
 class RecordingScorer:
-    """Reuse frozen acoustic output for all original and edited rules in one macro batch."""
-    def __init__(self, model, pack, ids, tiles, effects, opt, pid, device, width, render):
+    """Reuse frozen audio and batch full menus over recordings and rule cards."""
+    def __init__(self, model, pack, ids, tiles, effects, opt, pid, device, batch_rows, render, *,
+                 recording_source=None, collate=None, recompute=False, pack_by_length=False,
+                 kl_batch_rows=None, compact_inputs=False):
+        from itertools import islice
+
         from .card_training_acoustics import frozen_frames
         from .context_audio_collate import collate_card_text
 
+        if kl_batch_rows is None:
+            kl_batch_rows = batch_rows
+        if any(type(width) is not int or width < 1 for width in (batch_rows, kl_batch_rows)):
+            raise ValueError('forward row cap must be a positive integer')
+        if recompute and model.training:
+            raise ValueError('menu checkpointing requires deterministic evaluation mode')
+        if compact_inputs and collate is not None:
+            raise ValueError('compact menu inputs require the authenticated acoustic path')
+        self.scored_rows = 0
+        self.padded_tokens = 0
+
         @lru_cache(maxsize=None)
         def recording(r):
-            inputs = pack.read(ids[r])
-            frames = frozen_frames(model.backbone, inputs['input_features'].to(device),
-                                   inputs['input_features_mask'].to(device))
+            if recording_source is None:
+                inputs = pack.read(ids[r])
+                frames = frozen_frames(model.backbone, inputs['input_features'].to(device),
+                                       inputs['input_features_mask'].to(device))
+            else:
+                inputs, frames = recording_source(r)
             if frames.shape[0] != inputs['input_ids'].numel():
                 raise ValueError('frozen acoustic length differs')
             return inputs, frames
 
-        def logits(r, cards):
-            inputs, frames = recording(r)
-            values = []
-            for i in range(0, len(cards), width):
-                group = list(render(inputs, cards[i:i+width], opt, ids[r], pid))
-                packed, marker = collate_card_text(group, policy_id=pid, **opt)
-                tokens, mask, pos = (packed[k].to(device) for k in ('input_ids','attention_mask','position_ids'))
-                embed = model.backbone.get_input_embeddings()(tokens)
-                audio = frames.repeat(len(group), 1)
-                slots = model.backbone.get_placeholder_mask(tokens, embed, audio)
-                hidden = model.backbone(inputs_embeds=embed.masked_scatter(slots, audio), attention_mask=mask,
-                                        position_ids=pos, use_cache=False, return_dict=True).last_hidden_state
-                values.append(model.decision_head(hidden, marker.to(device), mask.bool(), return_logits=True).flatten().float())
-            return torch.cat(values)
+        compact = MenuInputs(recording, opt) if compact_inputs else None
 
-        self.score = lambda r, cols: logits(r, [tiles[o] for o in cols])
-        self.edited = lambda r, o, b, kind: logits(r, [effects.edited(o, b, kind)])[0]
-        self.clear = recording.cache_clear
+        def prepare(rows):
+            if compact is not None:
+                return compact.prepare(rows)
+            items, features = [], []
+            for j, (r, tile) in enumerate(rows):
+                inputs, frames = recording(int(r))
+                item = next(render(inputs, [tile], opt, ids[int(r)], pid))
+                item['request_id'] += f':grouped-{j}'
+                items.append(item)
+                features.append(frames)
+            if collate is None:
+                packed, marker = collate_card_text(items, policy_id=pid, **opt)
+            else:
+                packed, marker = collate(items, features, opt)
+            return packed, marker, features
+
+        @lru_cache(maxsize=None)
+        def device_frames(row):
+            return recording(row)[1].to(device)
+
+        def forward(prepared):
+            packed, marker, features = prepared
+            self.scored_rows += packed['input_ids'].shape[0]
+            self.padded_tokens += packed['input_ids'].numel()
+            tokens, mask, pos = (packed[k].to(device) for k in ('input_ids','attention_mask','position_ids'))
+            embed = model.backbone.get_input_embeddings()(tokens)
+            if compact is not None:
+                owners, gather, slots = features
+                source = torch.cat([device_frames(row) for row in owners], dim=0)
+                audio = source.index_select(0, gather.to(device))
+                embed = embed.flatten(0, 1).index_copy(0, slots.to(device), audio).view_as(embed)
+            else:
+                audio = packed.get('projected')
+                if audio is None:
+                    audio = torch.cat(features, dim=0)
+                audio = audio.to(device)
+                slots = model.backbone.get_placeholder_mask(tokens, embed, audio)
+                embed = embed.masked_scatter(slots, audio)
+            def backbone(embeds, attention, positions):
+                return model.backbone(inputs_embeds=embeds, attention_mask=attention,
+                                      position_ids=positions, use_cache=False, return_dict=True).last_hidden_state
+            args = (embed, mask, pos)
+            if recompute and torch.is_grad_enabled():
+                from torch.utils.checkpoint import checkpoint
+                hidden = checkpoint(backbone, *args, use_reentrant=False, preserve_rng_state=False)
+            else:
+                hidden = backbone(*args)
+            return model.decision_head(hidden, marker.to(device), mask.bool(), return_logits=True).flatten().float()
+
+        def plan(rows, limit):
+            rows = list(rows)
+            if not pack_by_length or len(rows) <= limit:
+                return iter(rows), None
+            sizes = [recording(int(r))[1].shape[0] + len(pre) + len(post)
+                     for r, (pre, post) in rows]
+            order = np.argsort(sizes, kind='stable')
+            return (rows[i] for i in order), np.argsort(order)
+
+        def restore(chunks, order):
+            if not chunks:
+                return torch.empty((0,), device=device)
+            scores = torch.cat(chunks)
+            return scores if order is None else scores.index_select(0, torch.as_tensor(order, device=device))
+
+        def score_rows(rows):
+            rows, order = plan(rows, batch_rows)
+            chunks = []
+            while block := list(islice(rows, batch_rows)):
+                chunks.append(forward(prepare(block)))
+            return restore(chunks, order)
+
+        def menu_rows(requests):
+            count = len(requests[0][1]) if requests else len(tiles)
+            if any(len(cols) != count for _, cols in requests):
+                raise ValueError('grouped full menus must have equal candidate counts')
+            return ((r, tiles[col]) for r, cols in requests for col in cols), (len(requests), count)
+
+        def menus(requests):
+            rows, shape = menu_rows(requests)
+            return score_rows(rows).reshape(shape)
+
+        def stage_menus(requests, *, check_prefix=False):
+            """Build invariant CPU inputs once; score them afresh for each set of weights."""
+            rows, shape = menu_rows(requests)
+            rows, order = plan(rows, kl_batch_rows)
+            blocks = []
+            while block := list(islice(rows, kl_batch_rows)):
+                packed, marker, features = prepare(block)
+                # The frozen frames are shared per recording, not retained once per card.
+                packed.pop('projected', None)
+                blocks.append((packed, marker, features))
+            if not check_prefix:
+                return lambda: restore([forward(batch) for batch in blocks], order).reshape(shape)
+
+            # Empty tail ranks still participate in the same prefix collective.
+            first_width = blocks[0][0]['input_ids'].shape[0] if blocks else 0
+            first_indices = (np.arange(first_width) if order is None else np.argsort(order)[:first_width])
+
+            def checked(reject):
+                scores = [forward(blocks[0])] if blocks else []
+                prefix = scores[0] if scores else torch.empty((0,), device=device)
+                if reject(prefix, first_indices):
+                    return None
+                scores.extend(forward(batch) for batch in blocks[1:])
+                return restore(scores, order).reshape(shape)
+
+            return checked
+
+        self.score = lambda r, cols: menus([(int(r), list(cols))])[0]
+        self.menus = menus
+        self.stage_menus = stage_menus
+        self.edited_many = lambda requests: score_rows((int(r), effects.edited(o, b, kind))
+                                                       for r, o, b, kind in requests)
+        self.edited = lambda r, o, b, kind: score_rows([(int(r), effects.edited(o, b, kind))])[0]
+        def clear():
+            device_frames.cache_clear()
+            recording.cache_clear()
+
+        self.clear = clear
 
 
 def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, tiles,
@@ -153,14 +350,39 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
     columns = list(range(len(tiles)))
     trace = []
     seen = set()
-    batches = episode_batches(sampler, n, lengths, c['bucket_training']['design'], world, c['seed'])
-    for step, (episodes, bucket, maximum) in enumerate(batches):
+    design = c['bucket_training']['design']
+    micros_by_bucket, runtime = menu_runtime(c['bucket_training'], c['reward'])
+    if runtime is not None and model.training:
+        raise ValueError('menu batching and score reuse require deterministic evaluation mode')
+    compact_by_bucket = (runtime or {}).get('compact_inputs_by_bucket', [False] * len(micros_by_bucket))
+    early_kl_by_bucket = (runtime or {}).get('early_kl_rejection_by_bucket', [False] * len(micros_by_bucket))
+    search_cfg = (dict(max_step_kl=c['max_step_kl'], growth_kl_fraction=runtime['kl_growth_fraction'])
+                  if runtime is not None else None)
+    search_state = None
+    cache_bytes = runtime.get('acoustic_cache_bytes', 0) if runtime else 0
+    recording_source = projected_recordings(model.backbone, pack, ids, device, cache_bytes) if cache_bytes else None
+    kl_rows_by_bucket = (runtime.get('kl_menu_batch_rows_by_bucket', runtime['menu_batch_rows_by_bucket'])
+                         if runtime else None)
+    batches = episode_batches(sampler, n, lengths, design, world, c['seed'])
+    for step in step_numbers():
+        sampling_start = time.monotonic()
+        batch = next(batches, None)
+        if batch is None:
+            break
         start = time.monotonic()
+        sampling_seconds = start - sampling_start
+        episodes, bucket, maximum = batch
         count = len(episodes)
         if seen.intersection(episodes[:,0]): raise ValueError('repeated TRAIN anchor')
         seen.update(episodes[:,0])
         local = episodes[rank::world]
-        scorer = RecordingScorer(model, pack, ids, tiles, effects, opt, pid, device, width, render)
+        batch_rows = runtime['menu_batch_rows_by_bucket'][bucket] if runtime is not None else width
+        kl_rows = kl_rows_by_bucket[bucket] if kl_rows_by_bucket is not None else batch_rows
+        scorer = RecordingScorer(model, pack, ids, tiles, effects, opt, pid, device, batch_rows, render,
+                                 recording_source=recording_source, kl_batch_rows=kl_rows,
+                                 recompute=runtime is not None and runtime['activation_checkpointing'],
+                                 pack_by_length=runtime is not None and runtime.get('pack_by_length', False),
+                                 compact_inputs=compact_by_bucket[bucket])
         optimizer.zero_grad(set_to_none=True)
         for v in master:
             v.grad = torch.zeros_like(v)
@@ -169,39 +391,65 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
         pairs = 0
         credit_trace = (loss.new_zeros(len(CREDIT_TERMS) + 1)
                         if 'business_credit' in c['reward'] else None)
-        for episode in local:
-            rng = np.random.default_rng([c['seed'], step, int(episode[0])])
+        micro = micros_by_bucket[bucket]
+        for offset in range(0, len(local), micro):
+            block = local[offset:offset+micro]
             for p in params.values():
                 p.grad = None
-            logits, cost, edits = episode_backward(episode, y, len(columns), scorer.score, scorer.edited,
-                effects, pool, rng, c['reward'], arm, edge, policy['suppression'], world/count, credit_trace)
+            randomizers = [np.random.default_rng([c['seed'], step, int(episode[0])]) for episode in block]
+            if runtime is not None:
+                logits, cost, edits, terms, active = backward_group(
+                    block, y, len(columns), scorer, effects, pool, randomizers,
+                    c['reward'], edge, count, scale=world,
+                    reuse_recordings=runtime.get('reuse_training_recordings', False))
+                logits = logits.flatten(0, 1)
+                loss += cost * world
+                credit_trace[:-1] += terms
+                credit_trace[-1] += active
+            else:
+                logits, cost, edits = episode_backward(block[0], y, len(columns), scorer.score, scorer.edited,
+                    effects, pool, randomizers[0], c['reward'], arm, edge, policy['suppression'], world/count, credit_trace)
+                loss += cost * (world/count)
             for p, v in zip(params.values(), master, strict=True):
                 if p.grad is not None:
                     v.grad.add_(p.grad.detach().float())
                     p.grad = None
             old.append(logits)
-            loss += cost * (world/count)
             pairs += edits
         old = torch.cat(old) if old else torch.empty((0,len(columns)), device=device)
         if step == 0:
             gap = (old.sigmoid() - torch.as_tensor(ref[local.flatten()], device=device)).abs()
             errors = gather(torch.tensor([gap.max().item() if gap.numel() else 0.]))
             if not torch.isfinite(errors).all() or errors.max().item() > c['projection_parity']: raise ValueError('bucket actor probability parity')
+        train_scored_rows, train_padded_tokens = scorer.scored_rows, scorer.padded_tokens
         prev = [v.detach().clone() for v in master]
-        for v in master:
-            v.grad = average(v.grad).to(device)
+        sync_start = time.monotonic()
+        gradient_bucket = runtime.get('gradient_bucket_bytes', 0) if runtime is not None else 0
+        if gradient_bucket:
+            if world > 1:
+                average_gradients(master, average, gradient_bucket)
+        else:
+            for v in master:
+                v.grad = average(v.grad).to(device)
+        gradient_sync_seconds = time.monotonic() - sync_start
         norm = torch.nn.utils.clip_grad_norm_(master, c['grad_clip'], error_if_nonfinite=True)
         optimizer.step()
         with torch.no_grad():
-            delta = [v-a for v,a in zip(master,prev)]
-            for back in range(c['max_backtracks']+1):
-                for p,v,a,d in zip(params.values(),master,prev,delta):
-                    v.copy_(a+2**(-back)*d); p.copy_(v)
-                new = torch.stack([scorer.score(r, columns) for r in local.flatten()]) if len(local) else old
-                kl = torch.nn.functional.softplus(new)-torch.nn.functional.softplus(old)-old.sigmoid()*(new-old)
-                kl = average(kl.sum() * (world/(episodes.size*len(columns))))
-                if -c['projection_parity'] <= kl.item() <= c['max_step_kl']: break
-            else: raise ValueError('global KL exceeded')
+            kl_start = time.monotonic()
+            options = dict(grouped=runtime is not None,
+                           reuse_recordings=runtime is not None and runtime['reuse_kl_recordings'])
+            check_prefix = search_state is None and early_kl_by_bucket[bucket]
+            score = (stage_recording_menus(scorer, local, columns, **options, check_prefix=check_prefix)
+                     if runtime is not None and runtime.get('reuse_kl_inputs', False) else
+                     lambda: score_recording_menus(scorer, local, columns, **options))
+            new, search_state = bounded_update(
+                params.values(), master, prev, old, score,
+                lambda total: average(total * (world / (episodes.size * len(columns)))),
+                max_step_kl=c['max_step_kl'], negative_tolerance=c['projection_parity'],
+                max_backtracks=c['max_backtracks'], start=kl_search_start(search_cfg, search_state),
+                early_rejection=check_prefix)
+            kl_seconds = time.monotonic() - kl_start
+            del score
             # Pad only the collective buffer. Never train or refresh EMA on a padded row.
             slots = -(-count//world)
             padded = new.new_zeros((slots,4,len(columns)))
@@ -213,9 +461,17 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
             mean = average(loss).item()
             pairs = int(gather(torch.tensor([pairs])).sum())
         scorer.clear()
-        trace.append(dict(step=step+1,loss=mean,kl=kl.item(),norm=norm.item(),ema_updates=sampler.ema.updates,
-            roster=roster.tolist(),anchors=count,bucket=bucket,max_tokens=maximum,backtracks=back,
-            counterfactual_cards=pairs,seconds=time.monotonic()-start))
+        trace.append(dict(step=step+1,loss=mean,norm=norm.item(),ema_updates=sampler.ema.updates,
+            roster=roster.tolist(),anchors=count,bucket=bucket,max_tokens=maximum,
+            backtracks=search_state['step_halvings'],
+            kl_seconds=kl_seconds, **search_state,
+            gradient_sync_seconds=gradient_sync_seconds,
+            rank_train_scored_rows=train_scored_rows, rank_train_padded_tokens=train_padded_tokens,
+            rank_kl_scored_rows=scorer.scored_rows-train_scored_rows,
+            rank_kl_padded_tokens=scorer.padded_tokens-train_padded_tokens,
+            microbatch_per_rank=micro, menu_batch_rows=batch_rows,
+            kl_menu_batch_rows=kl_rows,
+            counterfactual_cards=pairs,sampling_seconds=sampling_seconds,seconds=time.monotonic()-start))
         if credit_trace is not None:
             totals = gather(credit_trace).reshape(world, -1).sum(0)
             trace[-1]['weighted_deficits'] = dict(zip(CREDIT_TERMS, (totals[:-1] / count).tolist(), strict=True))
@@ -223,8 +479,9 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
         if rank == 0:
             if (step+1)%c['formal']['save_every']==0:
                 commit_file(dest/f'update-{step+1}.pt',lambda f:torch.save(dict(step=step+1,master=[v.detach().cpu() for v in master],
-                    optimizer=optimizer.state_dict(),ema=sampler.ema.state_dict(),replay=replay.p,config=config_sha),f))
-            print(arm_name,step+1,count,mean,kl.item(),trace[-1]['seconds'],flush=True)
+                    optimizer=optimizer.state_dict(),ema=sampler.ema.state_dict(),replay=replay.p,config=config_sha,
+                    kl_search=search_state),f))
+            print(arm_name,step+1,count,mean,search_state['kl'],trace[-1]['seconds'],flush=True)
         if finite and len(trace) == c['bucket_training']['finite_updates']:
             return trace
     if len(seen) != n: raise ValueError('incomplete TRAIN epoch')

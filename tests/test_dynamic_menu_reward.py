@@ -57,6 +57,27 @@ def test_audio_weights_refresh_and_keep_support():
     np.testing.assert_allclose(r.competing(1,np.arange(2),np.array([1.,0])),[1.,0])
 
 
+def test_replay_probability_weights_match_full_menu_formula_after_duplicate_refresh():
+    from multimodal_jev.named_boundary import BoundaryReplay
+
+    rng = np.random.default_rng(61)
+    gold = rng.integers(0, 5, size=23)
+    edge = rng.random((5, 5)) < .7
+    replay = BoundaryReplay(gold, rng.random((23, 5)), edge,
+                            dict(peer_mix=.4, uniform_audio=.25), dict(positive_floor=.9, negative_cap=.6))
+    ix = np.array([0, 3, 5, 16, 22])
+    replay.refresh([0, 21, 22, 22], torch.from_numpy(rng.random((4, 5))).logit())
+    for owner in range(5):
+        scores, labels = replay.p[ix], gold[ix]
+        truth = scores[np.arange(len(ix)), labels]
+        strongest = np.where(np.arange(5) != labels[:, None], scores, -1).max(1)
+        risk = np.maximum(.9 - truth, 0) + np.maximum(strongest - .6, 0)
+        risk += edge[labels, owner] * (np.maximum(scores[:, owner] - .6, 0) +
+                                      np.maximum(.9 - .6 - truth + scores[:, owner], 0))
+        expected = .25 / len(ix) + .75 * risk / risk.sum()
+        np.testing.assert_array_equal(expected, replay.distribution(ix, owner))
+
+
 def test_true_member_edits_pull_toward_unchanged_probability_from_both_sides():
     from multimodal_jev.boundary_interventions import paired_cost,pair_summary
     cfg=dict(cap=.6,fraction=.5,positive_weight=1.,positive_tolerance=.02)

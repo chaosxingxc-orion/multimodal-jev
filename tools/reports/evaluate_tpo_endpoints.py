@@ -343,6 +343,8 @@ def collect(spec):
                              for dataset, c in spec['endpoints'].items()})
     if replica_audit is not None:
         result['replica_audit'] = replica_audit
+    if 'evaluation_device_pool' in spec:
+        result['evaluation_device_pool'] = spec['evaluation_device_pool']
     if 'performance_comparison' in spec:
         comparison = read(Path(spec['output']).with_name('archived-probability-comparison.json'))
         result = dict(schema='jev-performance-replay-v1', comparison=comparison, metrics=result)

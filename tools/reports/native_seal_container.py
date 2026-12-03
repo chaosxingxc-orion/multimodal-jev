@@ -64,6 +64,27 @@ def main():
         from tools.reports.card_stage1_window import run
         print(json.dumps(run(c)))
         return
+    if c['phase'] == 'dynamic_menu_training':
+        import subprocess
+
+        cluster_rank = int(os.environ['JEV_STAGE1_NODE_RANK'])
+        address, port = os.environ['JEV_STAGE1_RENDEZVOUS'].rsplit(':', 1)
+        input_root = Path(c['inputs'])
+        work = Path(c['work'])
+        for name, digest in c['pins'].items():
+            path = input_root/name
+            if file_hash(path) != digest:
+                raise ValueError('Stage2 training input changed: ' + name)
+        from tools.reports.dynamic_menu_worker import train
+        args = [sys.executable, '-m', 'torch.distributed.run',
+                f"--nnodes={c['nodes']}", f'--node-rank={cluster_rank}',
+                f'--master-addr={address}', f'--master-port={port}',
+                f"--nproc-per-node={c['devices_per_node']}", '--module',
+                train.__module__, c['arm'], '--inputs', str(input_root), '--work', str(work)]
+        if c['finite']:
+            args.append('--finite')
+        subprocess.run(args, check=True)
+        return
     if c['phase'] == 'card_scoring_benchmark':
         from tools.reports.card_scoring_benchmark import run
         result = run(c)

@@ -13,14 +13,15 @@ import ctypes,json,os,select,time,math
 from pathlib import Path
 c=CONFIG
 root=Path(c['root']);fd=ctypes.CDLL(None).inotify_init1(os.O_NONBLOCK)
+ranks=c['ranks'] if 'ranks' in c else range(c['world'])
 libc=ctypes.CDLL(None);watched=set();deadline=time.monotonic()+c['timeout']
 try:
  while time.monotonic()<deadline:
-  for p in [root,root/'run',*[root/'run'/f'rank-{r}' for r in range(c['world'])]]:
+  for p in [root,root/'run',*[root/'run'/f'rank-{r}' for r in ranks]]:
    if p.is_dir() and str(p) not in watched:
     if libc.inotify_add_watch(fd,str(p).encode(),0x100|0x80|0x8)>=0:watched.add(str(p))
   start=c.get('start_update',0)
-  names=[root/'run'/f'rank-{r}'/f'update-{s:04d}.json' for s in range(start+1,start+c['updates']+1) for r in range(c['world'])]
+  names=[root/'run'/f'rank-{r}'/f'update-{s:04d}.json' for s in range(start+1,start+c['updates']+1) for r in ranks]
   if all(p.is_file() for p in names):
    records=[json.loads(p.read_text()) for p in names]
    if any(not all(math.isfinite(float(x)) for v in rec['metrics'].values() for x in (v if isinstance(v,list) else [v]) if isinstance(x,(int,float))) for rec in records):raise ValueError('nonfinite metrics')

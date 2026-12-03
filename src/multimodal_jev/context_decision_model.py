@@ -40,6 +40,8 @@ class ContextDecisionModel(nn.Module):
             raise ValueError('positions must cover every valid decision marker exactly once')
         if return_speech and 'audio_owner_tokens' not in inputs:
             raise ValueError('speech contrast requires the shared frozen acoustic forward')
+        if 'speech_only_rows' in inputs:
+            return self._audio_only_logits(inputs, positions, mask, return_speech, return_marker)
         if 'audio_owner_tokens' in inputs:
             from .card_training_acoustics import hidden as acoustic_hidden
             hidden = acoustic_hidden(self.backbone, inputs, return_speech=return_speech)
@@ -60,6 +62,29 @@ class ContextDecisionModel(nn.Module):
         if return_marker:
             return logits, hidden.gather(1, positions.unsqueeze(-1).expand(-1, -1, hidden.size(-1)))
         return logits
+
+    def _audio_only_logits(self, inputs, positions, mask, return_speech, return_marker):
+        """Run the shared backbone on card/audio and deduplicated audio-only rows."""
+        from torch.nn import functional as F
+        from .card_training_acoustics import hidden as acoustic_hidden
+
+        owners = inputs['speech_only_rows']
+        audio = inputs['speech_only_audio_mask']
+        members = owners.numel()
+        if (not return_speech or owners.ndim != 1 or owners.dtype != torch.long
+                or not 0 < members < mask.shape[0] or audio.dtype != torch.bool
+                or audio.shape != mask[members:].shape):
+            raise ValueError('invalid audio-only speech contrast layout')
+        states = acoustic_hidden(self.backbone, inputs)
+        hidden = states[:members]
+        pooled = states[members:].float().masked_fill(~audio[..., None], 0).sum(1) / audio.sum(1, keepdim=True)
+        vectors = F.normalize(pooled, dim=-1).index_select(0, owners)
+        member_positions = positions[:members]
+        logits = self.decision_head(hidden, member_positions, mask[:members].bool(), return_logits=True)
+        if return_marker:
+            marker = hidden.gather(1, member_positions[..., None].expand(-1, -1, hidden.size(-1)))
+            return logits, vectors, marker.detach()
+        return logits, vectors
 
     def forward(self, inputs, positions, *, return_logits=False, return_marker=False, return_speech=False):
         if type(return_logits) is not bool:

@@ -19,7 +19,8 @@ def read(path):
 
 
 def summarize(rows, step, config):
-    world = len(config['physical_devices'])
+    replicas = config.get('replicated_dp')
+    world = sum(map(len, replicas['devices_by_node'])) if replicas else len(config['physical_devices'])
     n = rows[0]['real_queries']
     buckets = config.get('token_buckets')
     geometry = {}

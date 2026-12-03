@@ -71,7 +71,8 @@ def formal_policy(c, train, deploy):
             or proof['container_id'] != capture['Id']
             or (stop and (stop['container_id'] != capture['Id']
                 or any(stop[k] != proof[k] for k in ('policy', 'policy_id', 'manifest_sha256', 'checkpoint_sha256'))))
-            or proof['host'] != deploy['host'] or physical_devices(proof['devices']) != source_devices
+            or ('execution_design' not in c and proof['host'] != deploy['host'])
+            or physical_devices(proof['devices']) != source_devices
             or sorted(d['PathOnHost'] for d in mounts) != sorted(f'/dev/davinci{i}' for i in source_devices)
             or any(d['PathInContainer'] != d['PathOnHost'] for d in mounts)
             or state['Running'] or state['Status'] != 'exited' or state['Pid'] != 0
@@ -84,7 +85,7 @@ def formal_policy(c, train, deploy):
                 str(target.parent/f'checkpoint-{updates:04d}-committed.json'): proof['checkpoint_sha256']}
     ssh, timeout = ssh_limits(c)
     observed = subprocess.check_output([*ssh,
-        deploy['host'], shlex.join(['sha256sum', '--', *expected])], text=True, timeout=timeout)
+        proof['host'], shlex.join(['sha256sum', '--', *expected])], text=True, timeout=timeout)
     if {path: digest for digest, path in (line.split(maxsplit=1) for line in observed.splitlines())} != expected:
         raise ValueError('committed Stage1 checkpoint or manifest differs')
     return target, proof['manifest_sha256'], proof['policy_id'], proof['checkpoint_sha256']
@@ -218,6 +219,8 @@ def package(c):
                 source=dict(root='/jev-entry/source', sha256=snapshot['manifest_sha256']))
     entries = ('panel', 'training', 'cards')
     if formal:
+        if c.get('reuse_packed_acoustics'):
+            spec['packed_acoustics'] = dict(train['packed_acoustics'], path='/jev-scoring-acoustics/index.json')
         entries += ('full', *(f'full-{i}' for i in range(len(devices))))
         spec.update(cpu_workers=c['cpu_workers'], audit_min_parallel_blocks=c['audit_min_parallel_blocks'],
                     seed=c['seed'])
@@ -259,7 +262,7 @@ def package(c):
 
 
 def execute(config):
-    if 'multihost' in config:
+    if 'multihost' in config or 'execution_design' in config:
         from tools.reports.card_scoring_multihost import execute as execute_multihost
         return execute_multihost(config)
     root = Path(config['output'])

@@ -153,7 +153,9 @@ def bootstrap(model, stream, ema, pairs, device, policy):
     finally:
         for module,training in modes:
             module.training = training
-    table = torch.cat((sums,counts[:,None].float()), dim=1).to(device)
+    table = torch.cat((sums,counts[:,None].float()), dim=1)
+    if dist.get_backend() != 'gloo':
+        table = table.to(device)
     dist.all_reduce(table)
     table = table.cpu()
     expected = torch.bincount(torch.tensor([i for i,_ in pairs]), minlength=len(ema.labels))

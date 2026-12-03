@@ -323,13 +323,24 @@ def worker(c, output, ordinal, lane=None):
                                                   mounted_physical=devices, visible_ordinal=str(ordinal)))
     output.mkdir()
     provider, model, device, _, collate, handle = start_model(model_config, output)
-    cache = {False: ReadOnlyEncodedAudioCache(train['encoded_audio_cache']),
-             True: ReadOnlyEncodedAudioCache(c['synthetic_cache'])}
+    packed = c.get('packed_acoustics')
+    if packed is None:
+        cache = {False: ReadOnlyEncodedAudioCache(train['encoded_audio_cache']),
+                 True: ReadOnlyEncodedAudioCache(c['synthetic_cache'])}
+    else:
+        from multimodal_jev.card_acoustic_pack import PackedAcoustics
+
+        part = pinned(c['full_shards'][ordinal])
+        manifest = {row['id']: row for row in part['rows']}
+        pack = PackedAcoustics(packed, manifest, collate['audio_token_id'], allow_subset=True)
     rows = panel['rows'][ordinal::len(devices)]
     cards = [tuple(torch.tensor(card[k]) for k in ('prefix', 'suffix')) for card in catalog]
 
     def encode(row):
-        inputs, _, _ = cache[row['synthetic']].read(row['binding'])
+        if packed is None:
+            inputs, _, _ = cache[row['synthetic']].read(row['binding'])
+        else:
+            inputs = pack.read(row['id'])
         return row['id'], list(render(inputs, cards, collate, row['id'], pid))
 
     streaming = c.get('streaming')

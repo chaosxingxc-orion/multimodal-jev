@@ -1,0 +1,1211 @@
+{
+  "schema": "jev-experiment-package-v1",
+  "protocol": "experiments/216-linear-readout.md",
+  "revision": "linear-readout-pools-v1",
+  "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
+  "ordered_steps": true,
+  "stages": {
+    "data": [
+      {
+        "id": "small-stage1-package",
+        "config": "configs/portable/operations/jev-216-stage1.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.pooled_stage1",
+            "configs/portable/operations/jev-216-stage1.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "--prepare-only"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/pooled/admission.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ],
+            "device_count_field": [
+              "devices"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B",
+          "PHASE_NODES": "${JEV216_SMALL_S1_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_S1_DEPLOYMENT}",
+          "PHASE_PREPARED": "${JEV216_SMALL_PREPARED}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
+        }
+      },
+      {
+        "id": "large-stage1-package",
+        "config": "configs/portable/operations/jev-216-stage1.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.pooled_stage1",
+            "configs/portable/operations/jev-216-stage1.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "--prepare-only"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/pooled/admission.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ],
+            "device_count_field": [
+              "devices"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_S1_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S1_DEPLOYMENT}",
+          "PHASE_PREPARED": "${JEV216_LARGE_PREPARED}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
+        }
+      }
+    ],
+    "train": [
+      {
+        "id": "small-stage1",
+        "config": "configs/portable/operations/jev-216-stage1.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.pooled_stage1",
+            "configs/portable/operations/jev-216-stage1.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/endpoint/receipt.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ],
+            "device_count_field": [
+              "ranks"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B",
+          "PHASE_NODES": "${JEV216_SMALL_S1_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_S1_DEPLOYMENT}",
+          "PHASE_PREPARED": "${JEV216_SMALL_PREPARED}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
+        }
+      },
+      {
+        "id": "large-stage1",
+        "config": "configs/portable/operations/jev-216-stage1.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.pooled_stage1",
+            "configs/portable/operations/jev-216-stage1.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/endpoint/receipt.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ],
+            "device_count_field": [
+              "ranks"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_S1_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S1_DEPLOYMENT}",
+          "PHASE_PREPARED": "${JEV216_LARGE_PREPARED}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
+        }
+      },
+      {
+        "id": "small-score",
+        "config": "configs/portable/operations/jev-216-score.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_card_scoring_benchmark",
+            "configs/portable/operations/jev-216-score.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/train-score/audit.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "recordings"
+                ],
+                109610
+              ]
+            ],
+            "device_count_field": [
+              "devices"
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B",
+          "PHASE_NODES": "${JEV216_SMALL_SCORE_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_SCORE_DEPLOYMENT}"
+        }
+      },
+      {
+        "id": "small-stage2-view",
+        "config": "configs/portable/operations/jev-216-view.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.build_card_tpo_targets",
+            "configs/portable/operations/jev-216-view.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2-view/MANIFEST.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-tpo-reward-view-v1"
+              ]
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B"
+        }
+      },
+      {
+        "id": "small-stage2-prepare",
+        "config": "configs/portable/operations/jev-216-stage2.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.dynamic_menu_driver",
+            "configs/portable/operations/jev-216-stage2.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2/prepare.json",
+            "equals": [
+              [
+                [
+                  "prepared"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B",
+          "PHASE_NODES": "${JEV216_SMALL_S2_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_S2_DEPLOYMENT}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+        }
+      },
+      {
+        "id": "small-stage2-finite",
+        "config": "configs/portable/operations/jev-216-stage2.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.dynamic_menu_driver",
+            "configs/portable/operations/jev-216-stage2.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "finite"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2/finite.json",
+            "equals": [
+              [
+                [
+                  "admitted"
+                ],
+                true
+              ]
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B",
+          "PHASE_NODES": "${JEV216_SMALL_S2_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_S2_DEPLOYMENT}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+        }
+      },
+      {
+        "id": "small-stage2-train",
+        "config": "configs/portable/operations/jev-216-stage2.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.dynamic_menu_driver",
+            "configs/portable/operations/jev-216-stage2.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "train"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2/train.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B",
+          "PHASE_NODES": "${JEV216_SMALL_S2_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_S2_DEPLOYMENT}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+        }
+      },
+      {
+        "id": "large-score",
+        "config": "configs/portable/operations/jev-216-score.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_card_scoring_benchmark",
+            "configs/portable/operations/jev-216-score.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/train-score/audit.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ],
+              [
+                [
+                  "recordings"
+                ],
+                109610
+              ]
+            ],
+            "device_count_field": [
+              "devices"
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_SCORE_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_SCORE_DEPLOYMENT}"
+        }
+      },
+      {
+        "id": "large-stage2-view",
+        "config": "configs/portable/operations/jev-216-view.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.build_card_tpo_targets",
+            "configs/portable/operations/jev-216-view.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2-view/MANIFEST.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-tpo-reward-view-v1"
+              ]
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B"
+        }
+      },
+      {
+        "id": "large-stage2-prepare",
+        "config": "configs/portable/operations/jev-216-stage2.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.dynamic_menu_driver",
+            "configs/portable/operations/jev-216-stage2.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "prepare"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2/prepare.json",
+            "equals": [
+              [
+                [
+                  "prepared"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_S2_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S2_DEPLOYMENT}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+        }
+      },
+      {
+        "id": "large-stage2-finite",
+        "config": "configs/portable/operations/jev-216-stage2.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.dynamic_menu_driver",
+            "configs/portable/operations/jev-216-stage2.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "finite"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2/finite.json",
+            "equals": [
+              [
+                [
+                  "admitted"
+                ],
+                true
+              ]
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_S2_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S2_DEPLOYMENT}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+        }
+      },
+      {
+        "id": "large-stage2-train",
+        "config": "configs/portable/operations/jev-216-stage2.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.dynamic_menu_driver",
+            "configs/portable/operations/jev-216-stage2.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "train"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/stage2/train.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_S2_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S2_DEPLOYMENT}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+        }
+      }
+    ],
+    "evaluate": [
+      {
+        "id": "small-paired-endpoints",
+        "config": "configs/portable/operations/jev-216-evaluation.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_paired_card_evaluation",
+            "configs/portable/operations/jev-216-evaluation.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "--execute"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/evaluation/metrics.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ]
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "MODEL_SIZE": "0.6B",
+          "PHASE_NODES": "${JEV216_SMALL_EVAL_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_EVAL_DEPLOYMENT}",
+          "JEV216_STAGE2_RESULT": {
+            "path": "${MODEL_ROOT}/stage2/train.json",
+            "sha256": "${JEV216_STAGE2_RESULT_SHA}"
+          }
+        },
+        "panels": [
+          {
+            "id": "small-SLURP_clean_SELECTION60",
+            "scope": "源域验证",
+            "population": 9226,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_SELECTION60",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_SELECTION60",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "small-SLURP_clean_TEST60",
+            "scope": "源域测试",
+            "population": 12991,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_TEST60",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_TEST60",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "small-MINDS_native14",
+            "scope": "跨数据集",
+            "population": 3270,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MINDS_native14",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MINDS_native14",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "small-SIB_FLEURS_eng_topic7",
+            "scope": "跨任务",
+            "population": 320,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "SIB_FLEURS_eng_topic7",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SIB_FLEURS_eng_topic7",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "SIB_FLEURS_eng_topic7",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SIB_FLEURS_eng_topic7",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "small-MMSU_polysemy",
+            "scope": "跨任务",
+            "population": 39,
+            "primary": "top1_accuracy",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "MMSU_polysemy",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MMSU_polysemy",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "MMSU_polysemy",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MMSU_polysemy",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "path": "${MODEL_ROOT}/stage2/train.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "input_sha256_macros": {
+          "JEV216_STAGE2_RESULT_SHA": 0
+        }
+      },
+      {
+        "id": "large-paired-endpoints",
+        "config": "configs/portable/operations/jev-216-evaluation.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_paired_card_evaluation",
+            "configs/portable/operations/jev-216-evaluation.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "--execute"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/evaluation/metrics.json",
+            "equals": [
+              [
+                [
+                  "schema"
+                ],
+                "jev-audited-probability-panels-v1"
+              ]
+            ],
+            "device_pool_field": [
+              "device_pool"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_EVAL_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_EVAL_DEPLOYMENT}",
+          "JEV216_STAGE2_RESULT": {
+            "path": "${MODEL_ROOT}/stage2/train.json",
+            "sha256": "${JEV216_STAGE2_RESULT_SHA}"
+          }
+        },
+        "panels": [
+          {
+            "id": "large-SLURP_clean_SELECTION60",
+            "scope": "源域验证",
+            "population": 9226,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_SELECTION60",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_SELECTION60",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_SELECTION60",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "large-SLURP_clean_TEST60",
+            "scope": "源域测试",
+            "population": 12991,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_TEST60",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "SLURP_clean_TEST60",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SLURP_clean_TEST60",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "large-MINDS_native14",
+            "scope": "跨数据集",
+            "population": 3270,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MINDS_native14",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "MINDS_native14",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MINDS_native14",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "large-SIB_FLEURS_eng_topic7",
+            "scope": "跨任务",
+            "population": 320,
+            "primary": "top1_macro_f1",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "SIB_FLEURS_eng_topic7",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SIB_FLEURS_eng_topic7",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "SIB_FLEURS_eng_topic7",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "SIB_FLEURS_eng_topic7",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_macro_f1": "top1_macro_f1",
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          },
+          {
+            "id": "large-MMSU_polysemy",
+            "scope": "跨任务",
+            "population": 39,
+            "primary": "top1_accuracy",
+            "arms": [
+              {
+                "label": "Stage2",
+                "path": [
+                  "datasets",
+                  "MMSU_polysemy",
+                  "arms",
+                  "tpo"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MMSU_polysemy",
+                    "arms",
+                    "tpo",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              },
+              {
+                "label": "Stage1",
+                "path": [
+                  "datasets",
+                  "MMSU_polysemy",
+                  "arms",
+                  "stage1"
+                ],
+                "proof": 0,
+                "policy": {
+                  "proof": 0,
+                  "path": [
+                    "datasets",
+                    "MMSU_polysemy",
+                    "arms",
+                    "stage1",
+                    "policy_id"
+                  ]
+                },
+                "metrics": {
+                  "top1_accuracy": "top1_accuracy",
+                  "mean_top1_probability": "mean_top1_probability"
+                }
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "path": "${MODEL_ROOT}/stage2/train.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ]
+          }
+        ],
+        "input_sha256_macros": {
+          "JEV216_STAGE2_RESULT_SHA": 0
+        }
+      }
+    ]
+  }
+}

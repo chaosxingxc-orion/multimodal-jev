@@ -31,6 +31,13 @@ class BoundaryReplay:
                 or not 0<=self.cfg['peer_mix']<1 or not 0<self.cfg['uniform_audio']<=1
                 or not 0<self.cap<self.floor<1):
             raise ValueError('invalid boundary sampling configuration')
+        self._columns = np.arange(self.p.shape[1])
+        self._truth, self._risk = self._row_risk(self.p, self.y)
+
+    def _row_risk(self, probabilities, labels):
+        truth = probabilities[np.arange(len(labels)), labels]
+        wrong = np.where(self._columns != labels[:, None], probabilities, -1).max(1)
+        return truth, np.maximum(self.floor-truth, 0) + np.maximum(wrong-self.cap, 0)
 
     def competing(self,owner,classes,weights):
         prior=weights/weights.sum()
@@ -41,11 +48,11 @@ class BoundaryReplay:
         return (1-mix)*prior+mix*peers/peers.sum()
 
     def distribution(self,ix,owner):
-        p=self.p[ix]; y=self.y[ix]; truth=p[np.arange(len(ix)),y]
-        wrong=np.where(np.arange(p.shape[1])!=y[:,None],p,-1).max(1)
-        risk=np.maximum(self.floor-truth,0)+np.maximum(wrong-self.cap,0)
-        applies=self.edge[y,owner]
-        risk+=applies*(np.maximum(p[:,owner]-self.cap,0)+np.maximum(self.floor-self.cap-truth+p[:,owner],0))
+        truth = self._truth[ix]
+        competing = self.p[ix, owner]
+        applies = self.edge[self.y[ix], owner]
+        risk = self._risk[ix] + applies * (np.maximum(competing-self.cap, 0) +
+                                          np.maximum(self.floor-self.cap-truth+competing, 0))
         if not risk.any():return np.full(len(ix),1/len(ix))
         mix=self.cfg['uniform_audio']
         return mix/len(ix)+(1-mix)*risk/risk.sum()
@@ -57,7 +64,9 @@ class BoundaryReplay:
         if p.shape!=(len(indices),self.p.shape[1]) or not np.isfinite(p).all():raise ValueError('incomplete actor observations')
         sums=np.zeros((len(idx),p.shape[1]))
         np.add.at(sums,inv,p)
-        self.p[idx]=sums/np.bincount(inv)[:,None]
+        updated = sums / np.bincount(inv)[:, None]
+        self.p[idx] = updated
+        self._truth[idx], self._risk[idx] = self._row_risk(updated, self.y[idx])
 
 
 def boundary_cost(p,y,wrong,truth,mask,cfg):

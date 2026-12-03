@@ -254,8 +254,11 @@ class OnlineTripletStream(TripletStream):
         return (*self.prepare(index, distribution), version)
 
 
-def update(model, optimizer, groups, global_count, config, collation, policy, device, world, parity_passes, class_ema=None):
+def update(model, optimizer, groups, global_count, config, collation, policy, device, world, parity_passes,
+           class_ema=None, *, audio_only_template=None):
     import torch.distributed as dist
+    from .card_replica_execution import CardReplicas, sum_tensor
+    replicated = isinstance(model, CardReplicas)
     micro = config['microbatch']
     objective = config['instruction_objective']
     size = len(class_ema.labels) if class_ema is not None else 0
@@ -292,6 +295,8 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
     stats = reduction[:stat_width]
     parity = dict(inference_passes=0,compared=0,max_abs=0.)
     optimizer.zero_grad(set_to_none=True)
+    if replicated:
+        model.clear_execution_gradients()
     collate = collate_context_audio
     if 'training_acoustic_engine' in config:
         from .card_training_acoustics import ENGINE, collate as unique_collate
@@ -302,11 +307,17 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
         if 'training_acoustic_engine' not in config:
             raise ValueError('speech contrast requires unique recording acoustics')
         from functools import partial
-        collate = partial(collate, speech_features=True)
+        if audio_only_template is None:
+            collate = partial(collate, speech_features=True)
+        else:
+            from .card_training_acoustics import collate_audio_only
+            collate = partial(collate_audio_only, template=audio_only_template)
+    elif audio_only_template is not None:
+        raise ValueError('audio-only template requires the speech contrast objective')
     if directions and directions.positive_select and not directions.all_positive_slots:
         local_edges = sum(sum(g[-1]) for g in groups if g[1])
         global_edges = torch.tensor(local_edges, dtype=torch.int32, device=device)
-        dist.all_reduce(global_edges)
+        sum_tensor(global_edges, dist)
         edge_count = int(global_edges.item())
     for start in range(0,len(groups),micro):
         chunk = groups[start:start+micro]
@@ -385,7 +396,7 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
         (sums[0]*world/global_count).backward()
         stats[:len(metric_names)] += sums.detach()
         stats[-1] += weight.sum()
-    dist.all_reduce(reduction)
+    sum_tensor(reduction, dist)
     if class_ema is not None:
         reduction = reduction.cpu()
         stats = reduction[:stat_width]
@@ -412,6 +423,8 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
     if not torch.isfinite(norm):
         raise ValueError('nonfinite gradient')
     optimizer.step()
+    if replicated:
+        model.publish()
     metrics = dict(zip(metric_names,
                        (stats[:len(metric_names)]/global_count).tolist(),strict=True))
     if measured:

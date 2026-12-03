@@ -21,12 +21,23 @@ from tools.reports.context_transfer_macro_parity import load_native_reference
 from tools.reports.native_boundary_worker import get
 
 
-def train(root,arm,finite=False):
+def train(root,arm,finite=False,*,inputs=None):
     import torch_npu
-    c=json.loads((root/'config.json').read_bytes())
-    rank=int(os.environ['LOCAL_RANK']); world=int(os.environ['WORLD_SIZE'])
-    if world!=c['width'] or len(list(Path('/dev').glob('davinci[0-9]*')))!=world:raise ValueError('device geometry')
-    device=torch.device('npu',rank);torch.npu.set_device(device);torch.npu.matmul.allow_hf32=False
+    inputs = inputs or root
+    config_sha = file_hash(inputs/'config.json')
+    source_sha = file_hash(inputs/'source.tgz')
+    c=json.loads((inputs/'config.json').read_bytes())
+    rank = int(os.environ['RANK'])
+    local_rank = int(os.environ['LOCAL_RANK'])
+    world = int(os.environ['WORLD_SIZE'])
+    local_world = int(os.environ['LOCAL_WORLD_SIZE'])
+    mounted = {int(p.name.removeprefix('davinci')) for p in Path('/dev').glob('davinci[0-9]*')}
+    nodes = c.get('distributed_devices')
+    if (world != c['width'] or len(mounted) != local_world or
+            (nodes is None and world != local_world) or
+            (nodes is not None and mounted != set(nodes[rank // local_world]))):
+        raise ValueError('Stage2 device geometry differs from the frozen assignment')
+    device=torch.device('npu',local_rank);torch.npu.set_device(device);torch.npu.matmul.allow_hf32=False
     torch.set_num_threads(c['threads']);torch.manual_seed(c['seed']);torch.npu.manual_seed_all(c['seed'])
     dist.init_process_group('gloo')
     def average(value):
@@ -36,18 +47,17 @@ def train(root,arm,finite=False):
         value=value.detach().cpu()
         out=[torch.empty_like(value) for _ in range(world)]
         dist.all_gather(out,value.contiguous());return torch.cat(out)
-    base=Path('/frozen')
+    base=inputs/'frozen' if nodes is not None else Path('/frozen')
     parent=get(base/'parent.json',c['parent_sha'])
     cards=get(base/'targets/cards.json',c['cards_sha'])
-    panel=get(root/'panel.json',c['panel_sha']); n=panel['hold_offset']
-    if file_hash(root/'panel.npz')!=c['arrays_sha'] or panel['source_policy']!=parent['source_policy_id'] or panel['labels']!=cards['labels']:
+    panel=get(inputs/'panel.json',c['panel_sha']); n=panel['hold_offset']
+    if file_hash(inputs/'panel.npz')!=c['arrays_sha'] or panel['source_policy']!=parent['source_policy_id'] or panel['labels']!=cards['labels']:
         raise ValueError('incompatible stage1 population')
-    with np.load(root/'panel.npz',allow_pickle=False) as f:
+    with np.load(inputs/'panel.npz',allow_pickle=False) as f:
         y,groups,ref,ids=[f[k] for k in ('gold','groups','baseline','ids')]
     rows=panel['rows']
     if set(groups[:n]) & set(groups[n:]):raise ValueError('training and validation groups overlap')
     held=np.sort(np.random.default_rng(c['validation_seed']).choice(np.arange(n,len(rows)),size=c['validation_queries'],replace=False))
-    if len(held)%world:raise ValueError('validation shards must be equal')
     if list(ids)!=[a['id'] for a in rows]:raise ValueError('TRAIN order differs')
     edge=replay=None
     if 'boundary_policy' in c:
@@ -64,13 +74,22 @@ def train(root,arm,finite=False):
     pid=parent['source_policy_id']
     if rank==0 and checkpoint_identity(parent['model'])[0]!=parent['base_id']:raise ValueError('base identity differs')
     dist.barrier()
+    is_linear = parent['source_contract']['branch'].get('kind') == 'linear_marker'
+    scope = c.get('train_from_stage1_scope')
+    if scope:
+        contract = parent['source_contract']
+        settings = {(x['rank'], x['alpha']) for x in contract['lora'].values()}
+        if (not is_linear or contract['branch']['hidden_size'] != scope['hidden_size']
+                or settings != {(scope['lora_rank'], scope['lora_alpha'])}):
+            raise ValueError('Stage1 endpoint does not match the Stage2 model profile')
+    training_graph = c.get('training_graph')
     spec=dict(model=parent['model'],snapshot=parent['source_policy'],policy_id=pid,contract=parent['source_contract'],
-              eval_single_validation=True,base_id=parent['base_id'])
+              eval_single_validation=not is_linear and training_graph is None,base_id=parent['base_id'])
     bundle=read_execution_bundle(spec['snapshot'],expected_policy_id=pid,expected_contract=spec['contract'],expected_base_id=spec['base_id'])
     dest=root/(arm+'-finite' if finite else arm);dest.mkdir(exist_ok=True)
     runtime=dest/f'rank-{rank}';runtime.mkdir()
     provider=resolve_provider(spec)
-    model,_,backbone,handle=load_native_reference(spec,bundle,runtime,device)
+    model,_,backbone,handle=load_native_reference(spec,bundle,runtime,device,training_graph=training_graph)
     processor=provider.processor(bundle['processor'])
     opt=provider.collation(backbone,processor,model)
     pack=PackedAcoustics(get(base/'optimizer-buckets.json',c['buckets_sha'])['cache'],{r['id']:r for r in rows},opt['audio_token_id'],allow_subset=True)
@@ -135,6 +154,14 @@ def train(root,arm,finite=False):
         p.requires_grad_(active)
         if active:params[name]=p
     if len(params)!=2+4*c['layer_count']:raise ValueError('unexpected trainable parameters')
+    if scope:
+        snapshot = {name: tensor for name, tensor in bundle['tensors'].items()
+                    if name != 'decision_token_row'}
+        if (not is_linear or c['layer_count'] != len(model.backbone.language_model.layers)
+                or params.keys() != snapshot.keys()
+                or any(p.shape != snapshot[k].shape or p.dtype != snapshot[k].dtype
+                       for k, p in params.items())):
+            raise ValueError('Stage2 trainable tensors differ from the declared Stage1 scope')
     master=[torch.nn.Parameter(p.detach().float().clone()) for p in params.values()]
     optimizer=torch.optim.Adam(master,lr=c['lr'])
     def native(batch):return provider.forward(model,batch,device=device,dtype=torch.bfloat16,policy_id=pid,**opt).flatten().float()
@@ -145,10 +172,10 @@ def train(root,arm,finite=False):
         from multimodal_jev.bucket_menu_training import fit_epoch
         trace = fit_epoch(c,arm,rows,ids,y,ref,n,sampler,replay,model,pack,tiles,effects,train_pool,
                           edge,opt,pid,device,params,master,optimizer,rank,world,average,gather,
-                          dest,file_hash(root/'config.json'),render,finite)
+                          dest,config_sha,render,finite)
         if finite:
             if rank==0:
-                commit_json(dest/'finite.json',dict(trace=trace,world=world,config=file_hash(root/'config.json'),source=file_hash(root/'source.tgz')))
+                commit_json(dest/'finite.json',dict(trace=trace,world=world,config=config_sha,source=source_sha))
             dist.barrier()
             handle.remove();dist.destroy_process_group()
             return
@@ -256,11 +283,11 @@ def train(root,arm,finite=False):
         if rank==0:
             if formal and (step+1)%formal['save_every']==0:
                 commit_file(dest/f'update-{step+1}.pt',lambda f:torch.save(dict(step=step+1,master=[v.detach().cpu() for v in master],
-                    optimizer=optimizer.state_dict(),ema=sampler.ema.state_dict(),replay=replay.p,config=file_hash(root/'config.json')),f))
+                    optimizer=optimizer.state_dict(),ema=sampler.ema.state_dict(),replay=replay.p,config=config_sha),f))
             print(arm,step+1,mean,kl.item(),flush=True)
     with torch.no_grad():
         vals=[]; local_pairs=[]
-        for i in np.split(held,world)[rank]:
+        for i in np.array_split(held,world)[rank]:
             seq=list(render(pack.read(ids[i]),tiles,opt,ids[i],pid))
             raw=logits_for(seq)
             vals.append(raw.sigmoid())
@@ -276,21 +303,47 @@ def train(root,arm,finite=False):
             collected=[None]*world
             dist.all_gather_object(collected,local_pairs)
             held_pairs=[v for part in collected for v in part]
-        valid=gather(torch.stack(vals)).numpy()
+        if nodes is None and len(held) % world == 0:
+            valid=gather(torch.stack(vals)).numpy()
+        else:
+            chunks = [None] * world
+            dist.all_gather_object(chunks, torch.stack(vals).cpu().numpy() if vals else np.empty((0, k)))
+            valid = np.concatenate(chunks)
     state={k:p.detach().cpu().clone() for k,p in params.items()}
     from multimodal_jev.span_request_identity import tensor_identity
     import hashlib
     ident=hashlib.sha256(''.join(tensor_identity(p)['sha256'] for p in state.values()).encode()).hexdigest()
     finish=sampler.ema.receipt(c['ema'])
-    commit_json(runtime/'done.json',dict(policy=ident,ema=finish['values_sha256'],rank=rank,world=world,steps=len(trace)))
-    dist.barrier()
+    done = dict(policy=ident,ema=finish['values_sha256'],rank=rank,world=world,steps=len(trace))
+    commit_json(runtime/'done.json', done)
+    ranks = [None] * world
+    dist.all_gather_object(ranks, done)
     if rank==0:
-        ranks=[json.loads((dest/f'rank-{r}/done.json').read_bytes()) for r in range(world)]
         if any(v['policy']!=ident or v['ema']!=finish['values_sha256'] for v in ranks):raise ValueError('DP ranks disagree')
         commit_file(dest/'weights.pt',lambda f:torch.save({arm:state},f))
+        endpoint = {}
+        if nodes is not None:
+            from multimodal_jev.context_checkpoint_policy import export_checkpoint_policy
+            from multimodal_jev.context_fsdp_export import canonical_execution
+
+            bundle = export_checkpoint_policy(spec['snapshot'], dest/'policy', canonical_execution(state),
+                    policy_id=pid, contract=spec['contract'], base_id=spec['base_id'])
+            manifest = file_hash(dest/'policy/MANIFEST.json')
+            endpoint = dict(policy_id=bundle['policy_id'], policy_manifest_sha256=manifest)
+            commit_json(dest/'receipt.json', dict(endpoint=bundle['policy_id'], manifest_sha256=manifest,
+                        source_policy_id=pid,
+                        passed=True, window='formal', updates=len(trace)))
         commit_json(dest/'fit.json',dict(trace=trace,initial=start,final=finish,ranks=ranks,weights=file_hash(dest/'weights.pt'),
-                                         validation=dict(indices=held.tolist(),prob=valid.tolist(),**(dict(pairs=held_pairs,pair_summary=pair_summary(held_pairs,cf_cfg['cap'],cf_cfg['positive_tolerance'])) if experiment else {})),eligible=sampler.classes.tolist(),config=file_hash(root/'config.json'),source=file_hash(root/'source.tgz')))
+                                         validation=dict(indices=held.tolist(),prob=valid.tolist(),**(dict(pairs=held_pairs,pair_summary=pair_summary(held_pairs,cf_cfg['cap'],cf_cfg['positive_tolerance'])) if experiment else {})),eligible=sampler.classes.tolist(),config=config_sha,source=source_sha,**endpoint))
     handle.remove();dist.destroy_process_group()
 
 
-if __name__=='__main__':train(Path('/work'),sys.argv[1],sys.argv[2:]==['--finite'])
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('arm')
+    parser.add_argument('--finite', action='store_true')
+    parser.add_argument('--work', type=Path, default=Path('/work'))
+    parser.add_argument('--inputs', type=Path)
+    args = parser.parse_args()
+    train(args.work, args.arm, args.finite, inputs=args.inputs)

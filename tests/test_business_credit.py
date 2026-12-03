@@ -7,6 +7,7 @@ import torch
 
 from multimodal_jev import bucket_menu_training as training
 from multimodal_jev.business_credit import edited_deficit, row_deficits, validate
+from multimodal_jev.grouped_menu_training import backward_group
 
 CONFIG = json.loads(Path('configs/reviews/214-full-cf-credit.json').read_bytes())
 CFG = CONFIG['reward']
@@ -79,3 +80,56 @@ def test_choice_for_low_probability_keeps_representable_gradient():
     assert all(torch.isfinite(v) and 0 <= v <= 1 for v in deficits)
     deficits[0].backward()
     assert logits.grad[0] < 0 and logits.grad[1] > 0
+
+
+def test_grouped_microbatch_preserves_episode_weights_and_gradients(monkeypatch):
+    episodes = np.array([[0, 1, 2, 3], [4, 5, 0, 1], [8, 9, 10, 11]])
+    gold = np.array([0, 0, 1, 1, 2, 2, 0, 0, 1, 1, 2, 2])
+    edits = {0: [], 4: [(0, 2, 'listed', 6)],
+             8: [(2, 1, 'listed', 10), (0, 1, 'temp', 0)]}
+
+    def picks(_, row, *args):
+        return edits[row]
+
+    monkeypatch.setattr(training, 'sampled_rivals', picks)
+    monkeypatch.setattr('multimodal_jev.grouped_menu_training.sampled_rivals', picks)
+    generator = torch.Generator().manual_seed(216)
+    start = torch.randn((12, 3), generator=generator, dtype=torch.double)
+    edit_start = torch.randn((12, 3), generator=generator, dtype=torch.double)
+    original, edited = start.clone().requires_grad_(), edit_start.clone().requires_grad_()
+    trace = original.new_zeros(6)
+    reference = [training.episode_backward(
+        rows, gold, 3, lambda r, cols: original[r, cols], lambda r, o, *_: edited[r, o],
+        None, None, None, CFG, {}, EDGE, {}, 1/len(episodes), trace)
+        for rows in episodes]
+
+    candidate, candidate_edit = start.clone().requires_grad_(), edit_start.clone().requires_grad_()
+
+    class Scorer:
+        evaluated = []
+
+        def menus(self, requests):
+            self.evaluated.append([row for row, _ in requests])
+            return torch.stack([candidate[row, columns] for row, columns in requests])
+
+        def edited(self, row, owner, *_):
+            return candidate_edit[row, owner]
+
+        def edited_many(self, requests):
+            return torch.stack([self.edited(*r) for r in requests]) if requests else candidate_edit.new_empty(0)
+
+    scorer = Scorer()
+    # A two-episode microbatch and an unpadded tail share the real macro denominator.
+    batches = [backward_group(block, gold, 3, scorer, None, None, [None] * len(block),
+                              CFG, EDGE, len(episodes), reuse_recordings=True)
+               for block in (episodes[:2], episodes[2:])]
+    assert scorer.evaluated == [[0, 1, 2, 3, 4, 5], [8, 9, 10, 11]]
+    torch.testing.assert_close(torch.cat([entry[0] for entry in batches]),
+                               torch.stack([entry[0] for entry in reference]))
+    torch.testing.assert_close(sum(entry[1] for entry in batches),
+                               sum(entry[1] for entry in reference)/len(episodes))
+    torch.testing.assert_close(sum(entry[3] for entry in batches), trace[:-1])
+    assert sum(entry[2] for entry in batches) == 3
+    assert sum(entry[4] for entry in batches) == trace[-1].item() == 2
+    torch.testing.assert_close(candidate.grad, original.grad)
+    torch.testing.assert_close(candidate_edit.grad, edited.grad)

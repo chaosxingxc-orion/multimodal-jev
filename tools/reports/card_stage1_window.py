@@ -1,6 +1,7 @@
 """Initialize, certify token layouts, and run admitted Stage1 windows on the selected host."""
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -225,6 +226,23 @@ def run(c):
     design = read(entry/'design.json')
     budget = design['stage1']['total_updates']
     finite = role == 'finite'
+    replicas = parent.get('replicated_dp')
+    if replicas:
+        nodes = replicas['devices_by_node']
+        node = int(os.environ['JEV_STAGE1_NODE_RANK'])
+        endpoint = os.environ['JEV_STAGE1_RENDEZVOUS']
+        address, port = endpoint.rsplit(':', 1)
+        world = sum(map(len, nodes))
+        first = node * len(nodes[node])
+        ranks = range(first, first + len(nodes[node]))
+        if (not address or not 1 <= int(port) <= 65535 or not 0 <= node < len(nodes)
+                or world != c['training_npus'] or 'instance_epoch' in c):
+            raise ValueError('invalid replicated window binding')
+    else:
+        nodes, node = [parent['physical_devices']], 0
+        address, port = c['master_addr'], c['master_port']
+        world = len(parent['physical_devices'])
+        ranks = range(world)
     interrupted = c.get('fixed_epoch_recovery')
     resume_step = c.get('instance_resume', interrupted or {}).get('step', 0)
     from multimodal_jev.card_contrast import CARD_KINDS
@@ -331,6 +349,8 @@ def run(c):
         parent['token_buckets'] = c['token_buckets']
     if 'training_acoustic_engine' in c:
         parent['training_acoustic_engine']=c['training_acoustic_engine']
+    if 'audio_only_prompt' in c:
+        parent['audio_only_prompt'] = c['audio_only_prompt']
     if 'training_graph' in c:
         parent['training_graph'] = c['training_graph']
         if not finite:
@@ -350,11 +370,11 @@ def run(c):
             from multimodal_jev.window_recovery import fixed_epoch_parent
             prior, recovery_proof, _ = fixed_epoch_parent(parent, len(parent['physical_devices']))
         commit_json(root/'config.json',parent)
-        command = [sys.executable,'-m','torch.distributed.run','--nnodes=1','--node-rank=0',
-            '--master-addr='+c['master_addr'],'--master-port='+str(c['master_port']),f"--max-restarts={0 if finite else parent.get('recovery', {}).get('max_restarts', 0)}",
-            '--nproc-per-node='+str(len(parent['physical_devices'])),str(entry/'source/tools/jev/train_card_stage1.py'),
+        command = [sys.executable,'-m','torch.distributed.run',f'--nnodes={len(nodes)}',f'--node-rank={node}',
+            '--master-addr='+address,'--master-port='+str(port),f"--max-restarts={0 if finite else parent.get('recovery', {}).get('max_restarts', 0)}",
+            '--nproc-per-node='+str(len(nodes[node])),str(entry/'source/tools/jev/train_card_stage1.py'),
             '--config',str(root/'config.json'),'--output',str(root/'run')]
-        if not finite or 'capacity_widths' not in c:
+        if replicas or not finite or 'capacity_widths' not in c:
             subprocess.run(command,check=True)
             break
         import re
@@ -382,7 +402,7 @@ def run(c):
     audit_start = parent.get('start_update', 0)
     if interrupted and not finite:
         audit_start = recovery_proof['contract']['start']
-    for rank in range(len(parent['physical_devices'])):
+    for rank in ranks:
         rank_root=root/'run'/f'rank-{rank}'
         epoch_counts = []
         epoch_count = 0
@@ -414,7 +434,7 @@ def run(c):
                 label = bisect_left(dynamic['max_tokens'], info['bucket_max_tokens'])
                 real = record['real_queries']
                 if (info['bucket'] != label or not 0 < info['local_groups'] <= dynamic['max_anchors'][label]
-                        or info['local_groups'] != math.ceil(real / len(parent['physical_devices']))
+                        or info['local_groups'] != math.ceil(real / world)
                         or real < 1 or info['epoch'] != parent.get('instance_epoch',0)+len(epoch_counts)):
                     raise ValueError('bucket update geometry or epoch differs')
                 epoch_count += real
@@ -455,7 +475,9 @@ def run(c):
         receipt.update(token_buckets=dynamic, epoch_end_updates=epoch_counts)
     if 'continuation' in parent:
         receipt.update(start_update=parent['start_update'],stop_update=parent['stop_update'],continuation=parent['continuation'])
-    if 'speech_partners' in parent:
+    if replicas:
+        receipt['replicated_ranks'] = list(ranks)
+    if 'speech_partners' in parent and (not replicas or node == 0):
         receipt['paired_alignment'] = dict(index_sha256=parent['speech_partners']['sha256'],
                                           before_optimizer_updates=pair_total)
     if parent['instruction_objective']['kind'] in CARD_KINDS:

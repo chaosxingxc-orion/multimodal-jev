@@ -44,6 +44,19 @@ def ordered_blocks(blocks, arms):
     return [dict(block, key=f'block-{index:06d}') for index, block in enumerate(rows)]
 
 
+def pool_blocks(manifest, index, widths):
+    """Split the ordered sample blocks across hosts in proportion to their cards."""
+    if (not widths or any(type(n) is not int or n < 1 for n in widths)
+            or type(index) is not int or not 0 <= index < len(widths)):
+        raise ValueError('invalid evaluation device pool geometry')
+    start = sum(widths[:index])
+    stop = start + widths[index]
+    world = sum(widths)
+    if len(manifest['plan']['blocks']) < world:
+        raise ValueError('evaluation plan has fewer sample blocks than configured devices')
+    return [block for i, block in enumerate(manifest['plan']['blocks']) if start <= i % world < stop]
+
+
 def read(path):
     return json.loads(path.read_bytes())
 

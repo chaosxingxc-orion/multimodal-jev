@@ -14,9 +14,10 @@ def inspect_runtime(observed, handle, *, terminal=False, image=None):
     if image is None:
         image, = (arg for arg in argv if arg.startswith('sha256:') and len(arg) == 71)
     image_index = argv.index(image)
+    network, = [arg.split('=', 1)[1] for arg in argv if arg.startswith('--network=')] or ['none']
     cfg, host, state = (observed[key] for key in ('Config', 'HostConfig', 'State'))
     if (observed['Id'] != handle['container_id'] or observed['Image'] != image
-            or host['Privileged'] or host['NetworkMode'] != 'none'
+            or host['Privileged'] or network not in ('none', 'host') or host['NetworkMode'] != network
             or sorted(host['Binds'] or []) != sorted(values('-v'))
             or cfg['Entrypoint'] != values('--entrypoint') or cfg['Cmd'] != argv[image_index+1:]):
         raise ValueError('actual container scope differs')

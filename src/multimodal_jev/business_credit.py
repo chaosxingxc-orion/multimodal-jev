@@ -35,6 +35,23 @@ def row_deficits(row, gold, cfg, edge, power):
     return choice, positive, (1-share)*negative + share*directed
 
 
+def menu_deficits(logits, prob, gold, cfg, edge, power):
+    """Vectorized row deficits from the shared menu logits and probabilities."""
+    target = gold[:, None]
+    truth = prob.gather(1, target)
+    floor, cap = cfg['positive_floor'], cfg['negative_cap']
+    choice = 1 - (power * (logits / cfg['temperature']).log_softmax(1).gather(1, target)).exp()
+    positive = (floor - truth).relu() / floor
+    wrong = prob.scatter(1, target, -torch.inf).amax(dim=1, keepdim=True)
+    negative = (wrong - cap).relu() / (1 - cap)
+    named = edge.index_select(0, gold)
+    gap = floor - cap
+    named_cost = (prob - cap).relu() / (1 - cap) + (gap - truth + prob).relu() / (1 + gap)
+    directed = (named_cost * named).sum(1, keepdim=True) / (2 * named.sum(1, keepdim=True).clamp_min(1))
+    share = cfg['named_weight'] * named.any(dim=1, keepdim=True)
+    return torch.cat((choice, positive, (1 - share) * negative + share * directed), dim=1)
+
+
 def consistency_deficit(truth):
     weak = torch.minimum(truth[::2], truth[1::2])
     strong = torch.maximum(truth[::2], truth[1::2]).detach()

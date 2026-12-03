@@ -1,5 +1,6 @@
 """Package online or instance-sampled Stage1 from the same admitted layout and acoustic cache."""
 from pathlib import Path
+import json
 import shutil
 import sys
 import tarfile
@@ -27,12 +28,23 @@ def bind_fresh_model(c, old, entry, prior):
     target = pinned(c['fresh_model']['design'])
     profile = from_hf(init['model'])
     base_id, files = checkpoint_identity(init['model'], io_workers=c['io_workers'])
-    if (base_id != c['fresh_model']['base_id'] or base_id == train['base_id']
-            or files['model.safetensors'] != init['weights_sha256']):
+    fresh = c['fresh_model']
+    branch = target['stage1'].get('decision_branch', 'transformer')
+    profile.decision_branch(branch)
+    if (base_id != fresh['base_id'] or files['model.safetensors'] != init['weights_sha256']
+            or (base_id == train['base_id'] and (
+                fresh.get('allow_same_base') is not True
+                or (target['stage1']['lora'] == design['stage1']['lora']
+                    and branch == design['stage1'].get('decision_branch', 'transformer'))))):
         raise ValueError('fresh checkpoint identity differs from the registered base')
     design.update(model=target['model'], model_profile=target['model_profile'])
     for stage in ('stage1', 'stage2'):
         design[stage]['lora'] = target[stage]['lora']
+    design['stage1']['decision_branch'] = branch
+    if 'audio_only_prompt' in target['stage1']:
+        if branch != 'linear_marker':
+            raise ValueError('standalone speech readout requires the linear branch')
+        design['stage1']['audio_only_prompt'] = target['stage1']['audio_only_prompt']
     validate_against_config(profile, design)
     transition(design['stage1']['lora'], design['stage2']['lora'],
                reuse_stage1_adapter=design['stage2']['reuse_stage1_adapter'])
@@ -44,6 +56,19 @@ def bind_fresh_model(c, old, entry, prior):
     width = max(buckets['max_anchors'])
     design['stage1']['batch_config'].update(microbatch=width, per_dp_replica_batch=width)
     train['batch_config'].update(microbatch=width, per_dp_replica_batch=width)
+    if 'replicated_dp' in c:
+        topology = c['replicated_dp']
+        devices = topology['devices_by_node']
+        if (topology['backend'] != 'gloo' or not devices
+                or any(not d or len(d) != len(devices[0]) or len(set(d)) != len(d)
+                       or any(type(i) is not int or i < 0 for i in d) for d in devices)
+                or devices[0] != c['deployment']['devices']):
+            raise ValueError('replicated Stage1 requires matching node device layouts')
+        world = sum(map(len, devices))
+        design['stage1']['batch_config']['training_devices'] = world
+        train['batch_config']['training_devices'] = world
+        train['replicated_dp'] = topology
+        train['physical_devices'] = devices[0]
     if train['batch_config'] != design['stage1']['batch_config']:
         raise ValueError('source and design batch contracts differ')
     layout = derive(train['batch_config'])
@@ -75,13 +100,24 @@ def bind_fresh_model(c, old, entry, prior):
 
 
 def package(c):
+    from multimodal_jev.experiment_device_plan import deployments, equal_node_width
+
+    pool = deployments(c, 'stage1')
+    if pool is not None:
+        nodes = [(node, deployment['devices']) for node, deployment in pool]
+        equal_node_width(nodes)
+        c = dict(c, deployment=dict(c['deployment'], devices=nodes[0][1]),
+                 replicated_dp=dict(c['replicated_dp'], devices_by_node=[devices for _, devices in nodes]))
+        admission = json.loads(Path(c['execution_design']['path']).read_bytes())['probe']
     previous = Path(c['layout_package'])
     prior = pinned(dict(path=previous/'operations-local.json',sha256=c['layout_package_sha256']))
     prior = prior['macros']['NATIVE_SEAL_OPERATIONS_CONFIG']
     root = Path(c['output'])
     config = dict(c['deployment'])
     fresh = 'fresh_model' in c
-    if any(config[k] != prior[k] for k in ('host','image','lease','devices','read_only_mounts')):
+    keys = ('host', 'image', 'read_only_mounts') if pool is not None else (
+        'host', 'image', 'lease', 'devices', 'read_only_mounts')
+    if any(config[k] != prior[k] for k in keys):
         raise ValueError('the new Stage1 must retain the admitted layout and environment')
     if (fresh and config['prepared_input'] is not None
             or not fresh and config['prepared_input'] != prior['prepared_input']):
@@ -121,6 +157,7 @@ def package(c):
                 raise ValueError(f'layout dependency changed: {rel}')
     if fresh:
         buckets = bind_fresh_model(c, old, entry, prior)
+        fresh_stage1 = json.loads((entry/'design.json').read_bytes())['stage1']
         # The immutable card plan names the design that compiled it. The fresh
         # design controls policy initialization and optimization independently.
         shutil.copyfile(old/'design.json', entry/'card-layout-design.json')
@@ -174,7 +211,6 @@ def package(c):
         if state['Status'] != 'exited' or state['Running'] or state['ExitCode'] == 0:
             raise ValueError('recovery requires an exited, incomplete formal window')
         formal = Path(launch['remote_root'])/'formal'
-        import json
         from hashlib import sha256
         raw = remote(launch['host'], 'cat', str(formal/'config.json')).stdout
         original = json.loads(raw)
@@ -208,7 +244,6 @@ def package(c):
     if 'base_means' in c:
         # The model-side EMA restore additionally checks label order, exact roster,
         # policy, card tokens, acoustic identity, initialization config and tensor hash.
-        import json
         proof = pinned(c['base_means']['receipt'])['matched_seed']
         if not online or proof['seed']['binding']['settings'] != c['class_logit_ema']['initialization']:
             raise ValueError('EMA seed settings differ')
@@ -229,6 +264,10 @@ def package(c):
             width = max(buckets['max_anchors'])
             ops.update(token_buckets=buckets, execution_microbatch=width,
                        effective_anchors_per_rank=width, capacity_widths=[width])
+            if 'replicated_dp' in c:
+                ops['training_npus'] = sum(map(len, c['replicated_dp']['devices_by_node']))
+            if 'audio_only_prompt' in fresh_stage1:
+                ops['audio_only_prompt'] = fresh_stage1['audio_only_prompt']
         if overlay:
             ops['single_card'] = dict(ops['single_card'],train_derived=overlay)
             ops.pop('reuse_single',None)
@@ -270,6 +309,12 @@ def package(c):
         if interrupted and role != 'prepare':
             ops['fixed_epoch_recovery'] = interrupted
             ops.pop('finite_pressure', None)
+        if pool is not None:
+            ops.update(finite_updates=admission['finite_training_updates'],
+                       parity_passes=admission['finite_inference_passes'],
+                       parity_probability_atol=admission['parity_probability_atol'])
+            if role != 'finite':
+                ops.pop('finite_pressure', None)
         commit_json(entry/name,macros('NATIVE_SEAL_CONTAINER_CONFIG',ops))
     archive = root/'entry.tar'
     with tarfile.open(archive,'x') as f:
@@ -277,8 +322,10 @@ def package(c):
     pins = [*entry.glob('*.json'),entry/'source/FILES.json']
     if 'base_means' in c:
         pins.append(entry/'base-means.pt')
+    chains = [[[dict(job, devices=config['devices']) if job['devices'] else job for job in group]
+               for group in chain] for chain in prior['chains']]
     config.update(archive=str(archive),entry_pins={str(p.relative_to(entry)):file_hash(p) for p in sorted(pins)},
-                  entry_archive_sha256=file_hash(archive),chains=prior['chains'],device_group_lease=True,
+                  entry_archive_sha256=file_hash(archive),chains=chains,device_group_lease=True,
                   wait_for_lease=True,idle_devices=config['devices'])
     commit_json(root/'operations-local.json',macros('NATIVE_SEAL_OPERATIONS_CONFIG',config))
 

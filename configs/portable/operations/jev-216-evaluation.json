@@ -1,0 +1,113 @@
+{
+  "output": "${MODEL_ROOT}/evaluation",
+  "deployment": "${PHASE_DEPLOYMENT}",
+  "fit_harness_thresholds": false,
+  "eval_single_validation": true,
+  "eval_plan": "${JEV216_EVAL_PLAN}",
+  "eval_score": "${JEV216_EVAL_SCORE}",
+  "eval_calibration": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-0.json",
+    "sha256": "729e2074afa2dcf70bdf164c5ac35ffa3e6056cc6861f952cebc34aeb45c4094"
+  },
+  "old_parent": {
+    "path": "${CARD_PAIR_PRIOR}/entry/parent.json",
+    "sha256": "6dca4fb5f8c63d7f62b7d3128ab32253fe4c4149637f9e406de2314e21dc01b7"
+  },
+  "old_cards_view": {
+    "path": "${CARD_PAIR_PRIOR}/entry/cards.json",
+    "sha256": "c514f0890f48f0213f066195426e87a6820ee144fac9f1b51130c70991485d0d"
+  },
+  "calibration_roster": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-roster.json",
+    "sha256": "11f979070100b1983e55abc1664c4a10c91fdd4cc70b040257f22dd482d906a9"
+  },
+  "training_labels": 68,
+  "source_card_datasets": [
+    "SLURP_clean_SELECTION60",
+    "SLURP_clean_TEST60"
+  ],
+  "batch": 8,
+  "pair_batch": 64,
+  "token_cache_entries": 1024,
+  "io_workers": 8,
+  "progress_interval": 16,
+  "sample_blocks": {
+    "devices": [
+      0
+    ],
+    "batches_per_block": 4,
+    "prefetch": 16,
+    "replicas_per_device": "${S212_EVAL_REPLICAS}"
+  },
+  "cache_container": {
+    "cpus": 8,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "eval_container": {
+    "cpus": 12,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py",
+    "configs/portable/operations/fixed-card-select-pool.json"
+  ],
+  "max_batch_audio_chunks": 384,
+  "parity_pairs": 4,
+  "single_card_modes": "${JEV216_EVAL_MODES}",
+  "finite_policy_parity": {
+    "batches_per_block": 4,
+    "edge_and_middle": true
+  },
+  "dataset_subset": "${JEV216_EVAL_DATASETS}",
+  "shared_evaluation_inputs": "${JEV216_EVAL_INPUTS}",
+  "test_rosters": {
+    "MMSU_polysemy": {
+      "path": "${HOLDOUT_ARTIFACTS}/MMSU_polysemy-test.json",
+      "sha256": "26481dea1cac0fac28be0296958e82023c5470cb0409b2cb319175d3113ef13a"
+    }
+  },
+  "train_derived_overlays": "${REVIEW_HOLDOUT}",
+  "source_card_projections": {
+    "SLURP_clean_SELECTION60": {
+      "bank": {
+        "path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+        "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+      },
+      "menu": {
+        "path": "configs/tasks/slurp/native-clean-60-menu.json",
+        "sha256": "40090f77ad9fb3b010886a0b3200fc3ec3a93cc780522d86484ccded31a55676"
+      },
+      "criteria": {
+        "path": "configs/tasks/slurp/train-semantic-criteria-v1.json",
+        "sha256": "3acfaaf048ea81e12539bf5917d8927272618a06ccbdb6974163910c3c59a8de"
+      }
+    },
+    "SLURP_clean_TEST60": {
+      "bank": {
+        "path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+        "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+      },
+      "menu": {
+        "path": "configs/tasks/slurp/native-clean-60-menu.json",
+        "sha256": "40090f77ad9fb3b010886a0b3200fc3ec3a93cc780522d86484ccded31a55676"
+      },
+      "criteria": {
+        "path": "configs/tasks/slurp/train-semantic-criteria-v1.json",
+        "sha256": "3acfaaf048ea81e12539bf5917d8927272618a06ccbdb6974163910c3c59a8de"
+      }
+    }
+  },
+  "execution_design": "${JEV216_DESIGN}",
+  "node_bindings": "${PHASE_NODES}",
+  "pooled_stage2_endpoint": {
+    "stage1_receipt": "${MODEL_ROOT}/endpoint/receipt.json",
+    "stage2_result": "${JEV216_STAGE2_RESULT}",
+    "stage2_arm": "formal_cf"
+  }
+}

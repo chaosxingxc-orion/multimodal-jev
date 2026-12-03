@@ -11,17 +11,20 @@
       "kind": "linear_marker",
       "transformer_layers": 0,
       "bias": true,
-      "initialization": "214_step0_projection",
+      "initialization": "seeded_projection_on_target_backbone",
       "input": "last_hidden_state_at_decision_marker",
       "output": "independent_sigmoid"
     },
     "lora": {
-      "rank": 128,
-      "alpha": 256,
+      "rank": 256,
+      "alpha": 512,
       "target_modules": ["q_proj", "v_proj"],
       "target_language_layers": "all",
       "expected_targets": 56
-    }
+    },
+    "additional_probe_profiles": [
+      {"size": "1.7B", "hidden_size": 2048, "lora_rank": 512, "lora_alpha": 1024}
+    ]
   },
   "stage_transition": {
     "reuse_stage1_adapter": true,
@@ -30,14 +33,41 @@
     "reset_optimizer": true
   },
   "execution": {
-    "data_parallel_width": 8,
+    "device_pools": {
+      "three_nodes": {
+        "nodes": [
+          {"node": "181", "devices": [0, 1, 2, 3, 4, 5, 6, 7]},
+          {"node": "175", "devices": [0, 1, 2, 3, 4, 5, 6, 7]},
+          {"node": "69", "devices": [0, 1, 2, 3, 4, 5, 6, 7]}
+        ]
+      }
+    },
+    "stage_pools": {
+      "stage1": "three_nodes",
+      "stage2": "three_nodes",
+      "train_scoring": "three_nodes",
+      "evaluation": "three_nodes"
+    },
+    "probe_data_parallel_widths": [8, 16, 24],
     "runtime": "freeze_approved_image_at_packaging"
   },
   "stage1": {
     "objective_config": "configs/portable/operations/card-stage1-all-positive-214.json",
     "source_train_population": 109610,
     "epochs": 2,
+    "replicated_execution": {
+      "backend": "gloo",
+      "gradient_bucket_bytes": 33554432,
+      "buckets_by_model": {
+        "0.6B": [144, 104, 96, 48],
+        "1.7B": [80, 56, 32, 24]
+      }
+    },
     "speech_representation": "mean_backbone_audio_tokens_on_shared_audio_only_prompt",
+    "audio_only_prompt": {
+      "prefix": "<|im_start|>user\n<|audio_start|>",
+      "suffix": "<|audio_end|><|jev_decision|>"
+    },
     "baseline_token_buckets": {
       "max_tokens": [116, 136, 165],
       "max_anchors": [32, 24, 16, 8],
@@ -52,15 +82,40 @@
   "stage2": {
     "objective_config": "configs/reviews/214-full-cf-credit.json",
     "epochs": 1,
+    "training_graph": "attention_and_projection_shared_splits_v1",
     "sampling_fractions": {"hard": 0.8, "replay": 0.2},
     "candidate_bucket_geometry": {
       "lookahead_batches": 2,
       "buckets": [
         {"max_tokens": 116, "batch_size_per_rank": 32, "microbatch_per_rank": 1},
         {"max_tokens": 136, "batch_size_per_rank": 24, "microbatch_per_rank": 1},
-        {"max_tokens": 165, "batch_size_per_rank": 24, "microbatch_per_rank": 1},
-        {"max_tokens": null, "batch_size_per_rank": 12, "microbatch_per_rank": 1}
+        {"max_tokens": 165, "batch_size_per_rank": 24, "microbatch_per_rank": 2},
+        {"max_tokens": null, "batch_size_per_rank": 12, "microbatch_per_rank": 2}
       ]
+    },
+    "grouped_menus": {
+      "menu_batch_rows_by_bucket": [136, 136, 136, 64],
+      "kl_menu_batch_rows_by_bucket": [136, 136, 136, 64],
+      "kl_growth_fraction": 0.25,
+      "reuse_kl_recordings": true,
+      "reuse_training_recordings": true,
+      "acoustic_cache_bytes": 67108864,
+      "activation_checkpointing": true,
+      "pack_by_length": true,
+      "compact_inputs_by_bucket": [false, false, true, true],
+      "early_kl_rejection_by_bucket": [false, false, true, false],
+      "reuse_kl_inputs": true,
+      "gradient_bucket_bytes": 33554432
+    },
+    "candidate_runtime_by_model": {
+      "1.7B": {
+        "microbatch_per_rank_by_bucket": [1, 1, 1, 1],
+        "grouped_menus": {
+          "menu_batch_rows_by_bucket": [64, 64, 64, 32],
+          "kl_menu_batch_rows_by_bucket": [64, 64, 64, 32],
+          "compact_inputs_by_bucket": [false, false, true, false]
+        }
+      }
     }
   },
   "probe": {
@@ -71,11 +126,7 @@
     "parity_probability_atol": 0.000001,
     "finite_inference_passes": 4,
     "finite_training_updates": 2,
-    "stage2_priority_bucket_indices": [2, 3],
-    "stage2_batched_graph_candidate": {
-      "bucket_index": 2,
-      "microbatch_per_rank": 2
-    }
+    "stage2_priority_bucket_indices": [2, 3]
   },
   "evaluation": {
     "endpoints": ["stage1_epoch2", "stage2_final"],

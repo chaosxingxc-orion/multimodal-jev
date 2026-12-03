@@ -65,7 +65,8 @@ def _contract(model, contract):
     if any(type(contract[k]) is not str or not contract[k] for k in ('runtime_profile', 'request_version')):
         raise ValueError('explicit runtime and input contract versions required')
     h = model.decision_head
-    branch = dict(hidden_size=h.hidden_size, num_heads=h.num_heads,
+    from .context_linear_readout import LinearMarkerReadout
+    branch = h.branch if isinstance(h, LinearMarkerReadout) else dict(hidden_size=h.hidden_size, num_heads=h.num_heads,
                   ffn_size=h.ffn[0].out_features, residual_scale=h.residual_scale,
                   layers=1, position_encoding='inherited_backbone_states_no_extra_branch_encoding',
                   dropout=0.0, readout='decision_marker_itself',

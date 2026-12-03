@@ -1,0 +1,131 @@
+{
+  "card_arm": "rules",
+  "projection_parity": 1e-06,
+  "layer_count": 4,
+  "lr": 8e-05,
+  "grad_clip": 1.0,
+  "max_step_kl": 0.001,
+  "max_backtracks": 10,
+  "forward_cards": 32,
+  "seed": 2141204,
+  "statistics": {
+    "percent": 95,
+    "draws": 2000,
+    "seed": 317,
+    "confidence": 0.95
+  },
+  "arms": {
+    "formal_cf": {
+      "margin": true,
+      "consistency": true,
+      "boundary_sampling": true,
+      "named_boundary": true,
+      "counterfactual": true,
+      "temporary": true
+    }
+  },
+  "output": "${MODEL_ROOT}/stage2",
+  "threads": 2,
+  "validation_queries": 128,
+  "validation_seed": 247,
+  "ema": {
+    "decay": 0.9,
+    "temperature": 0.1,
+    "uniform_mix": 0.1,
+    "min_shared_coordinates": 2,
+    "max_staleness_updates": 1
+  },
+  "reward": {
+    "temperature": 1.0,
+    "positive_floor": 0.9,
+    "negative_cap": 0.6,
+    "margin_weight": 1.0,
+    "consistency_weight": 1.0,
+    "named_weight": 0.35,
+    "business_credit": {
+      "weights": {
+        "choice": 0.2,
+        "positive": 0.2,
+        "negative": 0.2,
+        "consistency": 0.2,
+        "counterfactual": 0.2
+      },
+      "choice_power": 0.5,
+      "edit_margin": 0.01
+    }
+  },
+  "boundary_policy": {
+    "bank_path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+    "bank_sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899",
+    "sampling": {
+      "peer_mix": 0.35,
+      "uniform_audio": 0.5
+    },
+    "suppression": {
+      "cap": 0.6,
+      "fraction": 0.5,
+      "positive_tolerance": 0.02,
+      "weight": 0.35,
+      "positive_weight": 1.0
+    },
+    "interventions": "edited-positive-select-v2"
+  },
+  "formal": {
+    "view": "${MODEL_ROOT}/stage2-view",
+    "save_every": 8
+  },
+  "bucket_training": {
+    "design": {
+      "lookahead_batches": 2,
+      "buckets": [
+        {
+          "max_tokens": 116,
+          "batch_size_per_rank": 32,
+          "microbatch_per_rank": 1
+        },
+        {
+          "max_tokens": 136,
+          "batch_size_per_rank": 24,
+          "microbatch_per_rank": 1
+        },
+        {
+          "max_tokens": 165,
+          "batch_size_per_rank": 16,
+          "microbatch_per_rank": 1
+        },
+        {
+          "max_tokens": null,
+          "batch_size_per_rank": 8,
+          "microbatch_per_rank": 1
+        }
+      ]
+    },
+    "interventions": "one-listed-one-outside-anchor-v1",
+    "finite_updates": 2
+  },
+  "execution_design": "${JEV216_DESIGN}",
+  "node_bindings": "${PHASE_NODES}",
+  "deployment": "${PHASE_DEPLOYMENT}",
+  "rendezvous": "${PHASE_RENDEZVOUS}",
+  "io_workers": 8,
+  "container": {
+    "cpus": 32,
+    "memory": "1024g",
+    "shm": "8g"
+  },
+  "stage2_execution_design": {
+    "path": "configs/experiments/jev-216-linear-readout.json",
+    "sha256": "${JEV216_DESIGN_SHA}",
+    "model_size": "${MODEL_SIZE}"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py"
+  ],
+  "completed_train_score": "${MODEL_ROOT}/train-score",
+  "completed_stage1_endpoint": "${MODEL_ROOT}/endpoint",
+  "packed_acoustics": "${PHASE_ACOUSTICS}"
+}

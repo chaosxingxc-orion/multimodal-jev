@@ -64,13 +64,11 @@ def initialize_qwen(c, output):
     lora = design['stage1']['lora']
     adapted = initialize_adapter(base, dict(lora_rank=lora['rank'], lora_alpha=lora['alpha'],
                                             lora_execution_dtype=lora['execution_dtype'])).eval()
-    head = build_head(profile).to(torch.bfloat16).eval()
+    branch = profile.decision_branch(design['stage1'].get('decision_branch', 'transformer'))
+    head = build_head(profile, branch).to(torch.bfloat16).eval()
     model = ContextDecisionModel(adapted.get_base_model().model, head, marker_id).eval()
     if any(p.count_nonzero() for n,p in model.named_parameters() if '.lora_B.' in n):
         raise ValueError('fresh LoRA must have zero B')
-    branch = dict(profile.decision_head(), layers=1, position_encoding='inherited_backbone_states_no_extra_branch_encoding',
-                  dropout=0., readout='decision_marker_itself',
-                  attention_scope='same_request_valid_causal_prefix_including_marker')
     contract = dict(base_id=base_id, runtime_profile=PROFILE, request_version='jev-context-exclusive_event-v1',
         branch=branch, token=dict(id=marker_id,text=marker,row_trainable=False,registration_status='admitted'),
         output=dict(field='prob',activation='sigmoid',normalize_across_candidates=False),

@@ -13,7 +13,7 @@ from multimodal_jev.context_warmup import learning_rate
 SOURCE_SHA = '5b93be44316bf17a298906f4903c542fb21614562e2de4c4605fbe1ea42e5a3a'
 
 
-def topology(c, world, mounted):
+def topology(c, world, mounted, *, local_width=None):
     plan = derive(c['batch_config'])
     devices = c['physical_devices']
     objective = c['instruction_objective']
@@ -23,7 +23,8 @@ def topology(c, world, mounted):
             or c['batch_config']['tensor_parallel'] != 1
             or c['batch_config']['pipeline_parallel'] != 1
             or c['batch_config']['inference_instances'] != 0
-            or len(devices) != world or len(set(devices)) != world
+            or len(devices) != (world if local_width is None else local_width)
+            or len(set(devices)) != len(devices)
             or any(type(d) is not int or d < 0 for d in devices)
             or sorted(mounted) != sorted('davinci'+str(d) for d in devices)
             or c['global_batch'] != plan['global_batch']

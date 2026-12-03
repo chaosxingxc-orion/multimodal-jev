@@ -136,7 +136,7 @@ def load_reference_model(config,bundle,output):
     return load_native_reference(config,bundle,output,torch.device('npu',0))
 
 
-def load_native_reference(config,bundle,output,device):
+def load_native_reference(config,bundle,output,device,*,training_graph=None):
     from multimodal_jev.asr import load_runtime
     from multimodal_jev.sft import initialize_adapter
     from multimodal_jev.context_model_profile import from_hf,build_head
@@ -146,20 +146,19 @@ def load_native_reference(config,bundle,output,device):
 
     profile=from_hf(config['model'])
     contract=bundle['contract']
-    if (set(profile.lora_targets())!=set(contract['lora'])
-            or any(contract['branch'].get(k)!=v for k,v in profile.decision_head().items())):
-        raise ValueError('HF endpoint decision head or LoRA targets differ from model geometry')
+    if set(profile.lora_targets())!=set(contract['lora']):
+        raise ValueError('HF endpoint LoRA targets differ from model geometry')
     ranks_alpha={(item['rank'],item['alpha']) for item in contract['lora'].values()}
     if len(ranks_alpha)!=1:
         raise ValueError('HF endpoint requires uniform LoRA rank and alpha')
     rank,alpha=next(iter(ranks_alpha))
     _,base=load_runtime(config['model'],device,'bfloat16')
     adapted=initialize_adapter(base,dict(lora_rank=rank,lora_alpha=alpha,lora_execution_dtype='bfloat16')).eval()
-    head=build_head(profile).to(device=device,dtype=torch.bfloat16).eval()
+    head=build_head(profile, contract['branch']).to(device=device,dtype=torch.bfloat16).eval()
     model=ContextDecisionModel(adapted.get_base_model().model,head,bundle['contract']['token']['id']).eval()
     load_policy(config['snapshot'],model,expected_policy_id=config['policy_id'],
         expected_contract=config['contract'],expected_base_id=config['base_id'])
-    handle,runtime=install_actor(adapted,model,PROFILE,
+    handle,runtime=install_actor(adapted,model,PROFILE,training_graph=training_graph,
         eval_single_validation=config.get('eval_single_validation', False))
     commit_json(output/'hf-runtime.json',runtime)
     return model,device,base,handle

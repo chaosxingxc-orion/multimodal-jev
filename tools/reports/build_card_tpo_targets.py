@@ -424,6 +424,12 @@ def build(config):
             ('population-audit.json', evidence),
         ):
             commit_json(stage/name, content)
+        if config.get('publish_reserved_reference'):
+            by_id = {row['id']: row for row in full['rows']}
+            commit_json(stage/'reserved-reference.json', [
+                dict(row=by_id[row['id']], probabilities=probs[row['id']])
+                for row in calibration
+            ])
         cards = first/'cards.json'
         checked_file(cards, manifest['card_input']['cards_sha256'])
         commit_file(stage/'cards.json', lambda stream: stream.write(cards.read_bytes()))

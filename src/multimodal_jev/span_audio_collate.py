@@ -22,6 +22,17 @@ def _windows(frames, chunk_size, infer_window, largest_chunk):
     return [width] * full + ([tail] if tail else [])
 
 
+def acoustic_frame_count(features, mask, chunk_size):
+    if (features.ndim != 3 or features.shape[0] != 1 or features.shape[1] < 1
+            or features.shape[-1] == 0 or features.shape[-1] % chunk_size
+            or not features.is_floating_point() or not torch.isfinite(features).all()
+            or mask.shape != (1, features.shape[-1])
+            or not ((mask == 0) | (mask == 1)).all()
+            or not torch.equal(mask, mask.cumprod(-1)) or mask.sum() < 1):
+        raise ValueError('finite chunk-padded audio and contiguous prefix mask required')
+    return int(mask.sum())
+
+
 def collate_span_audio(items, *, pad_token_id, audio_token_id,
                        audio_chunk_size, audio_infer_window):
     """Right-pad one-audio requests sharing the same ordered Span candidates.
@@ -76,14 +87,7 @@ def _collate_span_audio(items, *, pad_token_id, audio_token_id, audio_chunk_size
         if text_only and owner in frame_cache:
             frames = frame_cache[owner]
         else:
-            if (features.ndim != 3 or features.shape[0] != 1 or features.shape[1] < 1
-                    or features.shape[-1] == 0 or features.shape[-1] % audio_chunk_size
-                    or not features.is_floating_point() or not torch.isfinite(features).all()
-                    or fmask.shape != (1, features.shape[-1])
-                    or not ((fmask == 0) | (fmask == 1)).all()
-                    or not torch.equal(fmask, fmask.cumprod(-1)) or fmask.sum() < 1):
-                raise ValueError('finite chunk-padded audio and contiguous prefix mask required')
-            frames = int(fmask.sum())
+            frames = acoustic_frame_count(features, fmask, audio_chunk_size)
             if text_only:
                 frame_cache[owner] = frames
         full, tail = divmod(frames, audio_chunk_size)
