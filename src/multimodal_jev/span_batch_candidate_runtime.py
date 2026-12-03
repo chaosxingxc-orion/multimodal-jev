@@ -11,12 +11,9 @@ from .span_fixed_shape_linear import fixed_shape_linear
 from .span_packed_attention import packed_causal_attention, masked_row_varlen_kernel
 
 
-def install_candidate(adapted, span_model, *, shared_splits=False):
-    import transformers.models.qwen3.modeling_qwen3 as qwen3
-    if getattr(qwen3.eager_attention_forward, '_jev_batch_candidate', False):
-        raise ValueError('candidate already installed in this process')
+def install_fixed_linears(root, *, shared_splits=False):
+    """Install the actor BF16 projection on all linear leaves, including frozen acoustics."""
     patched = []
-
     def projection(module, inputs):
         if inputs.ndim not in (2, 3):
             raise ValueError('candidate supports 2D/3D Linear only')
@@ -25,12 +22,21 @@ def install_candidate(adapted, span_model, *, shared_splits=False):
                                  shared_splits=shared_splits)
         return out[0] if inputs.ndim == 2 else out
 
-    for name, module in adapted.named_modules():
+    for name, module in root.named_modules():
         if type(module) is torch.nn.Linear:
             if module.weight.dtype != torch.bfloat16:
                 raise ValueError('install before FP32 master creation/FSDP')
             module.forward = MethodType(projection, module)
             patched.append(name)
+    return patched
+
+
+def install_candidate(adapted, span_model, *, shared_splits=False):
+    import transformers.models.qwen3.modeling_qwen3 as qwen3
+    if getattr(qwen3.eager_attention_forward, '_jev_batch_candidate', False):
+        raise ValueError('candidate already installed in this process')
+
+    patched = install_fixed_linears(adapted, shared_splits=shared_splits)
     if not any('lora_A.' in name for name in patched):
         raise ValueError('LoRA leaves required')
     active = {}

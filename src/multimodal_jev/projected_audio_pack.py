@@ -13,7 +13,7 @@ SCHEMA = 'jev-projected-audio-v1'
 
 def binding(training, source, image):
     return dict(base_id=training['base_id'], source_sha256=source['sha256'],
-                image=image, dtype='bfloat16')
+                image=image, dtype='bfloat16', acoustic_runtime='actor_bf16_fixed128x8_internal_off_v1')
 
 
 def write_part(root, part, rows):

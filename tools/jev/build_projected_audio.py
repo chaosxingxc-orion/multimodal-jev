@@ -21,9 +21,15 @@ def worker(c, root, ordinal, parts):
     torch.npu.set_device(ordinal)
     torch.use_deterministic_algorithms(True)
     device = torch.device('npu', ordinal)
+    from multimodal_jev.span_runtime_profile import configure_actor_profile, SHORT_AUDIO_PROFILE
+    from multimodal_jev.span_batch_candidate_runtime import install_fixed_linears
+    configure_actor_profile(SHORT_AUDIO_PROFILE)
     _, base = load_runtime(c['model'], device, 'bfloat16')
     backbone = base.model
     backbone.requires_grad_(False)
+    for module in (backbone.audio_tower, backbone.multi_modal_projector):
+        if not install_fixed_linears(module, shared_splits=True):
+            raise ValueError('missing frozen actor projections')
     source = json.loads(Path(c['source']['path']).read_bytes())
     roster = {uid: {'audio_sha256': row[3]} for uid, row in source['entries'].items()}
     pack = PackedAcoustics(c['source'], roster, source['token'])
