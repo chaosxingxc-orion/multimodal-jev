@@ -459,14 +459,15 @@ def run(c):
     parent['reference_inference'] = reference_settings(c)
     commit_json(entry/'parent.json', parent)
     repo = Path(__file__).resolve().parents[2]
+    runtime_repo = repo
     if 'resume_runtime' in c:
         from multimodal_jev.source_snapshot import verify
         pin = c['resume_runtime']
         if not pool or not all(d.get('evaluation_resume_from') for _, d in pool):
             raise ValueError('a pinned earlier runtime requires exact resumed evaluation queues')
-        repo = Path(pin['root'])
-        verify(repo, manifest_sha256=pin['sha256'], io_workers=c['io_workers'])
-    frozen = freeze(repo, entry/'source', patterns=c['source_patterns'], io_workers=c['io_workers'])
+        runtime_repo = Path(pin['root'])
+        verify(runtime_repo, manifest_sha256=pin['sha256'], io_workers=c['io_workers'])
+    frozen = freeze(runtime_repo, entry/'source', patterns=c['source_patterns'], io_workers=c['io_workers'])
     if 'resume_runtime' in c and frozen['manifest_sha256'] != c['resume_runtime']['sha256']:
         raise ValueError('repackaged evaluation runtime differs from the original')
     source = dict(root='/jev-entry/source', sha256=frozen['manifest_sha256'])
