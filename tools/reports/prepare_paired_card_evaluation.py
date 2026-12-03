@@ -382,16 +382,23 @@ def pooled_endpoints(c):
     cards = pinned(first.with_name('inputs.json'), s1['inputs_sha256'])['cards']
     manifest = pinned(first.with_name('endpoint-manifest.json'), s1['manifest_sha256'])
     locations = read_pinned(completed['stage2_result'])
-    fit = json.loads(Path(locations['fit']).read_bytes())
     receipt = Path(locations['receipt'])
     s2 = json.loads(receipt.read_bytes())
+    if 'arm' in locations:
+        if locations['arm'] != completed['stage2_arm']:
+            raise ValueError('stage2 arm differs from collected policy')
+        fit_policy = json.loads(Path(locations['policy_manifest']).read_bytes())['policy_id']
+        trace = s2['trace']
+    else:
+        fit = json.loads(Path(locations['fit']).read_bytes())
+        fit_policy, trace = fit['policy_id'], fit['trace']
     if (s1['passed'] is not True or s1['container_exited'] is not True or s1['exit_code'] != 0
             or completed_update(train, s1) != s1['updates'] or s1['policy_id'] != manifest['policy_id']
             or train['single_card']['sha256'] != cards['sha256']
             or locations['passed'] is not True or s2['passed'] is not True or s2['window'] != 'formal'
             or s2['source_policy_id'] != s1['policy_id']
-            or s2['endpoint'] != locations['endpoint'] or s2['endpoint'] != fit['policy_id']
-            or s2['updates'] != len(fit['trace']) or s2['endpoint'] == s1['policy_id']
+            or s2['endpoint'] != locations['endpoint'] or s2['endpoint'] != fit_policy
+            or s2['updates'] != len(trace) or s2['endpoint'] == s1['policy_id']
             or file_hash(locations['policy_manifest']) != s2['manifest_sha256']):
         raise ValueError('paired evaluation requires audited and related Stage1 and Stage2 endpoints')
     root = str(Path(locations['remote_root'])/completed['stage2_arm'])
@@ -431,6 +438,8 @@ def run(c):
         c,parent,policies,training_args,inputs = single_endpoint(c)
     else:
         c,parent,policies,training_args,inputs = paired_endpoints(c)
+    if c.get('final_stage2_only'):
+        policies = {'tpo':policies['tpo']}
     arms = list(policies)
     root = Path(c['output'])
     entry = root/'entry'
@@ -543,14 +552,22 @@ def run(c):
     projections = c.get('source_card_projections',{})
     if set(projections)-set(c['source_card_datasets']) or set(projections)-ports.keys():
         raise ValueError('source projection requires a declared source dataset')
+    target_rules = read_pinned(c['frozen_transfer_rules'])['rules'] if 'frozen_transfer_rules' in c else {}
+    if set(target_rules) - (ports.keys() - set(c['source_card_datasets'])):
+        raise ValueError('unexpected frozen transfer task')
     for name, port in ports.items():
         if name in projections:
             port['source_card_text'] = source_card_projection(projections[name],cards['labels'])
+            if 'contract_rules' in projections[name]:
+                rules = read_pinned(projections[name]['contract_rules'])
+                port['source_card_text'] = {k:rules[k]['text'] for k in port['source_card_text']}
         port.pop('evaluation_cards', None)
         if name in derived:
             train_card_port(entry,name,port,derived[name])
         if name in overlays:
             port['evaluation_cards'] = evaluation_card_text(overlays[name], name, port['cache']['seal']['sha256'])
+        if name in target_rules:
+            port['evaluation_cards'] = target_rules[name]
         port.pop('ontology_rules', None)
         if name in ontologies:
             ontology = read_pinned(ontologies[name])
@@ -565,7 +582,7 @@ def run(c):
             port['ontology_rules'] = ontology['semantic_rules']
         port.pop('card_view', None)
         port['use_source_cards'] = name in c['source_card_datasets']
-    panels = {k:dict(score_base['probability_panels'][k], comparisons=['stage1'] if 'tpo' in arms else []) for k in ports}
+    panels = {k:dict(score_base['probability_panels'][k], comparisons=['stage1'] if {'tpo','stage1'} <= set(arms) else []) for k in ports}
 
     if 'routing_comparison' in c:
         for panel in panels.values():

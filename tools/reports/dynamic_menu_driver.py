@@ -260,11 +260,14 @@ def train_pool(c, phase):
             raise ValueError('Stage2 requires finite admission for this exact configuration')
     finite = phase == 'finite'
     arm, = c['arms']
-    receipt = arm+'-finite/finite.json' if finite else arm+'/fit.json'
+    sparse = 'contract_select' in c
+    receipt = arm+'-finite/finite.json' if finite else arm+('/receipt.json' if sparse else '/fit.json')
     package = root/('cluster-'+phase)
     common = package/'common'
     names = ('config.json', 'panel.json', 'panel.npz', 'source.tgz')
     repo = Path(__file__).resolve().parents[2]
+    if sparse:
+        names = tuple(prepared['pins'])
     if not common.exists():
         common.mkdir(parents=True)
         shutil.copyfile(repo/'configs/portable/operations/native-seal-container.json',
@@ -283,7 +286,9 @@ def train_pool(c, phase):
             or worker['distributed_devices'] != c['distributed_devices']):
         raise ValueError('Stage2 pooled inputs differ from the prepared configuration')
     control = None
-    if not finite and enabled(worker):
+    if sparse and (pins != prepared['pins'] or (not finite and admission['runtime'] != snap['manifest_sha256'])):
+        raise ValueError('contract runtime or its inputs changed after admission')
+    if not sparse and not finite and enabled(worker):
         probe = root/'cluster-finite/node-0/ops/finite-collected.json'
         control = formal_optimizer(worker, prepared, probe, geometry, snap['manifest_sha256'])
         if control != admission.get('formal_optimizer'):
@@ -348,6 +353,9 @@ def train_pool(c, phase):
             [[job]], node_mounts[rank]))
     run_pool(requests)
     primary = requests[0]
+    if sparse:
+        from tools.reports.contract_select_release import collect
+        return collect(c, phase, prepared, geometry, requests, pins, snap['manifest_sha256'])
     proof = read(Path(primary['operations'])/(phase+'-collected.json'))
     if proof['config'] != prepared['config'] or proof['source'] != prepared['source']:
         raise ValueError('invalid pooled Stage2 update evidence')
@@ -381,7 +389,11 @@ def train_pool(c, phase):
 
 def run(c,phase):
     c = bind_execution(c)
-    if phase=='prepare':return prepare(c)
+    if phase=='prepare':
+        if 'contract_select' in c:
+            from tools.reports.contract_select_release import prepare as prepare_contract
+            return prepare_contract(c)
+        return prepare(c)
     if 'stage2_design_sha256' in c:
         root = Path(c['output'])
         frozen = root/'config.json'

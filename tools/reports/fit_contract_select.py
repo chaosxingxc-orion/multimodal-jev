@@ -64,6 +64,12 @@ def train(work, arm, finite, *, inputs):
         for epoch in range(cfg['epochs']):
             episodes,lengths = epoch_view(pairs,pool,pack,tiles,c['seed'],epoch,design['sampling']['context_limit'])
             batches = epoch_batches(lengths,layout['bounds'],micros,world,c['seed']+epoch)
+            if finite:
+                # Exercise full capacity and an uneven real tail before admitting the epoch.
+                full = max((item for item in batches if len(item[1]) == world*micros[item[0]]),
+                           key=lambda item:sum(lengths[k] for k in item[1]))
+                tail = min((item for item in batches if len(item[1]) % world),key=lambda item:len(item[1]))
+                batches = [full,tail]
             for bucket, macro in batches:
                 uids = macro[rank::world]
                 widths,unique,restore = pack_rows([episodes[k] for k in uids])
@@ -92,11 +98,12 @@ def train(work, arm, finite, *, inputs):
                 break
         if rank == 0:
             receipt = dict(trace=trace,world=world,backend=backend,layout=cfg['layout_sha256'],config=file_hash(spec_path))
-            if not finite:
-                state = {k:p.detach().cpu() for k,p in model.named_parameters() if p.requires_grad}
-                endpoint = export_checkpoint_policy(parent['snapshot'],out/'policy',state,
-                    policy_id=parent['policy_id'],contract=parent['contract'],base_id=parent['base_id'])
-                receipt.update(endpoint=endpoint['policy_id'],source_policy_id=parent['policy_id'])
+            state = {k:p.detach().cpu() for k,p in model.named_parameters() if p.requires_grad}
+            endpoint = export_checkpoint_policy(parent['snapshot'],out/'policy',state,
+                policy_id=parent['policy_id'],contract=parent['contract'],base_id=parent['base_id'])
+            receipt.update(endpoint=endpoint['policy_id'],source_policy_id=parent['policy_id'],
+                           passed=True,window='finite' if finite else 'formal',updates=len(trace),
+                           manifest_sha256=file_hash(out/'policy/MANIFEST.json'))
             commit_json(out/('finite.json' if finite else 'receipt.json'),receipt)
         if backend == 'hccl': dist.barrier(device_ids=[local])
         else: dist.barrier()
