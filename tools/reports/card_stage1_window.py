@@ -351,6 +351,8 @@ def run(c):
         parent['token_buckets'] = c['token_buckets']
     if 'training_acoustic_engine' in c:
         parent['training_acoustic_engine']=c['training_acoustic_engine']
+    if 'projected_audio' in c:
+        parent['projected_audio'] = c['projected_audio']
     if 'audio_only_prompt' in c:
         parent['audio_only_prompt'] = c['audio_only_prompt']
     if 'training_graph' in c:

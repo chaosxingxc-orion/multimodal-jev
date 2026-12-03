@@ -120,6 +120,8 @@ def bootstrap(model, stream, ema, pairs, device, policy):
     """All FSDP ranks make equal calls; exclude padding *before* accumulation."""
     import torch.distributed as dist
     from .context_audio_collate import collate_context_audio
+    from .card_training_acoustics import collate_projected
+    from .projected_audio_pack import ProjectedAudioPack
     opt = ema.config['initialization']
     batch, world = opt['per_rank_batch'], stream.world
     if not stream.packed or type(batch) is not int or batch <= 0:
@@ -136,7 +138,8 @@ def bootstrap(model, stream, ema, pairs, device, policy):
         for cls, uid in local or [block[0]]:
             ix = stream.spec['arms'][opt['arm']][cls]
             rows.append(dict(stream.render(stream.packed.read(uid),ix,uid),policy_id=policy))
-        inputs,pos = collate_context_audio(rows,policy_id=policy,**stream.collation)
+        collate = collate_projected if isinstance(stream.packed, ProjectedAudioPack) else collate_context_audio
+        inputs,pos = collate(rows,policy_id=policy,**stream.collation)
         return start,local,inputs,pos
     try:
         with OrderedPrefetch(prepare, range(0,len(pairs),batch*world), **opt['prefetch']) as queue:

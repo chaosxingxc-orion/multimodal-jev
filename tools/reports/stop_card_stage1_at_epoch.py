@@ -118,7 +118,7 @@ def endpoint(c, train, launch):
             placement = node['deployment']
             ranks = node['ranks']
             here = Path(placement['remote_root'])/'formal'
-            expected = {here/'config.json': c['training']['sha256']}
+            expected = {here/'config.json': c.get('node_configs', {}).get(placement['host'], c['training']['sha256'])}
             expected.update({here/'run'/name: digest for name, digest in ckpt['rank_shards'].items()
                              if int(name.split('/')[0].split('-')[1]) in ranks})
             listing = remote(placement['host'], 'sha256sum', '--', *map(str, expected),

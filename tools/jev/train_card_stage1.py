@@ -138,6 +138,7 @@ def run(c,root):
         if online:
             contract.update(triplet_prefetch=c['triplet_prefetch'], sampler_seed=c['mixed']['seed'])
         if 'speech_partners' in c:contract['speech_partners'] = c['speech_partners']
+        if 'projected_audio' in c:contract['projected_audio'] = c['projected_audio']['sha256']
         if 'single_card' in c:contract['single_card_sha256']=c['single_card']['sha256']
         if 'stage1_layout' in c:
             from multimodal_jev.stage1_training_layout import Stage1TrainingLayout, checkpoint_layout
@@ -243,6 +244,10 @@ def run(c,root):
         load_policy(c['source_policy'],model,expected_policy_id=c['source_policy_id'],
             expected_contract=c['source_contract'],expected_base_id=c['base_id'])
         runtime_handle,profile=install_actor(adapted,model,PROFILE,training_graph=c.get('training_graph'))
+        if 'projected_audio' in c and not c['engineering_prefix']:
+            from multimodal_jev.card_training_acoustics import release_frozen_tower
+            release_frozen_tower(model.backbone)
+            torch.npu.empty_cache()
         atomic_json(out/'runtime.json',profile)
         # Entire head is one FSDP unit. MHA calls out_proj functionally.
         executions={}

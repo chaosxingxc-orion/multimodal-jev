@@ -28,19 +28,25 @@ class MenuInputs:
         if row not in self._audio_lengths:
             inp, projected = self.recording(row)
             ids = inp['input_ids']
-            f, m = inp['input_features'], inp['input_features_mask']
-            if (any(v.device.type != 'cpu' for v in (ids, f, m))
+            if (ids.device.type != 'cpu'
                     or ids.dtype != torch.long or ids.ndim != 2 or ids.shape[0] != 1
                     or not (ids == self.audio).all()):
                 raise ValueError('compacted menus require the original pack audio placeholder span')
-            frames = acoustic_frame_count(f, m, self.chunk)
-            full, tail = divmod(frames, self.chunk)
             length = ids.numel()
+            if 'projected_audio' in inp:
+                expected = inp['projected_audio'].shape[0]
+                signature = (projected.shape[-1], projected.dtype)
+            else:
+                f, m = inp['input_features'], inp['input_features_mask']
+                if f.device.type != 'cpu' or m.device.type != 'cpu':
+                    raise ValueError('original processor tensors must be on the host')
+                full, tail = divmod(acoustic_frame_count(f, m, self.chunk), self.chunk)
+                expected = full * _cnn_length(self.chunk) + _cnn_length(tail)
+                signature = (f.shape[1], f.dtype, m.dtype, projected.shape[-1], projected.dtype)
             if (projected.ndim != 2 or not projected.is_floating_point()
-                    or full * _cnn_length(self.chunk) + _cnn_length(tail) != length
+                    or expected != length
                     or projected.shape[0] != length):
                 raise ValueError('projected recordings must match the frozen acoustic span and dtype')
-            signature = (f.shape[1], f.dtype, m.dtype, projected.shape[-1], projected.dtype)
             if self._audio_signature is not None and self._audio_signature != signature:
                 raise ValueError('projected recordings must match the frozen acoustic span and dtype')
             self._audio_signature = signature

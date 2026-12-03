@@ -84,6 +84,13 @@ def verify_prepared_inputs(pool, training, receipt, prior, timeout):
         proof_path = seed_root/'base-means.json'
         proof = read_pinned(proof_path, seed['sha256'])
         assets.update({proof_path: seed['sha256'], seed_root/'base-means.pt': proof['sha256']})
+    projected = prior.get('projected_audio')
+    if projected:
+        pin = projected['pin']
+        projection_path = Path(pin['path'])
+        projection = read_pinned(projection_path, pin['sha256'])
+        assets[projection_path] = pin['sha256']
+        assets.update({projection_path.parent/name: part['sha256'] for name, part in projection['parts'].items()})
     policy_path = prepared/'policy/MANIFEST.json'
     policy_raw = remote(first_deploy, 'cat', '--', str(host_asset(policy_path, coordinator)), timeout=timeout)
     policy = json.loads(policy_raw)
@@ -154,6 +161,16 @@ def prepare(config):
             or receipt['base_id'] != training['base_id']
             or options['compiled_single']['sha256'] != receipt['single_sha256']):
         raise ValueError('prepared policy, cards or TRAIN population differ')
+    if 'projected_audio_receipt' in config:
+        from multimodal_jev.projected_audio_pack import binding
+        projection = json.loads(Path(config['projected_audio_receipt']).read_bytes())
+        if (projection['pin']['binding'] != binding(training, receipt['packed_acoustics'], base['image'])
+                or projection['population'] != receipt['population']):
+            raise ValueError('projection does not match this training package')
+        mount = Path(projection['pin']['path']).parent
+        pool = [(node, dict(deploy, read_only_mounts=[*deploy['read_only_mounts'],
+                 f"{projection['by_node'][node]}:{mount}"])) for node, deploy in pool]
+        prior = dict(prior, projected_audio=projection)
     for _, deploy in pool:
         if deploy['image'] != base['image'] or deploy['shared_root'] != base['shared_root']:
             raise ValueError('Stage1 pool must preserve the admitted image and shared input paths')
@@ -172,6 +189,8 @@ def prepare(config):
         for role in ('finite', 'formal'):
             opts = spec(source, role)
             opts['prepared_input'] = prepared_input
+            if 'projected_audio' in prior:
+                opts['projected_audio'] = prior['projected_audio']['pin']
             if 'ema_seed' in prior:
                 if 'base_means' in opts:
                     raise ValueError('multiple Stage1 EMA seeds configured')

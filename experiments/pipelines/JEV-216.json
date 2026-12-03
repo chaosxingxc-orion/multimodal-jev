@@ -1,11 +1,51 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/216-linear-readout.md",
-  "revision": "linear-readout-pools-v3",
+  "revision": "linear-readout-shared-projection-v1",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "stages": {
     "data": [
+      {
+        "id": "small-projected-audio",
+        "config": "configs/portable/operations/jev-216-projected-audio.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_projected_audio_pool",
+            "configs/portable/operations/jev-216-projected-audio.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${PHASE_PROJECTED_AUDIO_ROOT}/receipt.json",
+            "equals": [
+              [
+                [
+                  "population"
+                ],
+                109610
+              ],
+              [
+                [
+                  "pin",
+                  "binding",
+                  "dtype"
+                ],
+                "bfloat16"
+              ]
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_S1_DEPLOYMENT}",
+          "PHASE_PREPARED": "${JEV216_SMALL_PREPARED}",
+          "PHASE_PROJECTION_NODES": "${JEV216_SMALL_PROJECTION_NODES}",
+          "PHASE_PROJECTED_AUDIO_ROOT": "${JEV216_SMALL_PROJECTION_ROOT}"
+        }
+      },
       {
         "id": "small-stage1-package",
         "config": "configs/portable/operations/jev-216-stage1.json",
@@ -40,44 +80,8 @@
           "PHASE_NODES": "${JEV216_SMALL_S1_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_SMALL_S1_DEPLOYMENT}",
           "PHASE_PREPARED": "${JEV216_SMALL_PREPARED}",
-          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
-        }
-      },
-      {
-        "id": "large-stage1-package",
-        "config": "configs/portable/operations/jev-216-stage1.json",
-        "python": "${CARD_PYTHON}",
-        "run": [
-          [
-            "tools.reports.pooled_stage1",
-            "configs/portable/operations/jev-216-stage1.json",
-            "${EXPERIMENT_LOCAL_CONFIG}",
-            "--prepare-only"
-          ]
-        ],
-        "checks": [
-          {
-            "path": "${MODEL_ROOT}/pooled/admission.json",
-            "equals": [
-              [
-                [
-                  "passed"
-                ],
-                true
-              ]
-            ],
-            "device_count_field": [
-              "devices"
-            ]
-          }
-        ],
-        "bindings": {
-          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
-          "MODEL_SIZE": "1.7B",
-          "PHASE_NODES": "${JEV216_LARGE_S1_NODES}",
-          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S1_DEPLOYMENT}",
-          "PHASE_PREPARED": "${JEV216_LARGE_PREPARED}",
-          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_SMALL_PROJECTION_ROOT}/receipt.json"
         }
       }
     ],
@@ -115,7 +119,86 @@
           "PHASE_NODES": "${JEV216_SMALL_S1_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_SMALL_S1_DEPLOYMENT}",
           "PHASE_PREPARED": "${JEV216_SMALL_PREPARED}",
-          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_SMALL_PROJECTION_ROOT}/receipt.json"
+        }
+      },
+      {
+        "id": "large-projected-audio",
+        "config": "configs/portable/operations/jev-216-projected-audio.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.prepare_projected_audio_pool",
+            "configs/portable/operations/jev-216-projected-audio.json",
+            "${EXPERIMENT_LOCAL_CONFIG}"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${PHASE_PROJECTED_AUDIO_ROOT}/receipt.json",
+            "equals": [
+              [
+                [
+                  "population"
+                ],
+                109610
+              ],
+              [
+                [
+                  "pin",
+                  "binding",
+                  "dtype"
+                ],
+                "bfloat16"
+              ]
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S1_DEPLOYMENT}",
+          "PHASE_PREPARED": "${JEV216_LARGE_PREPARED}",
+          "PHASE_PROJECTION_NODES": "${JEV216_LARGE_PROJECTION_NODES}",
+          "PHASE_PROJECTED_AUDIO_ROOT": "${JEV216_LARGE_PROJECTION_ROOT}"
+        }
+      },
+      {
+        "id": "large-stage1-package",
+        "config": "configs/portable/operations/jev-216-stage1.json",
+        "python": "${CARD_PYTHON}",
+        "run": [
+          [
+            "tools.reports.pooled_stage1",
+            "configs/portable/operations/jev-216-stage1.json",
+            "${EXPERIMENT_LOCAL_CONFIG}",
+            "--prepare-only"
+          ]
+        ],
+        "checks": [
+          {
+            "path": "${MODEL_ROOT}/pooled/admission.json",
+            "equals": [
+              [
+                [
+                  "passed"
+                ],
+                true
+              ]
+            ],
+            "device_count_field": [
+              "devices"
+            ]
+          }
+        ],
+        "bindings": {
+          "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
+          "MODEL_SIZE": "1.7B",
+          "PHASE_NODES": "${JEV216_LARGE_S1_NODES}",
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_S1_DEPLOYMENT}",
+          "PHASE_PREPARED": "${JEV216_LARGE_PREPARED}",
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_LARGE_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -151,7 +234,8 @@
           "PHASE_NODES": "${JEV216_LARGE_S1_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_LARGE_S1_DEPLOYMENT}",
           "PHASE_PREPARED": "${JEV216_LARGE_PREPARED}",
-          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}"
+          "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_LARGE_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -194,7 +278,8 @@
           "MODEL_ROOT": "${JEV216_SMALL_ROOT}",
           "MODEL_SIZE": "0.6B",
           "PHASE_NODES": "${JEV216_SMALL_SCORE_NODES}",
-          "PHASE_DEPLOYMENT": "${JEV216_SMALL_SCORE_DEPLOYMENT}"
+          "PHASE_DEPLOYMENT": "${JEV216_SMALL_SCORE_DEPLOYMENT}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_SMALL_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -257,7 +342,8 @@
           "PHASE_NODES": "${JEV216_SMALL_S2_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_SMALL_S2_DEPLOYMENT}",
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
-          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_SMALL_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -294,7 +380,8 @@
           "PHASE_NODES": "${JEV216_SMALL_S2_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_SMALL_S2_DEPLOYMENT}",
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
-          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_SMALL_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -331,7 +418,8 @@
           "PHASE_NODES": "${JEV216_SMALL_S2_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_SMALL_S2_DEPLOYMENT}",
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
-          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_SMALL_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -374,7 +462,8 @@
           "MODEL_ROOT": "${JEV216_LARGE_ROOT}",
           "MODEL_SIZE": "1.7B",
           "PHASE_NODES": "${JEV216_LARGE_SCORE_NODES}",
-          "PHASE_DEPLOYMENT": "${JEV216_LARGE_SCORE_DEPLOYMENT}"
+          "PHASE_DEPLOYMENT": "${JEV216_LARGE_SCORE_DEPLOYMENT}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_LARGE_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -437,7 +526,8 @@
           "PHASE_NODES": "${JEV216_LARGE_S2_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_LARGE_S2_DEPLOYMENT}",
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
-          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_LARGE_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -474,7 +564,8 @@
           "PHASE_NODES": "${JEV216_LARGE_S2_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_LARGE_S2_DEPLOYMENT}",
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
-          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_LARGE_PROJECTION_ROOT}/receipt.json"
         }
       },
       {
@@ -511,7 +602,8 @@
           "PHASE_NODES": "${JEV216_LARGE_S2_NODES}",
           "PHASE_DEPLOYMENT": "${JEV216_LARGE_S2_DEPLOYMENT}",
           "PHASE_RENDEZVOUS": "${JEV216_RENDEZVOUS}",
-          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}"
+          "PHASE_ACOUSTICS": "${JEV216_PACKED_ACOUSTICS}",
+          "PHASE_PROJECTED_AUDIO_RECEIPT": "${JEV216_LARGE_PROJECTION_ROOT}/receipt.json"
         }
       }
     ],

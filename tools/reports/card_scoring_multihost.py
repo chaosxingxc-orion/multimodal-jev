@@ -213,6 +213,17 @@ def execute(config):
                 raise ValueError('invalid TRAIN scoring acoustics on ' + d['host'])
         with ThreadPoolExecutor(max_workers=len(active)) as executor:
             list(executor.map(verify_pack, active))
+    projections = {}
+    if 'projected_audio' in spec:
+        projection = read(Path(config['projected_audio_receipt']))
+        pin = spec['projected_audio']
+        target = Path(pin['path']).parent
+        for node, d in allocation:
+            path = Path(projection['by_node'][node])
+            if (pin['binding']['image'] != d['image']
+                    or remote(d, 'sha256sum', '--', str(path/'index.json')).split()[0] != pin['sha256']):
+                raise ValueError('TRAIN scoring projection identity differs on ' + node)
+            projections[d['host']] = f'{path}:{target}'
     local_policy = None
     policy = Path(endpoint['policy'])
     if any(d['host'] != endpoint['host'] for d, _ in active):
@@ -236,6 +247,8 @@ def execute(config):
         deployment, cache = active[i]
         path = root/f'lane-{i}'
         deployment = dict(deployment, operations=str(path/'ops'), chains=parent['chains'])
+        if projections:
+            deployment['read_only_mounts'] = [*deployment['read_only_mounts'], projections[deployment['host']]]
         if deployment['host'] == endpoint['host']:
             target = policy
         else:

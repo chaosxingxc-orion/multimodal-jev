@@ -107,7 +107,13 @@ def bind_stage1_endpoint(c, root):
             or cards['labels'] != manifest['candidate_ids']):
         raise ValueError('Stage2 menu differs from the audited Stage1 cards')
     packed = dict(train['packed_acoustics'], path='/jev-stage2-acoustics/index.json')
-    save_once(frozen/'optimizer-buckets.json', dict(cache=packed))
+    assets = dict(cache=packed)
+    if 'projected_audio_receipt' in c:
+        projection = read(c['projected_audio_receipt'])
+        if train.get('projected_audio') != projection['pin']:
+            raise ValueError('Stage2 requires the same projection as Stage1')
+        assets['projected_audio'] = projection['pin']
+    save_once(frozen/'optimizer-buckets.json', assets)
     return dict(c, formal=dict(c['formal'], manifest=file_hash(view/'MANIFEST.json')),
                 parent_sha=file_hash(frozen/'parent.json'), cards_sha=cards_sha,
                 buckets_sha=file_hash(frozen/'optimizer-buckets.json'))
@@ -278,8 +284,17 @@ def train_pool(c, phase):
                                (str(Path(pack)/'index.json'), pack_sha)):
             if remote(deployment, 'sha256sum', '--', path).split()[0] != identity:
                 raise ValueError('Stage2 mounted artifact differs on ' + node)
-        return [*deployment['read_only_mounts'], f'{pack}:/jev-stage2-acoustics',
-                f'{policy}:/jev-endpoint']
+        bindings = [*deployment['read_only_mounts'], f'{pack}:/jev-stage2-acoustics',
+                    f'{policy}:/jev-endpoint']
+        if 'projected_audio_receipt' in c:
+            projection = read(c['projected_audio_receipt'])
+            path = Path(projection['by_node'][node])
+            pin = projection['pin']
+            if (pin['binding']['image'] != deployment['image']
+                    or remote(deployment, 'sha256sum', '--', str(path/'index.json')).split()[0] != pin['sha256']):
+                raise ValueError('Stage2 projected input differs on ' + node)
+            bindings.append(f"{path}:{Path(pin['path']).parent}")
+        return bindings
 
     if any(d['host'] != endpoint['host'] for _, d in pool):
         collect_once(dict(host=endpoint['host']), str(endpoint_path.parent),

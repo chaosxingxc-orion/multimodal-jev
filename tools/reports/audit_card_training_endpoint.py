@@ -28,6 +28,7 @@ def audit(c):
     train = read(training)
     collected = read(operations/'formal-collected.json')
     nodes = c.get('replicated_nodes')
+    node_configs = {}
     if nodes:
         if nodes[0]['deployment']['operations'] != str(operations):
             raise ValueError('the primary operation must be first in the Stage1 pool')
@@ -37,12 +38,23 @@ def audit(c):
             state = inspect(h)
             verify_memory(state, h['argv'])
             local = read(op/'formal-collected.json')
+            config_raw = remote(h['host'], 'cat', str(Path(h['remote_root'])/'formal/config.json')).stdout
+            from hashlib import sha256
+            config_sha = sha256(config_raw).hexdigest()
+            config = json.loads(config_raw)
+            finite = op/'finite-collected.json'
+            if ('training_graph' in config and config.get('finite_graph_admission') != dict(
+                    path='/jev-work/finite/receipt.json', sha256=file_hash(finite))):
+                raise ValueError('Stage1 formal configuration does not bind the local finite receipt')
+            shared = lambda cfg: {k:v for k,v in cfg.items() if k != 'finite_graph_admission'}
             if (any(h[k] != node['deployment'][k] for k in ('host', 'remote_root'))
                     or state['State']['Status'] != 'exited' or state['State']['ExitCode'] != 0
                     or state['State']['Running'] or state['State']['Pid'] != 0
                     or local['replicated_ranks'] != node['ranks']
-                    or any(local[k] != collected[k] for k in ('updates', 'epoch_end_updates', 'config_sha256'))):
+                    or local['config_sha256'] != config_sha or shared(config) != shared(train)
+                    or any(local[k] != collected[k] for k in ('updates', 'epoch_end_updates'))):
                 raise ValueError('Stage1 node did not commit the common endpoint')
+            node_configs[h['host']] = config_sha
     dynamic = 'token_buckets' in train
     evidence = {}
     if dynamic:
@@ -69,7 +81,7 @@ def audit(c):
         raise ValueError('training receipt differs from the registered endpoint')
     proof = endpoint(dict(updates=updates, training=dict(sha256=file_hash(training)),
                           hash_timeout_seconds=c['hash_timeout_seconds'], completed_window=True,
-                          replicated_nodes=nodes, **evidence), train, launch)
+                          replicated_nodes=nodes, node_configs=node_configs, **evidence), train, launch)
     views = {'/jev-entry': root/'entry', '/jev-work': root}
     for mount in launch['argv']:
         if mount.endswith(':ro') and mount.count(':') == 2:

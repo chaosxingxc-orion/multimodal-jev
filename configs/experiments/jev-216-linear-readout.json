@@ -51,6 +51,18 @@
     "probe_data_parallel_widths": [8, 16, 24],
     "runtime": "freeze_approved_image_at_packaging"
   },
+  "acoustic_projection": {
+    "batch_recordings": 1,
+    "cpu_threads": 2,
+    "io_workers": 8,
+    "source_patterns": [
+      "src/multimodal_jev/*.py",
+      "tools/jev/*.py",
+      "tools/reports/*.py",
+      "tools/__init__.py",
+      "tools/reports/__init__.py"
+    ]
+  },
   "stage1": {
     "objective_config": "configs/portable/operations/card-stage1-all-positive-214.json",
     "source_train_population": 109610,

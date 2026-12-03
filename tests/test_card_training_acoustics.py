@@ -36,7 +36,7 @@ def test_card_training_dedup_retains_order_padding_and_gradients():
 
 
 def test_audio_only_vectors_are_shared_between_cards_and_train_the_backbone():
-    from multimodal_jev.card_training_acoustics import collate_audio_only
+    from multimodal_jev.card_training_acoustics import collate_audio_only, release_frozen_tower
     from multimodal_jev.context_decision_model import ContextDecisionModel
     from multimodal_jev.context_linear_readout import LinearMarkerReadout
 
@@ -63,7 +63,7 @@ def test_audio_only_vectors_are_shared_between_cards_and_train_the_backbone():
         def forward(self, inputs_embeds, **kwargs):
             return SimpleNamespace(last_hidden_state=inputs_embeds.cumsum(1) @ self.scale)
 
-    features = torch.ones((1, 2, 100))
+    features = torch.ones((1, 2, 100), dtype=torch.bfloat16)
     mask = (torch.arange(100)[None] < 8).long()
     options = dict(audio_token_id=8, decision_token_id=9, pad_token_id=0,
                    audio_chunk_size=100, audio_infer_window=100)
@@ -74,7 +74,7 @@ def test_audio_only_vectors_are_shared_between_cards_and_train_the_backbone():
                          inputs=dict(input_ids=ids, attention_mask=torch.ones_like(ids),
                                      input_features=features, input_features_mask=mask)))
     backbone = Backbone().eval()
-    model = ContextDecisionModel(backbone, LinearMarkerReadout(2), 9).eval()
+    model = ContextDecisionModel(backbone, LinearMarkerReadout(2), 9).bfloat16().eval()
     packed, positions = collate_audio_only(rows, 'policy', (torch.tensor([1]), torch.tensor([9])), **options)
     logits, vectors = model(packed, positions, return_logits=True, return_speech=True)
     torch.testing.assert_close(vectors[0], vectors[1])
@@ -82,3 +82,18 @@ def test_audio_only_vectors_are_shared_between_cards_and_train_the_backbone():
     assert backbone.owner_counts == [1]
     vectors[:, 0].sum().backward()
     assert backbone.scale.grad.abs().sum() > 0
+
+    # The cache contains frozen audio frames. Both losses must still reach the language backbone.
+    frames = features[0, :2, 0].reshape(1, -1).bfloat16()
+    projected = [dict(row, inputs=dict(input_ids=row['inputs']['input_ids'], projected_audio=frames))
+                 for row in rows]
+    baseline_grad = backbone.scale.grad.clone()
+    backbone.scale.grad = None
+    release_frozen_tower(backbone)
+    packed, positions = collate_audio_only(projected, 'policy', (torch.tensor([1]), torch.tensor([9])), **options)
+    actual, provided = model(packed, positions, return_logits=True, return_speech=True)
+    torch.testing.assert_close(provided, vectors, atol=0, rtol=0)
+    torch.testing.assert_close(actual, logits, atol=0, rtol=0)
+    assert backbone.owner_counts == [1]
+    provided[:, 0].sum().backward()
+    torch.testing.assert_close(backbone.scale.grad, baseline_grad, atol=0, rtol=0)

@@ -118,8 +118,7 @@ def render(inputs, cards, collate, uid, policy):
             raise ValueError('one marker after the audio required')
         yield dict(request_id=f'{uid}:{index}', policy_id=policy, positions=pos,
                    inputs=dict(input_ids=ids, attention_mask=torch.ones_like(ids),
-                               input_features=inputs['input_features'],
-                               input_features_mask=inputs['input_features_mask']))
+                               **{k:v for k,v in inputs.items() if k not in ('input_ids', 'attention_mask')}))
 
 
 def batches(rows, width, *, group_audio, collate):
@@ -133,8 +132,9 @@ def batches(rows, width, *, group_audio, collate):
     buckets = {}
     for per_audio in rows:
         for item in per_audio:
-            features = item['inputs']['input_features_mask']
-            key = min(int(features.sum()), chunk)
+            inputs = item['inputs']
+            key = (None if 'projected_audio' in inputs else
+                   min(int(inputs['input_features_mask'].sum()), chunk))
             group = buckets.setdefault(key, [])
             group.append(item)
             if len(group) == width:
@@ -151,7 +151,11 @@ def length_order(compiled, window):
         raise ValueError('positive length grouping window required')
     items = iter(compiled)
     while block := list(islice(items, window)):
-        block.sort(key=lambda row: row[1][0]['inputs']['input_features'].shape[-1], reverse=True)
+        def length(row):
+            inputs = row[1][0]['inputs']
+            return (len(inputs['projected_audio']) if 'projected_audio' in inputs else
+                    inputs['input_features'].shape[-1])
+        block.sort(key=length, reverse=True)
         yield from block
 
 
@@ -201,6 +205,7 @@ def scoring_lineage(c, ordinal):
                        *([formal['block_range']] if 'block_range' in formal else []),
                        *([formal['block_stripe']] if 'block_stripe' in formal else []),
                        *([c['concurrent_scoring']] if 'concurrent_scoring' in c else []),
+                       *([c['projected_audio']] if 'projected_audio' in c else []),
                        *([c['scoring_reference']] if 'scoring_reference' in c else []))
 
 
@@ -333,11 +338,19 @@ def worker(c, output, ordinal, lane=None):
         part = pinned(c['full_shards'][ordinal])
         manifest = {row['id']: row for row in part['rows']}
         pack = PackedAcoustics(packed, manifest, collate['audio_token_id'], allow_subset=True)
+    projection = None
+    if 'projected_audio' in c:
+        from multimodal_jev.projected_audio_pack import ProjectedAudioPack
+        from multimodal_jev.card_training_acoustics import collate_projected, release_frozen_tower
+
+        projection = ProjectedAudioPack(c['projected_audio'], manifest, collate['audio_token_id'], allow_subset=True)
     rows = panel['rows'][ordinal::len(devices)]
     cards = [tuple(torch.tensor(card[k]) for k in ('prefix', 'suffix')) for card in catalog]
 
-    def encode(row):
-        if packed is None:
+    def encode(row, projected=False):
+        if projected:
+            inputs = projection.read(row['id'])
+        elif packed is None:
             inputs, _, _ = cache[row['synthetic']].read(row['binding'])
         else:
             inputs = pack.read(row['id'])
@@ -352,10 +365,11 @@ def worker(c, output, ordinal, lane=None):
 
     def measure(width, legacy, *, settings=None, selected=None):
         selected = rows if selected is None else selected
+        projected = projection is not None and not legacy
         row_order = {r['id']: i for i, r in enumerate(selected)}
         if streaming:
             workers, ahead = (settings or (c['io_workers'], c['prefetch_audio']))
-            stream = OrderedPrefetch(encode, selected, workers=workers, ahead=ahead)
+            stream = OrderedPrefetch(lambda row: encode(row, projected), selected, workers=workers, ahead=ahead)
         else:
             stream = nullcontext(compiled if legacy else ordered)
         with torch.inference_mode(), stream as queue:
@@ -365,7 +379,7 @@ def worker(c, output, ordinal, lane=None):
             calls = Counter()
             records = length_order(queue, streaming['length_window']) if streaming and not legacy else queue
             rows_by_audio = (per_audio for _, per_audio in records)
-            if lane is not None and not legacy:
+            if lane is not None and not legacy and not projected:
                 from tools.reports.evaluate_single_cards import bounded_batches
                 groups = iter(bounded_batches(rows_by_audio, width, collate['audio_chunk_size'],
                                                c['concurrent_scoring']['max_batch_audio_chunks']))
@@ -381,8 +395,12 @@ def worker(c, output, ordinal, lane=None):
                     break
                 if first_batch is None:
                     first_batch = launch-tick
-                logits = provider.forward(model, group, device=device, dtype=torch.bfloat16,
-                                          policy_id=pid, **collate)
+                if projected:
+                    tensors, marker = collate_projected(group, policy_id=pid, **collate)
+                    logits = model({k:v.to(device) for k,v in tensors.items()}, marker.to(device), return_logits=True)
+                else:
+                    logits = provider.forward(model, group, device=device, dtype=torch.bfloat16,
+                                              policy_id=pid, **collate)
                 values = logits.sigmoid().float().flatten().cpu().tolist()
                 forward += time.monotonic()-launch
                 for item, value in zip(group, values, strict=True):
@@ -404,6 +422,9 @@ def worker(c, output, ordinal, lane=None):
         shared = output.parent if lane is not None else output
         if lane is None or lane == 0:
             commit_json(shared/'baseline.json', measure(legacy_width, True))
+        if projection is not None:
+            release_frozen_tower(model.backbone)
+            torch.npu.empty_cache()
         commit_json(output/f'batch-{width}.json', measure(width, False))
         part = pinned(c['full_shards'][ordinal])
         shard = [dict(id=row['id'], intent=row['intent'], synthetic=row['synthetic'],

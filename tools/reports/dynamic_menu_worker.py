@@ -92,7 +92,20 @@ def train(root,arm,finite=False,*,inputs=None):
     model,_,backbone,handle=load_native_reference(spec,bundle,runtime,device,training_graph=training_graph)
     processor=provider.processor(bundle['processor'])
     opt=provider.collation(backbone,processor,model)
-    pack=PackedAcoustics(get(base/'optimizer-buckets.json',c['buckets_sha'])['cache'],{r['id']:r for r in rows},opt['audio_token_id'],allow_subset=True)
+    inputs_config = get(base/'optimizer-buckets.json',c['buckets_sha'])
+    population = {r['id']:r for r in rows}
+    projected = 'projected_audio' in inputs_config
+    if projected:
+        from multimodal_jev.projected_audio_pack import ProjectedAudioPack
+        from multimodal_jev.card_training_acoustics import collate_projected, release_frozen_tower
+        pin = inputs_config['projected_audio']
+        if pin['binding']['base_id'] != parent['base_id'] or 'bucket_training' not in c:
+            raise ValueError('projected Stage2 requires a matching base and bucketed worker')
+        pack = ProjectedAudioPack(pin, population, opt['audio_token_id'], allow_subset=True)
+        release_frozen_tower(model.backbone)
+        torch.npu.empty_cache()
+    else:
+        pack = PackedAcoustics(inputs_config['cache'], population, opt['audio_token_id'], allow_subset=True)
     tiles=[tuple(torch.tensor(cards['catalog'][j][s]) for s in ('prefix','suffix')) for j in cards['arms'][c['card_arm']]]
     cf_tiles={}
     use_cf=c['arms'][arm].get('counterfactual',False)
@@ -164,7 +177,12 @@ def train(root,arm,finite=False,*,inputs=None):
             raise ValueError('Stage2 trainable tensors differ from the declared Stage1 scope')
     master=[torch.nn.Parameter(p.detach().float().clone()) for p in params.values()]
     optimizer=torch.optim.Adam(master,lr=c['lr'])
-    def native(batch):return provider.forward(model,batch,device=device,dtype=torch.bfloat16,policy_id=pid,**opt).flatten().float()
+    def native(batch):
+        if projected:
+            tensors, pos = collate_projected(batch, policy_id=pid, **opt)
+            tensors = {k:v.to(device) for k,v in tensors.items()}
+            return model(tensors, pos.to(device), return_logits=True).flatten().float()
+        return provider.forward(model,batch,device=device,dtype=torch.bfloat16,policy_id=pid,**opt).flatten().float()
     trace=[]; k=len(tiles)
     formal=c.get('formal')
     bucketed = 'bucket_training' in c

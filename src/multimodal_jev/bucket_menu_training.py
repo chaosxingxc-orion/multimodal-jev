@@ -200,8 +200,10 @@ class RecordingScorer:
         def recording(r):
             if recording_source is None:
                 inputs = pack.read(ids[r])
-                frames = frozen_frames(model.backbone, inputs['input_features'].to(device),
-                                       inputs['input_features_mask'].to(device))
+                frames = inputs.get('projected_audio')
+                if frames is None:
+                    frames = frozen_frames(model.backbone, inputs['input_features'].to(device),
+                                           inputs['input_features_mask'].to(device))
             else:
                 inputs, frames = recording_source(r)
             if frames.shape[0] != inputs['input_ids'].numel():
@@ -220,7 +222,10 @@ class RecordingScorer:
                 item['request_id'] += f':grouped-{j}'
                 items.append(item)
                 features.append(frames)
-            if collate is None:
+            if 'projected_audio' in items[0]['inputs']:
+                from .card_training_acoustics import collate_projected
+                packed, marker = collate_projected(items, policy_id=pid, **opt)
+            elif collate is None:
                 packed, marker = collate_card_text(items, policy_id=pid, **opt)
             else:
                 packed, marker = collate(items, features, opt)
@@ -360,7 +365,9 @@ def fit_epoch(c, arm_name, rows, ids, y, ref, n, sampler, replay, model, pack, t
                   if runtime is not None else None)
     search_state = None
     cache_bytes = runtime.get('acoustic_cache_bytes', 0) if runtime else 0
-    recording_source = projected_recordings(model.backbone, pack, ids, device, cache_bytes) if cache_bytes else None
+    from .projected_audio_pack import ProjectedAudioPack
+    recording_source = (projected_recordings(model.backbone, pack, ids, device, cache_bytes)
+                        if cache_bytes and not isinstance(pack, ProjectedAudioPack) else None)
     kl_rows_by_bucket = (runtime.get('kl_menu_batch_rows_by_bucket', runtime['menu_batch_rows_by_bucket'])
                          if runtime else None)
     batches = episode_batches(sampler, n, lengths, design, world, c['seed'])

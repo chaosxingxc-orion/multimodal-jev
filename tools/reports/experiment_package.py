@@ -155,6 +155,7 @@ def check_commands(commands, checkout):
 def device_plan(step, config, local):
     phases = {
         'tools.reports.pooled_stage1': 'stage1',
+        'tools.reports.prepare_projected_audio_pool': 'stage1',
         'tools.reports.prepare_card_scoring_benchmark': 'train_scoring',
         'tools.reports.dynamic_menu_driver': 'stage2',
         'tools.reports.prepare_paired_card_evaluation': 'evaluation',

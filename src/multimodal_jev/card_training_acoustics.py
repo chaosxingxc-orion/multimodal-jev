@@ -7,6 +7,37 @@ from .context_audio_collate import collate_card_text
 ENGINE = 'unique_recording_v1'
 
 
+def collate_projected(rows, policy_id, *, decision_token_id, audio_token_id, pad_token_id, **_):
+    """Combine read-only prepared frames with current rule tokens."""
+    ids = [row['inputs']['input_ids'] for row in rows]
+    frames = [row['inputs']['projected_audio'] for row in rows]
+    positions = [row['positions'] for row in rows]
+    sizes = [x.shape[-1] for x in ids]
+    width = max(sizes)
+    for row, tokens, projected, marker in zip(rows, ids, frames, positions, strict=True):
+        sound = (tokens[0] == audio_token_id).nonzero().flatten()
+        if (row['policy_id'] != policy_id or projected.dtype != torch.bfloat16
+                or projected.ndim != 2 or sound.numel() != len(projected) or not len(sound)
+                or not torch.equal((tokens == decision_token_id).nonzero()[:, 1][None], marker)
+                or int(sound[-1]) >= int(marker[0, 0])):
+            raise ValueError('projected audio must match the original post-audio decision layout')
+    tokens = torch.cat([F.pad(t, (0, width-size), value=pad_token_id) for t, size in zip(ids, sizes, strict=True)])
+    positions_ids = torch.arange(width).expand(len(rows), -1)
+    mask = positions_ids < torch.tensor(sizes)[:, None]
+    owners, index, offsets, locations = [], {}, [], []
+    start = 0
+    for projected in frames:
+        key = id(projected)
+        if key not in index:
+            index[key] = len(owners)
+            owners.append(projected)
+            offsets.append(torch.arange(start, start+len(projected)))
+            start += len(projected)
+        locations.append(offsets[index[key]])
+    return dict(input_ids=tokens, attention_mask=mask.long(), position_ids=positions_ids.masked_fill(~mask, 0),
+                projected_audio=torch.cat(owners), audio_owner_tokens=torch.cat(locations)), torch.cat(positions)
+
+
 def collate(rows, policy_id, *, speech_features=False, **options):
     packed, positions = collate_card_text(rows, policy_id=policy_id, **options)
     by_owner, owners, offsets, gathers = {}, [], [], []
@@ -47,7 +78,8 @@ def collate_audio_only(rows, policy_id, template, **options):
     owners, lookup, speech = [], {}, []
     for row in rows:
         inp = row['inputs']
-        key = (id(inp['input_features']), id(inp['input_features_mask']))
+        key = (id(inp['projected_audio']) if 'projected_audio' in inp else
+               (id(inp['input_features']), id(inp['input_features_mask'])))
         if key not in lookup:
             lookup[key] = len(speech)
             sound = inp['input_ids'][inp['input_ids'] == audio_token]
@@ -58,7 +90,8 @@ def collate_audio_only(rows, policy_id, template, **options):
             speech.append(dict(request_id='audio-only:' + row['request_id'], policy_id=policy_id,
                                positions=pos, inputs=dict(inp, input_ids=ids, attention_mask=torch.ones_like(ids))))
         owners.append(lookup[key])
-    packed, positions = collate(rows + speech, policy_id, **options)
+    collator = collate_projected if 'projected_audio' in rows[0]['inputs'] else collate
+    packed, positions = collator(rows + speech, policy_id, **options)
     packed['speech_only_rows'] = torch.tensor(owners, dtype=torch.long)
     packed['speech_only_audio_mask'] = ((packed['input_ids'][len(rows):] == audio_token)
                                         & packed['attention_mask'][len(rows):].bool())
@@ -82,7 +115,9 @@ def pool_speech(frames, index, mask):
 
 def hidden(backbone, inputs, *, return_speech=False):
     with torch.no_grad():
-        unique = frozen_frames(backbone, inputs['input_features'], inputs['input_features_mask'])
+        unique = inputs.get('projected_audio')
+        if unique is None:
+            unique = frozen_frames(backbone, inputs['input_features'], inputs['input_features_mask'])
         audio = unique.index_select(0,inputs['audio_owner_tokens'])
         if return_speech:
             pooled = pool_speech(unique, inputs['speech_token_index'], inputs['speech_token_mask'])
@@ -93,3 +128,11 @@ def hidden(backbone, inputs, *, return_speech=False):
                     position_ids=inputs['position_ids'],attention_mask=inputs['attention_mask'],
                     use_cache=False,return_dict=True).last_hidden_state
     return (states, pooled) if return_speech else states
+
+
+def release_frozen_tower(backbone):
+    modules = (backbone.audio_tower, backbone.multi_modal_projector)
+    if any(p.requires_grad for m in modules for p in m.parameters()):
+        raise ValueError('prepared projections require frozen acoustic parameters')
+    backbone.audio_tower = None
+    backbone.multi_modal_projector = None

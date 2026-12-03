@@ -56,6 +56,7 @@ def test_bootstrap_matches_only_gold_pairs_and_reduces_sums_and_counts(monkeypat
     monkeypatch.setattr(cc,'collate_context_audio',collate)
     # Rank 1 contributes v and x, never the duplicate used to pad the final forward.
     peer=torch.tensor([[3.,4.,1.],[0.,0.,0.],[4.,1.,1.]])
+    monkeypatch.setattr(torch.distributed,'get_backend',lambda:'gloo')
     monkeypatch.setattr(torch.distributed,'all_reduce',lambda x:x.add_(peer))
     stream=SimpleNamespace(rank=0,world=2,packed={'read':True},collation={},render=render,spec={'arms':{'rules':[0,1,2]}})
     stream.packed=SimpleNamespace(read=lambda uid:uid)

@@ -43,7 +43,12 @@ class TripletStream:
         self.packed = None
         if 'packed_acoustics' in config:
             from .card_acoustic_pack import PackedAcoustics
-            self.packed = PackedAcoustics(config['packed_acoustics'],population,collation['audio_token_id'])
+            self.raw_pack = (PackedAcoustics(config['packed_acoustics'],population,collation['audio_token_id'])
+                             if 'projected_audio' not in config or config['engineering_prefix'] else None)
+            self.packed = self.raw_pack
+            if 'projected_audio' in config:
+                from .projected_audio_pack import ProjectedAudioPack
+                self.packed = ProjectedAudioPack(config['projected_audio'],population,collation['audio_token_id'])
         self.negative_cards = config['instruction_objective'].get('negative_cards_per_anchor')
         objective = config['instruction_objective']
         self.directions = Directions.from_objective(objective) if objective.get('kind') in CARD_KINDS else None
@@ -95,7 +100,7 @@ class TripletStream:
         ids = torch.cat((prefix,sound[sound==self.collation['audio_token_id']],suffix))[None,:]
         positions = (ids[0]==self.collation['decision_token_id']).nonzero().T.contiguous()
         return dict(inputs=dict(input_ids=ids,attention_mask=torch.ones_like(ids),
-                         input_features=acoustic['input_features'],input_features_mask=acoustic['input_features_mask']),
+                                **{k:v for k,v in acoustic.items() if k not in ('input_ids', 'attention_mask')}),
                     positions=positions,request_id=uid)
 
     def group_plan(self, a, epoch, index, distribution):
@@ -171,6 +176,9 @@ class TripletStream:
                 if self.packed is not None:
                     if uid not in batch_inputs:
                         batch_inputs[uid] = self.packed.read(uid)
+                        if 'projected_audio' in self.config and self.raw_pack is not None:
+                            raw = self.raw_pack.read(uid)
+                            batch_inputs[uid].update({k:v for k,v in raw.items() if k!='input_ids'})
                     inputs[uid] = batch_inputs[uid]
                     continue
                 row = self.population[uid]
@@ -303,6 +311,11 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
         if not directions or config['training_acoustic_engine'] != ENGINE:
             raise ValueError('unregistered Stage1 acoustic engine')
         collate = unique_collate
+    if 'projected_audio' in config:
+        from .card_training_acoustics import collate_projected
+        if not replicated or (directions and directions.speech and audio_only_template is None):
+            raise ValueError('projected Stage1 requires replicas and the audio-only contrast prompt')
+        collate = collate_projected
     if directions and directions.speech:
         if 'training_acoustic_engine' not in config:
             raise ValueError('speech contrast requires unique recording acoustics')
@@ -335,13 +348,19 @@ def update(model, optimizer, groups, global_count, config, collation, policy, de
                         raise ValueError('positive finite inference batch size required')
                     references = [[] for _ in range(probes)]
                     for begin in range(0, len(rows), limit):
-                        native, pos = collate_context_audio(rows[begin:begin+limit],policy_id=policy,**collation)
+                        samples = [dict(row, inputs={k:v for k,v in row['inputs'].items() if k!='projected_audio'})
+                                   for row in rows[begin:begin+limit]]
+                        native, pos = collate_context_audio(samples,policy_id=policy,**collation)
                         native = {k:v.to(device=device,dtype=torch.bfloat16 if v.is_floating_point() else v.dtype) for k,v in native.items()}
                         pos = pos.to(device)
                         for result in references:
                             result.append(model(native,pos).detach())
                         del native, pos
                     references = [torch.cat(result) for result in references]
+                    if 'projected_audio' in config:
+                        from .card_training_acoustics import release_frozen_tower
+                        release_frozen_tower(model.actor.backbone)
+                        torch.npu.empty_cache()
                 else:
                     references = [model(inputs,positions).detach() for _ in range(probes)]
         if directions:

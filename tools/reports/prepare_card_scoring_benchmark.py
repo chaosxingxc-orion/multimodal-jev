@@ -221,6 +221,11 @@ def package(c):
     if formal:
         if c.get('reuse_packed_acoustics'):
             spec['packed_acoustics'] = dict(train['packed_acoustics'], path='/jev-scoring-acoustics/index.json')
+        if 'projected_audio_receipt' in c:
+            projection = json.loads(Path(c['projected_audio_receipt']).read_bytes())
+            if train.get('projected_audio') != projection['pin'] or 'packed_acoustics' not in spec:
+                raise ValueError('TRAIN scoring requires the Stage1 projection and independent raw-audio parity inputs')
+            spec['projected_audio'] = projection['pin']
         entries += ('full', *(f'full-{i}' for i in range(len(devices))))
         spec.update(cpu_workers=c['cpu_workers'], audit_min_parallel_blocks=c['audit_min_parallel_blocks'],
                     seed=c['seed'])

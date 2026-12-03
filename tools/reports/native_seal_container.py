@@ -64,6 +64,12 @@ def main():
         from tools.reports.card_stage1_window import run
         print(json.dumps(run(c)))
         return
+    if c['phase'] == 'projected_audio':
+        from tools.jev.build_projected_audio import run
+        result = run(c['projection'], Path(c['output']))
+        commit_json(Path(c['output'])/'receipt.json', result)
+        print(json.dumps(result))
+        return
     if c['phase'] == 'dynamic_menu_training':
         import subprocess
 
