@@ -1,0 +1,95 @@
+{
+  "experiment": "JEV-216",
+  "arm": "stage2-contract-select",
+  "status": "design_only",
+  "initialization": "same_216_stage1_endpoint_reset_optimizer",
+  "credit_terms": [
+    "unified_select"
+  ],
+  "select": {
+    "probability": "raw_independent_sigmoid",
+    "cost": "squared_error",
+    "positive_target": 1,
+    "negative_target": 0,
+    "positive_share": 0.5,
+    "negative_share": 0.5,
+    "reduce": "mean_per_side_then_mean_over_real_anchors",
+    "deduplicate_on": [
+      "recording_id",
+      "specification_version"
+    ]
+  },
+  "sampling": {
+    "negative_set": "union_of_stage1_strongest_wrong_and_all_wrong_strictly_over_threshold",
+    "scope": "per_recording_from_frozen_contract",
+    "online_menu": false,
+    "online_edits": false
+  },
+  "independent_edit_delta_reward": false,
+  "freeze_before_dispatch": [
+    "sparse_trainer_acceptance",
+    "bucket_throughput",
+    "regression_bounds",
+    "training_budget"
+  ],
+  "terminal_evaluation": [
+    "SLURP_clean_TEST60",
+    "MINDS_native14",
+    "SIB_FLEURS_eng_topic7"
+  ],
+  "mining": {
+    "bank": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+    "bank_sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899",
+    "threshold": 0.6,
+    "score": "frozen_stage1_raw_sigmoid_source_train",
+    "exclude_calibration": true
+  },
+  "microbatch_probe": {
+    "bucket_max_tokens": [
+      116,
+      136,
+      165,
+      null
+    ],
+    "baseline_per_rank": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "candidate_per_rank": [
+      [
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      [
+        2,
+        4,
+        8,
+        16,
+        24
+      ],
+      [
+        4,
+        8,
+        16,
+        24
+      ],
+      [
+        4,
+        8,
+        12
+      ]
+    ],
+    "macro_cap_per_rank": [
+      32,
+      24,
+      24,
+      12
+    ],
+    "status": "unmeasured"
+  }
+}
