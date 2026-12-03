@@ -1,0 +1,42 @@
+{
+  "experiment": "JEV-216",
+  "arm": "stage2-unified-select",
+  "status": "design_only",
+  "initialization": "same_216_stage1_endpoint_reset_optimizer",
+  "credit_terms": [
+    "choice",
+    "unified_select",
+    "positive_consistency"
+  ],
+  "select": {
+    "probability": "raw_independent_sigmoid",
+    "cost": "squared_error",
+    "positive_target": 1,
+    "negative_target": 0,
+    "positive_share": 0.5,
+    "negative_share": 0.5,
+    "reduce": "mean_per_side_then_mean_over_real_anchors",
+    "deduplicate_on": [
+      "recording_id",
+      "specification_version"
+    ]
+  },
+  "sampling": {
+    "always_include_global_strongest_wrong": true,
+    "max_edited_rules": 2,
+    "unlisted_edit_probability_strictly_above": 0.6,
+    "require_edited_rule_positive_witness": true
+  },
+  "independent_edit_delta_reward": false,
+  "freeze_before_dispatch": [
+    "credit_term_weights",
+    "source_train_checks",
+    "regression_bounds",
+    "training_budget"
+  ],
+  "terminal_evaluation": [
+    "SLURP_clean_TEST60",
+    "MINDS_native14",
+    "SIB_FLEURS_eng_topic7"
+  ]
+}

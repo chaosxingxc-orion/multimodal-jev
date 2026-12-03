@@ -55,7 +55,7 @@
 | JEV-214-ACOUSTIC-TRANSFER | 51 | complete | [反事实入围端点的四卡外域评测](../experiments/214-acoustic-transfer.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC-TRANSFER.md) |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
-| JEV-216 | 54 | in_progress | [线性 logit 读出与两阶段同范围更新](../experiments/216-linear-readout.md) | small-stage1 failed。[执行报告](reports/JEV-216.md) |
+| JEV-216 | 54 | in_progress | [线性 logit 读出与两阶段同范围更新](../experiments/216-linear-readout.md) | 0.6B 原两阶段及末点换规约补评已完成。[统一 Select 修订](../experiments/216-stage2-unified-select.md)已登记，待实现、验收；未派发。[结果](reports/JEV-216.md) |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
