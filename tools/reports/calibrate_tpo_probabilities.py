@@ -119,6 +119,11 @@ def collect(spec, parent):
 
     roster, assets, ids, _ = source_panel(spec["calibration"], parent)
     gold = [ids.index(row["intent"]) for row in roster]
+    dual = spec['calibration'].get('decision_rule')
+    if dual:
+        from multimodal_jev.harness_decision import RULE, fit_interval
+        if dual != RULE or 'reused_stage1_thresholds' in spec:
+            raise ValueError('strict calibration requires its own held-out full-menu scores')
     results = {}
     reused = spec.get("reused_calibration_predictions", {})
     if "reused_stage1_thresholds" in spec:
@@ -138,8 +143,32 @@ def collect(spec, parent):
         records, policy = collect_predictions(shards, arm + ".json", assets)
         if policy != expected:
             raise ValueError("calibration policy differs")
-        results[arm] = dict(policy_id=policy, **thresholds([records[row["id"]]["prob"] for row in assets], gold))
+        raw = [records[row["id"]]["prob"] for row in assets]
+        if dual:
+            a = np.asarray(raw, dtype=float)
+            if a.shape != (len(assets), len(ids)) or not np.isfinite(a).all() or ((a < 0) | (a > 1)).any():
+                raise ValueError('complete source calibration menu required')
+            cost = spec['calibration'].get('wrong_execution_cost')
+            if cost is not None:
+                from multimodal_jev.harness_decision import fit_utility
+                top = np.partition(a, -2, axis=1)[:, -2:]
+                cut = fit_utility(top[:,1], top[:,0], a.argmax(1)==gold, spec['calibration']['tie_anchor'], cost)
+            pos = a[np.arange(len(a)),gold].copy()
+            a[np.arange(len(a)),gold] = -1
+            wrong = a.max(axis=1)
+            if cost is None:
+                cut = fit_interval(pos, wrong, spec['calibration']['tie_anchor'])
+            results[arm] = dict(policy_id=policy, threshold=cut, decision_rule=dual, queries=len(a),
+                                joint_success=int(((wrong < cut) & (cut < pos)).sum()))
+        else:
+            results[arm] = dict(policy_id=policy, **thresholds(raw, gold))
     receipt = dict(schema="jev-source-train-harness-thresholds-v1",
                    roster_sha256=spec["calibration"]["roster"]["sha256"], arms=results)
+    if dual:
+        receipt['schema'] = "jev-source-train-two-sided-thresholds-v1"
+        if 'wrong_execution_cost' in spec['calibration']:
+            receipt['wrong_execution_cost'] = spec['calibration']['wrong_execution_cost']
+        receipt['decision_rule'] = dual
+        receipt['source_card_digest'] = spec['calibration']['source_card_digest']
     commit_json(Path(spec["output"]), receipt)
     return receipt

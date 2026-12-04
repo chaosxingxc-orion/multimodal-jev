@@ -1,0 +1,146 @@
+{
+  "output": "${MODEL_ROOT}/evaluation-harness-v4",
+  "deployment": "${PHASE_DEPLOYMENT}",
+  "fit_harness_thresholds": true,
+  "eval_single_validation": true,
+  "eval_plan": "${JEV216_EVAL_PLAN}",
+  "eval_score": "${JEV216_EVAL_SCORE}",
+  "eval_calibration": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-0.json",
+    "sha256": "729e2074afa2dcf70bdf164c5ac35ffa3e6056cc6861f952cebc34aeb45c4094"
+  },
+  "old_parent": {
+    "path": "${CARD_PAIR_PRIOR}/entry/parent.json",
+    "sha256": "6dca4fb5f8c63d7f62b7d3128ab32253fe4c4149637f9e406de2314e21dc01b7"
+  },
+  "old_cards_view": {
+    "path": "${CARD_PAIR_PRIOR}/entry/cards.json",
+    "sha256": "c514f0890f48f0213f066195426e87a6820ee144fac9f1b51130c70991485d0d"
+  },
+  "calibration_roster": {
+    "path": "${CARD_PAIR_PRIOR}/entry/calibration-roster.json",
+    "sha256": "11f979070100b1983e55abc1664c4a10c91fdd4cc70b040257f22dd482d906a9"
+  },
+  "training_labels": 68,
+  "source_card_datasets": [
+    "SLURP_clean_TEST60"
+  ],
+  "batch": 8,
+  "pair_batch": 64,
+  "token_cache_entries": 1024,
+  "io_workers": 8,
+  "progress_interval": 16,
+  "sample_blocks": {
+    "devices": [
+      0
+    ],
+    "batches_per_block": 4,
+    "prefetch": 16,
+    "replicas_per_device": "${JEV216_EVAL_REPLICAS}"
+  },
+  "cache_container": {
+    "cpus": 8,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "eval_container": {
+    "cpus": 12,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py",
+    "configs/portable/operations/fixed-card-select-pool.json"
+  ],
+  "max_batch_audio_chunks": 384,
+  "parity_pairs": 4,
+  "single_card_modes": {
+    "SLURP_clean_TEST60": {
+      "mode": "reuse_audio_tiles",
+      "combined_tile_projections": [
+        "self_attn.q_proj.base_layer",
+        "self_attn.q_proj.lora_A.default",
+        "self_attn.q_proj.lora_B.default",
+        "self_attn.k_proj",
+        "self_attn.v_proj.base_layer",
+        "self_attn.v_proj.lora_A.default",
+        "self_attn.v_proj.lora_B.default",
+        "mlp.gate_proj",
+        "mlp.up_proj"
+      ]
+    },
+    "MINDS_native14": {
+      "mode": "reuse_audio_tiles",
+      "combined_tile_projections": [
+        "self_attn.q_proj.base_layer",
+        "self_attn.q_proj.lora_A.default",
+        "self_attn.q_proj.lora_B.default",
+        "self_attn.k_proj",
+        "self_attn.v_proj.base_layer",
+        "self_attn.v_proj.lora_A.default",
+        "self_attn.v_proj.lora_B.default",
+        "mlp.gate_proj",
+        "mlp.up_proj"
+      ]
+    },
+    "SIB_FLEURS_eng_topic7": "bounded_batch"
+  },
+  "finite_policy_parity": {
+    "batches_per_block": 4,
+    "edge_and_middle": true
+  },
+  "dataset_subset": [
+    "SLURP_clean_TEST60",
+    "MINDS_native14",
+    "SIB_FLEURS_eng_topic7"
+  ],
+  "shared_evaluation_inputs": "${JEV216_EVAL_INPUTS}",
+  "test_rosters": {},
+  "train_derived_overlays": "${REVIEW_HOLDOUT}",
+  "source_card_projections": {
+    "SLURP_clean_TEST60": {
+      "bank": {
+        "path": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+        "sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899"
+      },
+      "menu": {
+        "path": "configs/tasks/slurp/native-clean-60-menu.json",
+        "sha256": "40090f77ad9fb3b010886a0b3200fc3ec3a93cc780522d86484ccded31a55676"
+      },
+      "criteria": {
+        "path": "configs/tasks/slurp/train-semantic-criteria-v1.json",
+        "sha256": "3acfaaf048ea81e12539bf5917d8927272618a06ccbdb6974163910c3c59a8de"
+      },
+      "contract_rules": {
+        "path": "${CONTRACT_SOURCE}/rules.json",
+        "sha256": "58c5178c34f58882d26fbdf759e276565cc71b521edad5637d2c5d1a8ef559c7"
+      }
+    }
+  },
+  "execution_design": "${JEV216_DESIGN}",
+  "node_bindings": "${PHASE_NODES}",
+  "pooled_stage2_endpoint": {
+    "stage1_receipt": "${MODEL_ROOT}/endpoint/receipt.json",
+    "stage2_result": "${JEV216_STAGE2_RESULT}",
+    "stage2_arm": "stage2-contract-select"
+  },
+  "deployment_namespace": "harness-v4-eval",
+  "require_concurrent_workers": "${JEV216_EVAL_REPLICAS}",
+  "final_stage2_only": true,
+  "frozen_transfer_rules": "${CONTRACT_TRANSFER_RULES}",
+  "select_thresholds": {
+    "positive": 0.9,
+    "negative": 0.6,
+    "margin": 0.3
+  },
+  "harness_calibration": {
+    "decision_rule": "unique_above_strict_v1",
+    "tie_anchor": 0.5,
+    "source_menu": "SLURP_clean_TEST60",
+    "use_source_inference_mode": true
+  }
+}

@@ -68,3 +68,16 @@ def test_withheld_peer_removed_even_from_text_and_wrong_cache_rejected(tmp_path)
     for wrong in ({"use_source_cards": True}, dict(endpoint, source_card_text=dict(cards, a="Alpha."))):
         with pytest.raises(ValueError, match="binding"):
             verify_card_inputs(cache, spec, wrong)
+
+
+def test_confusion_refresh_preserves_original_business_view_and_text_augmentation():
+    from multimodal_jev.card_label_overlay import apply_labels, contrast_query, label_suffix
+    import random
+    original = 'Membership. Example: existing demonstration.'
+    rule = dict(text='Membership.'+label_suffix(['b','c'],['d']),confusable_labels=['b','c'],excludes=['d'])
+    assert apply_labels(original,rule,'Membership.',active={'a','c'}) == original+' Confusable intents: c.'
+    with pytest.raises(ValueError,match='outside confusion labels'):
+        apply_labels(original,dict(rule,text='Changed.'+label_suffix(['b','c'],['d'])),'Membership.')
+    examples = [dict(id=str(i),group=str(i),text='query '+str(i)) for i in range(5)]
+    view = contrast_query(original,examples,['b','c'],rng=random.Random(1),shots=2,peer_count=1,excluded_groups=['2'])
+    assert view.splitlines().count(original)==1 and view.count('Example: query')==2 and 'query 2' not in view

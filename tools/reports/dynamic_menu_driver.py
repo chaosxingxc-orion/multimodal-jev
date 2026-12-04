@@ -282,8 +282,9 @@ def train_pool(c, phase):
     snap = read(package/'source.json')
     pins = {name: file_hash(common/name) for name in names}
     worker = read(common/'config.json')
+    allocation = read(common/'paired-devices.json') if 'paired-devices.json' in pins else worker
     if (pins['config.json'] != prepared['config'] or pins['source.tgz'] != prepared['source']
-            or worker['distributed_devices'] != c['distributed_devices']):
+            or allocation['distributed_devices'] != c['distributed_devices']):
         raise ValueError('Stage2 pooled inputs differ from the prepared configuration')
     control = None
     if sparse and (pins != prepared['pins'] or (not finite and admission['runtime'] != snap['manifest_sha256'])):

@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/216-stage2-contract-margin.md",
-  "revision": "contract-margin-v1",
+  "revision": "harness-v4",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "single_runtime_image": true,
@@ -207,19 +207,19 @@
       },
       {
         "id": "stage2-prepare",
-        "config": "configs/portable/operations/jev-216-contract-margin-train.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v4.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-margin-train.json",
+            "configs/portable/operations/jev-216-stage2-harness-v4.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "prepare"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-margin-v1/prepare.json",
+            "path": "${MODEL_ROOT}/harness-v4/prepare.json",
             "equals": [
               [
                 [
@@ -243,19 +243,19 @@
       },
       {
         "id": "stage2-finite",
-        "config": "configs/portable/operations/jev-216-contract-margin-train.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v4.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-margin-train.json",
+            "configs/portable/operations/jev-216-stage2-harness-v4.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "finite"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-margin-v1/finite.json",
+            "path": "${MODEL_ROOT}/harness-v4/finite.json",
             "equals": [
               [
                 [
@@ -282,19 +282,19 @@
       },
       {
         "id": "stage2-train",
-        "config": "configs/portable/operations/jev-216-contract-margin-train.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v4.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-margin-train.json",
+            "configs/portable/operations/jev-216-stage2-harness-v4.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "train"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-margin-v1/train.json",
+            "path": "${MODEL_ROOT}/harness-v4/train.json",
             "equals": [
               [
                 [
@@ -323,19 +323,19 @@
     "evaluate": [
       {
         "id": "paired-endpoints",
-        "config": "configs/portable/operations/jev-216-contract-margin-evaluation.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v4-evaluation.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_paired_card_evaluation",
-            "configs/portable/operations/jev-216-contract-margin-evaluation.json",
+            "configs/portable/operations/jev-216-stage2-harness-v4-evaluation.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "--execute"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/evaluation-contract-margin-v1/metrics.json",
+            "path": "${MODEL_ROOT}/evaluation-harness-v4/metrics.json",
             "equals": [
               [
                 [
@@ -355,7 +355,7 @@
           "PHASE_NODES": "${PROFILE_EVAL_NODES}",
           "PHASE_DEPLOYMENT": "${PROFILE_EVAL_DEPLOYMENT}",
           "JEV216_STAGE2_RESULT": {
-            "path": "${MODEL_ROOT}/contract-margin-v1/train.json",
+            "path": "${MODEL_ROOT}/harness-v4/train.json",
             "sha256": "${JEV216_STAGE2_RESULT_SHA}"
           },
           "JEV216_EVAL_REPLICAS": 6
@@ -393,7 +393,15 @@
                   "true_accepted": "true_accepted",
                   "all_wrong_rejected": "all_wrong_rejected",
                   "joint_select": "joint_select",
-                  "probability_gap_violation": "probability_gap_violation"
+                  "probability_gap_violation": "probability_gap_violation",
+                  "harness_coverage": [
+                    "harness",
+                    "coverage"
+                  ],
+                  "harness_joint_success_rate": [
+                    "harness",
+                    "joint_success_rate"
+                  ]
                 }
               }
             ]
@@ -430,7 +438,15 @@
                   "true_accepted": "true_accepted",
                   "all_wrong_rejected": "all_wrong_rejected",
                   "joint_select": "joint_select",
-                  "probability_gap_violation": "probability_gap_violation"
+                  "probability_gap_violation": "probability_gap_violation",
+                  "harness_coverage": [
+                    "harness",
+                    "coverage"
+                  ],
+                  "harness_joint_success_rate": [
+                    "harness",
+                    "joint_success_rate"
+                  ]
                 }
               }
             ]
@@ -467,7 +483,15 @@
                   "true_accepted": "true_accepted",
                   "all_wrong_rejected": "all_wrong_rejected",
                   "joint_select": "joint_select",
-                  "probability_gap_violation": "probability_gap_violation"
+                  "probability_gap_violation": "probability_gap_violation",
+                  "harness_coverage": [
+                    "harness",
+                    "coverage"
+                  ],
+                  "harness_joint_success_rate": [
+                    "harness",
+                    "joint_success_rate"
+                  ]
                 }
               }
             ]
@@ -475,7 +499,7 @@
         ],
         "inputs": [
           {
-            "path": "${MODEL_ROOT}/contract-margin-v1/train.json",
+            "path": "${MODEL_ROOT}/harness-v4/train.json",
             "equals": [
               [
                 [

@@ -1,4 +1,5 @@
 """Source-only instance proposals and directed class confusion for contract Select."""
+from .matched_retrieval import class_log_prior, proposal_score, wrong_ranks
 from bisect import bisect_left
 from dataclasses import dataclass
 from hashlib import sha256
@@ -22,17 +23,30 @@ class Episode:
 
 
 class Sampler:
-    def __init__(self, scores, gold, groups, hashes, config):
+    def __init__(self, scores, gold, groups, hashes, config, *, prototype=None):
         self.scores, self.gold = scores, gold
         self.groups, self.hashes = groups, hashes
         self.cfg = config
         self.members = [np.flatnonzero(gold == k) for k in range(scores.shape[1])]
         self.present = np.array([len(rows) > 0 for rows in self.members])
-        self.ema = np.stack([scores[rows].mean(0) if len(rows) else np.zeros(scores.shape[1])
-                             for rows in self.members]).astype(np.float64)
+        self.prototype = prototype
+        if ('matched_retrieval' in config) != (prototype is not None):
+            raise ValueError('matched sampler requires its bound prototype')
+        if prototype is None:
+            self.ema = np.stack([scores[rows].mean(0) if len(rows) else np.zeros(scores.shape[1])
+                                 for rows in self.members]).astype(np.float64)
+        else:
+            self.instance = wrong_ranks(scores, gold)
+            winners = np.argsort(self.instance, axis=1)[:, :config['hard_cards']]
+            counts = np.zeros((scores.shape[1], scores.shape[1]))
+            np.add.at(counts,(gold[:,None],winners),1)
+            self.log_prior = class_log_prior(counts,np.bincount(gold,minlength=len(counts)),
+                                             config['matched_retrieval']['prior_strength'])
         self.history = {}
 
     def update(self, observations):
+        if self.prototype is not None:
+            raise ValueError("wrong-card scores cannot update matched prototypes")
         sums = np.zeros_like(self.ema)
         counts = np.zeros_like(sums)
         for uid, cards, probs, step in observations:
@@ -49,7 +63,11 @@ class Sampler:
         cfg = self.cfg
         y = int(self.gold[uid])
         order = np.argsort(-self.scores[uid], kind='stable').tolist()
-        if uid in self.history:
+        if self.prototype is not None:
+            score = proposal_score(self.instance[uid], self.prototype.similarity[y], self.log_prior[y],
+                                   cfg['matched_retrieval']['weights'])
+            order = np.argsort(-score,kind='stable').tolist()
+        elif uid in self.history:
             _, recent = self.history[uid]
             # Retain current winners and refresh the remainder from the class proposal.
             order = list(dict.fromkeys([*(k for k,_ in recent[:cfg['hard_cards']]),
@@ -80,7 +98,8 @@ class Sampler:
         positives = [u for _ in range(cfg['positive_audio']) if (u := take(y)) is not None]
         # Incoming: true class B, erroneous acceptance of the anchor card A.
         classes = np.flatnonzero(self.present & (np.arange(len(self.members)) != y))
-        z = self.ema[classes,y] / cfg['ema_temperature']
+        sim = self.ema[classes,y] if self.prototype is None else self.prototype.similarity[y,classes]
+        z = sim / cfg['ema_temperature']
         weights = np.exp(z-z.max())
         draws = rng.choice(classes, size=min(len(classes),cfg['negative_audio']),
                            replace=False,p=weights/weights.sum())
@@ -177,3 +196,10 @@ def validate(cfg):
             and 0<cfg['cf_ceiling']<1 and set(cfg['weights'])==set(TERMS)
             and all(np.isfinite(w) and w>0 for w in cfg['weights'].values())):
         raise ValueError('invalid margin sampling or objective configuration')
+    if 'matched_retrieval' in cfg:
+        m = cfg['matched_retrieval']
+        if (type(m['mass_decay']) is not bool or type(m['centered']) is not bool
+                or not 0 <= m['decay'] < 1 or not np.isfinite(m['prior_strength']) or m['prior_strength']<=0
+                or len(m['seed_sha256'])!=64 or cfg['hard_cards']!=3):
+            raise ValueError('invalid matched retrieval contract')
+        proposal_score(np.ones(2),np.arange(2),np.zeros(2),m['weights'])

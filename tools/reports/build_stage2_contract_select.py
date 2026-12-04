@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from multimodal_jev.baseline import file_hash
+from multimodal_jev.card_label_overlay import label_suffix
 from multimodal_jev.local_checkpoint import commit_json
 from tools.reports.audit_card_scoring_benchmark import validate_block
 from tools.reports.card_scoring_multihost import block_tasks
@@ -68,11 +69,7 @@ def build(root, cfg, output):
         outgoing = sorted(freq[j],key=lambda h:(-freq[j][h],h))
         incoming = sorted((h for h in range(len(labels)) if j in freq[h]),key=lambda h:(-freq[h][j],h))
         # One immutable text per label; never insert this recording's gold into a private prompt.
-        text = bank['cards'][k]['text']
-        if outgoing:
-            text += ' Confusable intents: '+', '.join(labels[h].replace('_',' ') for h in outgoing)+'.'
-        if incoming:
-            text += ' Exclude requests whose actual intent is '+', '.join(labels[h].replace('_',' ') for h in incoming)+'.'
+        text = bank['cards'][k]['text'] + label_suffix([labels[h] for h in outgoing],[labels[h] for h in incoming])
         cards[k] = dict(text=text,confusable_labels=[labels[h] for h in outgoing],
                         excludes=[labels[h] for h in incoming],support={labels[h]:freq[j][h] for h in outgoing})
     output.mkdir(parents=True,exist_ok=True)

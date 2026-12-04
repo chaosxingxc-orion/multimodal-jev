@@ -1,0 +1,39 @@
+{
+  "execution_design": "${JEV216_DESIGN}",
+  "node_bindings": "${PHASE_NODES}",
+  "deployment": "${PHASE_DEPLOYMENT}",
+  "rendezvous": "${PHASE_RENDEZVOUS}",
+  "io_workers": 8,
+  "container": {
+    "cpus": 32,
+    "memory": "1024g",
+    "shm": "8g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py"
+  ],
+  "completed_stage1_endpoint": "${MODEL_ROOT}/endpoint",
+  "projected_audio_receipt": "${PHASE_PROJECTED_AUDIO_RECEIPT}",
+  "packed_acoustics": "${PHASE_ACOUSTICS}",
+  "output": "${MODEL_ROOT}/harness-v4",
+  "arms": {
+    "stage2-contract-select": {}
+  },
+  "deployment_namespace": "harness-v4",
+  "contract_select": {
+    "design": "configs/experiments/jev-216-stage2-harness-v4.json",
+    "layout": "${CONTRACT_LAYOUT}",
+    "support_root": "${CONTRACT_SOURCE}",
+    "prepared_worker": "${MODEL_ROOT}/stage2",
+    "score": "${MODEL_ROOT}/train-score",
+    "view": "${MODEL_ROOT}/stage2-view",
+    "sources": {
+      "release": "${CARD_TPO_REAL_RELEASE}",
+      "synthetic": "${CARD_TPO_SYNTHETIC}"
+    }
+  }
+}

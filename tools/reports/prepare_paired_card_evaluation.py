@@ -86,7 +86,13 @@ def train_card_port(entry, name, port, pins):
 
 def source_card_projection(pin, training_labels):
     from multimodal_jev.train_derived_cards import project
-    return project(pin['bank'],pin['criteria'],training_labels,read_pinned(pin['menu']))
+    original = project(pin['bank'],pin['criteria'],training_labels,read_pinned(pin['menu']))
+    if 'contract_rules' not in pin:
+        return original
+    from multimodal_jev.card_label_overlay import apply_labels
+    canonical = project(pin['bank'],pin['criteria'],training_labels,training_labels)
+    rules = read_pinned(pin['contract_rules'])
+    return {k:apply_labels(text,rules[k],canonical[k],active=original) for k,text in original.items()}
 
 
 def settings(pin):
@@ -558,9 +564,6 @@ def run(c):
     for name, port in ports.items():
         if name in projections:
             port['source_card_text'] = source_card_projection(projections[name],cards['labels'])
-            if 'contract_rules' in projections[name]:
-                rules = read_pinned(projections[name]['contract_rules'])
-                port['source_card_text'] = {k:rules[k]['text'] for k in port['source_card_text']}
         port.pop('evaluation_cards', None)
         if name in derived:
             train_card_port(entry,name,port,derived[name])
@@ -682,6 +685,19 @@ def run(c):
     fit_harness = c.get('fit_harness_thresholds', True)
     if type(fit_harness) is not bool or not fit_harness and 'reuse' in c:
         raise ValueError('invalid harness threshold fit mode')
+    dual = c.get('harness_calibration')
+    if dual is not None:
+        from multimodal_jev.harness_decision import RULE
+        from multimodal_jev.evaluation_blocks import content_key
+        if (not fit_harness or 'reuse' in c or 'reuse_stage1_evaluation' in c
+                or dual['decision_rule'] != RULE or not 0 < dual['tie_anchor'] < 1):
+            raise ValueError('strict harness needs fresh source TRAIN calibration')
+        if 'wrong_execution_cost' in dual:
+            cal['wrong_execution_cost'] = dual['wrong_execution_cost']
+        source_text = ports[dual['source_menu']]['source_card_text']
+        cal.update(decision_rule=RULE, tie_anchor=dual['tie_anchor'], source_card_digest=content_key(source_text))
+        for panel in panels.values():
+            panel['decision_rule'] = RULE
     reused, reused_thresholds = None, None
     if 'reuse_stage1_evaluation' in c:
         if probe or benchmark or admission or 'reuse' in c:
@@ -732,6 +748,10 @@ def run(c):
         opts = dict(common, phase='tpo_eval', endpoint=cal_previous['endpoint'], calibration=cal,
                     devices=[device], shard=i, shards=len(c['sample_blocks']['devices']),
                     output=shards[-1], prefetch=cal['prefetch'])
+        if dual:
+            opts['single_card'] = dict(single, source_card_text=source_text)
+            if dual.get('use_source_inference_mode'):
+                opts['single_card']['mode'] = modes[dual['source_menu']]
         if reused_thresholds:
             opts['arms'] = ['tpo']
         write(name, opts)
@@ -780,6 +800,10 @@ def run(c):
         write('calibration-fit', fit)
         cal_groups = [calibration, [cpu('calibration-fit','thresholds.json')]]
         score.update(thresholds='/jev-work/thresholds.json', calibration_roster_sha256=cal['roster']['sha256'])
+        if dual:
+            if 'wrong_execution_cost' in cal:
+                score['wrong_execution_cost'] = cal['wrong_execution_cost']
+            score.update(decision_rule=cal['decision_rule'], calibration_card_digest=cal['source_card_digest'])
     if exact_archive is not None:
         score['exact_probability_archive'] = exact_archive
     if 'reuse' in c:

@@ -1,0 +1,287 @@
+{
+  "policy_ids": {
+    "stage1": "50b41d6d852447eb0149ec3f83b42df50f3707d14a9553e8472ab17901e84cda",
+    "paired": "873d9edf247fd3911203ea2f62281c861f98ca2e6965c221927e380f31517b2c",
+    "original_stage2": "9249f50ce9f5a5747a68712c8240ed0151a0f7505190e5eeaf0bb6e81cbb5d88"
+  },
+  "calibration_population": 877,
+  "source_job": "42fa81ca6aee98c06f9a78e63672258a46c59e7a1beb0e17ce7f2acaf84ed910",
+  "cost": 4,
+  "source_oof_CWD": {
+    "stage1": {
+      "count": [
+        672,
+        19,
+        186
+      ],
+      "utility": [
+        680,
+        25,
+        172
+      ]
+    },
+    "paired": {
+      "count": [
+        677,
+        25,
+        175
+      ],
+      "utility": [
+        661,
+        25,
+        191
+      ]
+    }
+  },
+  "frozen_cuts": {
+    "stage1": {
+      "count": 0.16831014305353165,
+      "utility": 0.13568955659866333
+    },
+    "paired": {
+      "count": 0.9582249522209167,
+      "utility": 0.9529246091842651
+    }
+  },
+  "datasets": {
+    "SLURP_clean_TEST60": {
+      "same_cards_stage2": {
+        "correct": [
+          10846,
+          10961
+        ],
+        "n": 12991,
+        "fixed": 372,
+        "regressed": 257,
+        "input_differences": []
+      },
+      "paired_stage2": {
+        "correct": [
+          10846,
+          10747
+        ],
+        "n": 12991,
+        "fixed": 814,
+        "regressed": 913,
+        "input_differences": [
+          "source_card_text_digest"
+        ]
+      },
+      "equal_quota": {
+        "n": 9385,
+        "wrong": [
+          751,
+          791
+        ]
+      },
+      "stage1_to_paired_CWD": [
+        [
+          7068,
+          127,
+          1616
+        ],
+        [
+          119,
+          278,
+          438
+        ],
+        [
+          1407,
+          386,
+          1552
+        ]
+      ],
+      "CWD": {
+        "stage1": {
+          "count": [
+            8860,
+            840,
+            3291
+          ],
+          "utility": [
+            8811,
+            835,
+            3345
+          ]
+        },
+        "paired": {
+          "count": [
+            8607,
+            774,
+            3610
+          ],
+          "utility": [
+            8594,
+            791,
+            3606
+          ]
+        }
+      },
+      "paired_at_stage1_utility_cut": [
+        2651,
+        38,
+        10302
+      ]
+    },
+    "MINDS_native14": {
+      "same_cards_stage2": {
+        "correct": [
+          2463,
+          2332
+        ],
+        "n": 3270,
+        "fixed": 89,
+        "regressed": 220,
+        "input_differences": []
+      },
+      "paired_stage2": {
+        "correct": [
+          2463,
+          1874
+        ],
+        "n": 3270,
+        "fixed": 175,
+        "regressed": 764,
+        "input_differences": [
+          "evaluation_cards_digest"
+        ]
+      },
+      "equal_quota": {
+        "n": 693,
+        "wrong": [
+          10,
+          137
+        ]
+      },
+      "stage1_to_paired_CWD": [
+        [
+          274,
+          16,
+          522
+        ],
+        [
+          0,
+          6,
+          38
+        ],
+        [
+          282,
+          115,
+          2017
+        ]
+      ],
+      "CWD": {
+        "stage1": {
+          "count": [
+            919,
+            48,
+            2303
+          ],
+          "utility": [
+            812,
+            44,
+            2414
+          ]
+        },
+        "paired": {
+          "count": [
+            501,
+            133,
+            2636
+          ],
+          "utility": [
+            556,
+            137,
+            2577
+          ]
+        }
+      },
+      "paired_at_stage1_utility_cut": [
+        201,
+        41,
+        3028
+      ]
+    },
+    "SIB_FLEURS_eng_topic7": {
+      "same_cards_stage2": {
+        "correct": [
+          214,
+          212
+        ],
+        "n": 320,
+        "fixed": 5,
+        "regressed": 7,
+        "input_differences": []
+      },
+      "paired_stage2": {
+        "correct": [
+          214,
+          189
+        ],
+        "n": 320,
+        "fixed": 22,
+        "regressed": 47,
+        "input_differences": [
+          "card_catalog_sha256",
+          "evaluation_cards_digest",
+          "use_source_cards"
+        ]
+      },
+      "equal_quota": {
+        "n": 45,
+        "wrong": [
+          7,
+          15
+        ]
+      },
+      "stage1_to_paired_CWD": [
+        [
+          13,
+          0,
+          49
+        ],
+        [
+          0,
+          3,
+          20
+        ],
+        [
+          17,
+          12,
+          206
+        ]
+      ],
+      "CWD": {
+        "stage1": {
+          "count": [
+            60,
+            20,
+            240
+          ],
+          "utility": [
+            62,
+            23,
+            235
+          ]
+        },
+        "paired": {
+          "count": [
+            21,
+            7,
+            292
+          ],
+          "utility": [
+            30,
+            15,
+            275
+          ]
+        }
+      },
+      "paired_at_stage1_utility_cut": [
+        22,
+        9,
+        289
+      ]
+    }
+  }
+}

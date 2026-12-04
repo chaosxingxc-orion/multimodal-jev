@@ -239,7 +239,7 @@ class RecordingScorer:
         def device_frames(row):
             return recording(row)[1].to(device)
 
-        def forward(prepared):
+        def forward(prepared, *, return_marker=False):
             packed, marker, features = prepared
             self.scored_rows += packed['input_ids'].shape[0]
             self.padded_tokens += packed['input_ids'].numel()
@@ -270,7 +270,14 @@ class RecordingScorer:
                 hidden = checkpoint(backbone, *args, use_reentrant=False, preserve_rng_state=False)
             else:
                 hidden = backbone(*args)
-            return model.decision_head(hidden, marker.to(device), mask.bool(), return_logits=True).flatten().float()
+            positions = marker.to(device)
+            logits = model.decision_head(hidden, positions, mask.bool(), return_logits=True).flatten().float()
+            if return_marker:
+                if positions.shape != (len(logits), 1):
+                    raise ValueError('matched pair requires one decision marker')
+                vector = hidden.detach().gather(1, positions[..., None].expand(-1, -1, hidden.shape[-1]))
+                return logits, vector[:, 0, :]
+            return logits
 
         def plan(rows, limit):
             rows = list(rows)
@@ -287,12 +294,24 @@ class RecordingScorer:
             scores = torch.cat(chunks)
             return scores if order is None else scores.index_select(0, torch.as_tensor(order, device=device))
 
-        def score_rows(rows):
-            rows, order = plan(rows, batch_rows)
+        def score_rows(rows, *, row_cap=None):
+            width = batch_rows if row_cap is None else row_cap
+            rows, order = plan(rows, width)
             chunks = []
-            while block := list(islice(rows, batch_rows)):
+            while block := list(islice(rows, width)):
                 chunks.append(forward(prepare(block)))
             return restore(chunks, order)
+
+        def sparse_with_markers(rows):
+            rows, order = plan(rows, batch_rows)
+            scores, markers = [], []
+            while block := list(islice(rows, batch_rows)):
+                z, h = forward(prepare(block), return_marker=True)
+                scores.append(z)
+                markers.append(h)
+            return restore(scores, order), restore(markers, order)
+
+        self.sparse_with_markers = sparse_with_markers
 
         def menu_rows(requests):
             count = len(requests[0][1]) if requests else len(tiles)
@@ -332,6 +351,7 @@ class RecordingScorer:
             return checked
 
         self.score = lambda r, cols: menus([(int(r), list(cols))])[0]
+        self.prime_recordings = lambda: [recording(r) for r in range(len(ids))]
         self.sparse = score_rows
         self.menus = menus
         self.stage_menus = stage_menus

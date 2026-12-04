@@ -8,6 +8,7 @@ import torch
 import torch.distributed as dist
 
 from multimodal_jev.baseline import file_hash
+from multimodal_jev.contract_margin import roster_digest
 from multimodal_jev.bucket_menu_training import RecordingScorer
 from multimodal_jev.context_checkpoint_policy import export_checkpoint_policy
 from multimodal_jev.contract_select_training import epoch_batches, optimizer_step, support_objective
@@ -29,7 +30,10 @@ def train(work, arm, finite, *, inputs):
         raise ValueError('contract-select design and arm differ')
     rank, local, world = (int(os.environ[k]) for k in ('RANK','LOCAL_RANK','WORLD_SIZE'))
     c = load(inputs/'config.json')
-    if world != c['width'] or torch.npu.device_count() != int(os.environ['LOCAL_WORLD_SIZE']):
+    topk = design.get('recording_topk')
+    independent = 'paired_design' in design or topk is not None
+    allocation = load(inputs/'paired-devices.json') if independent else c
+    if world != allocation['width'] or torch.npu.device_count() != int(os.environ['LOCAL_WORLD_SIZE']):
         raise ValueError('contract-select device assignment differs')
     device = torch.device('npu',local)
     torch.npu.set_device(device)
@@ -38,8 +42,9 @@ def train(work, arm, finite, *, inputs):
     if backend not in ('gloo','hccl'):
         raise ValueError('explicit gloo or hccl backend required')
     margin_cfg = design.get('margin_training')
-    weights = list(margin_cfg['weights'].values()) if margin_cfg else [design['select']['weights'][k] for k in ('positive','negative','consistency')]
-    if not all(math.isfinite(v) and v>0 for v in weights):
+    weights = (list((topk or margin_cfg)['weights'].values()) if topk or margin_cfg else
+               [design['select']['weights'][k] for k in ('positive','negative','consistency')])
+    if not all(math.isfinite(v) and (v>=0 if topk and topk.get('mode')=='global_actor_harness' else v>0) for v in weights):
         raise ValueError('positive finite contract weights required')
     dist.init_process_group(backend,timeout=timedelta(seconds=cfg['collective_timeout_seconds']))
     out = work/(arm+'-finite' if finite else arm)
@@ -48,12 +53,12 @@ def train(work, arm, finite, *, inputs):
     try:
         layout,pairs,pack,model,tiles,params,master,optimizer,opt,parent,handle,c = load_trainer(
             cfg, inputs, inputs, runtime, device)
-        if geometry['max_tokens'] != [*layout['bounds'],None]:
+        if not independent and geometry['max_tokens'] != [*layout['bounds'],None]:
             raise ValueError('bucket geometry belongs to a different layout')
         support = pinned(inputs/'support.json',design['sampling']['support_sha256'])
         if any(pack.entries[u][3] != row['audio_sha256'] for u,row in support.items()):
             raise ValueError('source support recording differs from projected bank')
-        pool = PartnerPool(support)
+        pool = None if topk or margin_cfg else PartnerPool(support)
         micros = geometry['microbatch_per_rank']
         trace = []
         def sum_tensor(x):
@@ -63,10 +68,17 @@ def train(work, arm, finite, *, inputs):
         def sum_grads(values):
             average_gradients(values,sum_tensor,c['bucket_training']['grouped_menus']['gradient_bucket_bytes'])
         margin_run = None
-        if margin_cfg:
+        if topk is not None:
+            from tools.reports.recording_topk_worker import RecordingTopKRun
+            margin_run = RecordingTopKRun(inputs,design,pairs,support,pack,model,tiles,opt,parent,device)
+        elif margin_cfg:
             from tools.reports.contract_margin_worker import MarginRun
-            from multimodal_jev.contract_margin import roster_digest
-            margin_run = MarginRun(inputs,design,pairs,support,pack,model,tiles,opt,parent,device)
+            if 'paired_design' in design:
+                from tools.reports.paired_contract_worker import PairedRun
+                design['paired_contract'] = load(inputs/'paired-design.json')
+                margin_run = PairedRun(inputs,design,pairs,support,pack,model,tiles,opt,parent,device)
+            else:
+                margin_run = MarginRun(inputs,design,pairs,support,pack,model,tiles,opt,parent,device)
         coverage = []
         for epoch in range(cfg['epochs']):
             if margin_run is not None:

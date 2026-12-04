@@ -387,7 +387,7 @@ def evaluate_panel(panel, proofs):
             raise ValueError(f"{panel['id']}: policy identity differs")
         metrics = {}
         for label, key in arm["metrics"].items():
-            number = value[key]
+            number = lookup(value, key) if isinstance(key, list) else value[key]
             if type(number) not in (float, int) or not math.isfinite(number) or not 0 <= number <= 1:
                 raise ValueError(f"{panel['id']}: invalid metric {key}")
             metrics[label] = number

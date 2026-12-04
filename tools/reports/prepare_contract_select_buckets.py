@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from multimodal_jev.card_label_overlay import label_suffix
 from multimodal_jev.audio_policy import load_audio
 from multimodal_jev.baseline import file_hash
 from multimodal_jev.context_decision_contract import encode_context_request
@@ -36,8 +37,19 @@ def prepare(entry, source, endpoint, projection, evaluation, design, output):
     audio = load_audio(witness['path'], None)
     processor = Qwen3ASRProcessor.from_pretrained(str(endpoint/'processor'), local_files_only=True)
     tiles = {}
-    for label in cards['labels']:
-        req = request(dict(id=label, definition=rules[label]['text']), (), cards['config'])
+    for index,label in enumerate(cards['labels']):
+        rule = rules[label]
+        suffix = label_suffix(rule['confusable_labels'], rule['excludes'])
+        if not rule['text'].endswith(suffix):
+            raise ValueError('rule text differs from its declared labels')
+        old = rule['text'].removesuffix(suffix)
+        original = request(dict(id=label,definition=old), (), cards['config'])
+        plain,_ = encode_context_request(processor,original,audio,**single['encoding'])
+        before,after,_ = split_text(plain['input_ids'][0],single['encoding']['audio_token_id'])
+        bound = cards['catalog'][cards['arms']['rules'][index]]
+        if bound['id'] != label or before != bound['prefix'] or after != bound['suffix']:
+            raise ValueError('canonical source request differs from the frozen business card')
+        req = request(dict(id=label, definition=old+suffix), (), cards['config'])
         batch, pos = encode_context_request(processor, req, audio, **single['encoding'])
         pre, post, _ = split_text(batch['input_ids'][0], single['encoding']['audio_token_id'])
         if pos.numel() != 1:

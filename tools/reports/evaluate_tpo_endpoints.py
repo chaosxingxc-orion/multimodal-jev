@@ -199,7 +199,15 @@ def collect(spec):
         if 'thresholds_sha256' in spec and file_hash(spec['thresholds']) != spec['thresholds_sha256']:
             raise ValueError('reused calibration receipt changed')
         thresholds = read(spec['thresholds'])
-        if (thresholds['schema'] != 'jev-source-train-harness-thresholds-v1'
+        schema = 'jev-source-train-harness-thresholds-v1'
+        if 'decision_rule' in spec:
+            from multimodal_jev.harness_decision import RULE
+            schema = 'jev-source-train-two-sided-thresholds-v1'
+            if (thresholds.get('wrong_execution_cost') != spec.get('wrong_execution_cost')
+                    or thresholds.get('decision_rule') != RULE or spec['decision_rule'] != RULE
+                    or spec['calibration_card_digest'] != thresholds.get('source_card_digest')):
+                raise ValueError('strict harness receipt differs from the scored policy contract')
+        if (thresholds['schema'] != schema
                 or thresholds['roster_sha256'] != spec['calibration_roster_sha256']):
             raise ValueError('frozen source TRAIN calibration required')
     queued, replica_audit = None, None

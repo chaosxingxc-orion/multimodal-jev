@@ -123,6 +123,11 @@ def test_menu_chunks_keep_audio_marker_order_and_kl_uses_each_recording_once():
         torch.testing.assert_close(compact.stage_menus(requests)(), actual, atol=0, rtol=0)
     legacy = RecordingScorer(model, None, ['a', 'b', 'c'], cards, edited, options, 'policy', 'cpu', 4, render,
                              recording_source=source, pack_by_length=True, kl_batch_rows=6)
+    mixed = [(r,cards[k]) for r,cs in requests for k in cs]
+    logits,markers = compact.sparse_with_markers(mixed)
+    torch.testing.assert_close(logits,actual.flatten(),atol=0,rtol=0)
+    torch.testing.assert_close(markers[:,0],logits,atol=0,rtol=0)
+    assert logits.requires_grad and not markers.requires_grad
     base = legacy.edited_many([(0, 1, 2, 'listed'), (2, 0, 1, 'temp')])
     candidate = compact.edited_many([(0, 1, 2, 'listed'), (2, 0, 1, 'temp')])
     torch.testing.assert_close(base, candidate, atol=0, rtol=0)

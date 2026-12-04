@@ -99,7 +99,22 @@ def score_panel(cache, jobs, predictions, protocol, *, thresholds=None):
             locked = thresholds[arm]
             if locked["policy_id"] != policy or not 0 <= locked["threshold"] <= 1:
                 raise ValueError("frozen threshold does not belong to this policy")
-            metric["harness"] = routing(confidence, hit, locked["threshold"])
+            if 'decision_rule' in protocol:
+                from multimodal_jev.harness_decision import RULE, decide
+                if protocol['decision_rule'] != RULE or locked.get('decision_rule') != RULE:
+                    raise ValueError('two-sided evaluation requires matching calibration')
+                decision = decide(probs, locked['threshold'])
+                accepted = decision >= 0
+                errors = accepted & ~hit
+                metric['harness'] = dict(decision_rule=RULE, threshold=locked['threshold'],
+                    queries=len(gold), accepted=int(accepted.sum()), uncertain=int((~accepted).sum()),
+                    accepted_errors=int(errors.sum()), coverage=float(accepted.mean()),
+                    accepted_error_rate=float(errors.sum()/accepted.sum()) if accepted.any() else None,
+                    joint_success_rate=float((decision == gold).mean()))
+            else:
+                metric["harness"] = routing(confidence, hit, locked["threshold"])
+        elif 'decision_rule' in protocol:
+            raise ValueError('missing held-out TRAIN threshold for formal harness evaluation')
         if 'boundary_peers' in protocol:
             metric['declared_boundaries'] = boundary_metrics(ids, gold, probs, protocol['boundary_peers'])
         rows[arm] = metric
