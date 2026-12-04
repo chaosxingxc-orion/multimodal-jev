@@ -583,6 +583,10 @@ def run(c):
         port.pop('card_view', None)
         port['use_source_cards'] = name in c['source_card_datasets']
     panels = {k:dict(score_base['probability_panels'][k], comparisons=['stage1'] if {'tpo','stage1'} <= set(arms) else []) for k in ports}
+    if 'select_thresholds' in c:
+        for panel in panels.values():
+            panel['select_thresholds'] = c['select_thresholds']
+
 
     if 'routing_comparison' in c:
         for panel in panels.values():

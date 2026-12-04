@@ -79,6 +79,16 @@ def score_panel(cache, jobs, predictions, protocol, *, thresholds=None):
                       mean_gold_probability=float(probs[sample, gold].mean()),
                       mean_strongest_wrong_probability=float(wrong.mean()),
                       mean_gold_minus_strongest_wrong=float((probs[sample, gold]-wrong).mean()), confidence_bins=bins)
+        if 'select_thresholds' in protocol:
+            cfg = protocol['select_thresholds']
+            hi, lo, gap = cfg['positive'],cfg['negative'],cfg['margin']
+            if not (0 < lo < hi < 1 and 0 < gap < 1):
+                raise ValueError('invalid fixed Select thresholds')
+            pg = probs[sample,gold]
+            metric.update(true_accepted=float((pg>hi).mean()), all_wrong_rejected=float((wrong<lo).mean()),
+                          joint_select=float(((pg>hi)&(wrong<lo)).mean()),
+                          false_accepts_per_recording=float(((probs>lo)&~actual).sum()/len(pg)),
+                          probability_gap_violation=float((pg-wrong<gap).mean()))
         if protocol["primary"] == "top1_macro_f1":
             support = np.bincount(gold, minlength=len(ids))
             returned = np.bincount(winner, minlength=len(ids))

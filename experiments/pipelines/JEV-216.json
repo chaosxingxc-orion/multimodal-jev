@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
-  "protocol": "experiments/216-linear-readout.md",
-  "revision": "contract-select-nll-v1",
+  "protocol": "experiments/216-stage2-contract-margin.md",
+  "revision": "contract-margin-v1",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "single_runtime_image": true,
@@ -207,19 +207,19 @@
       },
       {
         "id": "stage2-prepare",
-        "config": "configs/portable/operations/jev-216-contract-nll-train.json",
+        "config": "configs/portable/operations/jev-216-contract-margin-train.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-nll-train.json",
+            "configs/portable/operations/jev-216-contract-margin-train.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "prepare"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-select-nll-v1/prepare.json",
+            "path": "${MODEL_ROOT}/contract-margin-v1/prepare.json",
             "equals": [
               [
                 [
@@ -243,19 +243,19 @@
       },
       {
         "id": "stage2-finite",
-        "config": "configs/portable/operations/jev-216-contract-nll-train.json",
+        "config": "configs/portable/operations/jev-216-contract-margin-train.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-nll-train.json",
+            "configs/portable/operations/jev-216-contract-margin-train.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "finite"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-select-nll-v1/finite.json",
+            "path": "${MODEL_ROOT}/contract-margin-v1/finite.json",
             "equals": [
               [
                 [
@@ -282,19 +282,19 @@
       },
       {
         "id": "stage2-train",
-        "config": "configs/portable/operations/jev-216-contract-nll-train.json",
+        "config": "configs/portable/operations/jev-216-contract-margin-train.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-contract-nll-train.json",
+            "configs/portable/operations/jev-216-contract-margin-train.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "train"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/contract-select-nll-v1/train.json",
+            "path": "${MODEL_ROOT}/contract-margin-v1/train.json",
             "equals": [
               [
                 [
@@ -323,19 +323,19 @@
     "evaluate": [
       {
         "id": "paired-endpoints",
-        "config": "configs/portable/operations/jev-216-contract-nll-evaluation.json",
+        "config": "configs/portable/operations/jev-216-contract-margin-evaluation.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_paired_card_evaluation",
-            "configs/portable/operations/jev-216-contract-nll-evaluation.json",
+            "configs/portable/operations/jev-216-contract-margin-evaluation.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "--execute"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/evaluation-contract-select-nll-v1/metrics.json",
+            "path": "${MODEL_ROOT}/evaluation-contract-margin-v1/metrics.json",
             "equals": [
               [
                 [
@@ -355,7 +355,7 @@
           "PHASE_NODES": "${PROFILE_EVAL_NODES}",
           "PHASE_DEPLOYMENT": "${PROFILE_EVAL_DEPLOYMENT}",
           "JEV216_STAGE2_RESULT": {
-            "path": "${MODEL_ROOT}/contract-select-nll-v1/train.json",
+            "path": "${MODEL_ROOT}/contract-margin-v1/train.json",
             "sha256": "${JEV216_STAGE2_RESULT_SHA}"
           },
           "JEV216_EVAL_REPLICAS": 6
@@ -389,7 +389,11 @@
                 "metrics": {
                   "top1_macro_f1": "top1_macro_f1",
                   "top1_accuracy": "top1_accuracy",
-                  "mean_top1_probability": "mean_top1_probability"
+                  "mean_top1_probability": "mean_top1_probability",
+                  "true_accepted": "true_accepted",
+                  "all_wrong_rejected": "all_wrong_rejected",
+                  "joint_select": "joint_select",
+                  "probability_gap_violation": "probability_gap_violation"
                 }
               }
             ]
@@ -422,7 +426,11 @@
                 "metrics": {
                   "top1_macro_f1": "top1_macro_f1",
                   "top1_accuracy": "top1_accuracy",
-                  "mean_top1_probability": "mean_top1_probability"
+                  "mean_top1_probability": "mean_top1_probability",
+                  "true_accepted": "true_accepted",
+                  "all_wrong_rejected": "all_wrong_rejected",
+                  "joint_select": "joint_select",
+                  "probability_gap_violation": "probability_gap_violation"
                 }
               }
             ]
@@ -455,7 +463,11 @@
                 "metrics": {
                   "top1_macro_f1": "top1_macro_f1",
                   "top1_accuracy": "top1_accuracy",
-                  "mean_top1_probability": "mean_top1_probability"
+                  "mean_top1_probability": "mean_top1_probability",
+                  "true_accepted": "true_accepted",
+                  "all_wrong_rejected": "all_wrong_rejected",
+                  "joint_select": "joint_select",
+                  "probability_gap_violation": "probability_gap_violation"
                 }
               }
             ]
@@ -463,7 +475,7 @@
         ],
         "inputs": [
           {
-            "path": "${MODEL_ROOT}/contract-select-nll-v1/train.json",
+            "path": "${MODEL_ROOT}/contract-margin-v1/train.json",
             "equals": [
               [
                 [

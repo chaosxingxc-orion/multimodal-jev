@@ -37,7 +37,8 @@ def train(work, arm, finite, *, inputs):
     backend = cfg['collective_backend']
     if backend not in ('gloo','hccl'):
         raise ValueError('explicit gloo or hccl backend required')
-    weights = [design['select']['weights'][k] for k in ('positive','negative','consistency')]
+    margin_cfg = design.get('margin_training')
+    weights = list(margin_cfg['weights'].values()) if margin_cfg else [design['select']['weights'][k] for k in ('positive','negative','consistency')]
     if not all(math.isfinite(v) and v>0 for v in weights):
         raise ValueError('positive finite contract weights required')
     dist.init_process_group(backend,timeout=timedelta(seconds=cfg['collective_timeout_seconds']))
@@ -61,7 +62,24 @@ def train(work, arm, finite, *, inputs):
             return t
         def sum_grads(values):
             average_gradients(values,sum_tensor,c['bucket_training']['grouped_menus']['gradient_bucket_bytes'])
+        margin_run = None
+        if margin_cfg:
+            from tools.reports.contract_margin_worker import MarginRun
+            from multimodal_jev.contract_margin import roster_digest
+            margin_run = MarginRun(inputs,design,pairs,support,pack,model,tiles,opt,parent,device)
+        coverage = []
         for epoch in range(cfg['epochs']):
+            if margin_run is not None:
+                seen = []
+                margin_run.epoch(seed=c['seed'],epoch=epoch,bounds=geometry['max_tokens'][:-1],
+                    micros=micros,world=world,rank=rank,limit=design['sampling']['context_limit'],
+                    finite=finite,params=params,master=master,optimizer=optimizer,clip=c['grad_clip'],
+                    reduce_grads=sum_grads,sum_tensor=sum_tensor,trace=trace,seen=seen)
+                if not finite and (len(seen)!=len(pairs) or set(seen)!=pairs.keys()):
+                    raise ValueError('margin epoch coverage differs from frozen anchors')
+                coverage.append(roster_digest(seen))
+                if finite: break
+                continue
             episodes,lengths = epoch_view(pairs,pool,pack,tiles,c['seed'],epoch,design['sampling']['context_limit'])
             batches = epoch_batches(lengths,layout['bounds'],micros,world,c['seed']+epoch)
             if finite:
@@ -99,6 +117,8 @@ def train(work, arm, finite, *, inputs):
                 break
         if rank == 0:
             receipt = dict(trace=trace,world=world,backend=backend,layout=cfg['layout_sha256'],config=file_hash(spec_path))
+            if margin_run is not None:
+                receipt.update(anchor_digests=coverage)
             state = {k:p.detach().cpu() for k,p in model.named_parameters() if p.requires_grad}
             endpoint = export_checkpoint_policy(parent['snapshot'],out/'policy',state,
                 policy_id=parent['policy_id'],contract=parent['contract'],base_id=parent['base_id'])
