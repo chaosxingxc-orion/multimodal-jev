@@ -47,3 +47,16 @@ def test_expected_cost_credits_execute_and_defer_in_opposite_directions():
     parts,_=objective(pos,neg,torch.tensor([True,False]),CFG,2)
     parts[-1].backward()
     assert pos.grad[0]<0 and neg.grad[1,0]>0 and pos.grad[1]==neg.grad[0,0]==0
+
+
+def test_two_sided_select_credits_both_violations_even_at_extreme_confidence():
+    from multimodal_jev.harness_topk import dual_objective, validate_dual
+    cfg=json.loads(Path('configs/experiments/jev-216-stage2-harness-v5.json').read_bytes())['recording_topk']
+    validate_dual(cfg,68)
+    pos=torch.tensor([-30.,-2.],requires_grad=True)
+    neg=torch.tensor([[30.,-4.,-3.],[-3.,2.,2.]],requires_grad=True)
+    parts,_=dual_objective(pos,neg,cfg,2,.5)
+    parts[-1].backward()
+    assert (pos.grad < -.25).all() and neg.grad[0,0] > .49
+    assert neg.grad[1,1] == neg.grad[1,2] and neg.grad[1].sum() > .25
+    assert neg.grad[0,1:].count_nonzero() == neg.grad[1,:1].count_nonzero() == 0

@@ -1,0 +1,75 @@
+{
+  "experiment": "JEV-216",
+  "arm": "stage2-contract-select",
+  "status": "engineering_candidate",
+  "initialization": "same_216_stage1_endpoint_reset_optimizer",
+  "sampling": {
+    "support_sha256": "4d9f2276329cedf9100bc3791a9106c5b88601639b27aecdccad5a5ff0f536c3",
+    "context_limit": 4096
+  },
+  "terminal_evaluation": [
+    "SLURP_clean_TEST60",
+    "MINDS_native14",
+    "SIB_FLEURS_eng_topic7"
+  ],
+  "mining": {
+    "bank": "configs/tasks/slurp/train-derived-68-cards-v1.json",
+    "bank_sha256": "5b411add483331d976c501fabb3d661a8a04c339a1077074be80c9a869e45899",
+    "threshold": 0.6,
+    "score": "frozen_stage1_raw_sigmoid_source_train",
+    "exclude_calibration": true
+  },
+  "microbatch_probe": {
+    "evidence": "experiments/results/216-full-train-support-buckets.json",
+    "evidence_sha256": "9d2b2ef2a03048a5705c8e0f661bbf201db579a8ed2805a164304d8dabffdcce",
+    "status": "historical_input_bindings_only_new_capacity_requires_finite"
+  },
+  "bucket_training": {
+    "max_tokens": [
+      534,
+      542,
+      558,
+      null
+    ],
+    "microbatch_per_rank": [
+      12,
+      12,
+      6,
+      6
+    ],
+    "layout_sha256": "1bd19292e4feabd6797395a78078864f00699695189d5e79ed31bf3e954d5e41",
+    "activation_checkpointing": true,
+    "exact_length_attention": true,
+    "probe_quantiles": [
+      0.25,
+      0.5,
+      0.85
+    ]
+  },
+  "trainer": {
+    "epochs": 1,
+    "lr_scale": 1.0,
+    "finite_updates": 2,
+    "collective_backend": "gloo",
+    "collective_timeout_seconds": 180
+  },
+  "recording_topk": {
+    "mode": "global_actor_harness",
+    "classes": 68,
+    "top_k": 3,
+    "forward_row_cap": 48,
+    "margin": 0.3,
+    "threshold": 0.9,
+    "temperature": 1.0,
+    "slope": 1.0,
+    "bias": 0.0,
+    "wrong_cost": 1.0,
+    "defer_cost": 0.1,
+    "weights": {
+      "positive": 0.15,
+      "negative": 0.15,
+      "margin": 0.1,
+      "harness": 0.6
+    }
+  }
+}

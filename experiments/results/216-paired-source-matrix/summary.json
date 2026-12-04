@@ -1,0 +1,185 @@
+{
+  "policy": "873d9edf247fd3911203ea2f62281c861f98ca2e6965c221927e380f31517b2c",
+  "job_sha256": "42fa81ca6aee98c06f9a78e63672258a46c59e7a1beb0e17ce7f2acaf84ed910",
+  "shards": 8,
+  "windows": 32,
+  "n": 877,
+  "groups": 877,
+  "observed": 59,
+  "correct": 794,
+  "missing": [
+    "cooking_query",
+    "general_affirm",
+    "general_confirm",
+    "general_negate",
+    "general_praise",
+    "general_dontcare",
+    "general_explain",
+    "general_repeat",
+    "general_commandstop"
+  ],
+  "text_self_top": 68,
+  "mean_self": 0.9728758139535785,
+  "coverage": {
+    "all": [
+      220,
+      833,
+      877
+    ],
+    "wrong_choice": [
+      20,
+      75,
+      83
+    ],
+    "high_wrong": [
+      124,
+      455,
+      480
+    ]
+  },
+  "edit_n": 820,
+  "listed": 819,
+  "unique_edges": 257,
+  "base_parity_max": 0.0,
+  "base_parity_p95": 0.0,
+  "negative": {
+    "n": 820,
+    "off": 0.5477453811801175,
+    "on": 0.5465822983188867,
+    "gained": 11,
+    "lost": 16,
+    "already_good": 384,
+    "already_bad": 436,
+    "down": 396,
+    "up": 392
+  },
+  "positive": {
+    "n": 820,
+    "off": 0.9671412545824196,
+    "on": 0.9663694094048767,
+    "gained": 0,
+    "lost": 2,
+    "already_good": 770,
+    "already_bad": 50,
+    "down": 331,
+    "up": 345
+  },
+  "witness_by_exposure": {
+    "n": 820,
+    "off": 0.4652806233234204,
+    "on": 0.46352145096181363,
+    "gained": 1,
+    "lost": 8,
+    "already_good": 438,
+    "already_bad": 382,
+    "down": 471,
+    "up": 296
+  },
+  "choice_edges": [
+    [
+      "play_game",
+      "play_music",
+      6,
+      16
+    ],
+    [
+      "general_quirky",
+      "qa_factoid",
+      5,
+      16
+    ],
+    [
+      "email_addcontact",
+      "email_sendemail",
+      2,
+      16
+    ],
+    [
+      "general_quirky",
+      "general_praise",
+      2,
+      16
+    ],
+    [
+      "iot_wemo_on",
+      "iot_wemo_off",
+      2,
+      13
+    ],
+    [
+      "music_likeness",
+      "play_music",
+      2,
+      16
+    ],
+    [
+      "play_music",
+      "play_radio",
+      2,
+      16
+    ],
+    [
+      "qa_factoid",
+      "play_music",
+      2,
+      16
+    ]
+  ],
+  "top_wrong_receivers": [
+    [
+      "general_quirky",
+      185,
+      8
+    ],
+    [
+      "play_music",
+      47,
+      13
+    ],
+    [
+      "qa_factoid",
+      33,
+      8
+    ],
+    [
+      "calendar_query",
+      31,
+      2
+    ],
+    [
+      "recommendation_locations",
+      25,
+      1
+    ]
+  ],
+  "negative_gain_with_true_retained": 10,
+  "negative_bad_true_good_prior": 404,
+  "fixed_budget_retrieval": {
+    "text": {
+      "all": 220,
+      "choice_wrong": 20,
+      "high_wrong": 124
+    },
+    "audio": {
+      "all": 433,
+      "choice_wrong": 39,
+      "high_wrong": 240
+    },
+    "two_audio_one_text": {
+      "all": 388,
+      "choice_wrong": 32,
+      "high_wrong": 213
+    }
+  },
+  "witness_unique_edges": {
+    "n": 257,
+    "off": 0.4488686321792238,
+    "on": 0.4484656814381377,
+    "gained": 1,
+    "lost": 5,
+    "already_good": 144,
+    "already_bad": 113,
+    "down": 131,
+    "up": 105
+  }
+}

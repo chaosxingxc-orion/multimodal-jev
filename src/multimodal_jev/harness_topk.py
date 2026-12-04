@@ -90,7 +90,7 @@ def validate_dual(cfg, classes):
     if any(type(cfg[key]) is not int or cfg[key] < 1 for key in
            ('scan_row_cap', 'gradient_row_cap') if key in cfg):
         raise ValueError('invalid phase row cap')
-    if cfg.get('selection_credit', 'pair_mean') not in ('pair_mean','weakest_side'):
+    if cfg.get('selection_credit', 'pair_mean') not in ('pair_mean','weakest_side','two_sided_log'):
         raise ValueError('unknown selection credit')
     if (type(k) is not int or not 1 <= k < classes or cfg['classes'] != classes
             or type(cfg['forward_row_cap']) is not int or cfg['forward_row_cap'] < 1
@@ -118,11 +118,15 @@ def dual_objective(pos, neg, cfg, macro, threshold):
     # The deployed gate uses ALL opponents; the pair average supplies dense partial credit.
     cut = math.log(threshold/(1-threshold))
     temp = cfg['gate_temperature']
-    accepted = ((pos-cut)/temp).sigmoid()
-    rejected = ((cut-neg)/temp).sigmoid()
-    joint = (torch.minimum((pos-cut)/temp, (cut-neg.amax(1))/temp).sigmoid()
-             if cfg.get('selection_credit') == 'weakest_side' else accepted * rejected.mean(1))
+    credit = cfg.get('selection_credit', 'pair_mean')
+    if credit == 'two_sided_log':
+        # Negative log of the product of the gold-accept and hardest-rival-reject gates.
+        selection = F.softplus((cut-pos)/temp) + F.softplus((neg.amax(1)-cut)/temp)
+    elif credit == 'weakest_side':
+        selection = 1-torch.minimum((pos-cut)/temp, (cut-neg.amax(1))/temp).sigmoid()
+    else:
+        selection = 1-((pos-cut)/temp).sigmoid() * ((cut-neg)/temp).sigmoid().mean(1)
     gap = F.relu(cfg['margin'] - pos.sigmoid() + neg.sigmoid().amax(1)).square()
     parts = torch.stack([v.sum() for v in (F.softplus(-pos), F.softplus(neg).mean(1), gap,
-                                            1-rank_prob, 1-joint)]) / macro
+                                            1-rank_prob, selection)]) / macro
     return parts, parts @ parts.new_tensor([cfg['weights'][key] for key in DUAL_TERMS])

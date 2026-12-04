@@ -1,7 +1,7 @@
 {
   "schema": "jev-experiment-package-v1",
   "protocol": "experiments/216-stage2-contract-margin.md",
-  "revision": "harness-v4",
+  "revision": "harness-v5",
   "state_root": "${EXPERIMENT_PACKAGE_STATE_ROOT}",
   "ordered_steps": true,
   "single_runtime_image": true,
@@ -207,19 +207,19 @@
       },
       {
         "id": "stage2-prepare",
-        "config": "configs/portable/operations/jev-216-stage2-harness-v4.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v5.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-stage2-harness-v4.json",
+            "configs/portable/operations/jev-216-stage2-harness-v5.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "prepare"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/harness-v4/prepare.json",
+            "path": "${MODEL_ROOT}/harness-v5/prepare.json",
             "equals": [
               [
                 [
@@ -243,19 +243,19 @@
       },
       {
         "id": "stage2-finite",
-        "config": "configs/portable/operations/jev-216-stage2-harness-v4.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v5.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-stage2-harness-v4.json",
+            "configs/portable/operations/jev-216-stage2-harness-v5.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "finite"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/harness-v4/finite.json",
+            "path": "${MODEL_ROOT}/harness-v5/finite.json",
             "equals": [
               [
                 [
@@ -282,19 +282,19 @@
       },
       {
         "id": "stage2-train",
-        "config": "configs/portable/operations/jev-216-stage2-harness-v4.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v5.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.dynamic_menu_driver",
-            "configs/portable/operations/jev-216-stage2-harness-v4.json",
+            "configs/portable/operations/jev-216-stage2-harness-v5.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "train"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/harness-v4/train.json",
+            "path": "${MODEL_ROOT}/harness-v5/train.json",
             "equals": [
               [
                 [
@@ -323,19 +323,19 @@
     "evaluate": [
       {
         "id": "paired-endpoints",
-        "config": "configs/portable/operations/jev-216-stage2-harness-v4-evaluation.json",
+        "config": "configs/portable/operations/jev-216-stage2-harness-v5-evaluation.json",
         "python": "${CARD_PYTHON}",
         "run": [
           [
             "tools.reports.prepare_paired_card_evaluation",
-            "configs/portable/operations/jev-216-stage2-harness-v4-evaluation.json",
+            "configs/portable/operations/jev-216-stage2-harness-v5-evaluation.json",
             "${EXPERIMENT_LOCAL_CONFIG}",
             "--execute"
           ]
         ],
         "checks": [
           {
-            "path": "${MODEL_ROOT}/evaluation-harness-v4/metrics.json",
+            "path": "${MODEL_ROOT}/evaluation-harness-v5/metrics.json",
             "equals": [
               [
                 [
@@ -355,7 +355,7 @@
           "PHASE_NODES": "${PROFILE_EVAL_NODES}",
           "PHASE_DEPLOYMENT": "${PROFILE_EVAL_DEPLOYMENT}",
           "JEV216_STAGE2_RESULT": {
-            "path": "${MODEL_ROOT}/harness-v4/train.json",
+            "path": "${MODEL_ROOT}/harness-v5/train.json",
             "sha256": "${JEV216_STAGE2_RESULT_SHA}"
           },
           "JEV216_EVAL_REPLICAS": 6
@@ -499,7 +499,7 @@
         ],
         "inputs": [
           {
-            "path": "${MODEL_ROOT}/harness-v4/train.json",
+            "path": "${MODEL_ROOT}/harness-v5/train.json",
             "equals": [
               [
                 [

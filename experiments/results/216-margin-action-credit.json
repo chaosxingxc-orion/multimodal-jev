@@ -1,0 +1,293 @@
+{
+  "policy": "873d9edf247fd3911203ea2f62281c861f98ca2e6965c221927e380f31517b2c",
+  "panel": "42fa81ca6aee98c06f9a78e63672258a46c59e7a1beb0e17ce7f2acaf84ed910",
+  "threshold": 0.9582249522209167,
+  "n": 877,
+  "margin": 0.3,
+  "utility_convention": "C=+1,D=0,W=-4 (archived diagnostic cost)",
+  "masked_by_mean": 7,
+  "individual_violations": 453,
+  "gradients": {
+    "select": {
+      "wrong_execute_rival": {
+        "n": 25,
+        "positive": 12,
+        "median": 0.0
+      },
+      "h_ge_99": {
+        "n": 1,
+        "positive": 1,
+        "median": 0.09355940598288917
+      },
+      "h_ge_90": {
+        "n": 280,
+        "positive": 210,
+        "median": 0.2249013815708939
+      },
+      "weak_true": {
+        "n": 120,
+        "positive": 106,
+        "median": 0.21094631872950803
+      },
+      "true_le_10": {
+        "n": 3,
+        "positive": 3,
+        "median": 0.0016847108744413985
+      }
+    },
+    "individual_margin": {
+      "wrong_execute_rival": {
+        "n": 25,
+        "positive": 25,
+        "median": 0.017485681146087527
+      },
+      "h_ge_99": {
+        "n": 1,
+        "positive": 1,
+        "median": 0.0032272973061034387
+      },
+      "h_ge_90": {
+        "n": 280,
+        "positive": 280,
+        "median": 0.02660645066610849
+      },
+      "weak_true": {
+        "n": 120,
+        "positive": 87,
+        "median": 0.030834449151332106
+      },
+      "true_le_10": {
+        "n": 3,
+        "positive": 3,
+        "median": 0.0471685115423706
+      }
+    },
+    "pooled_margin": {
+      "wrong_execute_rival": {
+        "n": 25,
+        "positive": 25,
+        "median": 0.015762911027787384
+      },
+      "h_ge_99": {
+        "n": 1,
+        "positive": 1,
+        "median": 0.0037718222108297844
+      },
+      "h_ge_90": {
+        "n": 280,
+        "positive": 280,
+        "median": 0.026173623455993396
+      },
+      "weak_true": {
+        "n": 120,
+        "positive": 118,
+        "median": 0.017076856111559048
+      },
+      "true_le_10": {
+        "n": 3,
+        "positive": 3,
+        "median": 0.014668617643307433
+      }
+    },
+    "boundary": {
+      "wrong_execute_rival": {
+        "n": 25,
+        "positive": 25,
+        "median": 0.6495854356146412
+      },
+      "h_ge_99": {
+        "n": 1,
+        "positive": 1,
+        "median": 0.8955257185280254
+      },
+      "h_ge_90": {
+        "n": 280,
+        "positive": 280,
+        "median": 0.45133369229542064
+      },
+      "weak_true": {
+        "n": 120,
+        "positive": 120,
+        "median": 0.6548859432943056
+      },
+      "true_le_10": {
+        "n": 3,
+        "positive": 3,
+        "median": 0.9983124412710951
+      }
+    },
+    "current_total": {
+      "wrong_execute_rival": {
+        "n": 25,
+        "positive": 25,
+        "median": 0.12348725670226729
+      },
+      "h_ge_99": {
+        "n": 1,
+        "positive": 1,
+        "median": 0.11886550496619162
+      },
+      "h_ge_90": {
+        "n": 280,
+        "positive": 280,
+        "median": 0.15339411050127377
+      },
+      "weak_true": {
+        "n": 120,
+        "positive": 120,
+        "median": 0.12503812322155056
+      },
+      "true_le_10": {
+        "n": 3,
+        "positive": 3,
+        "median": 0.15403422742047226
+      }
+    }
+  },
+  "transitions": {
+    "intervention_W_D": {
+      "n": 25,
+      "loss": {
+        "select": {
+          "right": 12,
+          "flat": 13,
+          "reversed": 0,
+          "median_signed_delta": 0.0
+        },
+        "individual_margin": {
+          "right": 25,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.012996802344765315
+        },
+        "pooled_margin": {
+          "right": 25,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.011180969669214919
+        },
+        "boundary": {
+          "right": 25,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.35549117519705
+        },
+        "current_total": {
+          "right": 25,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.05078394590197066
+        }
+      },
+      "hard_cost_signed_delta": 4
+    },
+    "intervention_C_W": {
+      "n": 677,
+      "loss": {
+        "select": {
+          "right": 677,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.6959449946386271
+        },
+        "individual_margin": {
+          "right": 677,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.6007626093758178
+        },
+        "pooled_margin": {
+          "right": 677,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.637993558224812
+        },
+        "boundary": {
+          "right": 677,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 4.480956070831683
+        },
+        "current_total": {
+          "right": 677,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": 0.8677066872461526
+        }
+      },
+      "hard_cost_signed_delta": 5
+    },
+    "observed_stage1_paired_W_D": {
+      "n": 0,
+      "loss": {
+        "select": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "individual_margin": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "pooled_margin": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "boundary": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "current_total": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        }
+      },
+      "hard_cost_signed_delta": 4
+    },
+    "observed_stage1_paired_C_W": {
+      "n": 0,
+      "loss": {
+        "select": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "individual_margin": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "pooled_margin": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "boundary": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        },
+        "current_total": {
+          "right": 0,
+          "flat": 0,
+          "reversed": 0,
+          "median_signed_delta": null
+        }
+      },
+      "hard_cost_signed_delta": 5
+    }
+  }
+}

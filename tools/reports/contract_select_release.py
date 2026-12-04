@@ -30,7 +30,18 @@ def prepare(c):
         if any(k in design for k in ('margin_training','paired_design','select')):
             raise ValueError('recording Top-K must be the only training mode')
         validate(topk,len(layout['tiles']))
-        if design['microbatch_probe'].get('status') == 'measured_single_npu_dp_finite_pending':
+        if design['microbatch_probe'].get('status') == 'prior_capacity_explicit_micro_dp_finite_pending':
+            prior = evidence['recording_topk']
+            geo = design['bucket_training']
+            if (dict(prior, selection_credit=topk['selection_credit']) != topk
+                    or evidence['max_tokens'] != geo['max_tokens']
+                    or evidence['max_reserved_fraction'] != design['microbatch_probe']['max_reserved_fraction']
+                    or not all(row['bucket'] == i and any(
+                        lane['micro'] == micro and lane['safe'] and
+                        lane['peak_reserved_fraction'] <= evidence['max_reserved_fraction'] for lane in row['lanes'])
+                        for i, (row, micro) in enumerate(zip(evidence['buckets'], geo['microbatch_per_rank'], strict=True)))):
+                raise ValueError('requested microbatch lacks matching prior capacity evidence')
+        elif design['microbatch_probe'].get('status') == 'measured_single_npu_dp_finite_pending':
             geometry = design['bucket_training']
             if (evidence['recording_topk'] != topk or evidence['max_tokens'] != geometry['max_tokens']
                     or [row['selected'] for row in evidence['buckets']] != geometry['microbatch_per_rank']):
