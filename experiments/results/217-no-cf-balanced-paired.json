@@ -1,0 +1,2473 @@
+{
+  "metrics_sha256": [
+    "51ff0c4f98a26f8ecde286e0bd5b6c030be5f47a52453152706008839ab8ea8c",
+    "66b1463b5ff0caa4f53ba7014cf7f4a499b25c45bda133465d23816e8d9294f4"
+  ],
+  "panels": {
+    "MINDS_native14": {
+      "policies": [
+        "b6a14147f5f5d7a0b0d8ba5fef8332745e9286f0ef6ebe979e10a3f2f813d066",
+        "08f01e41ffc2fed562a0622d2546d9f07932cf50e993936ec23ce709f09a28a9"
+      ],
+      "threshold": 0.9556502401828766,
+      "paired": {
+        "recordings": 3270,
+        "candidates": 14,
+        "clusters": 14,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        },
+        "tie_rule": "first_in_native_order_after_semantic_alignment",
+        "left": {
+          "top1_macro_f1": 0.7418405939957139,
+          "top1_accuracy": 0.7510703363914373,
+          "predicted_classes": 14,
+          "top1_ties": 16,
+          "nll": 0.5018908298524893,
+          "nll_positive": 0.51010875107485,
+          "nll_negative": 0.5012586820661538,
+          "brier": 0.1623284584907299,
+          "brier_positive": 0.16913035840783353,
+          "brier_negative": 0.16180523542018352
+        },
+        "right": {
+          "top1_macro_f1": 0.7894215639647921,
+          "top1_accuracy": 0.7966360856269113,
+          "predicted_classes": 14,
+          "top1_ties": 16,
+          "nll": 0.8984379949979345,
+          "nll_positive": 0.2262483542960491,
+          "nll_negative": 0.9501448904365412,
+          "brier": 0.2986338456724285,
+          "brier_positive": 0.07159081307014335,
+          "brier_negative": 0.3160986943341427
+        },
+        "macro_f1_delta": 0.047580969969078235,
+        "macro_f1_delta_ci95": [
+          0.027702434592978255,
+          0.06855273436318442
+        ],
+        "mean_abs_candidate_probability_shift": 0.1673453029258158,
+        "both_correct": 2275,
+        "fixed": 330,
+        "regressed": 181,
+        "both_wrong": 484
+      },
+      "outcomes": {
+        "both_correct": {
+          "n": 2275,
+          "accepted": 879,
+          "no_card_above": 795,
+          "competing_or_touching": 601,
+          "gold_mean": [
+            0.7228957794492061,
+            0.9214642865808456
+          ],
+          "rival_mean": [
+            0.5781103462865065,
+            0.7959871740033339
+          ],
+          "gold_down": 38,
+          "rival_up": 2133
+        },
+        "regressed": {
+          "n": 181,
+          "accepted": 13,
+          "no_card_above": 115,
+          "competing_or_touching": 53,
+          "gold_mean": [
+            0.6110901161616679,
+            0.7881585973731721
+          ],
+          "rival_mean": [
+            0.5611951837717499,
+            0.8331321905578039
+          ],
+          "gold_down": 18,
+          "rival_up": 173
+        },
+        "fixed": {
+          "n": 330,
+          "accepted": 31,
+          "no_card_above": 229,
+          "competing_or_touching": 70,
+          "gold_mean": [
+            0.473664494152322,
+            0.731700141321529
+          ],
+          "rival_mean": [
+            0.5166643755228231,
+            0.6650172329761765
+          ],
+          "gold_down": 29,
+          "rival_up": 272
+        },
+        "both_wrong": {
+          "n": 484,
+          "accepted": 57,
+          "no_card_above": 319,
+          "competing_or_touching": 108,
+          "gold_mean": [
+            0.4224902884341961,
+            0.6171493527502561
+          ],
+          "rival_mean": [
+            0.5269397829374498,
+            0.7447022933759226
+          ],
+          "gold_down": 71,
+          "rival_up": 428
+        }
+      },
+      "by_gold": {
+        "abroad": {
+          "n": 261,
+          "accepted": 100,
+          "no_card_above": 137,
+          "competing_or_touching": 24,
+          "gold_mean": [
+            0.6761885515175103,
+            0.8547014833866865
+          ],
+          "rival_mean": [
+            0.5729901300479169,
+            0.7538900956854053
+          ],
+          "gold_down": 10,
+          "rival_up": 245,
+          "both_correct": 218,
+          "regressed": 14,
+          "fixed": 11,
+          "both_wrong": 18,
+          "regressed_to": {
+            "app_error": 4,
+            "card_issues": 5,
+            "pay_bill": 3,
+            "joint_account": 2
+          }
+        },
+        "address": {
+          "n": 251,
+          "accepted": 153,
+          "no_card_above": 92,
+          "competing_or_touching": 6,
+          "gold_mean": [
+            0.6731070267607966,
+            0.8925816357373242
+          ],
+          "rival_mean": [
+            0.4839243930115168,
+            0.7531434689088171
+          ],
+          "gold_down": 7,
+          "rival_up": 239,
+          "both_correct": 225,
+          "regressed": 7,
+          "fixed": 9,
+          "both_wrong": 10,
+          "regressed_to": {
+            "joint_account": 7
+          }
+        },
+        "app_error": {
+          "n": 203,
+          "accepted": 46,
+          "no_card_above": 112,
+          "competing_or_touching": 45,
+          "gold_mean": [
+            0.6610256053984459,
+            0.871126115322113
+          ],
+          "rival_mean": [
+            0.569526218795424,
+            0.836601547493136
+          ],
+          "gold_down": 6,
+          "rival_up": 196,
+          "both_correct": 167,
+          "regressed": 15,
+          "fixed": 7,
+          "both_wrong": 14,
+          "regressed_to": {
+            "card_issues": 14,
+            "freeze": 1
+          }
+        },
+        "atm_limit": {
+          "n": 236,
+          "accepted": 105,
+          "no_card_above": 83,
+          "competing_or_touching": 48,
+          "gold_mean": [
+            0.6687982012280973,
+            0.9198439209643057
+          ],
+          "rival_mean": [
+            0.5979104502978971,
+            0.8087975842783511
+          ],
+          "gold_down": 3,
+          "rival_up": 227,
+          "both_correct": 174,
+          "regressed": 2,
+          "fixed": 38,
+          "both_wrong": 22,
+          "regressed_to": {
+            "abroad": 1,
+            "pay_bill": 1
+          }
+        },
+        "balance": {
+          "n": 241,
+          "accepted": 33,
+          "no_card_above": 88,
+          "competing_or_touching": 120,
+          "gold_mean": [
+            0.6842924112229921,
+            0.8604436407940022
+          ],
+          "rival_mean": [
+            0.6740260548364078,
+            0.8710519948440963
+          ],
+          "gold_down": 18,
+          "rival_up": 230,
+          "both_correct": 137,
+          "regressed": 22,
+          "fixed": 22,
+          "both_wrong": 60,
+          "regressed_to": {
+            "joint_account": 8,
+            "latest_transactions": 10,
+            "business_loan": 1,
+            "pay_bill": 1,
+            "cash_deposit": 1,
+            "address": 1
+          }
+        },
+        "business_loan": {
+          "n": 231,
+          "accepted": 70,
+          "no_card_above": 157,
+          "competing_or_touching": 4,
+          "gold_mean": [
+            0.6107449760555705,
+            0.7818848960004844
+          ],
+          "rival_mean": [
+            0.4012578149765601,
+            0.6099188119753615
+          ],
+          "gold_down": 22,
+          "rival_up": 197,
+          "both_correct": 187,
+          "regressed": 11,
+          "fixed": 13,
+          "both_wrong": 20,
+          "regressed_to": {
+            "pay_bill": 1,
+            "direct_debit": 1,
+            "joint_account": 3,
+            "freeze": 1,
+            "latest_transactions": 1,
+            "card_issues": 1,
+            "high_value_payment": 1,
+            "app_error": 1,
+            "abroad": 1
+          }
+        },
+        "card_issues": {
+          "n": 240,
+          "accepted": 64,
+          "no_card_above": 74,
+          "competing_or_touching": 102,
+          "gold_mean": [
+            0.7527148123209675,
+            0.9375320609658957
+          ],
+          "rival_mean": [
+            0.7025631179412206,
+            0.8961130336547891
+          ],
+          "gold_down": 4,
+          "rival_up": 235,
+          "both_correct": 196,
+          "regressed": 4,
+          "fixed": 30,
+          "both_wrong": 10,
+          "regressed_to": {
+            "pay_bill": 1,
+            "abroad": 1,
+            "app_error": 2
+          }
+        },
+        "cash_deposit": {
+          "n": 244,
+          "accepted": 36,
+          "no_card_above": 79,
+          "competing_or_touching": 129,
+          "gold_mean": [
+            0.6565674466432118,
+            0.8597659452161828
+          ],
+          "rival_mean": [
+            0.6332403495907784,
+            0.9296262865183783
+          ],
+          "gold_down": 7,
+          "rival_up": 242,
+          "both_correct": 87,
+          "regressed": 67,
+          "fixed": 3,
+          "both_wrong": 87,
+          "regressed_to": {
+            "joint_account": 40,
+            "pay_bill": 8,
+            "high_value_payment": 13,
+            "abroad": 3,
+            "balance": 2,
+            "card_issues": 1
+          }
+        },
+        "direct_debit": {
+          "n": 221,
+          "accepted": 45,
+          "no_card_above": 119,
+          "competing_or_touching": 57,
+          "gold_mean": [
+            0.47618507202798965,
+            0.6958592534402377
+          ],
+          "rival_mean": [
+            0.5420793445266749,
+            0.7236266970229904
+          ],
+          "gold_down": 24,
+          "rival_up": 183,
+          "both_correct": 60,
+          "regressed": 2,
+          "fixed": 51,
+          "both_wrong": 108,
+          "regressed_to": {
+            "latest_transactions": 2
+          }
+        },
+        "freeze": {
+          "n": 223,
+          "accepted": 34,
+          "no_card_above": 56,
+          "competing_or_touching": 133,
+          "gold_mean": [
+            0.7848044894468624,
+            0.942558985520906
+          ],
+          "rival_mean": [
+            0.6464728926863905,
+            0.8967608573925869
+          ],
+          "gold_down": 3,
+          "rival_up": 216,
+          "both_correct": 201,
+          "regressed": 11,
+          "fixed": 4,
+          "both_wrong": 7,
+          "regressed_to": {
+            "joint_account": 1,
+            "card_issues": 6,
+            "direct_debit": 1,
+            "abroad": 3
+          }
+        },
+        "high_value_payment": {
+          "n": 220,
+          "accepted": 16,
+          "no_card_above": 189,
+          "competing_or_touching": 15,
+          "gold_mean": [
+            0.37717682671817865,
+            0.5990134676410394
+          ],
+          "rival_mean": [
+            0.39670167463746936,
+            0.5668332848697901
+          ],
+          "gold_down": 20,
+          "rival_up": 186,
+          "both_correct": 69,
+          "regressed": 9,
+          "fixed": 65,
+          "both_wrong": 77,
+          "regressed_to": {
+            "app_error": 3,
+            "pay_bill": 5,
+            "latest_transactions": 1
+          }
+        },
+        "joint_account": {
+          "n": 239,
+          "accepted": 128,
+          "no_card_above": 106,
+          "competing_or_touching": 5,
+          "gold_mean": [
+            0.6345553699272946,
+            0.8849957215611406
+          ],
+          "rival_mean": [
+            0.4420141740448804,
+            0.6512589946887982
+          ],
+          "gold_down": 8,
+          "rival_up": 218,
+          "both_correct": 203,
+          "regressed": 0,
+          "fixed": 29,
+          "both_wrong": 7,
+          "regressed_to": {}
+        },
+        "latest_transactions": {
+          "n": 227,
+          "accepted": 117,
+          "no_card_above": 94,
+          "competing_or_touching": 16,
+          "gold_mean": [
+            0.7220054259646832,
+            0.8695402694168595
+          ],
+          "rival_mean": [
+            0.5829350963431833,
+            0.6729024263993234
+          ],
+          "gold_down": 20,
+          "rival_up": 166,
+          "both_correct": 209,
+          "regressed": 8,
+          "fixed": 3,
+          "both_wrong": 7,
+          "regressed_to": {
+            "freeze": 2,
+            "pay_bill": 1,
+            "app_error": 3,
+            "direct_debit": 1,
+            "high_value_payment": 1
+          }
+        },
+        "pay_bill": {
+          "n": 233,
+          "accepted": 33,
+          "no_card_above": 72,
+          "competing_or_touching": 128,
+          "gold_mean": [
+            0.6562163147419819,
+            0.9042120301544411
+          ],
+          "rival_mean": [
+            0.6314063883134735,
+            0.898436531232662
+          ],
+          "gold_down": 4,
+          "rival_up": 226,
+          "both_correct": 142,
+          "regressed": 9,
+          "fixed": 45,
+          "both_wrong": 37,
+          "regressed_to": {
+            "high_value_payment": 4,
+            "freeze": 1,
+            "joint_account": 1,
+            "latest_transactions": 1,
+            "card_issues": 1,
+            "business_loan": 1
+          }
+        }
+      }
+    },
+    "SIB_FLEURS_eng_topic7": {
+      "policies": [
+        "b6a14147f5f5d7a0b0d8ba5fef8332745e9286f0ef6ebe979e10a3f2f813d066",
+        "08f01e41ffc2fed562a0622d2546d9f07932cf50e993936ec23ce709f09a28a9"
+      ],
+      "threshold": 0.9556502401828766,
+      "paired": {
+        "recordings": 320,
+        "candidates": 7,
+        "clusters": 177,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        },
+        "tie_rule": "first_in_native_order_after_semantic_alignment",
+        "left": {
+          "top1_macro_f1": 0.7352306063523971,
+          "top1_accuracy": 0.7625,
+          "predicted_classes": 7,
+          "top1_ties": 1,
+          "nll": 0.5825412994493251,
+          "nll_positive": 0.5844155528589401,
+          "nll_negative": 0.582228923881056,
+          "brier": 0.1980001837509246,
+          "brier_positive": 0.2019936090245631,
+          "brier_negative": 0.19733461287198484
+        },
+        "right": {
+          "top1_macro_f1": 0.6134066101797464,
+          "top1_accuracy": 0.63125,
+          "predicted_classes": 7,
+          "top1_ties": 0,
+          "nll": 0.713821928973506,
+          "nll_positive": 0.4984672639416968,
+          "nll_negative": 0.7497143731454743,
+          "brier": 0.25184114050065065,
+          "brier_positive": 0.16791868591046527,
+          "brier_negative": 0.2658282162656816
+        },
+        "macro_f1_delta": -0.12182399617265072,
+        "macro_f1_delta_ci95": [
+          -0.18850118767963506,
+          -0.05475528091828801
+        ],
+        "mean_abs_candidate_probability_shift": 0.12737929287333308,
+        "both_correct": 181,
+        "fixed": 21,
+        "regressed": 63,
+        "both_wrong": 55
+      },
+      "outcomes": {
+        "both_correct": {
+          "n": 181,
+          "accepted": 12,
+          "no_card_above": 164,
+          "competing_or_touching": 5,
+          "gold_mean": [
+            0.6374350833135415,
+            0.730054060069237
+          ],
+          "rival_mean": [
+            0.5269616104621255,
+            0.6270872972782146
+          ],
+          "gold_down": 32,
+          "rival_up": 140
+        },
+        "regressed": {
+          "n": 63,
+          "accepted": 0,
+          "no_card_above": 63,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.5707943988224816,
+            0.5922540059638401
+          ],
+          "rival_mean": [
+            0.5207527925570806,
+            0.6407937431146228
+          ],
+          "gold_down": 28,
+          "rival_up": 48
+        },
+        "fixed": {
+          "n": 21,
+          "accepted": 0,
+          "no_card_above": 19,
+          "competing_or_touching": 2,
+          "gold_mean": [
+            0.5609385775668281,
+            0.7077187540985289
+          ],
+          "rival_mean": [
+            0.5985510384752637,
+            0.6713977846361342
+          ],
+          "gold_down": 3,
+          "rival_up": 17
+        },
+        "both_wrong": {
+          "n": 55,
+          "accepted": 0,
+          "no_card_above": 55,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.44254313653165644,
+            0.491290052912452
+          ],
+          "rival_mean": [
+            0.5377092166380448,
+            0.6091923984614286
+          ],
+          "gold_down": 25,
+          "rival_up": 36
+        }
+      },
+      "by_gold": {
+        "science/technology": {
+          "n": 99,
+          "accepted": 7,
+          "no_card_above": 92,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.6261700646142767,
+            0.6697783464133137
+          ],
+          "rival_mean": [
+            0.5090519591714396,
+            0.6059809394105516
+          ],
+          "gold_down": 31,
+          "rival_up": 71,
+          "both_correct": 74,
+          "regressed": 21,
+          "fixed": 1,
+          "both_wrong": 3,
+          "regressed_to": {
+            "geography": 8,
+            "politics": 1,
+            "entertainment": 10,
+            "sports": 1,
+            "health": 1
+          }
+        },
+        "travel": {
+          "n": 49,
+          "accepted": 0,
+          "no_card_above": 45,
+          "competing_or_touching": 4,
+          "gold_mean": [
+            0.5492383728221971,
+            0.6183361836842128
+          ],
+          "rival_mean": [
+            0.5405549972641225,
+            0.6388631475215055
+          ],
+          "gold_down": 14,
+          "rival_up": 38,
+          "both_correct": 17,
+          "regressed": 15,
+          "fixed": 4,
+          "both_wrong": 13,
+          "regressed_to": {
+            "geography": 15
+          }
+        },
+        "politics": {
+          "n": 50,
+          "accepted": 0,
+          "no_card_above": 50,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.5507557082176209,
+            0.669453175663948
+          ],
+          "rival_mean": [
+            0.5229348486661911,
+            0.677859570980072
+          ],
+          "gold_down": 8,
+          "rival_up": 46,
+          "both_correct": 19,
+          "regressed": 17,
+          "fixed": 6,
+          "both_wrong": 8,
+          "regressed_to": {
+            "entertainment": 10,
+            "sports": 7
+          }
+        },
+        "sports": {
+          "n": 33,
+          "accepted": 2,
+          "no_card_above": 31,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.5608151103511001,
+            0.715041510535009
+          ],
+          "rival_mean": [
+            0.5087906609882008,
+            0.66974963202621
+          ],
+          "gold_down": 5,
+          "rival_up": 31,
+          "both_correct": 23,
+          "regressed": 1,
+          "fixed": 1,
+          "both_wrong": 8,
+          "regressed_to": {
+            "politics": 1
+          }
+        },
+        "health": {
+          "n": 29,
+          "accepted": 3,
+          "no_card_above": 26,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.5996516007801582,
+            0.7667175664983946
+          ],
+          "rival_mean": [
+            0.5291543952349959,
+            0.693675114163037
+          ],
+          "gold_down": 3,
+          "rival_up": 24,
+          "both_correct": 22,
+          "regressed": 0,
+          "fixed": 3,
+          "both_wrong": 4,
+          "regressed_to": {}
+        },
+        "entertainment": {
+          "n": 27,
+          "accepted": 0,
+          "no_card_above": 27,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.42225242488914067,
+            0.4240412138126515
+          ],
+          "rival_mean": [
+            0.44201060191348746,
+            0.37565017491579056
+          ],
+          "gold_down": 14,
+          "rival_up": 9,
+          "both_correct": 14,
+          "regressed": 2,
+          "fixed": 2,
+          "both_wrong": 9,
+          "regressed_to": {
+            "politics": 2
+          }
+        },
+        "geography": {
+          "n": 33,
+          "accepted": 0,
+          "no_card_above": 30,
+          "competing_or_touching": 3,
+          "gold_mean": [
+            0.7186808251973354,
+            0.7265258747519869
+          ],
+          "rival_mean": [
+            0.7039733140757589,
+            0.7250753135392161
+          ],
+          "gold_down": 13,
+          "rival_up": 22,
+          "both_correct": 12,
+          "regressed": 7,
+          "fixed": 4,
+          "both_wrong": 10,
+          "regressed_to": {
+            "travel": 7
+          }
+        }
+      }
+    },
+    "SLURP_clean_TEST60": {
+      "policies": [
+        "b6a14147f5f5d7a0b0d8ba5fef8332745e9286f0ef6ebe979e10a3f2f813d066",
+        "08f01e41ffc2fed562a0622d2546d9f07932cf50e993936ec23ce709f09a28a9"
+      ],
+      "threshold": 0.9556502401828766,
+      "paired": {
+        "recordings": 12991,
+        "candidates": 60,
+        "clusters": 2947,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        },
+        "tie_rule": "first_in_native_order_after_semantic_alignment",
+        "left": {
+          "top1_macro_f1": 0.8050136298718465,
+          "top1_accuracy": 0.8433530906011855,
+          "predicted_classes": 60,
+          "top1_ties": 10,
+          "nll": 0.14180180245266508,
+          "nll_positive": 0.19423538178757946,
+          "nll_negative": 0.140913097718175,
+          "brier": 0.03180263178217102,
+          "brier_positive": 0.051854774203188216,
+          "brier_negative": 0.031462764961475834
+        },
+        "right": {
+          "top1_macro_f1": 0.7625037335844552,
+          "top1_accuracy": 0.8061735047340467,
+          "predicted_classes": 60,
+          "top1_ties": 21,
+          "nll": 0.2258796838497099,
+          "nll_positive": 0.12892176824149953,
+          "nll_negative": 0.22752303835154397,
+          "brier": 0.057262678091606824,
+          "brier_positive": 0.04064140959950141,
+          "brier_negative": 0.057544394506727214
+        },
+        "macro_f1_delta": -0.042509896287391324,
+        "macro_f1_delta_ci95": [
+          -0.05500263944088942,
+          -0.029864535547035553
+        ],
+        "mean_abs_candidate_probability_shift": 0.07221409420834582,
+        "both_correct": 10208,
+        "fixed": 265,
+        "regressed": 748,
+        "both_wrong": 1770
+      },
+      "outcomes": {
+        "both_correct": {
+          "n": 10208,
+          "accepted": 8500,
+          "no_card_above": 1121,
+          "competing_or_touching": 587,
+          "gold_mean": [
+            0.9169734868200549,
+            0.9757649496717372
+          ],
+          "rival_mean": [
+            0.46112385060569583,
+            0.6089473269736763
+          ],
+          "gold_down": 327,
+          "rival_up": 8296
+        },
+        "regressed": {
+          "n": 748,
+          "accepted": 139,
+          "no_card_above": 496,
+          "competing_or_touching": 113,
+          "gold_mean": [
+            0.7583555301282814,
+            0.738950909827562
+          ],
+          "rival_mean": [
+            0.6250701633924469,
+            0.8495680199149139
+          ],
+          "gold_down": 364,
+          "rival_up": 716
+        },
+        "fixed": {
+          "n": 265,
+          "accepted": 54,
+          "no_card_above": 154,
+          "competing_or_touching": 57,
+          "gold_mean": [
+            0.6543596415587192,
+            0.8735746914485716
+          ],
+          "rival_mean": [
+            0.7458160778261581,
+            0.7884208383425226
+          ],
+          "gold_down": 11,
+          "rival_up": 182
+        },
+        "both_wrong": {
+          "n": 1770,
+          "accepted": 580,
+          "no_card_above": 1039,
+          "competing_or_touching": 151,
+          "gold_mean": [
+            0.5360511435279991,
+            0.5965581678906403
+          ],
+          "rival_mean": [
+            0.756182000992325,
+            0.8669264008938256
+          ],
+          "gold_down": 609,
+          "rival_up": 1541
+        }
+      },
+      "by_gold": {
+        "alarm_query": {
+          "n": 225,
+          "accepted": 191,
+          "no_card_above": 20,
+          "competing_or_touching": 14,
+          "gold_mean": [
+            0.8695435328947173,
+            0.9537073949310515
+          ],
+          "rival_mean": [
+            0.5099463636345334,
+            0.5770151518450843
+          ],
+          "gold_down": 2,
+          "rival_up": 143,
+          "both_correct": 189,
+          "regressed": 1,
+          "fixed": 13,
+          "both_wrong": 22,
+          "regressed_to": {
+            "alarm_set": 1
+          }
+        },
+        "alarm_remove": {
+          "n": 164,
+          "accepted": 139,
+          "no_card_above": 8,
+          "competing_or_touching": 17,
+          "gold_mean": [
+            0.9412759104516448,
+            0.9638969959100572
+          ],
+          "rival_mean": [
+            0.36631292599912096,
+            0.5092785232586832
+          ],
+          "gold_down": 9,
+          "rival_up": 138,
+          "both_correct": 145,
+          "regressed": 4,
+          "fixed": 4,
+          "both_wrong": 11,
+          "regressed_to": {
+            "alarm_set": 2,
+            "lists_remove": 1,
+            "calendar_remove": 1
+          }
+        },
+        "alarm_set": {
+          "n": 297,
+          "accepted": 234,
+          "no_card_above": 21,
+          "competing_or_touching": 42,
+          "gold_mean": [
+            0.9146386489824012,
+            0.9693869465730006
+          ],
+          "rival_mean": [
+            0.4446758010271021,
+            0.6929748068353544
+          ],
+          "gold_down": 10,
+          "rival_up": 285,
+          "both_correct": 266,
+          "regressed": 13,
+          "fixed": 1,
+          "both_wrong": 17,
+          "regressed_to": {
+            "calendar_set": 9,
+            "weather_query": 2,
+            "alarm_remove": 1,
+            "lists_createoradd": 1
+          }
+        },
+        "audio_volume_down": {
+          "n": 67,
+          "accepted": 43,
+          "no_card_above": 14,
+          "competing_or_touching": 10,
+          "gold_mean": [
+            0.9244759056105543,
+            0.9460620470901033
+          ],
+          "rival_mean": [
+            0.4482198502145596,
+            0.8024597181313073
+          ],
+          "gold_down": 12,
+          "rival_up": 56,
+          "both_correct": 54,
+          "regressed": 0,
+          "fixed": 3,
+          "both_wrong": 10,
+          "regressed_to": {}
+        },
+        "audio_volume_mute": {
+          "n": 263,
+          "accepted": 138,
+          "no_card_above": 111,
+          "competing_or_touching": 14,
+          "gold_mean": [
+            0.8580356519031888,
+            0.8678928302608062
+          ],
+          "rival_mean": [
+            0.455963820785624,
+            0.6307254998516221
+          ],
+          "gold_down": 64,
+          "rival_up": 235,
+          "both_correct": 223,
+          "regressed": 23,
+          "fixed": 0,
+          "both_wrong": 17,
+          "regressed_to": {
+            "lists_createoradd": 1,
+            "calendar_set": 2,
+            "general_quirky": 4,
+            "iot_hue_lightoff": 3,
+            "alarm_set": 2,
+            "general_joke": 1,
+            "play_music": 1,
+            "recommendation_locations": 1,
+            "audio_volume_up": 4,
+            "audio_volume_other": 2,
+            "audio_volume_down": 2
+          }
+        },
+        "audio_volume_other": {
+          "n": 28,
+          "accepted": 10,
+          "no_card_above": 17,
+          "competing_or_touching": 1,
+          "gold_mean": [
+            0.4672288027192865,
+            0.6778330595365593
+          ],
+          "rival_mean": [
+            0.5535354401384082,
+            0.7546845003962517
+          ],
+          "gold_down": 0,
+          "rival_up": 28,
+          "both_correct": 11,
+          "regressed": 2,
+          "fixed": 1,
+          "both_wrong": 14,
+          "regressed_to": {
+            "qa_stock": 1,
+            "audio_volume_down": 1
+          }
+        },
+        "audio_volume_up": {
+          "n": 117,
+          "accepted": 64,
+          "no_card_above": 50,
+          "competing_or_touching": 3,
+          "gold_mean": [
+            0.653175277205614,
+            0.7458221199166062
+          ],
+          "rival_mean": [
+            0.4966871791925186,
+            0.657477594848372
+          ],
+          "gold_down": 3,
+          "rival_up": 104,
+          "both_correct": 73,
+          "regressed": 3,
+          "fixed": 3,
+          "both_wrong": 38,
+          "regressed_to": {
+            "iot_hue_lightup": 1,
+            "social_query": 2
+          }
+        },
+        "calendar_query": {
+          "n": 527,
+          "accepted": 335,
+          "no_card_above": 149,
+          "competing_or_touching": 43,
+          "gold_mean": [
+            0.7911682602237252,
+            0.8629834123620272
+          ],
+          "rival_mean": [
+            0.581729373058739,
+            0.7029203854260906
+          ],
+          "gold_down": 80,
+          "rival_up": 428,
+          "both_correct": 356,
+          "regressed": 30,
+          "fixed": 12,
+          "both_wrong": 129,
+          "regressed_to": {
+            "qa_factoid": 5,
+            "alarm_query": 1,
+            "transport_query": 2,
+            "datetime_query": 5,
+            "calendar_remove": 1,
+            "calendar_set": 7,
+            "recommendation_events": 6,
+            "weather_query": 1,
+            "news_query": 1,
+            "music_query": 1
+          }
+        },
+        "calendar_remove": {
+          "n": 291,
+          "accepted": 252,
+          "no_card_above": 25,
+          "competing_or_touching": 14,
+          "gold_mean": [
+            0.8957587628532521,
+            0.957421756896776
+          ],
+          "rival_mean": [
+            0.41334827118825257,
+            0.6401668918859917
+          ],
+          "gold_down": 12,
+          "rival_up": 278,
+          "both_correct": 251,
+          "regressed": 17,
+          "fixed": 0,
+          "both_wrong": 23,
+          "regressed_to": {
+            "social_post": 1,
+            "calendar_set": 9,
+            "calendar_query": 4,
+            "lists_remove": 1,
+            "transport_taxi": 1,
+            "recommendation_events": 1
+          }
+        },
+        "calendar_set": {
+          "n": 813,
+          "accepted": 697,
+          "no_card_above": 73,
+          "competing_or_touching": 43,
+          "gold_mean": [
+            0.8936384449659092,
+            0.966724304218867
+          ],
+          "rival_mean": [
+            0.46637700228673507,
+            0.664794291114162
+          ],
+          "gold_down": 13,
+          "rival_up": 755,
+          "both_correct": 733,
+          "regressed": 19,
+          "fixed": 12,
+          "both_wrong": 49,
+          "regressed_to": {
+            "email_sendemail": 2,
+            "alarm_set": 2,
+            "lists_createoradd": 1,
+            "music_settings": 4,
+            "calendar_query": 2,
+            "weather_query": 1,
+            "calendar_remove": 1,
+            "social_post": 3,
+            "general_greet": 1,
+            "general_quirky": 1,
+            "recommendation_events": 1
+          }
+        },
+        "cooking_query": {
+          "n": 0,
+          "accepted": 0,
+          "no_card_above": 0,
+          "competing_or_touching": 0,
+          "both_correct": 0,
+          "regressed": 0,
+          "fixed": 0,
+          "both_wrong": 0,
+          "regressed_to": {}
+        },
+        "cooking_recipe": {
+          "n": 289,
+          "accepted": 159,
+          "no_card_above": 111,
+          "competing_or_touching": 19,
+          "gold_mean": [
+            0.8171876015135161,
+            0.8471099602567695
+          ],
+          "rival_mean": [
+            0.5821188491830364,
+            0.8073989980979774
+          ],
+          "gold_down": 78,
+          "rival_up": 277,
+          "both_correct": 161,
+          "regressed": 81,
+          "fixed": 0,
+          "both_wrong": 47,
+          "regressed_to": {
+            "transport_ticket": 1,
+            "social_query": 4,
+            "qa_definition": 8,
+            "cooking_query": 32,
+            "qa_factoid": 7,
+            "general_quirky": 2,
+            "takeaway_order": 2,
+            "recommendation_locations": 2,
+            "email_query": 4,
+            "email_querycontact": 1,
+            "weather_query": 4,
+            "transport_query": 5,
+            "lists_query": 5,
+            "iot_wemo_on": 1,
+            "iot_coffee": 2,
+            "qa_stock": 1
+          }
+        },
+        "datetime_convert": {
+          "n": 55,
+          "accepted": 29,
+          "no_card_above": 14,
+          "competing_or_touching": 12,
+          "gold_mean": [
+            0.798610919713974,
+            0.8798211617903275
+          ],
+          "rival_mean": [
+            0.6367051357572729,
+            0.7847645106640729
+          ],
+          "gold_down": 4,
+          "rival_up": 49,
+          "both_correct": 30,
+          "regressed": 7,
+          "fixed": 2,
+          "both_wrong": 16,
+          "regressed_to": {
+            "qa_currency": 5,
+            "datetime_query": 2
+          }
+        },
+        "datetime_query": {
+          "n": 516,
+          "accepted": 440,
+          "no_card_above": 41,
+          "competing_or_touching": 35,
+          "gold_mean": [
+            0.8931445564294971,
+            0.9626273769278859
+          ],
+          "rival_mean": [
+            0.5281266316251699,
+            0.7072978850251944
+          ],
+          "gold_down": 21,
+          "rival_up": 450,
+          "both_correct": 470,
+          "regressed": 5,
+          "fixed": 3,
+          "both_wrong": 38,
+          "regressed_to": {
+            "datetime_convert": 1,
+            "weather_query": 2,
+            "qa_factoid": 2
+          }
+        },
+        "email_addcontact": {
+          "n": 47,
+          "accepted": 39,
+          "no_card_above": 4,
+          "competing_or_touching": 4,
+          "gold_mean": [
+            0.8622160021294939,
+            0.9603348361684921
+          ],
+          "rival_mean": [
+            0.45554526435567977,
+            0.6488299163732123
+          ],
+          "gold_down": 1,
+          "rival_up": 42,
+          "both_correct": 40,
+          "regressed": 2,
+          "fixed": 1,
+          "both_wrong": 4,
+          "regressed_to": {
+            "email_sendemail": 2
+          }
+        },
+        "email_query": {
+          "n": 437,
+          "accepted": 386,
+          "no_card_above": 30,
+          "competing_or_touching": 21,
+          "gold_mean": [
+            0.8971556801971227,
+            0.9608029801594583
+          ],
+          "rival_mean": [
+            0.3779300182750896,
+            0.5354432139025673
+          ],
+          "gold_down": 7,
+          "rival_up": 370,
+          "both_correct": 394,
+          "regressed": 3,
+          "fixed": 5,
+          "both_wrong": 35,
+          "regressed_to": {
+            "email_sendemail": 2,
+            "social_query": 1
+          }
+        },
+        "email_querycontact": {
+          "n": 101,
+          "accepted": 65,
+          "no_card_above": 31,
+          "competing_or_touching": 5,
+          "gold_mean": [
+            0.7684761955596433,
+            0.8119298724254759
+          ],
+          "rival_mean": [
+            0.552679391043021,
+            0.6295808340505799
+          ],
+          "gold_down": 24,
+          "rival_up": 72,
+          "both_correct": 74,
+          "regressed": 3,
+          "fixed": 1,
+          "both_wrong": 23,
+          "regressed_to": {
+            "transport_taxi": 1,
+            "calendar_set": 2
+          }
+        },
+        "email_sendemail": {
+          "n": 400,
+          "accepted": 348,
+          "no_card_above": 24,
+          "competing_or_touching": 28,
+          "gold_mean": [
+            0.923287196229212,
+            0.9688764804229141
+          ],
+          "rival_mean": [
+            0.3433820776175708,
+            0.574721111357212
+          ],
+          "gold_down": 5,
+          "rival_up": 373,
+          "both_correct": 365,
+          "regressed": 7,
+          "fixed": 4,
+          "both_wrong": 24,
+          "regressed_to": {
+            "email_query": 4,
+            "email_addcontact": 2,
+            "social_post": 1
+          }
+        },
+        "general_greet": {
+          "n": 15,
+          "accepted": 0,
+          "no_card_above": 15,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.7317279974619547,
+            0.632257205247879
+          ],
+          "rival_mean": [
+            0.5951318264007568,
+            0.5663295328617096
+          ],
+          "gold_down": 11,
+          "rival_up": 6,
+          "both_correct": 11,
+          "regressed": 1,
+          "fixed": 0,
+          "both_wrong": 3,
+          "regressed_to": {
+            "general_quirky": 1
+          }
+        },
+        "general_joke": {
+          "n": 121,
+          "accepted": 107,
+          "no_card_above": 13,
+          "competing_or_touching": 1,
+          "gold_mean": [
+            0.897323609014188,
+            0.956390182587726
+          ],
+          "rival_mean": [
+            0.38321884629154995,
+            0.4468553138912217
+          ],
+          "gold_down": 5,
+          "rival_up": 93,
+          "both_correct": 110,
+          "regressed": 1,
+          "fixed": 4,
+          "both_wrong": 6,
+          "regressed_to": {
+            "qa_factoid": 1
+          }
+        },
+        "general_quirky": {
+          "n": 619,
+          "accepted": 162,
+          "no_card_above": 446,
+          "competing_or_touching": 11,
+          "gold_mean": [
+            0.6634661924569403,
+            0.6590300902411318
+          ],
+          "rival_mean": [
+            0.6153238049688747,
+            0.7517407184560002
+          ],
+          "gold_down": 302,
+          "rival_up": 528,
+          "both_correct": 191,
+          "regressed": 159,
+          "fixed": 4,
+          "both_wrong": 265,
+          "regressed_to": {
+            "social_post": 25,
+            "cooking_query": 7,
+            "news_query": 9,
+            "calendar_set": 13,
+            "qa_maths": 5,
+            "play_game": 1,
+            "calendar_query": 2,
+            "qa_factoid": 30,
+            "weather_query": 9,
+            "general_greet": 9,
+            "play_radio": 1,
+            "recommendation_movies": 4,
+            "datetime_query": 5,
+            "iot_cleaning": 1,
+            "qa_definition": 12,
+            "recommendation_locations": 6,
+            "takeaway_order": 3,
+            "email_query": 3,
+            "email_querycontact": 3,
+            "transport_ticket": 3,
+            "takeaway_query": 1,
+            "general_joke": 1,
+            "social_query": 3,
+            "transport_query": 1,
+            "email_sendemail": 1,
+            "recommendation_events": 1
+          }
+        },
+        "iot_cleaning": {
+          "n": 203,
+          "accepted": 148,
+          "no_card_above": 53,
+          "competing_or_touching": 2,
+          "gold_mean": [
+            0.854955182874144,
+            0.8660299723665116
+          ],
+          "rival_mean": [
+            0.48484353262362223,
+            0.6087333929949793
+          ],
+          "gold_down": 31,
+          "rival_up": 173,
+          "both_correct": 155,
+          "regressed": 14,
+          "fixed": 0,
+          "both_wrong": 34,
+          "regressed_to": {
+            "weather_query": 1,
+            "iot_hue_lightdim": 1,
+            "transport_traffic": 2,
+            "general_quirky": 1,
+            "music_query": 1,
+            "play_game": 4,
+            "iot_hue_lighton": 1,
+            "audio_volume_up": 3
+          }
+        },
+        "iot_coffee": {
+          "n": 156,
+          "accepted": 140,
+          "no_card_above": 13,
+          "competing_or_touching": 3,
+          "gold_mean": [
+            0.9437112510204315,
+            0.973715379070013
+          ],
+          "rival_mean": [
+            0.41447556267182034,
+            0.5561883012071634
+          ],
+          "gold_down": 5,
+          "rival_up": 140,
+          "both_correct": 148,
+          "regressed": 4,
+          "fixed": 0,
+          "both_wrong": 4,
+          "regressed_to": {
+            "calendar_set": 1,
+            "iot_hue_lightoff": 2,
+            "iot_cleaning": 1
+          }
+        },
+        "iot_hue_lightchange": {
+          "n": 136,
+          "accepted": 93,
+          "no_card_above": 27,
+          "competing_or_touching": 16,
+          "gold_mean": [
+            0.8375648074947736,
+            0.9160105502780747
+          ],
+          "rival_mean": [
+            0.5151712117059266,
+            0.7705621083869654
+          ],
+          "gold_down": 7,
+          "rival_up": 132,
+          "both_correct": 102,
+          "regressed": 9,
+          "fixed": 3,
+          "both_wrong": 22,
+          "regressed_to": {
+            "iot_hue_lightup": 1,
+            "qa_currency": 1,
+            "iot_hue_lighton": 4,
+            "iot_hue_lightoff": 3
+          }
+        },
+        "iot_hue_lightdim": {
+          "n": 125,
+          "accepted": 101,
+          "no_card_above": 6,
+          "competing_or_touching": 18,
+          "gold_mean": [
+            0.919417906999588,
+            0.9606446084976197
+          ],
+          "rival_mean": [
+            0.428221227645874,
+            0.7452006645202637
+          ],
+          "gold_down": 5,
+          "rival_up": 121,
+          "both_correct": 110,
+          "regressed": 2,
+          "fixed": 1,
+          "both_wrong": 12,
+          "regressed_to": {
+            "iot_hue_lighton": 1,
+            "iot_hue_lightup": 1
+          }
+        },
+        "iot_hue_lightoff": {
+          "n": 227,
+          "accepted": 189,
+          "no_card_above": 30,
+          "competing_or_touching": 8,
+          "gold_mean": [
+            0.9010518069834436,
+            0.9530176189502431
+          ],
+          "rival_mean": [
+            0.564818918442411,
+            0.6339540050287079
+          ],
+          "gold_down": 7,
+          "rival_up": 153,
+          "both_correct": 202,
+          "regressed": 4,
+          "fixed": 2,
+          "both_wrong": 19,
+          "regressed_to": {
+            "iot_hue_lighton": 2,
+            "iot_cleaning": 1,
+            "iot_hue_lightdim": 1
+          }
+        },
+        "iot_hue_lighton": {
+          "n": 20,
+          "accepted": 3,
+          "no_card_above": 16,
+          "competing_or_touching": 1,
+          "gold_mean": [
+            0.6207373261451721,
+            0.7094928577542305
+          ],
+          "rival_mean": [
+            0.6543806433677674,
+            0.6900195479393005
+          ],
+          "gold_down": 5,
+          "rival_up": 11,
+          "both_correct": 6,
+          "regressed": 1,
+          "fixed": 6,
+          "both_wrong": 7,
+          "regressed_to": {
+            "weather_query": 1
+          }
+        },
+        "iot_hue_lightup": {
+          "n": 108,
+          "accepted": 83,
+          "no_card_above": 8,
+          "competing_or_touching": 17,
+          "gold_mean": [
+            0.837074266815627,
+            0.9233180132729036
+          ],
+          "rival_mean": [
+            0.607649411868166,
+            0.8502616526352035
+          ],
+          "gold_down": 4,
+          "rival_up": 106,
+          "both_correct": 88,
+          "regressed": 6,
+          "fixed": 3,
+          "both_wrong": 11,
+          "regressed_to": {
+            "iot_hue_lightdim": 1,
+            "iot_hue_lighton": 2,
+            "audio_volume_up": 1,
+            "iot_hue_lightoff": 1,
+            "general_greet": 1
+          }
+        },
+        "iot_wemo_off": {
+          "n": 67,
+          "accepted": 51,
+          "no_card_above": 16,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.8442883822900146,
+            0.8834493917538159
+          ],
+          "rival_mean": [
+            0.5284486263990402,
+            0.6349852701176458
+          ],
+          "gold_down": 12,
+          "rival_up": 53,
+          "both_correct": 51,
+          "regressed": 8,
+          "fixed": 2,
+          "both_wrong": 6,
+          "regressed_to": {
+            "general_quirky": 3,
+            "iot_hue_lightoff": 3,
+            "alarm_query": 2
+          }
+        },
+        "iot_wemo_on": {
+          "n": 37,
+          "accepted": 21,
+          "no_card_above": 14,
+          "competing_or_touching": 2,
+          "gold_mean": [
+            0.7348117139693853,
+            0.76812955938481
+          ],
+          "rival_mean": [
+            0.5545886597923331,
+            0.6565553151272439
+          ],
+          "gold_down": 8,
+          "rival_up": 32,
+          "both_correct": 23,
+          "regressed": 2,
+          "fixed": 1,
+          "both_wrong": 11,
+          "regressed_to": {
+            "general_quirky": 1,
+            "iot_wemo_off": 1
+          }
+        },
+        "lists_createoradd": {
+          "n": 186,
+          "accepted": 149,
+          "no_card_above": 26,
+          "competing_or_touching": 11,
+          "gold_mean": [
+            0.8674113517326694,
+            0.925451720594078
+          ],
+          "rival_mean": [
+            0.47196128475730137,
+            0.6652195865428576
+          ],
+          "gold_down": 16,
+          "rival_up": 175,
+          "both_correct": 152,
+          "regressed": 6,
+          "fixed": 5,
+          "both_wrong": 23,
+          "regressed_to": {
+            "calendar_set": 2,
+            "lists_query": 2,
+            "social_post": 1,
+            "play_music": 1
+          }
+        },
+        "lists_query": {
+          "n": 228,
+          "accepted": 163,
+          "no_card_above": 33,
+          "competing_or_touching": 32,
+          "gold_mean": [
+            0.80439223322952,
+            0.8953311730568346
+          ],
+          "rival_mean": [
+            0.5678495585657003,
+            0.6954445503652096
+          ],
+          "gold_down": 10,
+          "rival_up": 170,
+          "both_correct": 178,
+          "regressed": 6,
+          "fixed": 11,
+          "both_wrong": 33,
+          "regressed_to": {
+            "calendar_query": 3,
+            "email_sendemail": 1,
+            "social_query": 1,
+            "recommendation_events": 1
+          }
+        },
+        "lists_remove": {
+          "n": 228,
+          "accepted": 165,
+          "no_card_above": 25,
+          "competing_or_touching": 38,
+          "gold_mean": [
+            0.8803722267610985,
+            0.9516070821044738
+          ],
+          "rival_mean": [
+            0.49471669379425676,
+            0.7505031772807502
+          ],
+          "gold_down": 11,
+          "rival_up": 215,
+          "both_correct": 191,
+          "regressed": 14,
+          "fixed": 2,
+          "both_wrong": 21,
+          "regressed_to": {
+            "audio_volume_up": 2,
+            "calendar_remove": 9,
+            "recommendation_locations": 1,
+            "iot_cleaning": 1,
+            "play_music": 1
+          }
+        },
+        "music_dislikeness": {
+          "n": 20,
+          "accepted": 14,
+          "no_card_above": 6,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.7243605598807334,
+            0.9653439581394195
+          ],
+          "rival_mean": [
+            0.38366843983530996,
+            0.3254412695765495
+          ],
+          "gold_down": 0,
+          "rival_up": 5,
+          "both_correct": 18,
+          "regressed": 0,
+          "fixed": 2,
+          "both_wrong": 0,
+          "regressed_to": {}
+        },
+        "music_likeness": {
+          "n": 161,
+          "accepted": 82,
+          "no_card_above": 70,
+          "competing_or_touching": 9,
+          "gold_mean": [
+            0.8117186540957564,
+            0.8367400910265698
+          ],
+          "rival_mean": [
+            0.5194961467514867,
+            0.6312832538940891
+          ],
+          "gold_down": 41,
+          "rival_up": 126,
+          "both_correct": 111,
+          "regressed": 22,
+          "fixed": 0,
+          "both_wrong": 28,
+          "regressed_to": {
+            "general_quirky": 2,
+            "email_addcontact": 1,
+            "music_query": 4,
+            "play_music": 6,
+            "recommendation_movies": 1,
+            "social_post": 1,
+            "play_radio": 1,
+            "calendar_set": 4,
+            "lists_createoradd": 2
+          }
+        },
+        "music_query": {
+          "n": 136,
+          "accepted": 95,
+          "no_card_above": 34,
+          "competing_or_touching": 7,
+          "gold_mean": [
+            0.7903685278314001,
+            0.8803486094317016
+          ],
+          "rival_mean": [
+            0.5744687106241199,
+            0.6603610871688408
+          ],
+          "gold_down": 12,
+          "rival_up": 106,
+          "both_correct": 100,
+          "regressed": 1,
+          "fixed": 8,
+          "both_wrong": 27,
+          "regressed_to": {
+            "qa_definition": 1
+          }
+        },
+        "music_settings": {
+          "n": 21,
+          "accepted": 5,
+          "no_card_above": 16,
+          "competing_or_touching": 0,
+          "gold_mean": [
+            0.477667571533294,
+            0.5111652779437247
+          ],
+          "rival_mean": [
+            0.623411408492497,
+            0.8007914509092059
+          ],
+          "gold_down": 10,
+          "rival_up": 19,
+          "both_correct": 2,
+          "regressed": 4,
+          "fixed": 1,
+          "both_wrong": 14,
+          "regressed_to": {
+            "play_music": 2,
+            "music_dislikeness": 2
+          }
+        },
+        "news_query": {
+          "n": 525,
+          "accepted": 398,
+          "no_card_above": 99,
+          "competing_or_touching": 28,
+          "gold_mean": [
+            0.8533615389608201,
+            0.9299129733301345
+          ],
+          "rival_mean": [
+            0.5001420108477275,
+            0.5740009025165013
+          ],
+          "gold_down": 30,
+          "rival_up": 346,
+          "both_correct": 425,
+          "regressed": 26,
+          "fixed": 11,
+          "both_wrong": 63,
+          "regressed_to": {
+            "social_post": 6,
+            "social_query": 13,
+            "qa_factoid": 2,
+            "qa_currency": 1,
+            "calendar_set": 2,
+            "weather_query": 1,
+            "play_radio": 1
+          }
+        },
+        "play_audiobook": {
+          "n": 307,
+          "accepted": 189,
+          "no_card_above": 83,
+          "competing_or_touching": 35,
+          "gold_mean": [
+            0.8482773583564386,
+            0.8744545211766752
+          ],
+          "rival_mean": [
+            0.5548556146578991,
+            0.750800944452177
+          ],
+          "gold_down": 55,
+          "rival_up": 274,
+          "both_correct": 210,
+          "regressed": 36,
+          "fixed": 2,
+          "both_wrong": 59,
+          "regressed_to": {
+            "play_music": 19,
+            "social_post": 4,
+            "music_settings": 2,
+            "play_game": 7,
+            "general_quirky": 3,
+            "play_radio": 1
+          }
+        },
+        "play_game": {
+          "n": 138,
+          "accepted": 90,
+          "no_card_above": 28,
+          "competing_or_touching": 20,
+          "gold_mean": [
+            0.8883988978206248,
+            0.9162694044087244
+          ],
+          "rival_mean": [
+            0.6172487856685251,
+            0.7333499348681906
+          ],
+          "gold_down": 17,
+          "rival_up": 122,
+          "both_correct": 109,
+          "regressed": 11,
+          "fixed": 3,
+          "both_wrong": 15,
+          "regressed_to": {
+            "general_quirky": 1,
+            "play_music": 7,
+            "play_audiobook": 1,
+            "social_post": 2
+          }
+        },
+        "play_music": {
+          "n": 742,
+          "accepted": 478,
+          "no_card_above": 215,
+          "competing_or_touching": 49,
+          "gold_mean": [
+            0.8078007064257671,
+            0.9068074578424349
+          ],
+          "rival_mean": [
+            0.5296262915163349,
+            0.6508778313983161
+          ],
+          "gold_down": 37,
+          "rival_up": 624,
+          "both_correct": 584,
+          "regressed": 21,
+          "fixed": 30,
+          "both_wrong": 107,
+          "regressed_to": {
+            "play_radio": 3,
+            "iot_cleaning": 1,
+            "qa_factoid": 1,
+            "play_game": 8,
+            "lists_query": 1,
+            "music_query": 4,
+            "general_joke": 1,
+            "calendar_set": 2
+          }
+        },
+        "play_podcasts": {
+          "n": 308,
+          "accepted": 211,
+          "no_card_above": 86,
+          "competing_or_touching": 11,
+          "gold_mean": [
+            0.8250632236239972,
+            0.8881906489418312
+          ],
+          "rival_mean": [
+            0.43705204211465726,
+            0.5348828346649934
+          ],
+          "gold_down": 33,
+          "rival_up": 213,
+          "both_correct": 220,
+          "regressed": 3,
+          "fixed": 13,
+          "both_wrong": 72,
+          "regressed_to": {
+            "general_quirky": 1,
+            "play_radio": 2
+          }
+        },
+        "play_radio": {
+          "n": 298,
+          "accepted": 208,
+          "no_card_above": 54,
+          "competing_or_touching": 36,
+          "gold_mean": [
+            0.833939496652792,
+            0.9297451141396625
+          ],
+          "rival_mean": [
+            0.49748518040416223,
+            0.6449059614499143
+          ],
+          "gold_down": 3,
+          "rival_up": 252,
+          "both_correct": 220,
+          "regressed": 2,
+          "fixed": 18,
+          "both_wrong": 58,
+          "regressed_to": {
+            "social_post": 1,
+            "play_music": 1
+          }
+        },
+        "qa_currency": {
+          "n": 170,
+          "accepted": 138,
+          "no_card_above": 7,
+          "competing_or_touching": 25,
+          "gold_mean": [
+            0.914086647769984,
+            0.984152179255205
+          ],
+          "rival_mean": [
+            0.5264862847678802,
+            0.6813408897203558
+          ],
+          "gold_down": 2,
+          "rival_up": 136,
+          "both_correct": 162,
+          "regressed": 1,
+          "fixed": 4,
+          "both_wrong": 3,
+          "regressed_to": {
+            "qa_stock": 1
+          }
+        },
+        "qa_definition": {
+          "n": 210,
+          "accepted": 113,
+          "no_card_above": 95,
+          "competing_or_touching": 2,
+          "gold_mean": [
+            0.8267333230801991,
+            0.8076801757727351
+          ],
+          "rival_mean": [
+            0.6207947038468861,
+            0.6263985479871432
+          ],
+          "gold_down": 70,
+          "rival_up": 109,
+          "both_correct": 143,
+          "regressed": 16,
+          "fixed": 6,
+          "both_wrong": 45,
+          "regressed_to": {
+            "general_quirky": 2,
+            "qa_currency": 1,
+            "social_post": 2,
+            "play_audiobook": 3,
+            "audio_volume_up": 1,
+            "calendar_set": 3,
+            "weather_query": 1,
+            "qa_factoid": 3
+          }
+        },
+        "qa_factoid": {
+          "n": 520,
+          "accepted": 329,
+          "no_card_above": 166,
+          "competing_or_touching": 25,
+          "gold_mean": [
+            0.8381469060022098,
+            0.8862788651425105
+          ],
+          "rival_mean": [
+            0.6095705993760091,
+            0.7221128069150906
+          ],
+          "gold_down": 70,
+          "rival_up": 419,
+          "both_correct": 387,
+          "regressed": 45,
+          "fixed": 11,
+          "both_wrong": 77,
+          "regressed_to": {
+            "qa_stock": 7,
+            "social_query": 2,
+            "recommendation_movies": 6,
+            "datetime_query": 1,
+            "weather_query": 8,
+            "general_quirky": 1,
+            "qa_definition": 2,
+            "transport_query": 2,
+            "qa_currency": 4,
+            "play_music": 1,
+            "transport_traffic": 1,
+            "music_query": 4,
+            "calendar_query": 1,
+            "calendar_set": 1,
+            "play_audiobook": 1,
+            "iot_hue_lightchange": 2,
+            "email_querycontact": 1
+          }
+        },
+        "qa_maths": {
+          "n": 80,
+          "accepted": 66,
+          "no_card_above": 9,
+          "competing_or_touching": 5,
+          "gold_mean": [
+            0.9269164573401213,
+            0.9562672646716237
+          ],
+          "rival_mean": [
+            0.5133800424635411,
+            0.7612585593014956
+          ],
+          "gold_down": 5,
+          "rival_up": 72,
+          "both_correct": 71,
+          "regressed": 3,
+          "fixed": 1,
+          "both_wrong": 5,
+          "regressed_to": {
+            "qa_currency": 3
+          }
+        },
+        "qa_stock": {
+          "n": 87,
+          "accepted": 78,
+          "no_card_above": 2,
+          "competing_or_touching": 7,
+          "gold_mean": [
+            0.9452006201977017,
+            0.9795555126392979
+          ],
+          "rival_mean": [
+            0.5009519397869877,
+            0.5173163048323544
+          ],
+          "gold_down": 3,
+          "rival_up": 38,
+          "both_correct": 81,
+          "regressed": 1,
+          "fixed": 0,
+          "both_wrong": 5,
+          "regressed_to": {
+            "social_post": 1
+          }
+        },
+        "recommendation_events": {
+          "n": 141,
+          "accepted": 77,
+          "no_card_above": 50,
+          "competing_or_touching": 14,
+          "gold_mean": [
+            0.7736874871642877,
+            0.8850388340916194
+          ],
+          "rival_mean": [
+            0.6838142789424734,
+            0.8603137720983924
+          ],
+          "gold_down": 14,
+          "rival_up": 134,
+          "both_correct": 78,
+          "regressed": 14,
+          "fixed": 5,
+          "both_wrong": 44,
+          "regressed_to": {
+            "news_query": 7,
+            "calendar_set": 2,
+            "music_query": 1,
+            "calendar_query": 3,
+            "recommendation_locations": 1
+          }
+        },
+        "recommendation_locations": {
+          "n": 102,
+          "accepted": 54,
+          "no_card_above": 47,
+          "competing_or_touching": 1,
+          "gold_mean": [
+            0.8152047021716249,
+            0.8834892821078207
+          ],
+          "rival_mean": [
+            0.5761621232126274,
+            0.588500525729329
+          ],
+          "gold_down": 15,
+          "rival_up": 53,
+          "both_correct": 80,
+          "regressed": 8,
+          "fixed": 4,
+          "both_wrong": 10,
+          "regressed_to": {
+            "qa_factoid": 4,
+            "qa_stock": 1,
+            "transport_query": 1,
+            "social_query": 1,
+            "weather_query": 1
+          }
+        },
+        "recommendation_movies": {
+          "n": 83,
+          "accepted": 53,
+          "no_card_above": 24,
+          "competing_or_touching": 6,
+          "gold_mean": [
+            0.8674202389027699,
+            0.9426763696842883
+          ],
+          "rival_mean": [
+            0.5757417014564377,
+            0.5956179284187685
+          ],
+          "gold_down": 5,
+          "rival_up": 40,
+          "both_correct": 77,
+          "regressed": 1,
+          "fixed": 3,
+          "both_wrong": 2,
+          "regressed_to": {
+            "general_quirky": 1
+          }
+        },
+        "social_post": {
+          "n": 260,
+          "accepted": 191,
+          "no_card_above": 37,
+          "competing_or_touching": 32,
+          "gold_mean": [
+            0.903895317361905,
+            0.9587801564198274
+          ],
+          "rival_mean": [
+            0.418848139534776,
+            0.6267651861963364
+          ],
+          "gold_down": 15,
+          "rival_up": 228,
+          "both_correct": 226,
+          "regressed": 14,
+          "fixed": 7,
+          "both_wrong": 13,
+          "regressed_to": {
+            "social_query": 2,
+            "qa_stock": 3,
+            "transport_traffic": 1,
+            "email_sendemail": 5,
+            "email_querycontact": 1,
+            "play_audiobook": 1,
+            "email_addcontact": 1
+          }
+        },
+        "social_query": {
+          "n": 125,
+          "accepted": 97,
+          "no_card_above": 15,
+          "competing_or_touching": 13,
+          "gold_mean": [
+            0.8750184674263001,
+            0.9436221207380295
+          ],
+          "rival_mean": [
+            0.5318468803167343,
+            0.633180806517601
+          ],
+          "gold_down": 7,
+          "rival_up": 94,
+          "both_correct": 104,
+          "regressed": 5,
+          "fixed": 5,
+          "both_wrong": 11,
+          "regressed_to": {
+            "email_query": 1,
+            "social_post": 2,
+            "general_quirky": 2
+          }
+        },
+        "takeaway_order": {
+          "n": 100,
+          "accepted": 68,
+          "no_card_above": 16,
+          "competing_or_touching": 16,
+          "gold_mean": [
+            0.8728528437018395,
+            0.9371686077862978
+          ],
+          "rival_mean": [
+            0.6215589207410812,
+            0.8002722769975662
+          ],
+          "gold_down": 6,
+          "rival_up": 90,
+          "both_correct": 82,
+          "regressed": 6,
+          "fixed": 1,
+          "both_wrong": 11,
+          "regressed_to": {
+            "recommendation_locations": 2,
+            "general_joke": 1,
+            "takeaway_query": 2,
+            "iot_coffee": 1
+          }
+        },
+        "takeaway_query": {
+          "n": 201,
+          "accepted": 146,
+          "no_card_above": 28,
+          "competing_or_touching": 27,
+          "gold_mean": [
+            0.8786477244908537,
+            0.9558906937713054
+          ],
+          "rival_mean": [
+            0.6736152177278082,
+            0.7965910119277921
+          ],
+          "gold_down": 9,
+          "rival_up": 171,
+          "both_correct": 171,
+          "regressed": 15,
+          "fixed": 0,
+          "both_wrong": 15,
+          "regressed_to": {
+            "calendar_query": 3,
+            "recommendation_locations": 3,
+            "calendar_remove": 1,
+            "qa_stock": 2,
+            "takeaway_order": 4,
+            "weather_query": 1,
+            "transport_taxi": 1
+          }
+        },
+        "transport_query": {
+          "n": 167,
+          "accepted": 123,
+          "no_card_above": 33,
+          "competing_or_touching": 11,
+          "gold_mean": [
+            0.8091781448104425,
+            0.9132103991365719
+          ],
+          "rival_mean": [
+            0.6442375782721057,
+            0.7352192894427362
+          ],
+          "gold_down": 12,
+          "rival_up": 134,
+          "both_correct": 116,
+          "regressed": 10,
+          "fixed": 6,
+          "both_wrong": 35,
+          "regressed_to": {
+            "transport_taxi": 2,
+            "datetime_query": 2,
+            "transport_ticket": 6
+          }
+        },
+        "transport_taxi": {
+          "n": 85,
+          "accepted": 53,
+          "no_card_above": 23,
+          "competing_or_touching": 9,
+          "gold_mean": [
+            0.8493339864646687,
+            0.8781284437460057
+          ],
+          "rival_mean": [
+            0.5419204941567253,
+            0.7192158239729264
+          ],
+          "gold_down": 13,
+          "rival_up": 79,
+          "both_correct": 63,
+          "regressed": 9,
+          "fixed": 0,
+          "both_wrong": 13,
+          "regressed_to": {
+            "general_joke": 1,
+            "iot_hue_lightchange": 1,
+            "calendar_set": 1,
+            "transport_query": 3,
+            "recommendation_locations": 2,
+            "takeaway_order": 1
+          }
+        },
+        "transport_ticket": {
+          "n": 155,
+          "accepted": 131,
+          "no_card_above": 7,
+          "competing_or_touching": 17,
+          "gold_mean": [
+            0.9094142482165367,
+            0.9734940849004253
+          ],
+          "rival_mean": [
+            0.6667328325010116,
+            0.7464810763635943
+          ],
+          "gold_down": 4,
+          "rival_up": 120,
+          "both_correct": 137,
+          "regressed": 6,
+          "fixed": 3,
+          "both_wrong": 9,
+          "regressed_to": {
+            "transport_query": 6
+          }
+        },
+        "transport_traffic": {
+          "n": 58,
+          "accepted": 56,
+          "no_card_above": 0,
+          "competing_or_touching": 2,
+          "gold_mean": [
+            0.9523804280264624,
+            0.993608573387409
+          ],
+          "rival_mean": [
+            0.5400577598604662,
+            0.6718673998939579
+          ],
+          "gold_down": 0,
+          "rival_up": 49,
+          "both_correct": 58,
+          "regressed": 0,
+          "fixed": 0,
+          "both_wrong": 0,
+          "regressed_to": {}
+        },
+        "weather_query": {
+          "n": 678,
+          "accepted": 586,
+          "no_card_above": 76,
+          "competing_or_touching": 16,
+          "gold_mean": [
+            0.9101802119078626,
+            0.9577966569579457
+          ],
+          "rival_mean": [
+            0.50275374674252,
+            0.5714911176743409
+          ],
+          "gold_down": 39,
+          "rival_up": 491,
+          "both_correct": 620,
+          "regressed": 11,
+          "fixed": 12,
+          "both_wrong": 35,
+          "regressed_to": {
+            "transport_query": 2,
+            "iot_cleaning": 2,
+            "calendar_query": 1,
+            "recommendation_events": 1,
+            "play_audiobook": 1,
+            "transport_taxi": 1,
+            "general_quirky": 2,
+            "calendar_set": 1
+          }
+        }
+      }
+    }
+  }
+}

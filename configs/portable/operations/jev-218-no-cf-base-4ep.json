@@ -1,0 +1,35 @@
+{
+  "execution_design": "${JEV216_DESIGN}",
+  "node_bindings": "${PHASE_NODES}",
+  "deployment": "${PHASE_DEPLOYMENT}",
+  "rendezvous": "${PHASE_RENDEZVOUS}",
+  "io_workers": 8,
+  "container": {
+    "cpus": 32,
+    "memory": "1024g",
+    "shm": "8g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py"
+  ],
+  "projected_audio_receipt": "${PHASE_PROJECTED_AUDIO_RECEIPT}",
+  "packed_acoustics": "${PHASE_ACOUSTICS}",
+  "output": "${JEV218_ROOT}/no-cf-base-4ep",
+  "arms": {
+    "single-stage-cartesian": {}
+  },
+  "deployment_namespace": "jev218-no-cf-base-4ep",
+  "contract_select": {
+    "design": "configs/experiments/jev-218-no-cf-base-4ep-formal.json",
+    "sealed_inputs": "${MODEL_ROOT}/harness-v9",
+    "initial_manifest": "${MODEL_ROOT}/endpoint/source/MANIFEST.json",
+    "initial_path": "${JEV217_INITIAL_POLICY}",
+    "initial_host": "${JEV217_INITIAL_HOST}",
+    "plain_schedule": ".local/218/jev-218-no-cf-base-4ep/plain-schedule.json",
+    "epoch_zero_schedule": ".local/217/jev-217-no-cf-micro96/plain-schedule.json"
+  }
+}

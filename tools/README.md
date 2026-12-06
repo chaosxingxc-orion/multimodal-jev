@@ -20,3 +20,14 @@
 
 新功能优先复用上述入口和现有包内算法，避免按step、checkpoint或数据集复制脚本。
 现有冻结依赖保持不动；源码变更通过新的输出版本验收并记录身份。
+
+## GitHub Wiki 发布
+
+先把审核过的 Wiki 源文档及其新增引用推送到主仓库的 `main`。再从仓库根目录运行：
+
+```bash
+python3 tools/sync_github_wiki.py          # 预览差异
+python3 tools/sync_github_wiki.py --push   # 用 origin 的 SSH 配置发布
+```
+
+脚本只读取远程 `main`，将 `wiki/README.md` 映射为 `Home`、`wiki/reports/README.md` 映射为 `Reports`，生成侧栏并转换相对链接。归档与证据文件保留在主仓库，通过链接访问。Wiki 提交记录源版本，使用普通推送；手工创建的同名页需先核对。实验入口的 `--publish` 只更新主仓库，Wiki 标签页走上述同步命令。

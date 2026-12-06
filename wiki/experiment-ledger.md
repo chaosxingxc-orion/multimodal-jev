@@ -55,7 +55,8 @@
 | JEV-214-ACOUSTIC-TRANSFER | 51 | complete | [反事实入围端点的四卡外域评测](../experiments/214-acoustic-transfer.md) | 全部登记步骤已审核。[执行报告](reports/JEV-214-ACOUSTIC-TRANSFER.md) |
 | JEV-215 | 52 | stopped | [1.7B 扩展同卡正语音概率一致性](../experiments/stage1-select-scale-215.md) | Stage1 容器已退出，181 八卡和调度租约均已释放。最后共同更新 4,547；保留整轮检查点 4,297 和同配置恢复点 4,480。[执行报告](reports/JEV-215.md#stage1-暂停与效率诊断) |
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
-| JEV-216 | 54 | in_progress | [全菜单难负卡与双侧执行阈值](../experiments/216-stage2-contract-margin.md) | harness-v5：逐录音概率间隔、阈值双侧对数信用，四桶每卡 16；独立验收后训练和评测。[执行报告](reports/JEV-216.md) |
+| JEV-216 | 54 | complete | [全菜单难负卡与双侧执行阈值](../experiments/216-stage2-contract-margin.md) | 全部登记步骤已审核。[执行报告](reports/JEV-216.md) |
+| JEV-217 | 55 | registered | [基模型单阶段卡音联合训练](../experiments/217-single-stage-cartesian.md) | [16 点 PL 偏序期望奖励候选](../experiments/217-expected-partial-order.md)：Select 联合监督绝对概率与同卡一致性；排序采用策略期望奖励。旧冻结包与候选分开；训练与效果以独立收据为准。 |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
@@ -150,3 +151,8 @@ JEV-214 的[业务奖励后续方案](../experiments/214-business-routing-credit
 | 201 第 34 步独立训练审核 | `tpo-joint-top1/ops-201/tpo-collected.json` | `1ed0ad04dbc6c8a74f479443213d044207bdc0c36785fea7e4544ad8fd80ef48` |
 | 204 两步固定参考审核 | `tpo-single-stage-full/ops-204/finite-anchor-collected.json` | `dfbea688139215591ad81972d349f3fa8583a7882013b7a5ef5eb92119efc659` |
 | 204 两步有限训练审核 | `tpo-single-stage-full/ops-204/finite-collected.json` | `b43c728eb13f3aa74f4b67a50bacb472ce6945d919d809f3e3eabb8b22bcf5b4` |
+
+
+## JEV-218：基础模型四轮训练
+
+以 0.6B 基础模型的零步策略初始化，使用同一个新建的 Adam 连续训练四轮。固定六项损失系数、0.30 概率间隔与每卡 micro=128，以 217 同初始化的一轮末点为对照。第 4 轮末点在源 TRAIN 校准后统一评测 SLURP、MINDS、SIB-FLEURS。见 [JEV-218 台账](../experiments/218-no-cf-four-epochs.md)。

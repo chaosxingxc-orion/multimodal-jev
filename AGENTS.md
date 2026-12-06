@@ -6,6 +6,7 @@
 
 - 模型输入中定义候选成员资格与邻类边界的内容统一称为「[语义规约](wiki/reports/semantic-specification.md)」；接收阈值和转交规则称 Harness 策略。历史字段 `card` 继续标识规约的载体。
 - [README](README.md) 与 [Wiki 首页](wiki/README.md)只发布已形成结论的研究方案（proposal）：说明当前方法、已验证收益、适用边界和复核入口。前序实验作为证据引用，指标保留原端点和人口；过程记录留在对应实验报告。
+- `main` 下的 `wiki/` 是文档源。更新并推送主线后，按 [Wiki 发布说明](tools/README.md#github-wiki-发布)从 `origin/main` 同步到独立的 GitHub Wiki；直接在 GitHub Wiki 改生成页不会回写主仓库。
 - 分析中发现可改进之处，及时更新[最新实验台账](wiki/experiment-ledger.md#实验队列)及所链接的下一轮协议，写明现有证据、待验证假设、对照与验收判据。只有通过验证并改变研究结论时，才据此刷新首页；不改写已冻结的协议。
 - 开展新实验，或调整模型、数据版本、目标、预算、设备布局和评测口径时，先在 [experiments/](experiments/README.md) 登记或修订协议与版本化配置入口。
 - 领取实验、通过验收、遇到阻塞、结束训练或完成评测时，更新 [Wiki 台账](wiki/experiment-ledger.md) 同一行。进展、失败原因、成本和结论写入 [Wiki 报告](wiki/reports/README.md)，经核验后同步主线。

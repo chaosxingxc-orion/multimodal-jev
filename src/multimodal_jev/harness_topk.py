@@ -35,14 +35,15 @@ def objective(pos, neg, correct, cfg, macro):
     return parts, parts @ parts.new_tensor([cfg['weights'][key] for key in TERMS])
 
 
-def selected_logits(scorer, tiles, gold, cfg, mark=None):
+def scan_rivals(scorer, tiles, gold, cfg, mark=None, row_ids=None):
     n, k, width = len(gold), cfg['top_k'], len(tiles)-1
     all_cols = np.arange(width+1)
     rivals = np.broadcast_to(all_cols,(n,width+1))[all_cols[None,:] != np.asarray(gold)[:,None]].reshape(n,width)
+    row_ids = range(n) if row_ids is None else row_ids
     before = scorer.scored_rows
     with torch.no_grad():
         scan = {"row_cap": cfg["scan_row_cap"]} if "scan_row_cap" in cfg else {}
-        scores = scorer.sparse([(i,tiles[j]) for i,row in enumerate(rivals) for j in row], **scan).reshape(n,width)
+        scores = scorer.sparse([(i,tiles[j]) for i,row in zip(row_ids,rivals,strict=True) for j in row], **scan).reshape(n,width)
         scores = scores.float().cpu().numpy()
         if mark:
             mark("scan_and_transfer")
@@ -53,7 +54,12 @@ def selected_logits(scorer, tiles, gold, cfg, mark=None):
         strongest = np.take_along_axis(scores,order[:,:1],axis=1)[:,0]
     if mark:
         mark("host_topk")
-    ranked = scorer.scored_rows - before
+    return chosen, strongest, scorer.scored_rows - before
+
+
+def selected_logits(scorer, tiles, gold, cfg, mark=None):
+    n,k,width = len(gold),cfg["top_k"],len(tiles)-1
+    chosen,strongest,ranked = scan_rivals(scorer,tiles,gold,cfg,mark)
     before = scorer.scored_rows
     req = [(i, tiles[j]) for i,row in enumerate(chosen) for j in (gold[i], *row)]
     grad = {"row_cap": cfg["gradient_row_cap"]} if "gradient_row_cap" in cfg else {}
@@ -75,6 +81,9 @@ def batch_objective(scorer, tiles, gold, cfg, macro):
 
 
 def audit_counts(row,cfg):
+    if cfg.get('mode') == 'global_actor_cartesian':
+        from .cartesian_harness import audit_counts as check_grid
+        return check_grid(row,cfg)
     n, width, k = row['anchors'], cfg['classes']-1, cfg['top_k']
     if (row['candidate_width'] != width or row['top_k'] != k
             or tuple(row[key] for key in COUNTERS) != (n*width,n*width,n*(1+k),n*(1+k))):
