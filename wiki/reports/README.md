@@ -1,6 +1,6 @@
 # 研究结论与证据
 
-当前训练配方见[218 单阶段训练与偏序奖励推导](anchor-partial-order.md)。历史两阶段方法及其证据见[算法公式](two-stage-business-credit.md)与[研究综述](research-synthesis.md)。下表按可复用的结论索引独立报告，具体实验的策略、执行提交和评分收据从[实验台账](../experiment-ledger.md)定位。
+当前训练配方见[218 双向判决对比、音文对齐与偏序奖励推导](anchor-partial-order.md)。历史两阶段方法及其证据见[算法公式](two-stage-business-credit.md)与[研究综述](research-synthesis.md)。下表按可复用的结论索引独立报告，具体实验的策略、执行提交和评分收据从[实验台账](../experiment-ledger.md)定位。
 
 | 研究结论 | 证据入口 |
 | --- | --- |

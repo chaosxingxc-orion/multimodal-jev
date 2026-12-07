@@ -1,6 +1,6 @@
-# JEV-218：从成员概率到组间偏序
+# JEV-218：从局部对比到成员判决与组间偏序
 
-给定规约 $c$ 与录音 $x$，模型输出 logit $z_\theta(c,x)$，部署读数为 $p=\sigma(z)$。要让同一接口既能选意图（Choice）又能决定是否接收（Select），训练需要回答两件事：**正确配对在哪些错误配对之前，以及这些配对本身应该得多少分**。218 从 0.6B 基模型零步策略开始，在同一宏批联合优化六项损失。下文描述锁定配方；四轮训练是否带来测试收益，是独立的实验问题。
+给定规约 $c$ 与录音 $x$，模型输出 logit $z_\theta(c,x)$，部署读数为 $p=\sigma(z)$。要让同一接口既能选意图（Choice）又能决定是否接收（Select），训练需要回答两件事：**正确配对在哪些错误配对之前，以及这些配对本身应该得多少分**。218 音文对齐版从 0.6B 基模型零步策略开始，在同一宏批联合优化七项损失。下文描述锁定配方；四轮训练是否带来测试收益，是独立的实验问题。
 
 ## 一个锚点的 16 个判决
 
@@ -12,37 +12,39 @@
 | $C$ | 固定 $a_0$，分别配三张 $B_j$ | 3 |
 | $D$ | 固定 $A$，配每个 $B_j$ 类的三条录音 | 9 |
 
-记 $N=C\cup D$，下文索引代表配对位置。只为这 16 个位置建立有梯度的计算图；同一批内重复请求可去重再还原。下文的 **48** 指 $4\times12$ 个正负分数比较，全部复用这 16 个 logits。负例身份属于配对，例如 $B_1$ 的录音配上 $A$ 是负例，并不表示其自身的标签错了。[提名实现](../../src/multimodal_jev/harness_topk.py) · [采样与配对](../../src/multimodal_jev/cartesian_harness.py)
+记 $N=C\cup D$，下文索引代表配对位置。业务分支只为这 16 个位置建立有梯度的计算图；同一批内重复请求可去重再还原。下文的 **48** 指 $4\times12$ 个正负分数比较，全部复用这 16 个 logits。负例身份属于配对，例如 $B_1$ 的录音配上 $A$ 是负例，并不表示其自身的标签错了。[提名实现](../../src/multimodal_jev/harness_topk.py) · [采样与配对](../../src/multimodal_jev/cartesian_harness.py)
 
 ## 成员监督：区分、定标和概率间隔
+
+对业务配对，$z(A,a)=w^\top h_{\rm marker}(A,a)+b$。$h$ 是规约与录音一起前向后的判决标记向量；$w,b$ 是所有规约共享的训练参数。替换录音或规约会改变 $h$，评分仍用同一个 $w$。Choice 比较这些标量的大小，Select 读独立的 $\sigma(z)$；给全组加常数不改变前者，却会改变后者。
 
 **① 双向 InfoNCE。** 对一个正 logit $u$ 和负 logits 集合 $V$，取局部 softmax 的正位置负对数：
 
 $$
 H_T(u,V)=\log\left(1+\sum_{v\in V}e^{(v-u)/T}\right),\qquad
-L_{\rm ctr}=\tfrac12 H_T(z_0,z_C)+\tfrac1{2|P|}\sum_{i\in P} H_T(z_i,z_D),\quad T=0.1.
+L_{\rm ctr}=\tfrac12 H_T(z_0,z_C)+\tfrac1{2|P|}\sum_{i\in P} H_T(z_i,z_D),\quad T=0.25.
 $$
 
-第一项在同一录音上换规约；第二项在同一规约上换录音。每个正例有自己的分母，正例之间不抢份额。两项都用原始 logits，概率间隔由下文单独计算。
+第一项在同一录音上换规约；第二项在同一规约上换录音。即一次四选一，加上四次十选一的均值；两个方向各占一半。每个正例有自己的分母，正例之间不抢份额。两项都用原始 logits，概率间隔由下文单独计算。
 
-**② 正例一致性。** 取四个正 logit 中第二高者 $s$，令 $t=\mathrm{stopgrad}(\sigma(s))$。只拉升低于参考的正例：
-
-$$
-L_{\rm con}=\frac1{4}\sum_{i\in P}\mathbf1[z_i<s]\,
-D_{\rm KL}(\mathrm{Bern}(t)\Vert\mathrm{Bern}(p_i)).
-$$
-
-在激活侧，对 $z_i$ 的导数为 $(p_i-t)/4$；参考端不回传。这样既不让单个异常高分充当教师，也不靠压低强正例实现一致。四个正例同低时此项为零，因此还需要绝对分数监督。
-
-**③ Select 成员 BCE。** 每种角色先取均值，再分配权重：
+**② 正例一致性。** 令 $v_i=z_i/1.25$、$r_i=\sigma(v_i)$。取四个 $v_i$ 中第二高者 $s$，令 $t=\mathrm{stopgrad}(\sigma(s))$。只拉升低于参考的正例：
 
 $$
-L_{\rm sel}=-\tfrac12\,\mathrm{mean}_{i\in P}\log p_i
--\tfrac14\,\mathrm{mean}_{j\in C}\log(1-p_j)
--\tfrac14\,\mathrm{mean}_{j\in D}\log(1-p_j).
+L_{\rm con}=\frac1{4}\sum_{i\in P}\mathbf1[v_i<s]\,
+D_{\rm KL}(\mathrm{Bern}(t)\Vert\mathrm{Bern}(r_i)).
 $$
 
-单项对 logit 的导数为 $p-y$ 再乘角色权重并除以该角色数量。即使负例已被错判为接近 1，也能得到向下纠正的梯度。各角色按各自的均值计分，9 条错录音不会因更多而淹没 3 张错规约。这是采样人口上的监督，不能直接把分数解释成部署人口的已校准后验概率。
+在激活侧，对 $z_i$ 的导数为 $(r_i-t)/(4\times1.25)$；参考端不回传。这样既不让单个异常高分充当教师，也不靠压低强正例实现一致。四个正例同低时此项为零，因此还需要绝对分数监督。
+
+**③ Select 成员 BCE。** 对所有角色取训练分数 $r=\sigma(z/1.25)$，每种角色先取均值，再分配权重：
+
+$$
+L_{\rm sel}=-\tfrac12\,\mathrm{mean}_{i\in P}\log r_i
+-\tfrac14\,\mathrm{mean}_{j\in C}\log(1-r_j)
+-\tfrac14\,\mathrm{mean}_{j\in D}\log(1-r_j).
+$$
+
+单项对 logit 的导数为 $(r-y)/1.25$ 再乘角色权重并除以该角色数量。即使负例已被错判为接近 1，也能得到向下纠正的梯度。各角色按各自的均值计分，9 条错录音不会因更多而淹没 3 张错规约。这是采样人口上的监督，不能直接把分数解释成部署人口的已校准后验概率。
 
 **④ 全部正负对的概率间隔。** 对 $u=z_i,\ v=z_j,\ i\in P,\ j\in N$ 要求 $\sigma(u)-\sigma(v)\ge m$，其中 $m=0.30$。把 sigmoid 代入，乘以正数 $(1+e^u)(1+e^v)$，再除以 $e^u$，即得
 
@@ -54,19 +56,19 @@ $$
 
 $$
 L_{\rm gap}=\frac1{48}\sum_{i\in P,j\in N}
-\left[\log S(z_i,z_j)-\log(1-m)\right]_+ .
+\rho_{0.2}\!\left(\left[\log S(z_i,z_j)-\log(1-m)\right]_+\right) .
 $$
 
-每对达标后贡献零，分母仍是 48。激活时 $\partial_u\log S=-(m e^{-u}+(1+m)e^{v-u})/S<0$，$\partial_v\log S=((1+m)e^{v-u}+m e^v)/S>0$。所以沿该项的负梯度会抬正、压负；零损失等价于最弱正例与最强负例也至少相差 0.30。它既不把 0.30 当 logit 差，也不允许容易配对的超额间隔抵消违约。
+其中 $\rho_\beta(x)$ 在 $0\le x<\beta$ 取 $x^2/(2\beta)$，其余取 $x-\beta/2$。这个平滑只改变边界附近的斜率。每对达标后贡献零，分母仍是 48。激活时 $\partial_u\log S=-(m e^{-u}+(1+m)e^{v-u})/S<0$，$\partial_v\log S=((1+m)e^{v-u}+m e^v)/S>0$。所以沿该项的负梯度会抬正、压负；零损失等价于最弱正例与最强负例也至少相差 0.30。它既不把 0.30 当 logit 差，也不允许容易配对的超额间隔抵消违约。
 
 ## 偏序策略：只要求前四位全为正例
 
-对已提名的组，以 $w_i=\exp(z_i/T_r)$、$T_r=1$ 定义 Plackett–Luce（PL）排序策略：每一位从**尚未取走**的位置中按 $w_i$ 比例选一个。softmax 描述下一位的选择，四个正例可以依次入选。若以 $E$ 表示前四位恰为 $P$，其概率是所有合法正例前缀的质量之和：
+对已提名的组，以 $\lambda_i=\exp(z_i/T_r)$、$T_r=1.25$ 定义 Plackett–Luce（PL）排序策略：每一位从**尚未取走**的位置中按 $\lambda_i$ 比例选一个。softmax 描述下一位的选择，四个正例可以依次入选。若以 $E$ 表示前四位恰为 $P$，其概率是所有合法正例前缀的质量之和：
 
 $$
 q=\Pr_\theta(E)=\sum_{\pi\in{\rm Perm}(P)}
 \prod_{t=1}^{4}
-\frac{w_{\pi_t}}{\sum_{j\in N} w_j+\sum_{s=t}^{4}w_{\pi_s}}.
+\frac{\lambda_{\pi_t}}{\sum_{j\in N} \lambda_j+\sum_{s=t}^{4}\lambda_{\pi_s}}.
 $$
 
 负例尾部可以任意排列，其条件概率和为 1，故只需精确求和 $4!=24$ 个前缀。若 16 个 logits 全相同，$q=1/\binom{16}{4}=1/1820$；同时平移所有 logits 不改变 $q$，这也解释了为何单靠排序无法确定 Select 的刻度。
@@ -80,7 +82,7 @@ R(\rho)=\tfrac12\mathbf1_E+\tfrac1{2\cdot48}
 \sum_{i\in P,j\in N}\mathbf1[i\prec_\rho j].
 $$
 
-例如只有第四、第五位的一对正负颠倒时，整组成功项为零，但逐对仍对了 47/48，总奖励为 47/96。PL 可等价表为按独立指数时钟（速率 $w_i$）的到达次序排序，因而 $\Pr(j\prec i)=w_j/(w_i+w_j)=\sigma((z_j-z_i)/T_r)$。由期望线性性，
+例如只有第四、第五位的一对正负颠倒时，整组成功项为零，但逐对仍对了 47/48，总奖励为 47/96。PL 可等价表为按独立指数时钟（速率 $\lambda_i$）的到达次序排序，因而 $\Pr(j\prec i)=\lambda_j/(\lambda_i+\lambda_j)=\sigma((z_j-z_i)/T_r)$。由期望线性性，
 
 $$
 L_{\rm RL}=1-\mathbb E_\theta R
@@ -88,23 +90,39 @@ L_{\rm RL}=1-\mathbb E_\theta R
 \sum_{i\in P,j\in N}\sigma((z_j-z_i)/T_r).
 $$
 
-对固定组，$\nabla_\theta\mathbb E R=\mathbb E[R(\rho)\nabla_\theta\log\Pr_\theta(\rho)]$，因为奖励只取决于排序，而非参数本身。实现对上述精确期望直接求导，无需采样排列、估计优势或训练 critic。离散 top-3 提名不传梯度；期望只覆盖本组，不是对全菜单所有负例或未来提名取期望。[六项实现](../../src/multimodal_jev/partial_order.py) · [精确枚举与梯度对照](../../tests/test_positive_set_policy.py)
+对固定组，$\nabla_\theta\mathbb E R=\mathbb E[R(\rho)\nabla_\theta\log\Pr_\theta(\rho)]$，因为奖励只取决于排序，而非参数本身。实现对上述精确期望直接求导，无需采样排列、估计优势或训练 critic。离散 top-3 提名不传梯度；期望只覆盖本组，不是对全菜单所有负例或未来提名取期望。[偏序概率枚举与梯度对照](../../tests/test_positive_set_policy.py)
 
-## 宏批联合更新与评测
+## 音文辅助监督：同一局部 softmax，两种 logit
 
-对宏批 $B$ 个真实锚点，更新目标为 $L=B^{-1}\sum_{a=1}^B\sum_h\lambda_h L_h(a)$。下面给出正式配置的近似系数，复算使用配置中的完整精度。
+**⑦ 录音找回自身转写。** 以 $a_0$ 为唯一 query，以自身 TRAIN 转写 $t_0$ 为唯一正例。沿本组提名的三个错类，每类取一条负录音 $b_j$，再独立抽该类的一条负文本 $u_j$；负文本不与锚点或入选录音同文。这样既有同模态也有跨模态负例，不能仅靠“候选是不是文本”辨认唯一正例。
 
-| 分项 | 配置键 | $\lambda_h$ |
-| --- | --- | ---: |
-| ① 双向 InfoNCE | contrast | 0.020581 |
-| ② 单侧一致性 | positive_consistency | 0.219529 |
-| ③ 成员 BCE | select_bce | 0.112841 |
-| ④ 逐对概率间隔 | all_pairs_margin | 0.084925 |
-| ⑤ 集合负对数似然 | set_nll | 0.056103 |
-| ⑥ 期望奖励缺口 | expected_reward_loss | 0.506021 |
+录音、文本分别经过共享语言主干，各取最后有效音频帧或文本 token 的完整隐藏向量。记 $s(c)=h(a_0)^\top h(c)$，在七个候选内部计算：
 
-系数来自源 TRAIN 探测。设 $b_h$ 为原权重，$g_h$ 为实测该项对 logits 的平均梯度范数，令 $a_h=b_hg_h$，$G$ 为正 $a_h$ 的几何均值。先算 $\tilde b_h=b_h\,\mathrm{clip}(\sqrt{G/a_h},0.25,4)$（零梯度项保留原权重），再归一化 $\lambda_h=\tilde b_h/\sum_s\tilde b_s$，四轮固定。[配平实现](../../tools/reports/freeze_balanced_probe.py) · [校准证据](../../experiments/results/jev-217-no-cf-balanced-credit.json)。该平滑缩小了测得的梯度量级差异；权重 0.506021 不代表每步实际参数更新有 50.6% 来自 RL。共享参数、难例切换及批间差异均不允许从单项梯度符号推出每一步所有业务指标单调改善。
+$$
+L_{\rm align}=H_{0.25}\big(s(t_0),\{s(b_1),s(b_2),s(b_3),s(u_1),s(u_2),s(u_3)\}\big).
+$$
 
-**复现与判据。** 使用冻结声学特征，从基础模型更新 LoRA 和线性读出。完整源 TRAIN 每轮 109,610 个锚点，四个长度桶均为单卡 micro=128，24 卡满宏批为 3,072；每轮 38 步，共 152 步。Adam 从第一步新建并跨轮保留，学习率 $8\times10^{-5}$、梯度范数上限 1。训练不使用动态 Harness 阈值。只在第四轮末点用源 TRAIN 拟合接收阈值并冻结，再以 24 卡 × 6 进程评 SLURP clean TEST60、MINDS native14、SIB-FLEURS eng7；MINDS 是跨数据集意图判决，SIB 是跨任务话题判决。主对照为同初始化、同配方的 217 无反事实一轮端点。按集报告 Choice 的 Top-1 macro-F1 和准确率，以及 Select 的全人口正确执行率、接收覆盖率和接受错误率。单靠训练偏序、间隔命中率或平均概率不能证明泛化收益。
+| 对比项 | 点积两端 | 正例的含义 |
+| --- | --- | --- |
+| 业务双向对比 | 共享读出 $w$ 与联合编码的判决标记；加偏置 $b$ | 录音符合规约，同类录音可以都是正例 |
+| 本版音文对齐 | 两个分别编码的样本向量；无读出 $w$、无 L2 归一化 | 录音与自己的转写对应 |
+| 216 Stage1 的语音对比（设计参照） | 两条录音分别对有效帧作均值池化、L2 归一化，再点积，即余弦；温度 0.1 | 其他同意图录音，每个正例分别和负例竞争 |
 
-[四轮实验协议](../../experiments/218-no-cf-four-epochs.md) · [训练配置](../../configs/experiments/jev-218-no-cf-base-4ep-formal.json) · [派发配置](../../configs/portable/operations/jev-218-no-cf-base-4ep.json) · [评测配置](../../configs/portable/operations/jev-218-no-cf-base-4ep-evaluation.json) · [一轮对照结果](../../experiments/results/jev-217-no-cf-balanced-review.md)
+**局部**指 softmax 沿当前候选集合计算；它既不规定 logit 必须是余弦，也不在隐藏维度上归一化。设 $\pi_j$ 是局部概率，则负项导数为 $\pi_j/T$，正项导数为 $(\pi_+-1)/T$。更强的错配得到更大纠正，但统一温度不能统一两条分支的分差尺度：原始点积也随向量范数改变。七项 loss 的数值占比不能当作共享参数的梯度占比。音文项经共享主干影响判决，不直接更新 $w$，推理和测试均不需要转写。
+
+## 一次更新和效果验收
+
+对一个宏批的 $B$ 个真实锚点，按各项自己的候选分母计算后联合更新：
+
+$$
+L=\frac1B\sum_{a=1}^B
+(L_{\rm ctr}+L_{\rm con}+L_{\rm sel}+L_{\rm gap}+L_{\rm set}+L_{\rm RL}+L_{\rm align})_a .
+$$
+
+七项的外部系数均为 1；两方向各半、BCE 的角色权重、奖励的整组/逐对各半仍在各项内部生效。业务推理直接用原始成员分数 $\sigma(z)$，不沿用训练温度或音文检索概率。
+
+正式运行保留 68 类，在公共采样池隔离同一原句跨意图的 60 条录音，每轮覆盖 109,550 个源 TRAIN 锚点。冻结声学特征，训练共享主干的 LoRA 和线性读出；24 卡按长度桶选择每卡 160、128、192、192 个锚点，每轮 30 次更新，四轮分别保存。每个 checkpoint 独立评 SLURP clean TEST60、MINDS native14 和 SIB-FLEURS eng7。Choice 报告 Top‑1 macro-F1 与准确率，Select 报告分侧 Brier/NLL 和真规约与最强错规约的概率差。本协议不拟合接收阈值，不由这些指标推算已校准的 Harness 收益。
+
+**如何验证改进。** 对同一批源域留出录音，分别测真转写相对最强负文本、最强负录音的胜率；固定同初始化、规约、采样人口和预算，对照加入辅助项前后的业务指标。前者能定位是哪一种负例在起作用，后者才回答语义对齐能否改善跨数据集或跨任务判决。历史端点的迁移收益和本版的工程验收不能代替这个对照。
+
+[正式配置](../../configs/experiments/jev-218-transcript-alignment-v3-formal.json) · [分桶实测](../../experiments/results/jev-218-transcript-alignment-v3-buckets.json) · [正式训练启动验收](../../experiments/results/jev-218-transcript-alignment-v3-first-three.json)

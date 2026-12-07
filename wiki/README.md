@@ -1,10 +1,10 @@
 # Jev 研究 Wiki
 
-Jev 用同一个语音模型为一段录音满足各条[语义规约](reports/semantic-specification.md)的程度打分。当前锁定的 218 训练方案从基模型单阶段联合优化：每个锚点以 4 正、12 负学习概率刻度、逐对间隔与组间偏序。四轮端点的效果以独立评测为准。这里按研究问题保存结论；实验配置、机器参数和日常运行状态由各自的入口维护。
+Jev 用同一个语音模型为一段录音满足各条[语义规约](reports/semantic-specification.md)的程度打分。当前锁定的 218 训练方案从基模型单阶段联合优化：业务分支以 4 正、12 负学习判决分数、逐对概率间隔与组间偏序；音文分支让录音在七个候选中找回自身转写。局部 softmax 用于训练，Harness 读取独立成员分数。四轮端点的效果以独立评测为准。这里按研究问题保存结论；实验配置、机器参数和日常运行状态由各自的入口维护。
 
 | 要回答的问题 | 阅读入口 |
 | --- | --- |
-| 当前方案怎样挑错规约、约束全部概率间隔并计算排序奖励？ | [218 采样、六项公式与推导](reports/anchor-partial-order.md) · [训练和评测协议](../experiments/218-no-cf-four-epochs.md) |
+| 两种 logit 怎样计算？怎样利用难例、语音对齐和偏序奖励？ | [218 采样、七项目标与推导](reports/anchor-partial-order.md) · [正式配置](../configs/experiments/jev-218-transcript-alignment-v3-formal.json) |
 | 历史两阶段方案验证了哪些能力？ | [研究目标、算法与结论](reports/research-synthesis.md) |
 | 改变候选的语义规约，能否改善判决？ | [SLURP 规约库](reports/SLURP-68-source-cards.md) · [MINDS 固定权重换规约](reports/JEV-212-HOLDOUT.md) |
 | 在意图之外，语音判决还迁移到了哪些任务？ | [话题分类与多义词判决](reports/JEV-211.md#末点评测恢复与结果) |
