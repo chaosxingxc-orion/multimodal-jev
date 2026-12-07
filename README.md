@@ -30,4 +30,6 @@ JEV-218 从 Qwen3-ASR-0.6B 基模型开始，在一个训练阶段同时学习 *
 
 训练、评分和评测共用固定镜像与配置契约。工程按内容身份复用声学特征，按有效长度组批，按样本块分发评测并接续断点。经过逐概率对齐的 0.6B MINDS 评分路径在两个登记端点均达到原生 **1.8 倍以上吞吐**。[性能验收](wiki/reports/JEV-209-inference-latency.md)
 
+JEV-218 的[逐样本 TEST 报告](experiments/results/218-test-reports/README.md)提供每个 checkpoint 的完整规约概率、参考标注和规约版本，可用于复算与错误分析。
+
 从[复现与扩展指南](experiments/reproduce-and-extend.md)核对结果、复算原始预测或登记新任务。实验统一使用 [run_experiment.py](run_experiment.py) 驱动。[GitHub Wiki](https://github.com/chaosxingxc-orion/multimodal-jev/wiki) · [Wiki 源文档](wiki/README.md) · [实验配置](experiments/README.md) · [工程规约](AGENTS.md)

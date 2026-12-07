@@ -1,0 +1,890 @@
+{
+  "0060be1cba15edeeac28327555022eb97455560538bf9bd8c85bf06c1b45bb67": {
+    "dataset": "SLURP_clean_TEST60",
+    "cards": [
+      {
+        "spec_id": "alarm_query",
+        "definition": "Membership: Report the state of an existing alarm: whether any are set, how many there are, or when one will ring.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "d5013858637e116fa7070bfb1b22a7c10174302d98cb4ca7af9db1fe57466e69"
+      },
+      {
+        "spec_id": "alarm_remove",
+        "definition": "Membership: Cancel an existing alarm so that its scheduled ring will not occur.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "78fb46eab666da95a2403509f44ad93a0b2f206290f01fe53f5ebe8eb5489f42"
+      },
+      {
+        "spec_id": "alarm_set",
+        "definition": "Membership: Schedule a future ring or wake-up at the requested time.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "91ad5082f3f9f89374c6908747e9271f1346318409ec1bcf3dd88242b5ffc7d0"
+      },
+      {
+        "spec_id": "audio_volume_down",
+        "definition": "Membership: Reduce how loud the audio sounds while keeping it audible.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "0ea5cb59bb550193307f7b16a0207610dc9d945d38f025ae5a04d795b9680096"
+      },
+      {
+        "spec_id": "audio_volume_mute",
+        "definition": "Membership: Turn audible output silent, even if silence is only temporary.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "8ed6ec0b0982b7651f10cd30abd214d5ec42c1c9bee245699d4909c27b2f53b3"
+      },
+      {
+        "spec_id": "audio_volume_other",
+        "definition": "Membership: Inspect or adjust sound volume when the requested operation is not a specific change of direction or a request for silence.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "925b48c4756ad44221289bb8e6e33537e6d6190f18931c4f3acf45b9e497f0f0"
+      },
+      {
+        "spec_id": "audio_volume_up",
+        "definition": "Membership: Make the audible output louder.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "23d642c6c76901c15f97fefb92393c497b97be252cab6e60b224f0911936cde8"
+      },
+      {
+        "spec_id": "calendar_query",
+        "definition": "Membership: Read information already on a person's schedule, including whether a meeting exists and when it takes place.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "3d6e7d6d8095caa47073de3dd37a1d1b6caeb245fec6237de62e739f75f978f9"
+      },
+      {
+        "spec_id": "calendar_remove",
+        "definition": "Membership: Remove a scheduled meeting, event or reminder from a person's calendar.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "d6bb0c55e53f31468d3a494a63326f1b6851033a8773b0225d9ef8361db778e8"
+      },
+      {
+        "spec_id": "calendar_set",
+        "definition": "Membership: Create an entry on a person's schedule, including a meeting, event or reminder.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "7e80c439ccd39bb2cf30357b6c6704c489c6e84d48b6aee375c90e2da782547f"
+      },
+      {
+        "spec_id": "cooking_query",
+        "definition": "Membership: Give advice about a cooking decision, such as choosing what to cook or adapting an ingredient. Ingredient substitution alone does not reliably identify the requested kind of help.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "f5f6408b1989b54077cf343b36e54ca6639e2c1195e4f51a81e68dc9da2ef36c"
+      },
+      {
+        "spec_id": "cooking_recipe",
+        "definition": "Membership: Provide a recipe or explain the steps for preparing a dish. A cooking topic alone does not establish that the speaker wants preparation instructions.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "3bfcc33ffa645e9caf95025108b3f516f45f294aec94dff3c3f671b52e1dab34"
+      },
+      {
+        "spec_id": "datetime_convert",
+        "definition": "Membership: Relate a time in one zone to another zone, or give the time difference between them.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "8f25d7a011a3a9a2396a61037bd0df4870ffa01387000f73936ccca3361f548a"
+      },
+      {
+        "spec_id": "datetime_query",
+        "definition": "Membership: Report the time, day or date being asked about. A place may specify where the reported time applies.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "e0cdd3e4048813d5ee85d532b72d499de8ed1cf117c82f20b004ac828f426fff"
+      },
+      {
+        "spec_id": "email_addcontact",
+        "definition": "Membership: Store a person's details in the address book for later use.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "63ebf1aba160bbb45566b3ded3a250406536f0dc6b5f1b5a69c7e407c9cba2a4"
+      },
+      {
+        "spec_id": "email_query",
+        "definition": "Membership: Inspect received mail: check for new messages, find mail from a sender or read a message.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "969c88ba35d27f5f19bce42c538b8331e1d49c202f36c6edcbc08123a22a6c61"
+      },
+      {
+        "spec_id": "email_querycontact",
+        "definition": "Membership: Retrieve details already stored for a person, including a phone number or address.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "458abb80577c17d7c048a85f8193b86779913e03c0e1dee5a1472e9f82342b39"
+      },
+      {
+        "spec_id": "email_sendemail",
+        "definition": "Membership: Create or transmit an outgoing email, including replying to a received message.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "073f93d88137bc8eac4e350642e778a1d21b5223121e89f121a896189347c770"
+      },
+      {
+        "spec_id": "general_greet",
+        "definition": "Membership: Open a social exchange with a greeting or a conventional check-in directed at the assistant.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "36d922eca61f25a1149e7cf3d90d64c7d9eea7418a8fee1e6d6c765c37341507"
+      },
+      {
+        "spec_id": "general_joke",
+        "definition": "Membership: Ask the assistant to provide a joke or say something intended to make the listener laugh.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "b0eba875a4326ea7c284ba8110a7b1941ce965a8cb9f052b05776ffe4f32fad5"
+      },
+      {
+        "spec_id": "general_quirky",
+        "definition": "Membership: Invite personal or playful conversation with the assistant, including its preferences or feelings. An unfamiliar topic alone is insufficient.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "f342e8ad1f150b0b25eb964f8b82691f35390c48ac3a185e8fe6b0a1cbe98208"
+      },
+      {
+        "spec_id": "iot_cleaning",
+        "definition": "Membership: Operate a cleaning device to carry out or control vacuum cleaning.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "b4257039ff2c5256c7c20c1b8a706de9c0723590a6447225450bbe56f9de61bd"
+      },
+      {
+        "spec_id": "iot_coffee",
+        "definition": "Membership: Get coffee prepared by operating the coffee maker.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "b134c58f090b015b8be37fc488bfe22ee43b4d401dce77a20432bcaf35f6258e"
+      },
+      {
+        "spec_id": "iot_hue_lightchange",
+        "definition": "Membership: Select a colour for the lighting or ask what colours are available.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "75da13d6d23c5a16905323e55b6e3c6f5b37fb8d8eef063c628c4a56328fd15f"
+      },
+      {
+        "spec_id": "iot_hue_lightdim",
+        "definition": "Membership: Lower the amount of light while leaving the light on.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "08067c0c651a938ba9a3a190d7ffd8f5f3fc1e48b1900b1f40790ae292ea836c"
+      },
+      {
+        "spec_id": "iot_hue_lightoff",
+        "definition": "Membership: Switch the lamp or lighting off.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "0ff445ed2c37b1e03ed95b63423b7d3e91a5937be1d4f7b7428d7e6e4deaef2f"
+      },
+      {
+        "spec_id": "iot_hue_lighton",
+        "definition": "Membership: Switch lighting into the on state. A description of darkness by itself does not establish which change is wanted.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "743ed88e256e85fcb39607b9c6e30fb81059c58af564a8cb17706bbf512a0b6a"
+      },
+      {
+        "spec_id": "iot_hue_lightup",
+        "definition": "Membership: Increase the brightness level of the lighting.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "dd826d3208e6193284c469e58f291564ba0c4be9685b3255df36322efe76c0b6"
+      },
+      {
+        "spec_id": "iot_wemo_off",
+        "definition": "Membership: Stop power from reaching a device through its smart plug or socket.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "90a186b25d8310e19fe43372c9463353daaa889ddf983cf5e58e489ebfd7bc4b"
+      },
+      {
+        "spec_id": "iot_wemo_on",
+        "definition": "Membership: Supply power to a device by turning its smart plug or socket on.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "8cffc158721516af20fa34ed3b5b5f2cbe0d588690d0557a3af6ae3f565de7fc"
+      },
+      {
+        "spec_id": "lists_createoradd",
+        "definition": "Membership: Create a list or insert an item into one.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "abe845c2ca820a2b86d17c48f425d6319e8911d340bb24c2bb34cad60dc349bc"
+      },
+      {
+        "spec_id": "lists_query",
+        "definition": "Membership: Inspect existing lists: identify which lists exist or read their contents.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "61bdace0c0948a6466e63deed74ee03d5c66c3947bade609a9abe6cc4b5d40dd"
+      },
+      {
+        "spec_id": "lists_remove",
+        "definition": "Membership: Delete a list or remove one or more of its entries.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "f18a8a5e9603a58650ace832b5c30ab6497df9b53923ef3e37609724c33997c0"
+      },
+      {
+        "spec_id": "music_dislikeness",
+        "definition": "Membership: Express a negative preference about music or a wish not to hear it again. Skipping a track once does not establish dislike.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "87b821f142ac5b7e17b062ae286ca06c2ff9d3d54dc80a7e828f91e4b0a9a2f5"
+      },
+      {
+        "spec_id": "music_likeness",
+        "definition": "Membership: Express approval or a favourable rating of music, or ask to record it as a favourite. Naming a favourite as the thing to play does not by itself express a new preference.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "2981a3f7cb56d82a69503815b237be726ef42ee32c67c439aa0bb5d1eb588e14"
+      },
+      {
+        "spec_id": "music_query",
+        "definition": "Membership: Identify music being heard, its title or the performer.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "da0819592e7ae07b6d43ad9c3a66b0535cb949b818c6fe6a38a79a38912b3b3f"
+      },
+      {
+        "spec_id": "music_settings",
+        "definition": "Membership: Set how tracks are played, such as playback order or repetition. The requested outcome is a playback setting.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "3cc5433a1399a66cf2074646b9df5d490f0f652434e733737716af7bed6e0188"
+      },
+      {
+        "spec_id": "news_query",
+        "definition": "Membership: Get current news coverage, whether general headlines or reporting on a named topic.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "3f0f35ecdbe8bc130f00ee148b26739fbcbbbb558c5d00174a7eac1d0cd8537c"
+      },
+      {
+        "spec_id": "play_audiobook",
+        "definition": "Membership: Start, continue or navigate the spoken recording of a book.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "c88dc6d17658a573bee1aea7e0a8a7957436564c0ccc78c586da134cf1e0f314"
+      },
+      {
+        "spec_id": "play_game",
+        "definition": "Membership: Start a game or engage the assistant as a participant in play.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "d2cd8b56981c08adf7f43adc9db3d08046ccb4d4972c17c8340f02d930c09d6a"
+      },
+      {
+        "spec_id": "play_music",
+        "definition": "Membership: Start listening to the requested music, whether specified by song, artist or playlist.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "e33e4eea20e99060569f73050e8ebc693bafa3cba43124017fdfa01a0101ae71"
+      },
+      {
+        "spec_id": "play_podcasts",
+        "definition": "Membership: Listen to a podcast or control which episode is played.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "43ee8f93cbcff013cf5de49d8e2360863d140dd7fd1b5235a8055e32b67a3aee"
+      },
+      {
+        "spec_id": "play_radio",
+        "definition": "Membership: Tune in to a radio station or start listening to its broadcast.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "dd2b8e8afc76bca68b1a6bb860aeb32229092d2c13b31f221bb939483aa01cb3"
+      },
+      {
+        "spec_id": "qa_currency",
+        "definition": "Membership: Look up an exchange rate or express an amount of money in another currency.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "ffd233b05fa7eafe969fb03db6870b16ac90d910f5ae34556b5f55258ebe847c"
+      },
+      {
+        "spec_id": "qa_definition",
+        "definition": "Membership: Explain what a word or concept means.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "b5efa0c416b6656770799c99fcfc0afbb9db090581297a6c52b491f1c331f32d"
+      },
+      {
+        "spec_id": "qa_factoid",
+        "definition": "Membership: Supply a particular factual detail about a person, place, object or event. The requested fact, rather than the question word, determines membership.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "82d5c98643930e40b819c40bb0ceb914ca2deec8ed07b705c119cad70a12e633"
+      },
+      {
+        "spec_id": "qa_maths",
+        "definition": "Membership: Compute the numerical result of a mathematical operation.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "9173e13f5fe74ad833a25c26b23a066575ba570554662a41c66b91e1234f15ed"
+      },
+      {
+        "spec_id": "qa_stock",
+        "definition": "Membership: Report stock market information such as the price of a company's shares.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "cf33fa1fa145e88e65f63d05b77521bd62f9f3260f3bed851399778d02b1f685"
+      },
+      {
+        "spec_id": "recommendation_events",
+        "definition": "Membership: Suggest a public event or activity the speaker could attend, possibly within a stated area or time window.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "356a9ebc27787beced989700438d11bc04ee0df1c9c665d09cbc8367fcc3ffa2"
+      },
+      {
+        "spec_id": "recommendation_locations",
+        "definition": "Membership: Suggest a place to visit or find a suitable local venue, shop or restaurant.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "f345ab56240e20d808956c509806d20dbc9807c7eb89437b0c06f373c4a07264"
+      },
+      {
+        "spec_id": "recommendation_movies",
+        "definition": "Membership: Help choose a film to watch or find out which films are showing.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "9fadab34aca1d39a388cf2f068f38e06ea9fe98e0782349944b46e02ca4b6cf5"
+      },
+      {
+        "spec_id": "social_post",
+        "definition": "Membership: Publish content to a social channel, including a status update or complaint.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "05b5f0e6f23f7ec0637088809d71e2952c2f61e0ef38045490c948888e0da3f8"
+      },
+      {
+        "spec_id": "social_query",
+        "definition": "Membership: Inspect content already on a social channel, such as recent posts, updates or trends.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "06dd3bf3d29d0d44d437d6c53ab059d6ff9e9fa6c1e6c3238299830447ae3bad"
+      },
+      {
+        "spec_id": "takeaway_order",
+        "definition": "Membership: Place an order for prepared food to be collected or delivered.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "6fc403e2d61d4ffe7ad5d4bd74e0cd3ca6fddbeda929cb29be9bbc99408d624c"
+      },
+      {
+        "spec_id": "takeaway_query",
+        "definition": "Membership: Obtain information about food delivery, including availability or the status of an existing order.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "4c9ba5aeb6a58c5f219c48f4b525fd19df15a8c1c31286013e617e8e615019bb"
+      },
+      {
+        "spec_id": "transport_query",
+        "definition": "Membership: Provide travel information such as directions, a route or service times.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "fdfecb41e5fc9b97f666afcb9c919743d46019ab5cf527d6d19f2f31839613de"
+      },
+      {
+        "spec_id": "transport_taxi",
+        "definition": "Membership: Arrange for a taxi or hired ride to pick someone up.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "e2db0916c4cf3a7e2cb80988269fa80c611556af2e183ecfe7c4d6e3e9cc8856"
+      },
+      {
+        "spec_id": "transport_ticket",
+        "definition": "Membership: Obtain or reserve a travel ticket for a journey.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "dc676c51abcf6427f148822ea26bbbacecebc2caa23b7a05c549fcd03e63e0ef"
+      },
+      {
+        "spec_id": "transport_traffic",
+        "definition": "Membership: Describe traffic conditions affecting a route, including congestion or delays.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "71894557e5a68f72682e42b2714a0fbf2768002e889707bd10058b3da316738d"
+      },
+      {
+        "spec_id": "weather_query",
+        "definition": "Membership: Report current or forecast weather conditions, such as temperature or expected rain.",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this intent apply?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition."
+        ],
+        "spec_version_sha256": "576ea5f0db96e590009bd883149aa6d5d20dbc7d6e16062106c365546b2e1929"
+      }
+    ]
+  },
+  "62466fd0b91bcb4bd216668a8f3cd6f4773cfd2b863c0deb26c01be938b198fb": {
+    "dataset": "MINDS_native14",
+    "cards": [
+      {
+        "spec_id": "abroad",
+        "definition": "Banking or card use while abroad. Membership: Check whether a card can be used on a trip or in another country. The question is whether banking will work away from home. Distinguish from card issues: here the goal is card usability abroad; for card issues, it is fixing a card that fails at payment. The decisive evidence is card usability abroad. Distinguish from card issues: fixing a card that fails at payment. Exclude when the main goal or topic is changing the address on file; or the limit on cash taken out.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "1cb2b8e34beb6df0899cbfc27f0df463887b0264319d63fc566201f218fa2343"
+      },
+      {
+        "spec_id": "address",
+        "definition": "Changing or checking the address recorded for the customer by the bank. Membership: Change the address held by the bank. Update the customer's details after moving home. Distinguish from joint account: here the goal is changing the address on file; for joint account, it is sharing account ownership. The decisive evidence is changing the address on file. Distinguish from abroad: card usability abroad.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "fc943ef1af0d4278d9bd06924b4fa6cf1240cef7af2b729e14c5cd919919d7fc"
+      },
+      {
+        "spec_id": "app_error",
+        "definition": "Reporting or seeking help with an error in the banking application. Membership: Resolve a banking app that will not load or work properly. Restore access through the banking app. Distinguish from card issues: here the goal is restoring access to the app; for card issues, it is fixing a card that fails at payment. Distinguish from high value payment: here the goal is restoring access to the app; for high value payment, it is making or confirming a large payment. The decisive evidence is restoring access to the app. Distinguish from card issues: fixing a card that fails at payment. Exclude when the main goal or topic is fixing a card that fails at payment.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "fe978bd6d110f853832ff556fedc29767e01ae2be77c99e569261370350acf51"
+      },
+      {
+        "spec_id": "atm_limit",
+        "definition": "Asking about or changing the limit on cash withdrawals from an ATM. Membership: Find the maximum amount of cash one can withdraw. Raise the cash withdrawal limit. Distinguish from cash deposit: here the goal is the limit on cash taken out; for cash deposit, it is putting cash in. Distinguish from high value payment: here the goal is the limit on cash taken out; for high value payment, it is making or confirming a large payment. The decisive evidence is the limit on cash taken out. Distinguish from abroad: card usability abroad.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "9f47cc3e9accd320532fe26402dfc9dfe1fae98ba23ec19e2d726ad0405b7948"
+      },
+      {
+        "spec_id": "balance",
+        "definition": "Checking the available balance or amount of money in an account. Membership: Find how much money is in the account now. Ask how much money is left or available in the account. Distinguish from latest transactions: here the goal is the amount available now; for latest transactions, it is which entries or payments occurred. The decisive evidence is the amount available now. Distinguish from joint account: sharing account ownership.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "a2c9a21e4339fa720d501f5f78f0cbb9031e36c17bd32d14f04cac0524ad7438"
+      },
+      {
+        "spec_id": "business_loan",
+        "definition": "Asking about or applying for a loan for a business. Membership: Ask about borrowing for a business. Ask about a new or existing loan. Distinguish from joint account: here the goal is borrowing for a business; for joint account, it is sharing account ownership. The decisive evidence is borrowing for a business. Distinguish from joint account: sharing account ownership.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "d8862b0f85eef302f342d77ce144fbb12998d5845f378b19ff821c349620a491"
+      },
+      {
+        "spec_id": "card_issues",
+        "definition": "Reporting or seeking help with a problem with a bank card. Membership: Resolve a payment the card issuer or merchant has declined. Find out why a card will not work when paying. Distinguish from freeze: here the goal is fixing a card that fails at payment; for freeze, it is stopping further card use. The decisive evidence is fixing a card that fails at payment. Distinguish from app error: restoring access to the app. Exclude when the main goal or topic is card usability abroad; or restoring access to the app; or stopping further card use.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "f7f6d27028bf12807399c77ef3c06cd63887c84c48c0af0ef0b6c107545097fb"
+      },
+      {
+        "spec_id": "cash_deposit",
+        "definition": "Asking about or making a deposit of physical cash into an account. Membership: Put money into an account. The requested direction is into the account. Distinguish from atm limit: here the goal is putting cash in; for atm limit, it is the limit on cash taken out. Distinguish from direct debit: here the goal is putting cash in; for direct debit, it is managing the debit authorization. The decisive evidence is putting cash in. Distinguish from high value payment: making or confirming a large payment. Exclude when the main goal or topic is sharing account ownership.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "53f4551e479eafc14ed94b26e8fed461380f79d6e367fbf2df6f05d6d8e446d3"
+      },
+      {
+        "spec_id": "direct_debit",
+        "definition": "Asking about, arranging or managing a direct debit payment authorization. Membership: Ask how direct debits work or how to manage them. Cancel or return a debit made under that arrangement. Distinguish from pay bill: here the goal is managing the debit authorization; for pay bill, it is settling a particular bill. The decisive evidence is managing the debit authorization. Distinguish from latest transactions: which entries or payments occurred.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "8a6304c5b38ccb522e30fb4e5fcd52d146de64b4efd34173863b4122cd4f33f1"
+      },
+      {
+        "spec_id": "freeze",
+        "definition": "Requesting or asking about freezing or blocking a banking facility. Membership: Stop further use by blocking or freezing the card. Prevent further transactions after loss or theft. Distinguish from card issues: here the goal is stopping further card use; for card issues, it is fixing a card that fails at payment. The decisive evidence is stopping further card use. Distinguish from card issues: fixing a card that fails at payment.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "1bbcaf34d25c6a282578df8c2a14cccb695329f4891285f1352e587cb91205aa"
+      },
+      {
+        "spec_id": "high_value_payment",
+        "definition": "Asking about or arranging a payment of a large monetary amount. Membership: Arrange a large payment or transfer. Resolve confirmation by SMS or code while making a large payment. Distinguish from pay bill: here the goal is making or confirming a large payment; for pay bill, it is settling a particular bill. Distinguish from app error: here the goal is making or confirming a large payment; for app error, it is restoring access to the app. The decisive evidence is making or confirming a large payment. Distinguish from pay bill: settling a particular bill. Exclude when the main goal or topic is putting cash in; or settling a particular bill.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "0b06f3da193e275b5e5297fa120c5300b6c8aa185a73d5d09852ff40fddc0852"
+      },
+      {
+        "spec_id": "joint_account",
+        "definition": "Asking about, opening or managing a bank account shared by multiple holders. Membership: Open or set up an account with joint holders. Share account ownership with a partner or spouse. Distinguish from address: here the goal is sharing account ownership; for address, it is changing the address on file. The decisive evidence is sharing account ownership. Distinguish from cash deposit: putting cash in. Exclude when the main goal or topic is the amount available now; or borrowing for a business.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "7e602d226ab48366f0b8f9cfcd7b3706d31ae43841503062db3afb4f43084f8e"
+      },
+      {
+        "spec_id": "latest_transactions",
+        "definition": "Requesting or checking recent account transactions or transaction history. Membership: See the most recent entries or transaction history. Identify an unfamiliar payment among account entries. Distinguish from balance: here the goal is which entries or payments occurred; for balance, it is the amount available now. The decisive evidence is which entries or payments occurred. Distinguish from pay bill: settling a particular bill. Exclude when the main goal or topic is managing the debit authorization.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "90cf5338537831fa8d982dda279dbc567fb04bc5046d400fd536154f80488847"
+      },
+      {
+        "spec_id": "pay_bill",
+        "definition": "Asking about or making a payment to settle a bill. Membership: Settle a bill or invoice. Ask how to pay a specific bill, such as a credit card or electricity bill. Distinguish from direct debit: here the goal is settling a particular bill; for direct debit, it is managing the debit authorization. The decisive evidence is settling a particular bill. Distinguish from high value payment: making or confirming a large payment. Exclude when the main goal or topic is making or confirming a large payment; or which entries or payments occurred.",
+        "template_version": "jev-single-card-v1",
+        "question": "Is the event assigned to this audio under the supplied annotation rules this candidate?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Use the complete spoken request as evidence for every supplied question.",
+          "Use the supplied candidate definitions; do not assume an unspoken value or role.",
+          "Fill the provided typed spans in one forward pass without generating text.",
+          "The benchmark assigns exactly one event under the supplied ontology and annotation rules. For each candidate judge whether it is that assigned event. This is not semantic mention detection."
+        ],
+        "spec_version_sha256": "c0fa62029e4e54b195c0af806e31dfc0be816569e9a7a88e2c726e0903a21968"
+      }
+    ]
+  },
+  "d960ffe3590226e1fb461ea2e52680ac3374244e9c419f8481848d5773e55665": {
+    "dataset": "SIB_FLEURS_eng_topic7",
+    "cards": [
+      {
+        "spec_id": "science/technology",
+        "definition": "science/technology The decisive evidence is science/technology as the main topic (for example, internet, lenses, atoms, sun). Distinguish from geography: geography as the main topic (for example, earth, islands, turkey, mountain).",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this answer the supplied question about the audio?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Which topic best describes what the speaker is talking about?"
+        ],
+        "spec_version_sha256": "f80ea63ecb07deb910d5d1fa9ec1b8be8635156948fdd9483b3ecd66101baf5d"
+      },
+      {
+        "spec_id": "travel",
+        "definition": "travel The decisive evidence is travel as the main topic (for example, tourist, visit, travel, trip). Distinguish from geography: geography as the main topic (for example, earth, islands, turkey, mountain). Exclude when the main goal or topic is geography as the main topic (for example, earth, islands, turkey, mountain).",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this answer the supplied question about the audio?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Which topic best describes what the speaker is talking about?"
+        ],
+        "spec_version_sha256": "151defef0a5a3b11dee754daf22638decb3ac29a87786af91ee11f4f66c20d5c"
+      },
+      {
+        "spec_id": "politics",
+        "definition": "politics The decisive evidence is politics as the main topic (for example, government, election, prime minister, protest). Distinguish from geography: geography as the main topic (for example, earth, islands, turkey, mountain). Exclude when the main goal or topic is sports as the main topic (for example, olympic, club, games, match); or health as the main topic (for example, infected, health, disease, diseases); or entertainment as the main topic (for example, show, band, japanese, festivals).",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this answer the supplied question about the audio?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Which topic best describes what the speaker is talking about?"
+        ],
+        "spec_version_sha256": "59e201a1cad28ddc75cf7bd1dfb296d32902ae3327c50494e729f282d5559170"
+      },
+      {
+        "spec_id": "sports",
+        "definition": "sports The decisive evidence is sports as the main topic (for example, olympic, club, games, match). Distinguish from politics: politics as the main topic (for example, government, election, prime minister, protest).",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this answer the supplied question about the audio?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Which topic best describes what the speaker is talking about?"
+        ],
+        "spec_version_sha256": "9fc439b1cfb53b0a9de2ea3f1da9e1ea662ed74f181337fe4e2dfbe795b4d3ed"
+      },
+      {
+        "spec_id": "health",
+        "definition": "health The decisive evidence is health as the main topic (for example, infected, health, disease, diseases). Distinguish from politics: politics as the main topic (for example, government, election, prime minister, protest).",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this answer the supplied question about the audio?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Which topic best describes what the speaker is talking about?"
+        ],
+        "spec_version_sha256": "08d08d30684db8b8ba4521a89135f9301fa37ec7898a6348789bf37c55654034"
+      },
+      {
+        "spec_id": "entertainment",
+        "definition": "entertainment The decisive evidence is entertainment as the main topic (for example, show, band, japanese, festivals). Distinguish from politics: politics as the main topic (for example, government, election, prime minister, protest).",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this answer the supplied question about the audio?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Which topic best describes what the speaker is talking about?"
+        ],
+        "spec_version_sha256": "7e41b29e33836efc4cec4f68b041509995f1a8e0518f4d3db3f3893d5e84e85c"
+      },
+      {
+        "spec_id": "geography",
+        "definition": "geography The decisive evidence is geography as the main topic (for example, earth, islands, turkey, mountain). Distinguish from travel: travel as the main topic (for example, tourist, visit, travel, trip). Exclude when the main goal or topic is science/technology as the main topic (for example, internet, lenses, atoms, sun); or travel as the main topic (for example, tourist, visit, travel, trip); or politics as the main topic (for example, government, election, prime minister, protest).",
+        "template_version": "jev-single-card-v1",
+        "question": "Does this answer the supplied question about the audio?",
+        "requirements": [
+          "Listen to the whole recording. Judge the supplied intent using its definition.",
+          "Which topic best describes what the speaker is talking about?"
+        ],
+        "spec_version_sha256": "4b96c664b31a066f84049e64ac432f3a98f45af122a5fac174cd28d8eb69fb87"
+      }
+    ]
+  }
+}
