@@ -32,4 +32,6 @@ JEV-218 从 Qwen3-ASR-0.6B 基模型开始，在一个训练阶段同时学习 *
 
 JEV-218 的[逐样本 TEST 报告](experiments/results/218-test-reports/README.md)提供每个 checkpoint 的完整规约概率、参考标注和规约版本，可用于复算与错误分析。
 
+[训练样本与标签冲突经验库](wiki/reports/train-sample-label-conflicts.md)记录源 TRAIN 的冲突判定、隔离规则、采样池复核与 SLURP 复算案例。
+
 从[复现与扩展指南](experiments/reproduce-and-extend.md)核对结果、复算原始预测或登记新任务。实验统一使用 [run_experiment.py](run_experiment.py) 驱动。[GitHub Wiki](https://github.com/chaosxingxc-orion/multimodal-jev/wiki) · [Wiki 源文档](wiki/README.md) · [实验配置](experiments/README.md) · [工程规约](AGENTS.md)

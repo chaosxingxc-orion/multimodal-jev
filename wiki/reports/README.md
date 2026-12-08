@@ -9,6 +9,7 @@
 | 同一两阶段端点从意图识别迁移到了话题分类和词义判决。 | [逐任务分母与结果](JEV-211.md#末点评测恢复与结果) |
 | 源域离线工作点上，强化学习提高接收覆盖率，正确 Top-1 被转交的比例下降。 | [Harness 路由结果](JEV-206.md) |
 | 固定规约换录音能测到 Top-1 以外的误差。区分性、真卡绝对值和等价对尾部须一起验收。 | [端点概率诊断](JEV-213-select-postmortem.md) · [全量配对统计](JEV-214-paired-comparison.json) · [同句异人：真规约与竞争规约分别复算](JEV-214-equivalent-pair-audit.md) |
+| 样本标签冲突须在构造训练采样池前审计，难例资格和模型误收方向分别核对。 | [训练样本与标签冲突经验库](train-sample-label-conflicts.md) |
 | 固定精度参照后，声学复用与形状组批能提高评分吞吐；适用范围依赖模型和评测面板。 | [已锁定的推理配置与验收](JEV-209-inference-latency.md) · [评测工程经验](../../docs/collaboration/evaluation-performance-review.md) |
 
 完整实验包按[五步规约](../experiment-package.md)交付。端点报告保留分母、数据知识来源、策略身份和不确定性；启动收据或有限窗口只支持工程判断。
