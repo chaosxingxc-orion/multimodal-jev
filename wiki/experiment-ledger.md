@@ -62,6 +62,9 @@
 | JEV-221 | 58 | complete | [0.6B 类在线均值采样](../experiments/221-online-class-mean-0p6b.md) | 正式训练 116/116 步通过，四轮均为零候选重扫；E1–E4 的评测已汇总，四份指标与对应 checkpoint、哈希均已核对。[与 219 四点评测对照](reports/JEV-221-online-mean.md)：E4 Choice macro-F1 差值（SLURP / MINDS / SIB）为 −1.46 / +8.84 / +4.37 个百分点；三个面板的 0.1 间隔达标率均降低。 |
 | JEV-222 | 59 | complete | [0.6B 更新后 mean hidden](../experiments/222-post-update-mean-hidden-0p6b.md) | 116 步及四点评分收据已核验。[与 221 配对报告](reports/JEV-222-post-update-mean-hidden.md)：E4 Choice macro-F1 在 SLURP / MINDS / SIB 分别变化 +0.10 / −1.78 / −1.07 个百分点；未达到替代条件，固定 TRAIN 三强召回仍待验证。 |
 | JEV-223 | 60 | complete | [1.7B 更新后 mean hidden](../experiments/223-post-update-mean-hidden-1p7b.md) | 116 步及四轮三面板评分已核验。[与 220、222 配对复算](reports/JEV-223-post-update-mean-hidden.md)：E4 相对 220 的 SLURP / MINDS / SIB Choice macro-F1 为 −0.90 / +1.13 / +12.56 个百分点；训练步时缩短 36.6%，概率质量未满足全面替代判据。固定 TRAIN 三强召回待验证。 |
+| JEV-224 | 61 | 完成；Select 已复核 | [通信修复 v3](../experiments/224-225-supervised-v3.md) | 116 步及四点评测已核验。相对 222，E4 MINDS / SIB / SLURP Choice macro-F1 为 +2.78 / +5.07 / −1.75 个百分点，未达全面简化判据。先 224 后 222 E4，24 卡；SIB TRAIN 经参考推理打分。[Select 结果](reports/JEV-224-select.md)；[TRAIN 覆盖校准](../experiments/224-select-coverage.md)；[配对分析](reports/JEV-224-supervised-only.md) |
+| JEV-225 | 62 | DP24 验收通过，正式训练中 | [0.6B 完整目标 margin 0.3](../experiments/225-226-margin03.md) | 对照 222，四点评测及 E4 P90/P95；[旧纯监督 225](../experiments/224-225-supervised-v3.md) 保持暂停。 |
+| JEV-226 | 63 | 已准备，接续 225 | [1.7B 完整目标 margin 0.3](../experiments/225-226-margin03.md) | 对照 223，与新 225 共享训练评测流程。 |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |

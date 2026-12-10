@@ -10,6 +10,7 @@ Jev 直接听取录音，依据业务提供的[语义规约](reports/semantic-sp
 | 历史两阶段方案验证了哪些能力？ | [研究目标、算法与结论](reports/research-synthesis.md) |
 | 改变候选的语义规约，能否改善判决？ | [SLURP 规约库](reports/SLURP-68-source-cards.md) · [MINDS 固定权重换规约](reports/JEV-212-HOLDOUT.md) |
 | 在意图之外，语音判决还迁移到了哪些任务？ | [话题分类与多义词判决](reports/JEV-211.md#末点评测恢复与结果) |
+| 偏序排序目标能否直接改善同任务 Select？ | [SLURP 上保留两项排序目标提高仅真规约通过率；MINDS 与 SIB 的迁移结果分列](reports/JEV-224-select.md) |
 | 强化学习能否帮助 Harness 少转交正确结果？ | [已测接收与转交收益](reports/JEV-206.md) |
 | 选对意图后，分数是否也稳定？ | [Choice 与 Select 的端点结论](reports/JEV-214-results.md) |
 | 如何复核一个数字，或用同一工程研究新任务？ | [复现与扩展指南](../experiments/reproduce-and-extend.md) · [配置契约](../experiments/pipelines/README.md) |

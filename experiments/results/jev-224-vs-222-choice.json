@@ -1,0 +1,416 @@
+{
+  "series": [
+    "6a7cb622017f83533c2673641a794ae2c2892cb2facf3df3feab7186e58299a8",
+    "278fe8abe9292eaab73d047257b821ddd8dee17f6f59636c50e0e4444b80ca35"
+  ],
+  "epochs": {
+    "4": {
+      "SLURP_clean_TEST60": {
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.8579016242013702,
+          "top1_macro_f1": 0.8245199654889543,
+          "mean_gold_probability": 0.9738516088912594,
+          "mean_strongest_wrong_probability": 0.6820189490777265,
+          "mean_gold_minus_strongest_wrong": 0.2918326598135328,
+          "candidate_brier": 0.03406377785362247,
+          "positive_brier": 0.013603017901360695,
+          "negative_brier": 0.03441057039518624,
+          "gap_ge_0p1": 0.5112000615810947
+        },
+        "224": {
+          "queries": 12991,
+          "top1_accuracy": 0.8431991378646756,
+          "top1_macro_f1": 0.8070579183181046,
+          "mean_gold_probability": 0.9511812514114659,
+          "mean_strongest_wrong_probability": 0.7529701947200035,
+          "mean_gold_minus_strongest_wrong": 0.1982110566914625,
+          "candidate_brier": 0.04709049751003522,
+          "positive_brier": 0.011625360975713884,
+          "negative_brier": 0.047691601519091534,
+          "gap_ge_0p1": 0.5329073974289893
+        },
+        "fixed": 312,
+        "regressed": 503,
+        "macro_f1_delta": -0.01746204717084965,
+        "macro_f1_delta_ci95": [
+          -0.026476502138002057,
+          -0.00496235512464607
+        ],
+        "clusters": 2947,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        },
+        "preregistered_ci95": {
+          "macro_f1": [
+            -0.0243793787265382,
+            -0.010974348837658507
+          ],
+          "positive_brier": [
+            -0.0030134757464404427,
+            -0.0008596669112041714
+          ],
+          "negative_brier": [
+            0.012784598973121876,
+            0.013797892828207474
+          ]
+        }
+      },
+      "MINDS_native14": {
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8171253822629969,
+          "top1_macro_f1": 0.8116754004349146,
+          "mean_gold_probability": 0.9219293917036556,
+          "mean_strongest_wrong_probability": 0.8634220370211568,
+          "mean_gold_minus_strongest_wrong": 0.05850735468249879,
+          "candidate_brier": 0.388121593705512,
+          "positive_brier": 0.053994445294690024,
+          "negative_brier": 0.413823682044806,
+          "gap_ge_0p1": 0.19051987767584097
+        },
+        "224": {
+          "queries": 3270,
+          "top1_accuracy": 0.8452599388379205,
+          "top1_macro_f1": 0.8394270868209122,
+          "mean_gold_probability": 0.9026203370427649,
+          "mean_strongest_wrong_probability": 0.8632054297993634,
+          "mean_gold_minus_strongest_wrong": 0.03941490724340148,
+          "candidate_brier": 0.40541956755928865,
+          "positive_brier": 0.04474181225243634,
+          "negative_brier": 0.4331640102752004,
+          "gap_ge_0p1": 0.16605504587155964
+        },
+        "fixed": 203,
+        "regressed": 111,
+        "macro_f1_delta": 0.027751686385997454,
+        "macro_f1_delta_ci95": [
+          0.01921649168338508,
+          0.03637415245099584
+        ],
+        "clusters": 14,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        },
+        "preregistered_ci95": {
+          "macro_f1": [
+            0.01723563004751253,
+            0.038279298968833725
+          ],
+          "positive_brier": [
+            -0.013146909693041402,
+            -0.0055026622597220435
+          ],
+          "negative_brier": [
+            0.014394723982345507,
+            0.02425443751564007
+          ]
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.725,
+          "top1_macro_f1": 0.7152953308814268,
+          "mean_gold_probability": 0.8550195012373478,
+          "mean_strongest_wrong_probability": 0.8056199711332738,
+          "mean_gold_minus_strongest_wrong": 0.04939953010407407,
+          "candidate_brier": 0.3714116806635356,
+          "positive_brier": 0.08163887199688927,
+          "negative_brier": 0.4197071487746433,
+          "gap_ge_0p1": 0.284375
+        },
+        "224": {
+          "queries": 320,
+          "top1_accuracy": 0.778125,
+          "top1_macro_f1": 0.7660237400823512,
+          "mean_gold_probability": 0.7994936248822342,
+          "mean_strongest_wrong_probability": 0.7217365795921069,
+          "mean_gold_minus_strongest_wrong": 0.07775704529012728,
+          "candidate_brier": 0.2983948125193297,
+          "positive_brier": 0.08982926663189689,
+          "negative_brier": 0.33315573683390187,
+          "gap_ge_0p1": 0.325
+        },
+        "fixed": 23,
+        "regressed": 6,
+        "macro_f1_delta": 0.050728409200924474,
+        "macro_f1_delta_ci95": [
+          0.014720282250992683,
+          0.0901056593457908
+        ],
+        "clusters": 177,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        },
+        "preregistered_ci95": {
+          "macro_f1": [
+            0.021007915164733264,
+            0.08225090064912857
+          ],
+          "positive_brier": [
+            -0.005132035246575044,
+            0.022808589513237373
+          ],
+          "negative_brier": [
+            -0.10485579395532181,
+            -0.06834119196195385
+          ]
+        }
+      }
+    },
+    "1": {
+      "SLURP_clean_TEST60": {
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.8161034562389347,
+          "top1_macro_f1": 0.7671646653482704,
+          "mean_gold_probability": 0.937780952345203,
+          "mean_strongest_wrong_probability": 0.7724200981332114,
+          "mean_gold_minus_strongest_wrong": 0.16536085421199162,
+          "candidate_brier": 0.037474028157313266,
+          "positive_brier": 0.02856076508216528,
+          "negative_brier": 0.03762510041282424,
+          "gap_ge_0p1": 0.5153567854668617
+        },
+        "224": {
+          "queries": 12991,
+          "top1_accuracy": 0.7768455084289123,
+          "top1_macro_f1": 0.7329521155133254,
+          "mean_gold_probability": 0.9458718974459849,
+          "mean_strongest_wrong_probability": 0.9115842332301134,
+          "mean_gold_minus_strongest_wrong": 0.03428766421587154,
+          "candidate_brier": 0.11659738674923008,
+          "positive_brier": 0.010617470170195606,
+          "negative_brier": 0.11839365652175611,
+          "gap_ge_0p1": 0.17581402509429606
+        }
+      },
+      "MINDS_native14": {
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8226299694189603,
+          "top1_macro_f1": 0.8224262262918379,
+          "mean_gold_probability": 0.8797711875043498,
+          "mean_strongest_wrong_probability": 0.7966309441889377,
+          "mean_gold_minus_strongest_wrong": 0.08314024331541205,
+          "candidate_brier": 0.26640990309006546,
+          "positive_brier": 0.06294372773627474,
+          "negative_brier": 0.28206114734804927,
+          "gap_ge_0p1": 0.3259938837920489
+        },
+        "224": {
+          "queries": 3270,
+          "top1_accuracy": 0.673394495412844,
+          "top1_macro_f1": 0.6905256621487359,
+          "mean_gold_probability": 0.8986521631832426,
+          "mean_strongest_wrong_probability": 0.8840447672372199,
+          "mean_gold_minus_strongest_wrong": 0.014607395946022568,
+          "candidate_brier": 0.47184536755701134,
+          "positive_brier": 0.02581074618018509,
+          "negative_brier": 0.5061557230475364,
+          "gap_ge_0p1": 0.07431192660550459
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.646875,
+          "top1_macro_f1": 0.5929205322040262,
+          "mean_gold_probability": 0.5186085436565918,
+          "mean_strongest_wrong_probability": 0.42480730961506197,
+          "mean_gold_minus_strongest_wrong": 0.09380123404152982,
+          "candidate_brier": 0.13026375485129812,
+          "positive_brier": 0.34423679650268035,
+          "negative_brier": 0.0946015812427344,
+          "gap_ge_0p1": 0.428125
+        },
+        "224": {
+          "queries": 320,
+          "top1_accuracy": 0.65,
+          "top1_macro_f1": 0.6278945301289612,
+          "mean_gold_probability": 0.7249826079700142,
+          "mean_strongest_wrong_probability": 0.6957549341721461,
+          "mean_gold_minus_strongest_wrong": 0.02922767379786819,
+          "candidate_brier": 0.2888941900483218,
+          "positive_brier": 0.11531966290005027,
+          "negative_brier": 0.317823277906367,
+          "gap_ge_0p1": 0.240625
+        }
+      }
+    },
+    "2": {
+      "SLURP_clean_TEST60": {
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.842506350550381,
+          "top1_macro_f1": 0.8106134399132731,
+          "mean_gold_probability": 0.9729143873191709,
+          "mean_strongest_wrong_probability": 0.8151246620670816,
+          "mean_gold_minus_strongest_wrong": 0.1577897252520894,
+          "candidate_brier": 0.04091381110004955,
+          "positive_brier": 0.012638184220120183,
+          "negative_brier": 0.041393059013268695,
+          "gap_ge_0p1": 0.4078207990147025
+        },
+        "224": {
+          "queries": 12991,
+          "top1_accuracy": 0.8161034562389347,
+          "top1_macro_f1": 0.776342094519077,
+          "mean_gold_probability": 0.8971801833652167,
+          "mean_strongest_wrong_probability": 0.767989994235553,
+          "mean_gold_minus_strongest_wrong": 0.1291901891296637,
+          "candidate_brier": 0.0540603320271657,
+          "positive_brier": 0.023111422713466754,
+          "negative_brier": 0.054584889812143635,
+          "gap_ge_0p1": 0.5774767146486028
+        }
+      },
+      "MINDS_native14": {
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8510703363914373,
+          "top1_macro_f1": 0.8464078578483403,
+          "mean_gold_probability": 0.9212825563579794,
+          "mean_strongest_wrong_probability": 0.863980659843666,
+          "mean_gold_minus_strongest_wrong": 0.05730189651431336,
+          "candidate_brier": 0.3985624642159309,
+          "positive_brier": 0.048988796084277704,
+          "negative_brier": 0.4254527463799042,
+          "gap_ge_0p1": 0.21620795107033638
+        },
+        "224": {
+          "queries": 3270,
+          "top1_accuracy": 0.8324159021406727,
+          "top1_macro_f1": 0.8326280437091345,
+          "mean_gold_probability": 0.8562799597039409,
+          "mean_strongest_wrong_probability": 0.8008477239992002,
+          "mean_gold_minus_strongest_wrong": 0.055432235704740616,
+          "candidate_brier": 0.34150587796602994,
+          "positive_brier": 0.041586891568030665,
+          "negative_brier": 0.3645765692274145,
+          "gap_ge_0p1": 0.25321100917431194
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.778125,
+          "top1_macro_f1": 0.7654603198910426,
+          "mean_gold_probability": 0.8303409018699313,
+          "mean_strongest_wrong_probability": 0.7506006763665937,
+          "mean_gold_minus_strongest_wrong": 0.07974022550333756,
+          "candidate_brier": 0.310892335568477,
+          "positive_brier": 0.08377623846243827,
+          "negative_brier": 0.34874501841948347,
+          "gap_ge_0p1": 0.334375
+        },
+        "224": {
+          "queries": 320,
+          "top1_accuracy": 0.7375,
+          "top1_macro_f1": 0.7190397549697699,
+          "mean_gold_probability": 0.6658810137305409,
+          "mean_strongest_wrong_probability": 0.5980717402650043,
+          "mean_gold_minus_strongest_wrong": 0.06780927346553653,
+          "candidate_brier": 0.2059104311447974,
+          "positive_brier": 0.15270240131129467,
+          "negative_brier": 0.21477843611704786,
+          "gap_ge_0p1": 0.36875
+        }
+      }
+    },
+    "3": {
+      "SLURP_clean_TEST60": {
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.8562851204680163,
+          "top1_macro_f1": 0.8273664808982811,
+          "mean_gold_probability": 0.9437072494794223,
+          "mean_strongest_wrong_probability": 0.5456780872936382,
+          "mean_gold_minus_strongest_wrong": 0.39802916218578427,
+          "candidate_brier": 0.016169718870533728,
+          "positive_brier": 0.034112053522234904,
+          "negative_brier": 0.015865611503555747,
+          "gap_ge_0p1": 0.6629204834115926
+        },
+        "224": {
+          "queries": 12991,
+          "top1_accuracy": 0.8298822261565699,
+          "top1_macro_f1": 0.7954757914945996,
+          "mean_gold_probability": 0.9612540533960896,
+          "mean_strongest_wrong_probability": 0.8636805463853838,
+          "mean_gold_minus_strongest_wrong": 0.09757350701070575,
+          "candidate_brier": 0.0651605197750811,
+          "positive_brier": 0.008426980861217707,
+          "negative_brier": 0.06612210518040079,
+          "gap_ge_0p1": 0.40874451543376183
+        }
+      },
+      "MINDS_native14": {
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8397553516819571,
+          "top1_macro_f1": 0.835210756427059,
+          "mean_gold_probability": 0.8941157658026798,
+          "mean_strongest_wrong_probability": 0.7950468146814192,
+          "mean_gold_minus_strongest_wrong": 0.09906895112126055,
+          "candidate_brier": 0.2922120437730965,
+          "positive_brier": 0.07307060322841911,
+          "negative_brier": 0.30906907766114866,
+          "gap_ge_0p1": 0.27706422018348625
+        },
+        "224": {
+          "queries": 3270,
+          "top1_accuracy": 0.8403669724770643,
+          "top1_macro_f1": 0.836419253511402,
+          "mean_gold_probability": 0.9270217394272566,
+          "mean_strongest_wrong_probability": 0.8977134073153851,
+          "mean_gold_minus_strongest_wrong": 0.029308332111871595,
+          "candidate_brier": 0.4904378413398726,
+          "positive_brier": 0.025448146657697044,
+          "negative_brier": 0.5262062793923475,
+          "gap_ge_0p1": 0.12415902140672783
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.76875,
+          "top1_macro_f1": 0.7590654796945268,
+          "mean_gold_probability": 0.6773590456932197,
+          "mean_strongest_wrong_probability": 0.5457524729903526,
+          "mean_gold_minus_strongest_wrong": 0.13160657270286719,
+          "candidate_brier": 0.16888135726559408,
+          "positive_brier": 0.21943868427145521,
+          "negative_brier": 0.16045513609795053,
+          "gap_ge_0p1": 0.49375
+        },
+        "224": {
+          "queries": 320,
+          "top1_accuracy": 0.775,
+          "top1_macro_f1": 0.768633942361328,
+          "mean_gold_probability": 0.8323369980440475,
+          "mean_strongest_wrong_probability": 0.7746756200212985,
+          "mean_gold_minus_strongest_wrong": 0.057661378022748976,
+          "candidate_brier": 0.3376938563976844,
+          "positive_brier": 0.05875225708532461,
+          "negative_brier": 0.3841841229497443,
+          "gap_ge_0p1": 0.296875
+        }
+      }
+    }
+  },
+  "primary_interval": "E4: 224 minus 222; paired recordings sampled with replacement within each true label, preserving counts, 2000 replicates, RNG seed 21606. Legacy panel-cluster CI is secondary."
+}
