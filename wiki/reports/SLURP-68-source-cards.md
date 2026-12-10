@@ -6,6 +6,14 @@ TRAIN 共有 109,610 条准入录音、20,599 种规范化措辞。8 个仅 TRAI
 
 候选数与有金标的类别数不同。封存的 clean TEST 及额外 87 条合并后的官方 TEST 都只有 59 个实际金标类别；`cooking_query` 在二者均为 0 条，在 9,226 条 selection 中为 2 条。仍对每条音频计算全部 60 个候选的概率；clean TEST macro-F1 按 60 类取平均，零支持类记零。官方完整 TEST 独立报告准确率。
 
+## 与 AudioJev 的候选数对照
+
+两者都评意图 Top-1，不要求输出槽位。AudioJev 把一份候选菜单作为一道选择题：[公开接口](https://github.com/SihanLv/AudioJev-Inference/blob/8eeeab5e77d2c410fd6058e7bdf2b4125f11903e/audiojev_inference/api.py#L84-L85)对单题限定 2–36 个候选；[推理后端](https://github.com/SihanLv/AudioJev-Inference/blob/8eeeab5e77d2c410fd6058e7bdf2b4125f11903e/audiojev_inference/backend.py#L93-L96)要求 36 个互不相同的单 token 位置标签。36 是该版本原生 Choice 接口的上限，不能直接提交一道 60 选 1 的题。我们的接口对每个「录音、规约」配对独立打分，再在完整菜单取最高分；[222/223 的评测](JEV-223-post-update-mean-hidden.md)已在每条录音上比较 60 个候选，代价是每条录音需要计算 60 个配对分数。
+
+[AudioJev 表 1](https://arxiv.org/html/2610.01293v1#S5.T1)的 95.14% 是从官方 TRAIN 按说话人留出的 384 个音源上的 8 选 1；[表 11](https://arxiv.org/html/2610.01293v1#A4.T11)的 Publisher SLURP 91.89% 是官方 TEST 中 512 条录音的 8、36 候选汇总。能直接确认的是菜单容量差异；准确率对照须固定相同录音和逐题候选。若对 60 类先检索或分组再用 AudioJev 决选，应单列为另一套评测流程。
+
+## 规约明细
+
 下表的“邻类”按方向列出通过 TRAIN 双侧证据核对的类别。A 的规约提及 B，不代表 B 的规约也一定提及 A。破折号表示没有通过本版准入的边界；不能据此断言两个意图容易或不容易区分。测试卡仅呈现当前菜单内的邻类。模型接收的准确英文卡面、证据计数和未决说明见[冻结母库](../../configs/tasks/slurp/train-derived-68-cards-v1.json)，顺序见[测试菜单](../../configs/tasks/slurp/native-clean-60-menu.json)。
 
 | 意图 | 范围 | 成员定义（模型卡面的原文） | TRAIN 有向邻类 | TRAIN 录音 / 不同措辞 |
