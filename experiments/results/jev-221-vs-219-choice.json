@@ -1,0 +1,325 @@
+{
+  "series": [
+    "6cddbc8d9e0a2432408258aa2ba081bf68f6f64cc3534667e3df5ce9fe7541dc",
+    "9cc2643d18dd10f465836eee1cd4fa525575df9e90287d581b18083ff862c14e"
+  ],
+  "epochs": {
+    "4": {
+      "SLURP_clean_TEST60": {
+        "219": {
+          "queries": 12991,
+          "top1_accuracy": 0.8686783157570626,
+          "top1_macro_f1": 0.8381275581964865,
+          "mean_gold_probability": 0.9199741231635088,
+          "mean_strongest_wrong_probability": 0.3579599492174569,
+          "mean_gold_minus_strongest_wrong": 0.5620141739460519,
+          "candidate_brier": 0.01724000446674134,
+          "gap_ge_0p1": 0.794319144022785
+        },
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8582865060426449,
+          "top1_macro_f1": 0.8234972253587763,
+          "mean_gold_probability": 0.9758815471513671,
+          "mean_strongest_wrong_probability": 0.7000961509838662,
+          "mean_gold_minus_strongest_wrong": 0.27578539616750075,
+          "candidate_brier": 0.03215374589897594,
+          "gap_ge_0p1": 0.4687091063043646
+        },
+        "fixed": 372,
+        "regressed": 507,
+        "macro_f1_delta": -0.014630332837710203,
+        "macro_f1_delta_ci95": [
+          -0.025041016745927396,
+          -0.0054790298278394964
+        ],
+        "clusters": 2947,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        }
+      },
+      "MINDS_native14": {
+        "219": {
+          "queries": 3270,
+          "top1_accuracy": 0.7480122324159021,
+          "top1_macro_f1": 0.7411196932065376,
+          "mean_gold_probability": 0.7925427974324206,
+          "mean_strongest_wrong_probability": 0.686769614866415,
+          "mean_gold_minus_strongest_wrong": 0.1057731825660057,
+          "candidate_brier": 0.1735089300218635,
+          "gap_ge_0p1": 0.37033639143730884
+        },
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8345565749235474,
+          "top1_macro_f1": 0.8294826316510125,
+          "mean_gold_probability": 0.9392514080458059,
+          "mean_strongest_wrong_probability": 0.9122577460248957,
+          "mean_gold_minus_strongest_wrong": 0.026993662020910213,
+          "candidate_brier": 0.4829143935874381,
+          "gap_ge_0p1": 0.10825688073394496
+        },
+        "fixed": 384,
+        "regressed": 101,
+        "macro_f1_delta": 0.08836293844447496,
+        "macro_f1_delta_ci95": [
+          0.0747286444052046,
+          0.10169612407856236
+        ],
+        "clusters": 14,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "219": {
+          "queries": 320,
+          "top1_accuracy": 0.69375,
+          "top1_macro_f1": 0.6823016203462131,
+          "mean_gold_probability": 0.5102012506926258,
+          "mean_strongest_wrong_probability": 0.3846818595484365,
+          "mean_gold_minus_strongest_wrong": 0.12551939114418928,
+          "candidate_brier": 0.1331376248347762,
+          "gap_ge_0p1": 0.4625
+        },
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.73125,
+          "top1_macro_f1": 0.7259548108024523,
+          "mean_gold_probability": 0.827621037126778,
+          "mean_strongest_wrong_probability": 0.7419759990560124,
+          "mean_gold_minus_strongest_wrong": 0.08564503807076562,
+          "candidate_brier": 0.32104728825324524,
+          "gap_ge_0p1": 0.29375
+        },
+        "fixed": 33,
+        "regressed": 21,
+        "macro_f1_delta": 0.043653190456239166,
+        "macro_f1_delta_ci95": [
+          -0.0050454348964893755,
+          0.09848868717395547
+        ],
+        "clusters": 177,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        }
+      }
+    },
+    "1": {
+      "SLURP_clean_TEST60": {
+        "219": {
+          "queries": 12991,
+          "top1_accuracy": 0.8152567161881302,
+          "top1_macro_f1": 0.7696551679591385,
+          "mean_gold_probability": 0.7759281861021645,
+          "mean_strongest_wrong_probability": 0.4133708955538405,
+          "mean_gold_minus_strongest_wrong": 0.3625572905483241,
+          "candidate_brier": 0.01558544284077319,
+          "gap_ge_0p1": 0.7566007235778616
+        },
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8151797398198753,
+          "top1_macro_f1": 0.76252556798028,
+          "mean_gold_probability": 0.9478654170608823,
+          "mean_strongest_wrong_probability": 0.8394422451024581,
+          "mean_gold_minus_strongest_wrong": 0.10842317195842419,
+          "candidate_brier": 0.05303975136384527,
+          "gap_ge_0p1": 0.4436148102532523
+        }
+      },
+      "MINDS_native14": {
+        "219": {
+          "queries": 3270,
+          "top1_accuracy": 0.8452599388379205,
+          "top1_macro_f1": 0.8422636432494125,
+          "mean_gold_probability": 0.671655148199392,
+          "mean_strongest_wrong_probability": 0.4886021993268247,
+          "mean_gold_minus_strongest_wrong": 0.18305294887256732,
+          "candidate_brier": 0.07797198749117884,
+          "gap_ge_0p1": 0.653822629969419
+        },
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8110091743119267,
+          "top1_macro_f1": 0.8122324745617548,
+          "mean_gold_probability": 0.9040503749343003,
+          "mean_strongest_wrong_probability": 0.8551148671275204,
+          "mean_gold_minus_strongest_wrong": 0.048935507806779854,
+          "candidate_brier": 0.35892720685993634,
+          "gap_ge_0p1": 0.23761467889908258
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "219": {
+          "queries": 320,
+          "top1_accuracy": 0.634375,
+          "top1_macro_f1": 0.6103507323853553,
+          "mean_gold_probability": 0.2573768366826698,
+          "mean_strongest_wrong_probability": 0.2143129457370378,
+          "mean_gold_minus_strongest_wrong": 0.04306389094563201,
+          "candidate_brier": 0.10586278081919698,
+          "gap_ge_0p1": 0.228125
+        },
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.6375,
+          "top1_macro_f1": 0.5831258118328252,
+          "mean_gold_probability": 0.5821433561417507,
+          "mean_strongest_wrong_probability": 0.5074059723032406,
+          "mean_gold_minus_strongest_wrong": 0.07473738383851014,
+          "candidate_brier": 0.1526632698606671,
+          "gap_ge_0p1": 0.421875
+        }
+      }
+    },
+    "2": {
+      "SLURP_clean_TEST60": {
+        "219": {
+          "queries": 12991,
+          "top1_accuracy": 0.8508967746901701,
+          "top1_macro_f1": 0.8100304757234515,
+          "mean_gold_probability": 0.8972892959472204,
+          "mean_strongest_wrong_probability": 0.4326099366625021,
+          "mean_gold_minus_strongest_wrong": 0.46467935928471826,
+          "candidate_brier": 0.017647525843194737,
+          "gap_ge_0p1": 0.7981679624355323
+        },
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8398121776614579,
+          "top1_macro_f1": 0.8047147779956433,
+          "mean_gold_probability": 0.9813686539474824,
+          "mean_strongest_wrong_probability": 0.8972520748509341,
+          "mean_gold_minus_strongest_wrong": 0.08411657909654832,
+          "candidate_brier": 0.06129479273513756,
+          "gap_ge_0p1": 0.2724193672542529
+        }
+      },
+      "MINDS_native14": {
+        "219": {
+          "queries": 3270,
+          "top1_accuracy": 0.8067278287461773,
+          "top1_macro_f1": 0.8059102493558432,
+          "mean_gold_probability": 0.786865477165811,
+          "mean_strongest_wrong_probability": 0.6434491953163177,
+          "mean_gold_minus_strongest_wrong": 0.14341628184949334,
+          "candidate_brier": 0.13362305643848382,
+          "gap_ge_0p1": 0.5201834862385321
+        },
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8440366972477065,
+          "top1_macro_f1": 0.8391199156520385,
+          "mean_gold_probability": 0.9576624703089441,
+          "mean_strongest_wrong_probability": 0.9440240734617086,
+          "mean_gold_minus_strongest_wrong": 0.013638396847235546,
+          "candidate_brier": 0.5787701040566167,
+          "gap_ge_0p1": 0.08837920489296636
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "219": {
+          "queries": 320,
+          "top1_accuracy": 0.6625,
+          "top1_macro_f1": 0.634057377102063,
+          "mean_gold_probability": 0.407329318774282,
+          "mean_strongest_wrong_probability": 0.3324679495417513,
+          "mean_gold_minus_strongest_wrong": 0.0748613692325307,
+          "candidate_brier": 0.11283332166177445,
+          "gap_ge_0p1": 0.390625
+        },
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.778125,
+          "top1_macro_f1": 0.7651433955908163,
+          "mean_gold_probability": 0.8547245142806787,
+          "mean_strongest_wrong_probability": 0.7828416957287118,
+          "mean_gold_minus_strongest_wrong": 0.07188281855196692,
+          "candidate_brier": 0.34655276861606965,
+          "gap_ge_0p1": 0.28125
+        }
+      }
+    },
+    "3": {
+      "SLURP_clean_TEST60": {
+        "219": {
+          "queries": 12991,
+          "top1_accuracy": 0.8699099376491417,
+          "top1_macro_f1": 0.8414584066848693,
+          "mean_gold_probability": 0.8895780858834809,
+          "mean_strongest_wrong_probability": 0.3094304363645771,
+          "mean_gold_minus_strongest_wrong": 0.5801476495189037,
+          "candidate_brier": 0.008026834535360962,
+          "gap_ge_0p1": 0.8258794550073127
+        },
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8529751366330537,
+          "top1_macro_f1": 0.8204153621981455,
+          "mean_gold_probability": 0.9643718179549811,
+          "mean_strongest_wrong_probability": 0.6961540588158165,
+          "mean_gold_minus_strongest_wrong": 0.2682177591391646,
+          "candidate_brier": 0.027337303208865217,
+          "gap_ge_0p1": 0.5264413824955738
+        }
+      },
+      "MINDS_native14": {
+        "219": {
+          "queries": 3270,
+          "top1_accuracy": 0.7776758409785933,
+          "top1_macro_f1": 0.7729640318317327,
+          "mean_gold_probability": 0.7496405650415213,
+          "mean_strongest_wrong_probability": 0.604082524746625,
+          "mean_gold_minus_strongest_wrong": 0.14555804029489627,
+          "candidate_brier": 0.12436997920684353,
+          "gap_ge_0p1": 0.4559633027522936
+        },
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8321100917431192,
+          "top1_macro_f1": 0.8268946296000648,
+          "mean_gold_probability": 0.9307682205129211,
+          "mean_strongest_wrong_probability": 0.8883026465464254,
+          "mean_gold_minus_strongest_wrong": 0.04246557396649562,
+          "candidate_brier": 0.4325045821242684,
+          "gap_ge_0p1": 0.1654434250764526
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "219": {
+          "queries": 320,
+          "top1_accuracy": 0.740625,
+          "top1_macro_f1": 0.7337463852760221,
+          "mean_gold_probability": 0.3704559402387531,
+          "mean_strongest_wrong_probability": 0.24552597844885896,
+          "mean_gold_minus_strongest_wrong": 0.12492996178989416,
+          "candidate_brier": 0.10084594018408849,
+          "gap_ge_0p1": 0.446875
+        },
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.759375,
+          "top1_macro_f1": 0.7518507881597614,
+          "mean_gold_probability": 0.7938205103270775,
+          "mean_strongest_wrong_probability": 0.7023349752736976,
+          "mean_gold_minus_strongest_wrong": 0.09148553505337986,
+          "candidate_brier": 0.2614121287663559,
+          "gap_ge_0p1": 0.3875
+        }
+      }
+    }
+  }
+}

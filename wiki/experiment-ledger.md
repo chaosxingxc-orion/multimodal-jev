@@ -1,6 +1,6 @@
 # Jev 实验台账
 
-本页登记协议、运行与证据。研究方法、跨任务迁移及 Harness 收益见[研究综述](reports/research-synthesis.md)；模型输入中的旧称「知识卡」对应[语义规约](reports/semantic-specification.md)。已登记行按原始身份引用。
+本页登记协议、运行与证据。新实验默认按尺寸与[222 / 223 工程与算法基线](reports/class-mean-baseline.md)同轮比较；历史对照和冻结判据保留。研究方法、跨任务迁移及 Harness 收益见[研究综述](reports/research-synthesis.md)；模型输入中的旧称「知识卡」对应[语义规约](reports/semantic-specification.md)。已登记行按原始身份引用。
 
 ## 编号和状态
 
@@ -57,6 +57,11 @@
 | JEV-214-SELECT | 53 | complete | [214 Stage2 Select-only 分支](../experiments/stage2-select-mirror-214.md) | 92/92 步及双端点评测已审核。SLURP clean TEST macro-F1 82.30% → 83.15%，MINDS 76.74% → 75.38%；源域异人同句真规约分差 P90 10.98 → 9.85 个点。[执行报告](reports/JEV-214-SELECT.md) |
 | JEV-216 | 54 | complete | [全菜单难负卡与双侧执行阈值](../experiments/216-stage2-contract-margin.md) | 全部登记步骤已审核。[执行报告](reports/JEV-216.md) |
 | JEV-217 | 55 | registered | [基模型单阶段卡音联合训练](../experiments/217-single-stage-cartesian.md) | [16 点 PL 偏序期望奖励候选](../experiments/217-expected-partial-order.md)：Select 联合监督绝对概率与同卡一致性；排序采用策略期望奖励。旧冻结包与候选分开；训练与效果以独立收据为准。 |
+| JEV-219 | 56 | complete | [0.6B transcript 均值与归一化 InfoNCE](../experiments/219-transcript-mean-normalized-0p6b.md) | 0.6B / R128，DP24；各桶 micro 160、G=32、概率 margin 0.1；正式训练 116/116 步完成；四个 checkpoint 已完成三个 TEST 面板独立评分，间隔达标线 0.1。[训练曲线与评测接续](reports/JEV-219-g32.md)。[219/220：下一版 TRAIN 剔除 56 条；间隔、正例参照与混淆方向对照](../experiments/219-220-margin-eligibility-review.md) |
+| JEV-220 | 57 | complete | [1.7B transcript 均值与归一化 InfoNCE](../experiments/220-transcript-mean-normalized-1p7b.md) | DP24 训练 116/116 步；四个 checkpoint 均已独立完成 3 个 TEST 面板（每点 16,581 条），24 卡、每卡 6 副本；1.7B 的精度与容量修复已通过正式评测。[训练、同轮 219 对照和逐点评分](reports/JEV-220-g32.md)。 |
+| JEV-221 | 58 | complete | [0.6B 类在线均值采样](../experiments/221-online-class-mean-0p6b.md) | 正式训练 116/116 步通过，四轮均为零候选重扫；E1–E4 的评测已汇总，四份指标与对应 checkpoint、哈希均已核对。[与 219 四点评测对照](reports/JEV-221-online-mean.md)：E4 Choice macro-F1 差值（SLURP / MINDS / SIB）为 −1.46 / +8.84 / +4.37 个百分点；三个面板的 0.1 间隔达标率均降低。 |
+| JEV-222 | 59 | complete | [0.6B 更新后 mean hidden](../experiments/222-post-update-mean-hidden-0p6b.md) | 116 步及四点评分收据已核验。[与 221 配对报告](reports/JEV-222-post-update-mean-hidden.md)：E4 Choice macro-F1 在 SLURP / MINDS / SIB 分别变化 +0.10 / −1.78 / −1.07 个百分点；未达到替代条件，固定 TRAIN 三强召回仍待验证。 |
+| JEV-223 | 60 | complete | [1.7B 更新后 mean hidden](../experiments/223-post-update-mean-hidden-1p7b.md) | 116 步及四轮三面板评分已核验。[与 220、222 配对复算](reports/JEV-223-post-update-mean-hidden.md)：E4 相对 220 的 SLURP / MINDS / SIB Choice macro-F1 为 −0.90 / +1.13 / +12.56 个百分点；训练步时缩短 36.6%，概率质量未满足全面替代判据。固定 TRAIN 三强召回待验证。 |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |

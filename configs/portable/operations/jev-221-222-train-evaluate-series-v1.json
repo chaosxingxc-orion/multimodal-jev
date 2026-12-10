@@ -1,0 +1,43 @@
+{
+  "after": {
+    "training": {
+      "path": "${PREDECESSOR_TRAIN}",
+      "sha256": "5e8bf91fe22d570624a93ccdca256daffc8dc2fcf4e9da3722f5fbe63f10fc84"
+    },
+    "series": "${PREDECESSOR_SERIES}"
+  },
+  "experiments": [
+    {
+      "id": "JEV-221",
+      "training": {
+        "path": "configs/portable/operations/jev-221-online-class-mean-v1.json",
+        "sha256": "51d077076e9cb7f6435114a21dd4e95e89c4a978b6b85b0c2adfcaca3e17beec"
+      },
+      "evaluation": {
+        "path": "configs/portable/operations/jev-221-online-class-mean-profile-v3-evaluation.json",
+        "sha256": "1a62481939c899ce785ee287168b300e6522c4bf07df133f4f025596b0d4d618"
+      },
+      "bindings": {
+        "path": "${JEV_221_BINDINGS}",
+        "sha256": "${JEV_221_BINDINGS_SHA256}"
+      },
+      "prepare_sha256": "${JEV_221_PREPARE_SHA256}"
+    },
+    {
+      "id": "JEV-222",
+      "training": {
+        "path": "configs/portable/operations/jev-222-online-class-mean-v1.json",
+        "sha256": "f18503dd859a3d7df8511a743702a360790fa95f3d33535d4a23a18b4566a4c2"
+      },
+      "evaluation": {
+        "path": "configs/portable/operations/jev-222-online-class-mean-r384-reuse-v4-evaluation.json",
+        "sha256": "f166aca7924d2dfc27916158d16c9ef9847fb6e35dd076c2cd5895d016c093aa"
+      },
+      "bindings": {
+        "path": "${JEV_222_BINDINGS}",
+        "sha256": "${JEV_222_BINDINGS_SHA256}"
+      },
+      "prepare_sha256": "${JEV_222_PREPARE_SHA256}"
+    }
+  ]
+}

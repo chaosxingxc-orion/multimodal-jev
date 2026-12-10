@@ -1,0 +1,155 @@
+{
+  "micro_per_rank": 160,
+  "margin": 0.1,
+  "protocol": "one complete local training update per lane; paired anchors within bucket; no DP collectives",
+  "experiments": {
+    "219": [
+      {
+        "bucket": 0,
+        "G": 16,
+        "passed": true,
+        "step_s": 132.5598602294922,
+        "scan_s": 44.569114685058594,
+        "peak_reserved_GiB": 46.138671875,
+        "loss": 15.43423080444336,
+        "topk_sha256": "099593ed8c6f9879df59664d71d78bc492b73dcab266726bdd20152a7cf1d696"
+      },
+      {
+        "bucket": 1,
+        "G": 16,
+        "passed": true,
+        "step_s": 134.66831970214844,
+        "scan_s": 43.888343811035156,
+        "peak_reserved_GiB": 44.7734375,
+        "loss": 15.20254135131836,
+        "topk_sha256": "b574813ac976c480b4c80bf51e1399f1e2ee10cf88eb15b5d10dbbd3bba1b2a2"
+      },
+      {
+        "bucket": 2,
+        "G": 16,
+        "passed": true,
+        "step_s": 132.3909912109375,
+        "scan_s": 43.72208786010742,
+        "peak_reserved_GiB": 49.83984375,
+        "loss": 15.310362815856934,
+        "topk_sha256": "63619595defe9ecd3493381775b84715a9dad742e2f1d79b6522dc821a94ab21"
+      },
+      {
+        "bucket": 3,
+        "G": 16,
+        "passed": true,
+        "step_s": 134.3905487060547,
+        "scan_s": 43.439476013183594,
+        "peak_reserved_GiB": 51.236328125,
+        "loss": 15.072504043579102,
+        "topk_sha256": "fe54d712e099076e29801c262530642373059c4f0cb9c949e1a506e5e5bf52ef"
+      },
+      {
+        "bucket": 0,
+        "G": 32,
+        "passed": true,
+        "step_s": 145.01548767089844,
+        "scan_s": 44.07032012939453,
+        "peak_reserved_GiB": 24.162109375,
+        "loss": 15.43423080444336,
+        "topk_sha256": "099593ed8c6f9879df59664d71d78bc492b73dcab266726bdd20152a7cf1d696"
+      },
+      {
+        "bucket": 1,
+        "G": 32,
+        "passed": true,
+        "step_s": 138.5188751220703,
+        "scan_s": 42.517822265625,
+        "peak_reserved_GiB": 22.802734375,
+        "loss": 15.20254135131836,
+        "topk_sha256": "b574813ac976c480b4c80bf51e1399f1e2ee10cf88eb15b5d10dbbd3bba1b2a2"
+      },
+      {
+        "bucket": 2,
+        "G": 32,
+        "passed": true,
+        "step_s": 145.93011474609375,
+        "scan_s": 42.90995407104492,
+        "peak_reserved_GiB": 26.76953125,
+        "loss": 15.310362815856934,
+        "topk_sha256": "63619595defe9ecd3493381775b84715a9dad742e2f1d79b6522dc821a94ab21"
+      },
+      {
+        "bucket": 3,
+        "G": 32,
+        "passed": true,
+        "step_s": 134.35157775878906,
+        "scan_s": 42.168243408203125,
+        "peak_reserved_GiB": 18.884765625,
+        "loss": 15.072504043579102,
+        "topk_sha256": "fe54d712e099076e29801c262530642373059c4f0cb9c949e1a506e5e5bf52ef"
+      }
+    ],
+    "220": [
+      {
+        "bucket": 0,
+        "G": 16,
+        "passed": false,
+        "oom": true
+      },
+      {
+        "bucket": 1,
+        "G": 16,
+        "passed": false,
+        "oom": true
+      },
+      {
+        "bucket": 2,
+        "G": 16,
+        "passed": false,
+        "oom": true
+      },
+      {
+        "bucket": 3,
+        "G": 16,
+        "passed": false,
+        "oom": true
+      },
+      {
+        "bucket": 0,
+        "G": 32,
+        "passed": true,
+        "step_s": 203.8430633544922,
+        "scan_s": 89.70616912841797,
+        "peak_reserved_GiB": 40.591796875,
+        "loss": 15.064765930175781,
+        "topk_sha256": "16e2e547cbffdec9cc6830ebff49d7879569cc5735793a7212f83dc7fe1b229b"
+      },
+      {
+        "bucket": 1,
+        "G": 32,
+        "passed": true,
+        "step_s": 202.17958068847656,
+        "scan_s": 86.44551086425781,
+        "peak_reserved_GiB": 40.013671875,
+        "loss": 14.766810417175293,
+        "topk_sha256": "be64b64f37d19e7669fbb12381e397fec56e52259711b107d7af616ed24e336f"
+      },
+      {
+        "bucket": 2,
+        "G": 32,
+        "passed": true,
+        "step_s": 199.84730529785156,
+        "scan_s": 86.822265625,
+        "peak_reserved_GiB": 39.8515625,
+        "loss": 14.67834186553955,
+        "topk_sha256": "fed4197c5922898a3e55fa32591dd4c635c44f462f98f9ba0966808895c45ecd"
+      },
+      {
+        "bucket": 3,
+        "G": 32,
+        "passed": true,
+        "step_s": 204.46286010742188,
+        "scan_s": 86.10221862792969,
+        "peak_reserved_GiB": 40.505859375,
+        "loss": 14.640979766845703,
+        "topk_sha256": "b3ee9dd7c920bf6e518ee15232623622faf5bfd9c0f090c08194ddc1a5674bf1"
+      }
+    ]
+  }
+}

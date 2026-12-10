@@ -1,0 +1,148 @@
+{
+  "experiments": [
+    "JEV-219",
+    "JEV-220"
+  ],
+  "world_size": 24,
+  "microbatch_per_rank": [
+    320,
+    320,
+    256,
+    256
+  ],
+  "independent_updates_per_epoch_a": [
+    15,
+    15,
+    15,
+    15
+  ],
+  "independent_updates_per_epoch_b": [
+    17,
+    17,
+    17,
+    17
+  ],
+  "paired_updates_per_epoch": [
+    16,
+    16,
+    16,
+    16
+  ],
+  "bucket_objective": [
+    {
+      "bucket": 0,
+      "micro": 320,
+      "anchors": 45717,
+      "experiment_a_anchors_per_second": 0.6577997432743812,
+      "experiment_b_anchors_per_second": 0.6047955048234497,
+      "paired_seconds_per_anchor": 3.1736709475517273,
+      "throughput_cost_pct_a": 0.0,
+      "throughput_cost_pct_b": 0.0,
+      "common_safe_candidates": [
+        32,
+        64,
+        96,
+        128,
+        160,
+        192,
+        256,
+        320,
+        384,
+        448,
+        512
+      ]
+    },
+    {
+      "bucket": 1,
+      "micro": 320,
+      "anchors": 22586,
+      "experiment_a_anchors_per_second": 0.6324632969049921,
+      "experiment_b_anchors_per_second": 0.6329124018940877,
+      "paired_seconds_per_anchor": 3.161116898059845,
+      "throughput_cost_pct_a": 0.12702633889025705,
+      "throughput_cost_pct_b": 0.0,
+      "common_safe_candidates": [
+        32,
+        64,
+        96,
+        128,
+        160,
+        192,
+        256,
+        320,
+        384,
+        448,
+        512
+      ]
+    },
+    {
+      "bucket": 2,
+      "micro": 256,
+      "anchors": 25994,
+      "experiment_a_anchors_per_second": 0.6513747063474302,
+      "experiment_b_anchors_per_second": 0.5824889892007091,
+      "paired_seconds_per_anchor": 3.2519853115081787,
+      "throughput_cost_pct_a": 0.0,
+      "throughput_cost_pct_b": 0.0,
+      "common_safe_candidates": [
+        32,
+        64,
+        96,
+        128,
+        160,
+        192,
+        256,
+        320,
+        384,
+        448,
+        512
+      ]
+    },
+    {
+      "bucket": 3,
+      "micro": 256,
+      "anchors": 15253,
+      "experiment_a_anchors_per_second": 0.58239910977431,
+      "experiment_b_anchors_per_second": 0.6134668743488146,
+      "paired_seconds_per_anchor": 3.347115457057953,
+      "throughput_cost_pct_a": 6.508240145294852,
+      "throughput_cost_pct_b": 0.0,
+      "common_safe_candidates": [
+        32,
+        64,
+        96,
+        128,
+        160,
+        192,
+        256,
+        320,
+        384,
+        448,
+        512
+      ]
+    }
+  ],
+  "tail_packing": {
+    "mode": "cross_bucket_v1",
+    "seconds_per_anchor": [
+      3.1736709475517273,
+      3.161116898059845,
+      3.2519853115081787,
+      3.347115457057953
+    ]
+  },
+  "selection_metric": "paired_measured_throughput_with_explicit_shared_bucket_constraints",
+  "fixed_microbatch_per_rank": [
+    null,
+    null,
+    null,
+    256
+  ],
+  "probe_sha256": [
+    "c2c11fa172c8778b67e93b4da6737732c92aef371ee4c1047a8d4969e3297aef",
+    "86fa76f22568b6d8e615c51e4d384dded53d5e99ecbfd9042eb1802a05c62026"
+  ],
+  "schedule_sha256": "69182b9ca60a7a95ee03d8fd550246dc37c3971da22c8e390f40ce4c6ad41a8a",
+  "status": "shared_single_device_throughput_selected_dp_finite_pending",
+  "training_dispatch_allowed": false
+}

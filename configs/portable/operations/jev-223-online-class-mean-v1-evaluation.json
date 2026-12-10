@@ -1,0 +1,113 @@
+{
+  "output": "${READOUT_RUN}-evaluation-r384-reuse-v4",
+  "deployment": "${PROFILE_EVAL_DEPLOYMENT}",
+  "fit_harness_thresholds": false,
+  "eval_single_validation": true,
+  "eval_plan": "${JEV216_EVAL_PLAN}",
+  "eval_score": "${JEV216_EVAL_SCORE}",
+  "old_parent": {
+    "path": "${CARD_PAIR_PRIOR}/entry/parent.json",
+    "sha256": "6dca4fb5f8c63d7f62b7d3128ab32253fe4c4149637f9e406de2314e21dc01b7"
+  },
+  "old_cards_view": {
+    "path": "${CARD_PAIR_PRIOR}/entry/cards.json",
+    "sha256": "c514f0890f48f0213f066195426e87a6820ee144fac9f1b51130c70991485d0d"
+  },
+  "training_labels": 68,
+  "source_card_datasets": [
+    "SLURP_clean_TEST60"
+  ],
+  "batch": 8,
+  "pair_batch": 32,
+  "token_cache_entries": 1024,
+  "io_workers": 8,
+  "progress_interval": 16,
+  "sample_blocks": {
+    "devices": [
+      0
+    ],
+    "batches_per_block": 4,
+    "prefetch": 16,
+    "replicas_per_device": "${JEV216_EVAL_REPLICAS}"
+  },
+  "cache_container": {
+    "cpus": 8,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "eval_container": {
+    "cpus": 12,
+    "memory": "1024g",
+    "shm": "2g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py",
+    "configs/portable/operations/fixed-card-select-pool.json"
+  ],
+  "max_batch_audio_chunks": 192,
+  "parity_pairs": 4,
+  "single_card_modes": {
+    "SLURP_clean_TEST60": "from_projection_profile",
+    "MINDS_native14": "from_projection_profile",
+    "SIB_FLEURS_eng_topic7": "from_projection_profile"
+  },
+  "finite_policy_parity": {
+    "batches_per_block": 4,
+    "edge_and_middle": true
+  },
+  "dataset_subset": [
+    "SLURP_clean_TEST60",
+    "MINDS_native14",
+    "SIB_FLEURS_eng_topic7"
+  ],
+  "shared_evaluation_inputs": "${JEV216_EVAL_INPUTS}",
+  "test_rosters": {},
+  "train_derived_overlays": "${REVIEW_HOLDOUT}",
+  "source_card_projections": {
+    "SLURP_clean_TEST60": {
+      "bank": {
+        "path": "configs/tasks/slurp/sft-68-plain-rules-v1.json",
+        "sha256": "cc8a26f3ccd2e6794072409fe2de76b0bbd6cb1c0df4c356ed83546cc21623ea"
+      },
+      "menu": {
+        "path": "configs/tasks/slurp/native-clean-60-menu.json",
+        "sha256": "40090f77ad9fb3b010886a0b3200fc3ec3a93cc780522d86484ccded31a55676"
+      },
+      "criteria": {
+        "path": "configs/tasks/slurp/train-semantic-criteria-v1.json",
+        "sha256": "3acfaaf048ea81e12539bf5917d8927272618a06ccbdb6974163910c3c59a8de"
+      }
+    }
+  },
+  "execution_design": "${JEV216_DESIGN}",
+  "node_bindings": "${PROFILE_EVAL_NODES}",
+  "pooled_stage2_endpoint": {
+    "stage1_receipt": "${MODEL_ROOT}/endpoint/receipt.json",
+    "stage2_result": "${JEV216_STAGE2_RESULT}",
+    "stage2_arm": "single-stage-cartesian",
+    "fresh_design": {
+      "path": "configs/experiments/jev-223-online-class-mean-v1.json",
+      "sha256": "943f37dc35405f38c1adc501560e790b971488fec155400b7c1c303ed8487b89"
+    },
+    "fresh_prepared": "${READOUT_RUN}"
+  },
+  "deployment_namespace": "jev223-r384-reuse-v4",
+  "require_concurrent_workers": "${JEV216_EVAL_REPLICAS}",
+  "final_stage2_only": true,
+  "frozen_transfer_rules": "${CONTRACT_TRANSFER_RULES}",
+  "select_thresholds": {
+    "positive": 0.9,
+    "negative": 0.6,
+    "margin": 0.1
+  },
+  "evaluate_each_epoch": true,
+  "evaluation_seal_reader_node": "181",
+  "projection_profiles": {
+    "path": "configs/portable/evaluation/card-projection-profiles-v1.json",
+    "sha256": "5538ad9a9fc38223eb5150df8bd5e970fa8ffc710f428c09163c6f9f14f5e286"
+  }
+}

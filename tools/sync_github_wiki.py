@@ -86,7 +86,7 @@ def mirror(repo, wiki, revision, site):
         missing_count += len(missing)
     sidebar = GENERATED + "\n".join(
         f"- [{label}]({site}/wiki/{page})" for label, page in (
-            ("研究首页", "Home"), ("当前训练与公式", "anchor-partial-order"),
+            ("研究首页", "Home"), ("当前训练与公式", "class-mean-baseline"),
             ("研究结论与证据", "Reports"), ("实验台账", "experiment-ledger"),
             ("复现实验流程", "experiment-package"),
         ) if page in pages.values()

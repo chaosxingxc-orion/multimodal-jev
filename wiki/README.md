@@ -1,10 +1,12 @@
 # Jev 研究 Wiki
 
-Jev 用同一个语音模型为一段录音满足各条[语义规约](reports/semantic-specification.md)的程度打分。当前锁定的 218 训练方案从基模型单阶段联合优化：业务分支以 4 正、12 负学习判决分数、逐对概率间隔与组间偏序；音文分支让录音在七个候选中找回自身转写。局部 softmax 用于训练，Harness 读取独立成员分数。四轮端点的效果以独立评测为准。这里按研究问题保存结论；实验配置、机器参数和日常运行状态由各自的入口维护。
+Jev 直接听取录音，依据业务提供的[语义规约](reports/semantic-specification.md)输出候选成员分数。当前工程与算法基线为 **222（0.6B / R128）和 223（1.7B / R384）**：用更新后的真配对类中心抽取负类，在同一阶段训练局部对比、成员概率、音文对应和组间偏序。每个锚点只训练 16 个业务配对，推理仍直接对规约与录音评分。
+
+从[统一基线说明](reports/class-mean-baseline.md)进入两档配置、公式、复现入口及同尺寸对照。以 223 为例，类中心采样相对全扫节省训练时间并改善 SIB 排序，但未在 MINDS 上保持同等概率间隔。后续按任务分别验收 Choice 和 0.1 概率间隔。
 
 | 要回答的问题 | 阅读入口 |
 | --- | --- |
-| 两种 logit 怎样计算？怎样利用难例、语音对齐和偏序奖励？ | [218 采样、七项目标与推导](reports/anchor-partial-order.md) · [正式配置](../configs/experiments/jev-218-transcript-alignment-v3-formal.json) |
+| 两种 logit 怎样计算？怎样利用难例、语音对齐和偏序奖励？ | [222/223 类中心、配对与损失](reports/class-mean-baseline.md) · [损失推导及历史参数](reports/anchor-partial-order.md) |
 | 历史两阶段方案验证了哪些能力？ | [研究目标、算法与结论](reports/research-synthesis.md) |
 | 改变候选的语义规约，能否改善判决？ | [SLURP 规约库](reports/SLURP-68-source-cards.md) · [MINDS 固定权重换规约](reports/JEV-212-HOLDOUT.md) |
 | 在意图之外，语音判决还迁移到了哪些任务？ | [话题分类与多义词判决](reports/JEV-211.md#末点评测恢复与结果) |

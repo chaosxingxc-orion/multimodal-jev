@@ -1,0 +1,157 @@
+{
+  "epoch": 1,
+  "dataset": "SLURP_clean_TEST60",
+  "node": "181",
+  "training_receipt_sha256": "5e8bf91fe22d570624a93ccdca256daffc8dc2fcf4e9da3722f5fbe63f10fc84",
+  "scope": "selected first, middle, last pair of one failed production batch",
+  "pairs": [
+    "slurp:audio-1497862751.flac:0",
+    "slurp:audio-1497862751.flac:32",
+    "slurp:audio-1501690612.flac:3"
+  ],
+  "outputs": {
+    "reference": {
+      "logits": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "probabilities": [
+        0.07055959850549698,
+        0.9984021782875061,
+        0.07696083933115005
+      ]
+    },
+    "reuse_audio_tiles": {
+      "logits": [
+        -2.59375,
+        6.4375,
+        -2.515625
+      ],
+      "probabilities": [
+        0.06954174488782883,
+        0.9984021782875061,
+        0.07477004081010818
+      ]
+    },
+    "reuse_audio_attention": {
+      "logits": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "probabilities": [
+        0.07055959850549698,
+        0.9984021782875061,
+        0.07696083933115005
+      ]
+    },
+    "reuse_audio_length": {
+      "logits": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "probabilities": [
+        0.07055959850549698,
+        0.9984021782875061,
+        0.07696083933115005
+      ]
+    },
+    "bounded_batch": {
+      "logits": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "probabilities": [
+        0.07055959850549698,
+        0.9984021782875061,
+        0.07696083933115005
+      ]
+    },
+    "reuse_single_language": {
+      "logits": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "probabilities": [
+        0.07055959850549698,
+        0.9984021782875061,
+        0.07696083933115005
+      ]
+    }
+  },
+  "projection_ablation": {
+    "policy_id": "91538a216992e063feedec6cbceb9e6f985f49099e4b73ddac3d3f1c0e22c69d",
+    "controls": "identical sorted inputs, acoustic features, text-only collation, contiguous length attention, BF16 and head; only combined projection allowlist changes",
+    "logits": {
+      "all": [
+        -2.59375,
+        6.4375,
+        -2.515625
+      ],
+      "none": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "only_lora": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "except_lora": [
+        -2.59375,
+        6.4375,
+        -2.515625
+      ],
+      "self_attn.q_proj.base_layer": [
+        -2.625,
+        6.40625,
+        -2.5
+      ],
+      "self_attn.q_proj.lora_A.default": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "self_attn.q_proj.lora_B.default": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "self_attn.k_proj": [
+        -2.640625,
+        6.40625,
+        -2.5
+      ],
+      "self_attn.v_proj.base_layer": [
+        -2.625,
+        6.4375,
+        -2.5
+      ],
+      "self_attn.v_proj.lora_A.default": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "self_attn.v_proj.lora_B.default": [
+        -2.578125,
+        6.4375,
+        -2.484375
+      ],
+      "mlp.gate_proj": [
+        -2.625,
+        6.46875,
+        -2.515625
+      ],
+      "mlp.up_proj": [
+        -2.625,
+        6.4375,
+        -2.5
+      ]
+    }
+  }
+}

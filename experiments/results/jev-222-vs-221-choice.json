@@ -1,0 +1,626 @@
+{
+  "series": [
+    "9cc2643d18dd10f465836eee1cd4fa525575df9e90287d581b18083ff862c14e",
+    "6a7cb622017f83533c2673641a794ae2c2892cb2facf3df3feab7186e58299a8"
+  ],
+  "epochs": {
+    "4": {
+      "SLURP_clean_TEST60": {
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8582865060426449,
+          "top1_macro_f1": 0.8234972253587763,
+          "mean_gold_probability": 0.9758815471513671,
+          "mean_strongest_wrong_probability": 0.7000961509838662,
+          "mean_gold_minus_strongest_wrong": 0.27578539616750075,
+          "candidate_brier": 0.03215374589897594,
+          "gap_ge_0p1": 0.4687091063043646
+        },
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.8579016242013702,
+          "top1_macro_f1": 0.8245199654889543,
+          "mean_gold_probability": 0.9738516088912594,
+          "mean_strongest_wrong_probability": 0.6820189490777265,
+          "mean_gold_minus_strongest_wrong": 0.2918326598135328,
+          "candidate_brier": 0.03406377785362247,
+          "gap_ge_0p1": 0.5112000615810947
+        },
+        "fixed": 287,
+        "regressed": 292,
+        "macro_f1_delta": 0.0010227401301778904,
+        "macro_f1_delta_ci95": [
+          -0.007127439920761569,
+          0.007391957185749541
+        ],
+        "clusters": 2947,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        }
+      },
+      "MINDS_native14": {
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8345565749235474,
+          "top1_macro_f1": 0.8294826316510125,
+          "mean_gold_probability": 0.9392514080458059,
+          "mean_strongest_wrong_probability": 0.9122577460248957,
+          "mean_gold_minus_strongest_wrong": 0.026993662020910213,
+          "candidate_brier": 0.4829143935874381,
+          "gap_ge_0p1": 0.10825688073394496
+        },
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8171253822629969,
+          "top1_macro_f1": 0.8116754004349146,
+          "mean_gold_probability": 0.9219293917036556,
+          "mean_strongest_wrong_probability": 0.8634220370211568,
+          "mean_gold_minus_strongest_wrong": 0.05850735468249879,
+          "candidate_brier": 0.388121593705512,
+          "gap_ge_0p1": 0.19051987767584097
+        },
+        "fixed": 82,
+        "regressed": 139,
+        "macro_f1_delta": -0.017807231216097952,
+        "macro_f1_delta_ci95": [
+          -0.02831050132231312,
+          -0.007063941540505787
+        ],
+        "clusters": 14,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.73125,
+          "top1_macro_f1": 0.7259548108024523,
+          "mean_gold_probability": 0.827621037126778,
+          "mean_strongest_wrong_probability": 0.7419759990560124,
+          "mean_gold_minus_strongest_wrong": 0.08564503807076562,
+          "candidate_brier": 0.32104728825324524,
+          "gap_ge_0p1": 0.29375
+        },
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.725,
+          "top1_macro_f1": 0.7152953308814268,
+          "mean_gold_probability": 0.8550195012373478,
+          "mean_strongest_wrong_probability": 0.8056199711332738,
+          "mean_gold_minus_strongest_wrong": 0.04939953010407407,
+          "candidate_brier": 0.3714116806635356,
+          "gap_ge_0p1": 0.284375
+        },
+        "fixed": 6,
+        "regressed": 8,
+        "macro_f1_delta": -0.01065947992102545,
+        "macro_f1_delta_ci95": [
+          -0.0364501493127006,
+          0.013572843994054623
+        ],
+        "clusters": 177,
+        "cluster_key": "group",
+        "interval": {
+          "method": "paired_cluster_percentile_bootstrap",
+          "confidence": 0.95,
+          "samples": 2000,
+          "seed": 317
+        }
+      }
+    },
+    "1": {
+      "SLURP_clean_TEST60": {
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8151797398198753,
+          "top1_macro_f1": 0.76252556798028,
+          "mean_gold_probability": 0.9478654170608823,
+          "mean_strongest_wrong_probability": 0.8394422451024581,
+          "mean_gold_minus_strongest_wrong": 0.10842317195842419,
+          "candidate_brier": 0.05303975136384527,
+          "gap_ge_0p1": 0.4436148102532523
+        },
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.8161034562389347,
+          "top1_macro_f1": 0.7671646653482704,
+          "mean_gold_probability": 0.937780952345203,
+          "mean_strongest_wrong_probability": 0.7724200981332114,
+          "mean_gold_minus_strongest_wrong": 0.16536085421199162,
+          "candidate_brier": 0.037474028157313266,
+          "gap_ge_0p1": 0.5153567854668617
+        }
+      },
+      "MINDS_native14": {
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8110091743119267,
+          "top1_macro_f1": 0.8122324745617548,
+          "mean_gold_probability": 0.9040503749343003,
+          "mean_strongest_wrong_probability": 0.8551148671275204,
+          "mean_gold_minus_strongest_wrong": 0.048935507806779854,
+          "candidate_brier": 0.35892720685993634,
+          "gap_ge_0p1": 0.23761467889908258
+        },
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8226299694189603,
+          "top1_macro_f1": 0.8224262262918379,
+          "mean_gold_probability": 0.8797711875043498,
+          "mean_strongest_wrong_probability": 0.7966309441889377,
+          "mean_gold_minus_strongest_wrong": 0.08314024331541205,
+          "candidate_brier": 0.26640990309006546,
+          "gap_ge_0p1": 0.3259938837920489
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.6375,
+          "top1_macro_f1": 0.5831258118328252,
+          "mean_gold_probability": 0.5821433561417507,
+          "mean_strongest_wrong_probability": 0.5074059723032406,
+          "mean_gold_minus_strongest_wrong": 0.07473738383851014,
+          "candidate_brier": 0.1526632698606671,
+          "gap_ge_0p1": 0.421875
+        },
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.646875,
+          "top1_macro_f1": 0.5929205322040262,
+          "mean_gold_probability": 0.5186085436565918,
+          "mean_strongest_wrong_probability": 0.42480730961506197,
+          "mean_gold_minus_strongest_wrong": 0.09380123404152982,
+          "candidate_brier": 0.13026375485129812,
+          "gap_ge_0p1": 0.428125
+        }
+      }
+    },
+    "2": {
+      "SLURP_clean_TEST60": {
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8398121776614579,
+          "top1_macro_f1": 0.8047147779956433,
+          "mean_gold_probability": 0.9813686539474824,
+          "mean_strongest_wrong_probability": 0.8972520748509341,
+          "mean_gold_minus_strongest_wrong": 0.08411657909654832,
+          "candidate_brier": 0.06129479273513756,
+          "gap_ge_0p1": 0.2724193672542529
+        },
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.842506350550381,
+          "top1_macro_f1": 0.8106134399132731,
+          "mean_gold_probability": 0.9729143873191709,
+          "mean_strongest_wrong_probability": 0.8151246620670816,
+          "mean_gold_minus_strongest_wrong": 0.1577897252520894,
+          "candidate_brier": 0.04091381110004955,
+          "gap_ge_0p1": 0.4078207990147025
+        }
+      },
+      "MINDS_native14": {
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8440366972477065,
+          "top1_macro_f1": 0.8391199156520385,
+          "mean_gold_probability": 0.9576624703089441,
+          "mean_strongest_wrong_probability": 0.9440240734617086,
+          "mean_gold_minus_strongest_wrong": 0.013638396847235546,
+          "candidate_brier": 0.5787701040566167,
+          "gap_ge_0p1": 0.08837920489296636
+        },
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8510703363914373,
+          "top1_macro_f1": 0.8464078578483403,
+          "mean_gold_probability": 0.9212825563579794,
+          "mean_strongest_wrong_probability": 0.863980659843666,
+          "mean_gold_minus_strongest_wrong": 0.05730189651431336,
+          "candidate_brier": 0.3985624642159309,
+          "gap_ge_0p1": 0.21620795107033638
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.778125,
+          "top1_macro_f1": 0.7651433955908163,
+          "mean_gold_probability": 0.8547245142806787,
+          "mean_strongest_wrong_probability": 0.7828416957287118,
+          "mean_gold_minus_strongest_wrong": 0.07188281855196692,
+          "candidate_brier": 0.34655276861606965,
+          "gap_ge_0p1": 0.28125
+        },
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.778125,
+          "top1_macro_f1": 0.7654603198910426,
+          "mean_gold_probability": 0.8303409018699313,
+          "mean_strongest_wrong_probability": 0.7506006763665937,
+          "mean_gold_minus_strongest_wrong": 0.07974022550333756,
+          "candidate_brier": 0.310892335568477,
+          "gap_ge_0p1": 0.334375
+        }
+      }
+    },
+    "3": {
+      "SLURP_clean_TEST60": {
+        "221": {
+          "queries": 12991,
+          "top1_accuracy": 0.8529751366330537,
+          "top1_macro_f1": 0.8204153621981455,
+          "mean_gold_probability": 0.9643718179549811,
+          "mean_strongest_wrong_probability": 0.6961540588158165,
+          "mean_gold_minus_strongest_wrong": 0.2682177591391646,
+          "candidate_brier": 0.027337303208865217,
+          "gap_ge_0p1": 0.5264413824955738
+        },
+        "222": {
+          "queries": 12991,
+          "top1_accuracy": 0.8562851204680163,
+          "top1_macro_f1": 0.8273664808982811,
+          "mean_gold_probability": 0.9437072494794223,
+          "mean_strongest_wrong_probability": 0.5456780872936382,
+          "mean_gold_minus_strongest_wrong": 0.39802916218578427,
+          "candidate_brier": 0.016169718870533728,
+          "gap_ge_0p1": 0.6629204834115926
+        }
+      },
+      "MINDS_native14": {
+        "221": {
+          "queries": 3270,
+          "top1_accuracy": 0.8321100917431192,
+          "top1_macro_f1": 0.8268946296000648,
+          "mean_gold_probability": 0.9307682205129211,
+          "mean_strongest_wrong_probability": 0.8883026465464254,
+          "mean_gold_minus_strongest_wrong": 0.04246557396649562,
+          "candidate_brier": 0.4325045821242684,
+          "gap_ge_0p1": 0.1654434250764526
+        },
+        "222": {
+          "queries": 3270,
+          "top1_accuracy": 0.8397553516819571,
+          "top1_macro_f1": 0.835210756427059,
+          "mean_gold_probability": 0.8941157658026798,
+          "mean_strongest_wrong_probability": 0.7950468146814192,
+          "mean_gold_minus_strongest_wrong": 0.09906895112126055,
+          "candidate_brier": 0.2922120437730965,
+          "gap_ge_0p1": 0.27706422018348625
+        }
+      },
+      "SIB_FLEURS_eng_topic7": {
+        "221": {
+          "queries": 320,
+          "top1_accuracy": 0.759375,
+          "top1_macro_f1": 0.7518507881597614,
+          "mean_gold_probability": 0.7938205103270775,
+          "mean_strongest_wrong_probability": 0.7023349752736976,
+          "mean_gold_minus_strongest_wrong": 0.09148553505337986,
+          "candidate_brier": 0.2614121287663559,
+          "gap_ge_0p1": 0.3875
+        },
+        "222": {
+          "queries": 320,
+          "top1_accuracy": 0.76875,
+          "top1_macro_f1": 0.7590654796945268,
+          "mean_gold_probability": 0.6773590456932197,
+          "mean_strongest_wrong_probability": 0.5457524729903526,
+          "mean_gold_minus_strongest_wrong": 0.13160657270286719,
+          "candidate_brier": 0.16888135726559408,
+          "gap_ge_0p1": 0.49375
+        }
+      }
+    }
+  },
+  "train_anchor_weighted_epochs": {
+    "221": {
+      "1": {
+        "anchors": 109494,
+        "loss": 6.125127059841952,
+        "contrast": 0.712420143021151,
+        "positive_consistency": 0.049214506080307405,
+        "set_nll": 2.5648200044568243,
+        "expected_reward_loss": 0.33653965866539903,
+        "select_bce": 0.40730845656064335,
+        "all_pairs_margin": 0.25417679554932016,
+        "speech_nce": 1.8006471484223965,
+        "margin_group_hits": 0.48367947102124315,
+        "complete_order_count": 0.5977679142236104,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 0
+      },
+      "2": {
+        "anchors": 109494,
+        "loss": 1.8968061197402195,
+        "contrast": 0.13761211420084515,
+        "positive_consistency": 0.03810313193382922,
+        "set_nll": 0.3353005270063599,
+        "expected_reward_loss": 0.07858260494672528,
+        "select_bce": 0.08413487099532146,
+        "all_pairs_margin": 0.032778318793626464,
+        "speech_nce": 1.1902945505362492,
+        "margin_group_hits": 0.8169306080698486,
+        "complete_order_count": 0.9120682411821652,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 0
+      },
+      "3": {
+        "anchors": 109494,
+        "loss": 0.8780434249956266,
+        "contrast": 0.0854833635745694,
+        "positive_consistency": 0.02688816051995785,
+        "set_nll": 0.20718613636187314,
+        "expected_reward_loss": 0.05206254807151999,
+        "select_bce": 0.060068368561886916,
+        "all_pairs_margin": 0.023689856402488736,
+        "speech_nce": 0.4226649788062161,
+        "margin_group_hits": 0.856859736606572,
+        "complete_order_count": 0.9419968217436572,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 0
+      },
+      "4": {
+        "anchors": 109494,
+        "loss": 0.5761352756727183,
+        "contrast": 0.05869814772836935,
+        "positive_consistency": 0.01896415761632953,
+        "set_nll": 0.13091642620749266,
+        "expected_reward_loss": 0.034119295419393535,
+        "select_bce": 0.04127939364205669,
+        "all_pairs_margin": 0.01778742626279727,
+        "speech_nce": 0.27437041495980996,
+        "margin_group_hits": 0.8884779074652492,
+        "complete_order_count": 0.9607467075821506,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 0
+      }
+    },
+    "222": {
+      "1": {
+        "anchors": 109494,
+        "loss": 6.141677673382069,
+        "contrast": 0.710934636439768,
+        "positive_consistency": 0.04753436630163982,
+        "set_nll": 2.581806559033517,
+        "expected_reward_loss": 0.3387303136361656,
+        "select_bce": 0.4113851549860829,
+        "all_pairs_margin": 0.25674126498609523,
+        "speech_nce": 1.7945453631666033,
+        "margin_group_hits": 0.4816884943467222,
+        "complete_order_count": 0.5949184430197089,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 109494
+      },
+      "2": {
+        "anchors": 109494,
+        "loss": 1.7827601316828883,
+        "contrast": 0.13886141993083229,
+        "positive_consistency": 0.039027403209261895,
+        "set_nll": 0.3339114635077725,
+        "expected_reward_loss": 0.07806182600837336,
+        "select_bce": 0.07949273965541455,
+        "all_pairs_margin": 0.029988218912703764,
+        "speech_nce": 1.0834170647177397,
+        "margin_group_hits": 0.8224286262260946,
+        "complete_order_count": 0.9118764498511334,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 109494
+      },
+      "3": {
+        "anchors": 109494,
+        "loss": 0.9275761010198394,
+        "contrast": 0.09835160725972895,
+        "positive_consistency": 0.028932456833636516,
+        "set_nll": 0.2359742627432678,
+        "expected_reward_loss": 0.059753290763528706,
+        "select_bce": 0.06645652795999163,
+        "all_pairs_margin": 0.025423622222957395,
+        "speech_nce": 0.4126843090578613,
+        "margin_group_hits": 0.8354247721336329,
+        "complete_order_count": 0.9332748826419712,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 109494
+      },
+      "4": {
+        "anchors": 109494,
+        "loss": 0.745879802930509,
+        "contrast": 0.08460898180951275,
+        "positive_consistency": 0.024953967935250714,
+        "set_nll": 0.19037317997884895,
+        "expected_reward_loss": 0.0498390406601722,
+        "select_bce": 0.053702570397554404,
+        "all_pairs_margin": 0.02014347919526231,
+        "speech_nce": 0.3222585624043015,
+        "margin_group_hits": 0.8539737337205692,
+        "complete_order_count": 0.9433210952198294,
+        "rerank_forward_pairs": 0,
+        "post_update_stat_forward_pairs": 109494
+      }
+    }
+  },
+  "minds_e4_by_gold": {
+    "abroad": {
+      "n": 261,
+      "fixed": 7,
+      "lost": 6,
+      "net": 1,
+      "new_destinations": {
+        "card_issues": 1,
+        "direct_debit": 1,
+        "freeze": 1,
+        "joint_account": 1,
+        "pay_bill": 2
+      }
+    },
+    "address": {
+      "n": 251,
+      "fixed": 2,
+      "lost": 1,
+      "net": 1,
+      "new_destinations": {
+        "joint_account": 1
+      }
+    },
+    "app_error": {
+      "n": 203,
+      "fixed": 2,
+      "lost": 16,
+      "net": -14,
+      "new_destinations": {
+        "abroad": 1,
+        "balance": 4,
+        "card_issues": 2,
+        "cash_deposit": 1,
+        "direct_debit": 1,
+        "freeze": 5,
+        "joint_account": 2
+      }
+    },
+    "atm_limit": {
+      "n": 236,
+      "fixed": 4,
+      "lost": 6,
+      "net": -2,
+      "new_destinations": {
+        "abroad": 1,
+        "freeze": 1,
+        "high_value_payment": 1,
+        "balance": 3
+      }
+    },
+    "balance": {
+      "n": 241,
+      "fixed": 8,
+      "lost": 7,
+      "net": 1,
+      "new_destinations": {
+        "direct_debit": 1,
+        "joint_account": 1,
+        "latest_transactions": 5
+      }
+    },
+    "business_loan": {
+      "n": 231,
+      "fixed": 5,
+      "lost": 4,
+      "net": 1,
+      "new_destinations": {
+        "abroad": 1,
+        "app_error": 1,
+        "joint_account": 2
+      }
+    },
+    "card_issues": {
+      "n": 240,
+      "fixed": 1,
+      "lost": 30,
+      "net": -29,
+      "new_destinations": {
+        "abroad": 4,
+        "app_error": 2,
+        "atm_limit": 1,
+        "direct_debit": 5,
+        "freeze": 14,
+        "pay_bill": 4
+      }
+    },
+    "cash_deposit": {
+      "n": 244,
+      "fixed": 3,
+      "lost": 30,
+      "net": -27,
+      "new_destinations": {
+        "abroad": 5,
+        "balance": 2,
+        "business_loan": 4,
+        "direct_debit": 4,
+        "high_value_payment": 7,
+        "joint_account": 4,
+        "pay_bill": 4
+      }
+    },
+    "direct_debit": {
+      "n": 221,
+      "fixed": 5,
+      "lost": 5,
+      "net": 0,
+      "new_destinations": {
+        "abroad": 1,
+        "atm_limit": 1,
+        "latest_transactions": 1,
+        "pay_bill": 2
+      }
+    },
+    "freeze": {
+      "n": 223,
+      "fixed": 15,
+      "lost": 2,
+      "net": 13,
+      "new_destinations": {
+        "abroad": 1,
+        "direct_debit": 1
+      }
+    },
+    "high_value_payment": {
+      "n": 220,
+      "fixed": 8,
+      "lost": 14,
+      "net": -6,
+      "new_destinations": {
+        "abroad": 2,
+        "app_error": 1,
+        "card_issues": 4,
+        "cash_deposit": 1,
+        "direct_debit": 1,
+        "joint_account": 2,
+        "pay_bill": 3
+      }
+    },
+    "joint_account": {
+      "n": 239,
+      "fixed": 8,
+      "lost": 3,
+      "net": 5,
+      "new_destinations": {
+        "business_loan": 1,
+        "cash_deposit": 2
+      }
+    },
+    "latest_transactions": {
+      "n": 227,
+      "fixed": 1,
+      "lost": 1,
+      "net": 0,
+      "new_destinations": {
+        "freeze": 1
+      }
+    },
+    "pay_bill": {
+      "n": 233,
+      "fixed": 13,
+      "lost": 14,
+      "net": -1,
+      "new_destinations": {
+        "abroad": 1,
+        "app_error": 1,
+        "direct_debit": 4,
+        "freeze": 1,
+        "high_value_payment": 7
+      }
+    }
+  },
+  "seconds_per_step_first_to_last": {
+    "221": 147.15,
+    "222": 148.62834500869567
+  }
+}

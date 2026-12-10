@@ -1,0 +1,31 @@
+{
+  "execution_design": "${JEV216_DESIGN}",
+  "node_bindings": "${PHASE_NODES}",
+  "deployment": "${PHASE_DEPLOYMENT}",
+  "rendezvous": "${PHASE_RENDEZVOUS}",
+  "io_workers": 8,
+  "container": {
+    "cpus": 32,
+    "memory": "1024g",
+    "shm": "8g"
+  },
+  "source_patterns": [
+    "src/multimodal_jev/*.py",
+    "tools/reports/*.py",
+    "tools/jev/*.py",
+    "tools/__init__.py",
+    "tools/reports/__init__.py"
+  ],
+  "projected_audio_receipt": "${READOUT_PROJECTION}",
+  "packed_acoustics": "${PHASE_ACOUSTICS}",
+  "output": "${READOUT_RUN}",
+  "arms": {
+    "single-stage-cartesian": {}
+  },
+  "deployment_namespace": "jev-221-online-class-mean-v1",
+  "contract_select": {
+    "design": "configs/experiments/jev-221-online-class-mean-v1.json",
+    "alignment_parent": "${CLASS_MEAN_PARENT}",
+    "alignment_view": "${CLASS_MEAN_VIEW}"
+  }
+}

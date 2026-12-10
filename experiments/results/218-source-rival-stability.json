@@ -1,0 +1,3046 @@
+{
+  "scope": "source TRAIN calibration panel; frozen checkpoint proxy, stable native-order ties",
+  "index_sha256": "0f557b2ee9b235476bbae3796c9ea63551445d23e46ed8b4d8a162a0d21280f3",
+  "roster_sha256": "11f979070100b1983e55abc1664c4a10c91fdd4cc70b040257f22dd482d906a9",
+  "source_card_digest": "482a3a3b2f0d943ab97b324ce59d87c97280130eec28cdc09eb9e3ed801ab202",
+  "k": 3,
+  "margin": 0.3,
+  "recordings": 21244,
+  "menu": 60,
+  "observed_gold": 59,
+  "epochs": {
+    "epoch-1": {
+      "by_gold": {
+        "alarm_query": {
+          "n": 417,
+          "most_frequent": [
+            "alarm_remove",
+            "alarm_set",
+            "calendar_query"
+          ],
+          "top_k_mass": 0.6882494004796162,
+          "effective_labels": 8.645771889611744
+        },
+        "alarm_remove": {
+          "n": 174,
+          "most_frequent": [
+            "alarm_query",
+            "calendar_remove",
+            "alarm_set"
+          ],
+          "top_k_mass": 0.7528735632183908,
+          "effective_labels": 6.633488749728025
+        },
+        "alarm_set": {
+          "n": 525,
+          "most_frequent": [
+            "calendar_set",
+            "alarm_query",
+            "alarm_remove"
+          ],
+          "top_k_mass": 0.7771428571428571,
+          "effective_labels": 7.711583190485059
+        },
+        "audio_volume_down": {
+          "n": 84,
+          "most_frequent": [
+            "audio_volume_other",
+            "audio_volume_mute",
+            "iot_hue_lightdim"
+          ],
+          "top_k_mass": 0.7857142857142857,
+          "effective_labels": 4.810386398304361
+        },
+        "audio_volume_mute": {
+          "n": 277,
+          "most_frequent": [
+            "audio_volume_other",
+            "audio_volume_down",
+            "music_dislikeness"
+          ],
+          "top_k_mass": 0.555956678700361,
+          "effective_labels": 13.416555548470525
+        },
+        "audio_volume_other": {
+          "n": 8,
+          "most_frequent": [
+            "audio_volume_down",
+            "audio_volume_up",
+            "qa_stock"
+          ],
+          "top_k_mass": 0.875,
+          "effective_labels": 4.049922070538418
+        },
+        "audio_volume_up": {
+          "n": 309,
+          "most_frequent": [
+            "audio_volume_other",
+            "audio_volume_down",
+            "play_music"
+          ],
+          "top_k_mass": 0.535059331175836,
+          "effective_labels": 11.996920438135007
+        },
+        "calendar_query": {
+          "n": 916,
+          "most_frequent": [
+            "calendar_set",
+            "recommendation_events",
+            "datetime_query"
+          ],
+          "top_k_mass": 0.48689956331877726,
+          "effective_labels": 12.415157889957129
+        },
+        "calendar_remove": {
+          "n": 514,
+          "most_frequent": [
+            "lists_remove",
+            "calendar_set",
+            "alarm_remove"
+          ],
+          "top_k_mass": 0.7042801556420234,
+          "effective_labels": 5.748161865189396
+        },
+        "calendar_set": {
+          "n": 1749,
+          "most_frequent": [
+            "calendar_remove",
+            "calendar_query",
+            "alarm_set"
+          ],
+          "top_k_mass": 0.6085382123117973,
+          "effective_labels": 10.351830598401872
+        },
+        "cooking_recipe": {
+          "n": 319,
+          "most_frequent": [
+            "cooking_query",
+            "general_quirky",
+            "takeaway_order"
+          ],
+          "top_k_mass": 0.6363636363636364,
+          "effective_labels": 9.52977776743051
+        },
+        "datetime_convert": {
+          "n": 75,
+          "most_frequent": [
+            "datetime_query",
+            "qa_factoid",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.64,
+          "effective_labels": 9.040889849750183
+        },
+        "datetime_query": {
+          "n": 751,
+          "most_frequent": [
+            "qa_factoid",
+            "calendar_query",
+            "datetime_convert"
+          ],
+          "top_k_mass": 0.5929871282734133,
+          "effective_labels": 8.48928652712103
+        },
+        "email_addcontact": {
+          "n": 62,
+          "most_frequent": [
+            "email_querycontact",
+            "lists_createoradd",
+            "email_sendemail"
+          ],
+          "top_k_mass": 0.6344086021505376,
+          "effective_labels": 7.074281377602033
+        },
+        "email_query": {
+          "n": 983,
+          "most_frequent": [
+            "email_querycontact",
+            "email_sendemail",
+            "social_query"
+          ],
+          "top_k_mass": 0.6870125466259749,
+          "effective_labels": 8.130122627015528
+        },
+        "email_querycontact": {
+          "n": 200,
+          "most_frequent": [
+            "qa_factoid",
+            "general_quirky",
+            "email_addcontact"
+          ],
+          "top_k_mass": 0.655,
+          "effective_labels": 9.324542992357168
+        },
+        "email_sendemail": {
+          "n": 706,
+          "most_frequent": [
+            "email_query",
+            "email_addcontact",
+            "social_post"
+          ],
+          "top_k_mass": 0.5835694050991501,
+          "effective_labels": 9.705184773093322
+        },
+        "general_greet": {
+          "n": 19,
+          "most_frequent": [
+            "general_quirky",
+            "play_game",
+            "general_joke"
+          ],
+          "top_k_mass": 0.5789473684210527,
+          "effective_labels": 7.987387869591146
+        },
+        "general_joke": {
+          "n": 128,
+          "most_frequent": [
+            "general_quirky",
+            "play_game",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5703125,
+          "effective_labels": 10.695075425557093
+        },
+        "general_quirky": {
+          "n": 682,
+          "most_frequent": [
+            "qa_factoid",
+            "qa_definition",
+            "news_query"
+          ],
+          "top_k_mass": 0.33186705767350927,
+          "effective_labels": 24.929352875667984
+        },
+        "iot_cleaning": {
+          "n": 209,
+          "most_frequent": [
+            "general_quirky",
+            "play_game",
+            "iot_wemo_on"
+          ],
+          "top_k_mass": 0.42902711323763953,
+          "effective_labels": 18.731034235602745
+        },
+        "iot_coffee": {
+          "n": 245,
+          "most_frequent": [
+            "general_quirky",
+            "recommendation_locations",
+            "general_greet"
+          ],
+          "top_k_mass": 0.5768707482993198,
+          "effective_labels": 10.691479853623973
+        },
+        "iot_hue_lightchange": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lighton",
+            "iot_hue_lightup",
+            "iot_hue_lightdim"
+          ],
+          "top_k_mass": 0.6840796019900498,
+          "effective_labels": 7.919276701895407
+        },
+        "iot_hue_lightdim": {
+          "n": 93,
+          "most_frequent": [
+            "iot_hue_lightoff",
+            "iot_hue_lighton",
+            "audio_volume_down"
+          ],
+          "top_k_mass": 0.6487455197132617,
+          "effective_labels": 7.677408010792921
+        },
+        "iot_hue_lightoff": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lightdim",
+            "iot_wemo_off",
+            "iot_hue_lighton"
+          ],
+          "top_k_mass": 0.7587064676616916,
+          "effective_labels": 6.696730801459914
+        },
+        "iot_hue_lighton": {
+          "n": 2,
+          "most_frequent": [
+            "iot_hue_lightchange",
+            "play_music",
+            "iot_hue_lightup"
+          ],
+          "top_k_mass": 0.8333333333333333,
+          "effective_labels": 3.77976314968462
+        },
+        "iot_hue_lightup": {
+          "n": 56,
+          "most_frequent": [
+            "iot_hue_lighton",
+            "iot_hue_lightchange",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.75,
+          "effective_labels": 5.93107583219965
+        },
+        "iot_wemo_off": {
+          "n": 75,
+          "most_frequent": [
+            "iot_wemo_on",
+            "iot_hue_lightoff",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.6444444444444445,
+          "effective_labels": 9.20325617272815
+        },
+        "iot_wemo_on": {
+          "n": 37,
+          "most_frequent": [
+            "iot_wemo_off",
+            "iot_hue_lighton",
+            "play_radio"
+          ],
+          "top_k_mass": 0.5495495495495496,
+          "effective_labels": 10.598527925082507
+        },
+        "lists_createoradd": {
+          "n": 372,
+          "most_frequent": [
+            "lists_query",
+            "calendar_set",
+            "lists_remove"
+          ],
+          "top_k_mass": 0.5976702508960573,
+          "effective_labels": 10.621560661874126
+        },
+        "lists_query": {
+          "n": 370,
+          "most_frequent": [
+            "lists_createoradd",
+            "calendar_query",
+            "social_query"
+          ],
+          "top_k_mass": 0.5081081081081081,
+          "effective_labels": 11.74280447129653
+        },
+        "lists_remove": {
+          "n": 285,
+          "most_frequent": [
+            "calendar_remove",
+            "lists_createoradd",
+            "lists_query"
+          ],
+          "top_k_mass": 0.7941520467836256,
+          "effective_labels": 6.646440180712858
+        },
+        "music_dislikeness": {
+          "n": 11,
+          "most_frequent": [
+            "music_likeness",
+            "social_post",
+            "music_query"
+          ],
+          "top_k_mass": 0.6363636363636364,
+          "effective_labels": 6.391087569978655
+        },
+        "music_likeness": {
+          "n": 132,
+          "most_frequent": [
+            "play_music",
+            "music_query",
+            "music_dislikeness"
+          ],
+          "top_k_mass": 0.7398989898989898,
+          "effective_labels": 6.882463307445735
+        },
+        "music_query": {
+          "n": 266,
+          "most_frequent": [
+            "play_music",
+            "music_likeness",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.6791979949874687,
+          "effective_labels": 8.621248023127086
+        },
+        "music_settings": {
+          "n": 27,
+          "most_frequent": [
+            "play_music",
+            "music_likeness",
+            "music_dislikeness"
+          ],
+          "top_k_mass": 0.691358024691358,
+          "effective_labels": 6.8924714960890565
+        },
+        "news_query": {
+          "n": 1039,
+          "most_frequent": [
+            "social_query",
+            "general_quirky",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.6259223612447866,
+          "effective_labels": 9.794033818315464
+        },
+        "play_audiobook": {
+          "n": 431,
+          "most_frequent": [
+            "play_music",
+            "play_podcasts",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5498839907192575,
+          "effective_labels": 11.619108781280257
+        },
+        "play_game": {
+          "n": 157,
+          "most_frequent": [
+            "play_music",
+            "general_quirky",
+            "play_radio"
+          ],
+          "top_k_mass": 0.643312101910828,
+          "effective_labels": 9.532429881853222
+        },
+        "play_music": {
+          "n": 1250,
+          "most_frequent": [
+            "music_likeness",
+            "play_radio",
+            "music_query"
+          ],
+          "top_k_mass": 0.6389333333333334,
+          "effective_labels": 9.367541265131795
+        },
+        "play_podcasts": {
+          "n": 392,
+          "most_frequent": [
+            "play_radio",
+            "general_quirky",
+            "play_audiobook"
+          ],
+          "top_k_mass": 0.6488095238095238,
+          "effective_labels": 8.062803840436803
+        },
+        "play_radio": {
+          "n": 462,
+          "most_frequent": [
+            "play_music",
+            "play_podcasts",
+            "music_query"
+          ],
+          "top_k_mass": 0.5115440115440115,
+          "effective_labels": 14.89027531914217
+        },
+        "qa_currency": {
+          "n": 274,
+          "most_frequent": [
+            "general_quirky",
+            "qa_stock",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.7055961070559611,
+          "effective_labels": 8.446017379523663
+        },
+        "qa_definition": {
+          "n": 380,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "news_query"
+          ],
+          "top_k_mass": 0.6850877192982456,
+          "effective_labels": 10.422534497260301
+        },
+        "qa_factoid": {
+          "n": 614,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "qa_definition"
+          ],
+          "top_k_mass": 0.6172638436482085,
+          "effective_labels": 11.355319749854258
+        },
+        "qa_maths": {
+          "n": 116,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "qa_definition"
+          ],
+          "top_k_mass": 0.7040229885057472,
+          "effective_labels": 8.21213706839683
+        },
+        "qa_stock": {
+          "n": 358,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5465549348230913,
+          "effective_labels": 13.484797150717966
+        },
+        "recommendation_events": {
+          "n": 362,
+          "most_frequent": [
+            "calendar_query",
+            "recommendation_locations",
+            "news_query"
+          ],
+          "top_k_mass": 0.6049723756906077,
+          "effective_labels": 9.667147830060914
+        },
+        "recommendation_locations": {
+          "n": 334,
+          "most_frequent": [
+            "general_quirky",
+            "recommendation_events",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.6666666666666666,
+          "effective_labels": 9.996028668040188
+        },
+        "recommendation_movies": {
+          "n": 51,
+          "most_frequent": [
+            "recommendation_events",
+            "general_quirky",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.7058823529411764,
+          "effective_labels": 7.022232471043692
+        },
+        "social_post": {
+          "n": 576,
+          "most_frequent": [
+            "general_quirky",
+            "social_query",
+            "email_sendemail"
+          ],
+          "top_k_mass": 0.6354166666666666,
+          "effective_labels": 11.401309523321322
+        },
+        "social_query": {
+          "n": 152,
+          "most_frequent": [
+            "social_post",
+            "general_quirky",
+            "news_query"
+          ],
+          "top_k_mass": 0.7807017543859649,
+          "effective_labels": 6.28535165515435
+        },
+        "takeaway_order": {
+          "n": 218,
+          "most_frequent": [
+            "takeaway_query",
+            "recommendation_locations",
+            "cooking_recipe"
+          ],
+          "top_k_mass": 0.47706422018348627,
+          "effective_labels": 13.43810800940796
+        },
+        "takeaway_query": {
+          "n": 174,
+          "most_frequent": [
+            "takeaway_order",
+            "calendar_query",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.5019157088122606,
+          "effective_labels": 12.838106003510255
+        },
+        "transport_query": {
+          "n": 356,
+          "most_frequent": [
+            "transport_traffic",
+            "transport_ticket",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5299625468164794,
+          "effective_labels": 12.243463384440924
+        },
+        "transport_taxi": {
+          "n": 194,
+          "most_frequent": [
+            "transport_query",
+            "transport_traffic",
+            "transport_ticket"
+          ],
+          "top_k_mass": 0.5945017182130584,
+          "effective_labels": 10.320101203091491
+        },
+        "transport_ticket": {
+          "n": 273,
+          "most_frequent": [
+            "transport_query",
+            "transport_taxi",
+            "transport_traffic"
+          ],
+          "top_k_mass": 0.7081807081807082,
+          "effective_labels": 6.580932936374003
+        },
+        "transport_traffic": {
+          "n": 260,
+          "most_frequent": [
+            "transport_query",
+            "weather_query",
+            "news_query"
+          ],
+          "top_k_mass": 0.5192307692307692,
+          "effective_labels": 9.137260713912008
+        },
+        "weather_query": {
+          "n": 1207,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.7017398508699254,
+          "effective_labels": 9.273728944783644
+        }
+      },
+      "global_top_k_mass": 0.24650097282369926,
+      "macro_top_k_mass": 0.6356754979122121,
+      "macro_effective_labels": 9.544119986655168,
+      "boundary_ties": 0.009838071926190925,
+      "strongest_wrong_above_060": 0.5343626435699491,
+      "gap_below_margin": 0.4681321784974581
+    },
+    "epoch-2": {
+      "by_gold": {
+        "alarm_query": {
+          "n": 417,
+          "most_frequent": [
+            "alarm_remove",
+            "calendar_query",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.6442845723421263,
+          "effective_labels": 8.21780196194429,
+          "retention": 0.7090327737809753,
+          "independent_retention": 0.49488083394195925,
+          "tv": 0.15507593924860114
+        },
+        "alarm_remove": {
+          "n": 174,
+          "most_frequent": [
+            "alarm_query",
+            "alarm_set",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.657088122605364,
+          "effective_labels": 8.85990802568954,
+          "retention": 0.5919540229885057,
+          "independent_retention": 0.48439908398291276,
+          "tv": 0.32567049808429116
+        },
+        "alarm_set": {
+          "n": 525,
+          "most_frequent": [
+            "alarm_query",
+            "alarm_remove",
+            "calendar_set"
+          ],
+          "top_k_mass": 0.6844444444444445,
+          "effective_labels": 8.216508820923922,
+          "retention": 0.6457142857142857,
+          "independent_retention": 0.5238627362055934,
+          "tv": 0.2698412698412699
+        },
+        "audio_volume_down": {
+          "n": 84,
+          "most_frequent": [
+            "audio_volume_other",
+            "audio_volume_mute",
+            "music_settings"
+          ],
+          "top_k_mass": 0.5873015873015873,
+          "effective_labels": 8.025020511119097,
+          "retention": 0.6706349206349206,
+          "independent_retention": 0.5216836734693878,
+          "tv": 0.28571428571428575
+        },
+        "audio_volume_mute": {
+          "n": 277,
+          "most_frequent": [
+            "audio_volume_down",
+            "audio_volume_other",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.47653429602888087,
+          "effective_labels": 14.740128146170084,
+          "retention": 0.5800240673886884,
+          "independent_retention": 0.30546903170031325,
+          "tv": 0.2996389891696751
+        },
+        "audio_volume_other": {
+          "n": 8,
+          "most_frequent": [
+            "audio_volume_down",
+            "music_settings",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.8333333333333334,
+          "effective_labels": 4.6517218639429165,
+          "retention": 0.625,
+          "independent_retention": 0.6145833333333333,
+          "tv": 0.375
+        },
+        "audio_volume_up": {
+          "n": 309,
+          "most_frequent": [
+            "audio_volume_other",
+            "audio_volume_down",
+            "music_settings"
+          ],
+          "top_k_mass": 0.546925566343042,
+          "effective_labels": 12.01284316304264,
+          "retention": 0.5587918015102481,
+          "independent_retention": 0.3320032257726669,
+          "tv": 0.24919093851132684
+        },
+        "calendar_query": {
+          "n": 916,
+          "most_frequent": [
+            "calendar_set",
+            "calendar_remove",
+            "recommendation_events"
+          ],
+          "top_k_mass": 0.509825327510917,
+          "effective_labels": 12.692542007150406,
+          "retention": 0.5796943231441049,
+          "independent_retention": 0.30132911271714874,
+          "tv": 0.2656477438136827
+        },
+        "calendar_remove": {
+          "n": 514,
+          "most_frequent": [
+            "calendar_query",
+            "calendar_set",
+            "alarm_remove"
+          ],
+          "top_k_mass": 0.7321660181582361,
+          "effective_labels": 6.8805490983369255,
+          "retention": 0.7036316472114138,
+          "independent_retention": 0.574276925716766,
+          "tv": 0.18093385214007782
+        },
+        "calendar_set": {
+          "n": 1749,
+          "most_frequent": [
+            "calendar_remove",
+            "calendar_query",
+            "alarm_set"
+          ],
+          "top_k_mass": 0.5454545454545454,
+          "effective_labels": 13.114118316281191,
+          "retention": 0.6577091671431294,
+          "independent_retention": 0.40065607475556025,
+          "tv": 0.16523727844482564
+        },
+        "cooking_recipe": {
+          "n": 319,
+          "most_frequent": [
+            "general_quirky",
+            "cooking_query",
+            "takeaway_order"
+          ],
+          "top_k_mass": 0.6468129571577848,
+          "effective_labels": 9.244751160109052,
+          "retention": 0.6562173458725183,
+          "independent_retention": 0.46415948480590136,
+          "tv": 0.22048066875653083
+        },
+        "datetime_convert": {
+          "n": 75,
+          "most_frequent": [
+            "datetime_query",
+            "qa_factoid",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.6311111111111111,
+          "effective_labels": 9.963804788709473,
+          "retention": 0.7777777777777778,
+          "independent_retention": 0.4467555555555555,
+          "tv": 0.13777777777777778
+        },
+        "datetime_query": {
+          "n": 751,
+          "most_frequent": [
+            "calendar_query",
+            "qa_factoid",
+            "weather_query"
+          ],
+          "top_k_mass": 0.43275632490013316,
+          "effective_labels": 14.080492722423912,
+          "retention": 0.6493564136706613,
+          "independent_retention": 0.3544769128659938,
+          "tv": 0.20594762538837108
+        },
+        "email_addcontact": {
+          "n": 62,
+          "most_frequent": [
+            "email_sendemail",
+            "email_querycontact",
+            "lists_createoradd"
+          ],
+          "top_k_mass": 0.6612903225806451,
+          "effective_labels": 6.905970468543691,
+          "retention": 0.7204301075268816,
+          "independent_retention": 0.49722511272979536,
+          "tv": 0.15053763440860213
+        },
+        "email_query": {
+          "n": 983,
+          "most_frequent": [
+            "email_querycontact",
+            "email_sendemail",
+            "social_query"
+          ],
+          "top_k_mass": 0.5625635808748728,
+          "effective_labels": 11.558728316478946,
+          "retention": 0.6076636147846728,
+          "independent_retention": 0.44090950015989006,
+          "tv": 0.20413699559172596
+        },
+        "email_querycontact": {
+          "n": 200,
+          "most_frequent": [
+            "general_quirky",
+            "email_addcontact",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5066666666666666,
+          "effective_labels": 14.83039013011237,
+          "retention": 0.5416666666666666,
+          "independent_retention": 0.35445833333333326,
+          "tv": 0.2800000000000001
+        },
+        "email_sendemail": {
+          "n": 706,
+          "most_frequent": [
+            "social_post",
+            "email_addcontact",
+            "email_query"
+          ],
+          "top_k_mass": 0.4480642115203022,
+          "effective_labels": 14.478038862552902,
+          "retention": 0.6024551463644948,
+          "independent_retention": 0.35148277144240514,
+          "tv": 0.22285174693106702
+        },
+        "general_greet": {
+          "n": 19,
+          "most_frequent": [
+            "audio_volume_up",
+            "general_quirky",
+            "audio_volume_mute"
+          ],
+          "top_k_mass": 0.6666666666666667,
+          "effective_labels": 7.576684732949107,
+          "retention": 0.3333333333333333,
+          "independent_retention": 0.2899353647276085,
+          "tv": 0.6315789473684209
+        },
+        "general_joke": {
+          "n": 128,
+          "most_frequent": [
+            "general_quirky",
+            "play_game",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5572916666666667,
+          "effective_labels": 12.574998211433869,
+          "retention": 0.625,
+          "independent_retention": 0.4193115234375,
+          "tv": 0.265625
+        },
+        "general_quirky": {
+          "n": 682,
+          "most_frequent": [
+            "qa_factoid",
+            "qa_definition",
+            "news_query"
+          ],
+          "top_k_mass": 0.2697947214076246,
+          "effective_labels": 30.858335551757524,
+          "retention": 0.5718475073313783,
+          "independent_retention": 0.14885492900817848,
+          "tv": 0.2453567937438905
+        },
+        "iot_cleaning": {
+          "n": 209,
+          "most_frequent": [
+            "general_quirky",
+            "iot_wemo_on",
+            "qa_definition"
+          ],
+          "top_k_mass": 0.4688995215311005,
+          "effective_labels": 17.608544365933938,
+          "retention": 0.5295055821371611,
+          "independent_retention": 0.2430728844730356,
+          "tv": 0.29824561403508776
+        },
+        "iot_coffee": {
+          "n": 245,
+          "most_frequent": [
+            "general_quirky",
+            "cooking_recipe",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.49251700680272104,
+          "effective_labels": 13.489922217910332,
+          "retention": 0.5782312925170068,
+          "independent_retention": 0.35922254616132165,
+          "tv": 0.32517006802721093
+        },
+        "iot_hue_lightchange": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lightup",
+            "iot_hue_lighton",
+            "iot_hue_lightoff"
+          ],
+          "top_k_mass": 0.6766169154228856,
+          "effective_labels": 7.583961392473593,
+          "retention": 0.7213930348258706,
+          "independent_retention": 0.5520392440781168,
+          "tv": 0.15671641791044782
+        },
+        "iot_hue_lightdim": {
+          "n": 93,
+          "most_frequent": [
+            "iot_hue_lightoff",
+            "iot_hue_lightup",
+            "iot_hue_lightchange"
+          ],
+          "top_k_mass": 0.6415770609318997,
+          "effective_labels": 8.834820196070897,
+          "retention": 0.5698924731182796,
+          "independent_retention": 0.413111342351717,
+          "tv": 0.31541218637992835
+        },
+        "iot_hue_lightoff": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lightdim",
+            "iot_wemo_off",
+            "iot_hue_lightchange"
+          ],
+          "top_k_mass": 0.5858208955223881,
+          "effective_labels": 9.111655769829284,
+          "retention": 0.6243781094527363,
+          "independent_retention": 0.49070876958491133,
+          "tv": 0.2624378109452736
+        },
+        "iot_hue_lighton": {
+          "n": 2,
+          "most_frequent": [
+            "music_settings",
+            "play_music",
+            "iot_hue_lightchange"
+          ],
+          "top_k_mass": 0.8333333333333333,
+          "effective_labels": 3.77976314968462,
+          "retention": 0.5,
+          "independent_retention": 0.5,
+          "tv": 0.5
+        },
+        "iot_hue_lightup": {
+          "n": 56,
+          "most_frequent": [
+            "iot_hue_lightchange",
+            "iot_hue_lightdim",
+            "iot_hue_lighton"
+          ],
+          "top_k_mass": 0.7857142857142857,
+          "effective_labels": 5.520239082994209,
+          "retention": 0.636904761904762,
+          "independent_retention": 0.5594175170068028,
+          "tv": 0.2916666666666667
+        },
+        "iot_wemo_off": {
+          "n": 75,
+          "most_frequent": [
+            "iot_wemo_on",
+            "general_quirky",
+            "iot_hue_lightoff"
+          ],
+          "top_k_mass": 0.6,
+          "effective_labels": 11.326209833010703,
+          "retention": 0.6444444444444445,
+          "independent_retention": 0.4395259259259259,
+          "tv": 0.19111111111111112
+        },
+        "iot_wemo_on": {
+          "n": 37,
+          "most_frequent": [
+            "iot_wemo_off",
+            "iot_cleaning",
+            "play_radio"
+          ],
+          "top_k_mass": 0.4864864864864865,
+          "effective_labels": 11.997934675312122,
+          "retention": 0.7027027027027026,
+          "independent_retention": 0.3389335281227173,
+          "tv": 0.22522522522522523
+        },
+        "lists_createoradd": {
+          "n": 372,
+          "most_frequent": [
+            "lists_query",
+            "music_likeness",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5,
+          "effective_labels": 13.95189253501735,
+          "retention": 0.5591397849462366,
+          "independent_retention": 0.3167899949897869,
+          "tv": 0.2956989247311828
+        },
+        "lists_query": {
+          "n": 370,
+          "most_frequent": [
+            "general_quirky",
+            "lists_createoradd",
+            "lists_remove"
+          ],
+          "top_k_mass": 0.6648648648648648,
+          "effective_labels": 10.482574186091643,
+          "retention": 0.490990990990991,
+          "independent_retention": 0.3299269539810082,
+          "tv": 0.34054054054054056
+        },
+        "lists_remove": {
+          "n": 285,
+          "most_frequent": [
+            "lists_createoradd",
+            "lists_query",
+            "calendar_remove"
+          ],
+          "top_k_mass": 0.7298245614035088,
+          "effective_labels": 8.740602742336286,
+          "retention": 0.7485380116959064,
+          "independent_retention": 0.587306863650354,
+          "tv": 0.1766081871345029
+        },
+        "music_dislikeness": {
+          "n": 11,
+          "most_frequent": [
+            "music_likeness",
+            "music_query",
+            "music_settings"
+          ],
+          "top_k_mass": 0.8484848484848484,
+          "effective_labels": 4.2715478930912445,
+          "retention": 0.42424242424242425,
+          "independent_retention": 0.42148760330578505,
+          "tv": 0.48484848484848486
+        },
+        "music_likeness": {
+          "n": 132,
+          "most_frequent": [
+            "play_music",
+            "general_quirky",
+            "music_query"
+          ],
+          "top_k_mass": 0.6565656565656566,
+          "effective_labels": 7.726912541143795,
+          "retention": 0.6893939393939394,
+          "independent_retention": 0.526266452402816,
+          "tv": 0.23232323232323232
+        },
+        "music_query": {
+          "n": 266,
+          "most_frequent": [
+            "play_music",
+            "general_quirky",
+            "music_likeness"
+          ],
+          "top_k_mass": 0.6879699248120301,
+          "effective_labels": 8.27661637707155,
+          "retention": 0.7105263157894738,
+          "independent_retention": 0.48684681628884247,
+          "tv": 0.21177944862155385
+        },
+        "music_settings": {
+          "n": 27,
+          "most_frequent": [
+            "play_music",
+            "music_likeness",
+            "play_audiobook"
+          ],
+          "top_k_mass": 0.6666666666666665,
+          "effective_labels": 7.049631433243243,
+          "retention": 0.691358024691358,
+          "independent_retention": 0.5244627343392774,
+          "tv": 0.2345679012345679
+        },
+        "news_query": {
+          "n": 1039,
+          "most_frequent": [
+            "general_quirky",
+            "social_query",
+            "play_radio"
+          ],
+          "top_k_mass": 0.6063522617901829,
+          "effective_labels": 9.233027543999421,
+          "retention": 0.6580044914982355,
+          "independent_retention": 0.446351051376799,
+          "tv": 0.22874558870709016
+        },
+        "play_audiobook": {
+          "n": 431,
+          "most_frequent": [
+            "play_podcasts",
+            "general_quirky",
+            "play_music"
+          ],
+          "top_k_mass": 0.5846867749419954,
+          "effective_labels": 10.493453049359099,
+          "retention": 0.5614849187935035,
+          "independent_retention": 0.36757625838218644,
+          "tv": 0.3039443155452436
+        },
+        "play_game": {
+          "n": 157,
+          "most_frequent": [
+            "play_music",
+            "general_quirky",
+            "play_radio"
+          ],
+          "top_k_mass": 0.5859872611464968,
+          "effective_labels": 10.033597800872757,
+          "retention": 0.7070063694267517,
+          "independent_retention": 0.4432634183942553,
+          "tv": 0.18259023354564755
+        },
+        "play_music": {
+          "n": 1250,
+          "most_frequent": [
+            "play_radio",
+            "music_settings",
+            "music_likeness"
+          ],
+          "top_k_mass": 0.5666666666666667,
+          "effective_labels": 8.363727557308414,
+          "retention": 0.6074666666666667,
+          "independent_retention": 0.3882312533333333,
+          "tv": 0.3085333333333334
+        },
+        "play_podcasts": {
+          "n": 392,
+          "most_frequent": [
+            "general_quirky",
+            "play_radio",
+            "play_audiobook"
+          ],
+          "top_k_mass": 0.717687074829932,
+          "effective_labels": 8.494967714468196,
+          "retention": 0.6139455782312925,
+          "independent_retention": 0.49433395807302516,
+          "tv": 0.2457482993197279
+        },
+        "play_radio": {
+          "n": 462,
+          "most_frequent": [
+            "play_music",
+            "play_podcasts",
+            "news_query"
+          ],
+          "top_k_mass": 0.39754689754689754,
+          "effective_labels": 17.8907555974277,
+          "retention": 0.4963924963924964,
+          "independent_retention": 0.25274701248727227,
+          "tv": 0.3513708513708514
+        },
+        "qa_currency": {
+          "n": 274,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "qa_stock"
+          ],
+          "top_k_mass": 0.7798053527980535,
+          "effective_labels": 6.9880465097902436,
+          "retention": 0.732360097323601,
+          "independent_retention": 0.5653115953611452,
+          "tv": 0.17396593673965935
+        },
+        "qa_definition": {
+          "n": 380,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "cooking_recipe"
+          ],
+          "top_k_mass": 0.7464912280701754,
+          "effective_labels": 9.389012130023808,
+          "retention": 0.6350877192982456,
+          "independent_retention": 0.5181024930747923,
+          "tv": 0.2701754385964913
+        },
+        "qa_factoid": {
+          "n": 614,
+          "most_frequent": [
+            "general_quirky",
+            "email_querycontact",
+            "qa_definition"
+          ],
+          "top_k_mass": 0.5738327904451683,
+          "effective_labels": 11.571570623136324,
+          "retention": 0.6183496199782844,
+          "independent_retention": 0.3800862608621842,
+          "tv": 0.255157437567861
+        },
+        "qa_maths": {
+          "n": 116,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "cooking_recipe"
+          ],
+          "top_k_mass": 0.6206896551724137,
+          "effective_labels": 9.397719917200973,
+          "retention": 0.6580459770114943,
+          "independent_retention": 0.4662604042806183,
+          "tv": 0.23563218390804594
+        },
+        "qa_stock": {
+          "n": 358,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5698324022346369,
+          "effective_labels": 13.295577725714278,
+          "retention": 0.5726256983240223,
+          "independent_retention": 0.3550971151545415,
+          "tv": 0.26536312849162014
+        },
+        "recommendation_events": {
+          "n": 362,
+          "most_frequent": [
+            "calendar_query",
+            "general_quirky",
+            "calendar_set"
+          ],
+          "top_k_mass": 0.5469613259668509,
+          "effective_labels": 10.99342159380468,
+          "retention": 0.5543278084714549,
+          "independent_retention": 0.34709970188130196,
+          "tv": 0.3305709023941068
+        },
+        "recommendation_locations": {
+          "n": 334,
+          "most_frequent": [
+            "general_quirky",
+            "takeaway_order",
+            "recommendation_events"
+          ],
+          "top_k_mass": 0.5239520958083832,
+          "effective_labels": 12.290597910155356,
+          "retention": 0.6197604790419161,
+          "independent_retention": 0.37922956482245085,
+          "tv": 0.29441117764471053
+        },
+        "recommendation_movies": {
+          "n": 51,
+          "most_frequent": [
+            "recommendation_events",
+            "general_quirky",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.6797385620915033,
+          "effective_labels": 7.022173141037949,
+          "retention": 0.6797385620915032,
+          "independent_retention": 0.5226195053184672,
+          "tv": 0.21568627450980388
+        },
+        "social_post": {
+          "n": 576,
+          "most_frequent": [
+            "general_quirky",
+            "social_query",
+            "email_sendemail"
+          ],
+          "top_k_mass": 0.47337962962962965,
+          "effective_labels": 17.253471452098633,
+          "retention": 0.5792824074074074,
+          "independent_retention": 0.3624533822016462,
+          "tv": 0.24594907407407407
+        },
+        "social_query": {
+          "n": 152,
+          "most_frequent": [
+            "general_quirky",
+            "social_post",
+            "news_query"
+          ],
+          "top_k_mass": 0.5986842105263158,
+          "effective_labels": 9.87317964872047,
+          "retention": 0.706140350877193,
+          "independent_retention": 0.5119604108956602,
+          "tv": 0.23903508771929824
+        },
+        "takeaway_order": {
+          "n": 218,
+          "most_frequent": [
+            "takeaway_query",
+            "cooking_recipe",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5932721712538227,
+          "effective_labels": 10.461068499536438,
+          "retention": 0.5764525993883792,
+          "independent_retention": 0.3383273012933816,
+          "tv": 0.25688073394495414
+        },
+        "takeaway_query": {
+          "n": 174,
+          "most_frequent": [
+            "takeaway_order",
+            "general_quirky",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.5191570881226054,
+          "effective_labels": 12.157761815817816,
+          "retention": 0.5651340996168582,
+          "independent_retention": 0.32890738538776587,
+          "tv": 0.29501915708812265
+        },
+        "transport_query": {
+          "n": 356,
+          "most_frequent": [
+            "transport_ticket",
+            "qa_factoid",
+            "transport_traffic"
+          ],
+          "top_k_mass": 0.553370786516854,
+          "effective_labels": 10.744436767653784,
+          "retention": 0.6610486891385768,
+          "independent_retention": 0.35600513403189826,
+          "tv": 0.19569288389513106
+        },
+        "transport_taxi": {
+          "n": 194,
+          "most_frequent": [
+            "transport_query",
+            "general_quirky",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.5051546391752577,
+          "effective_labels": 12.557959489773726,
+          "retention": 0.5446735395189003,
+          "independent_retention": 0.34335919509689306,
+          "tv": 0.30927835051546393
+        },
+        "transport_ticket": {
+          "n": 273,
+          "most_frequent": [
+            "transport_query",
+            "transport_taxi",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.7362637362637363,
+          "effective_labels": 6.539027056644763,
+          "retention": 0.6996336996336997,
+          "independent_retention": 0.5555376654277753,
+          "tv": 0.2417582417582418
+        },
+        "transport_traffic": {
+          "n": 260,
+          "most_frequent": [
+            "general_quirky",
+            "transport_query",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.6012820512820513,
+          "effective_labels": 9.10663377408695,
+          "retention": 0.5717948717948718,
+          "independent_retention": 0.36224852071005914,
+          "tv": 0.3153846153846154
+        },
+        "weather_query": {
+          "n": 1207,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "transport_traffic"
+          ],
+          "top_k_mass": 0.6384976525821596,
+          "effective_labels": 10.961298695244555,
+          "retention": 0.6224799779066555,
+          "independent_retention": 0.42602104496302173,
+          "tv": 0.2540734603700635
+        }
+      },
+      "global_top_k_mass": 0.26826398041800037,
+      "macro_top_k_mass": 0.6041527184149053,
+      "macro_effective_labels": 10.582180529911236,
+      "boundary_ties": 0.030738090755036716,
+      "strongest_wrong_above_060": 0.2036810393522877,
+      "gap_below_margin": 0.18108642440218414,
+      "from_previous": {
+        "shared_counts": [
+          681,
+          5354,
+          11458,
+          3751
+        ],
+        "retention": 0.6201437268562103,
+        "same_strongest": 0.4828657503295048,
+        "global_tv": 0.14793196510387246,
+        "macro_tv": 0.2659925849337898,
+        "macro_retention": 0.6181493819242367,
+        "independent_retention": 0.40147026423612825,
+        "by_anchor_gap": {
+          "previous_violation": {
+            "n": 9945,
+            "retention": 0.6324786324786325,
+            "identical": 0.19889391654097535,
+            "same_strongest": 0.5433886375062845
+          },
+          "both_violate": {
+            "n": 3429,
+            "retention": 0.640225527364635,
+            "identical": 0.20268299795858852,
+            "same_strongest": 0.6555847185768445
+          },
+          "both_satisfy": {
+            "n": 10881,
+            "retention": 0.6102992984713415,
+            "identical": 0.15798180314309346,
+            "same_strongest": 0.427074717397298
+          }
+        }
+      }
+    },
+    "epoch-3": {
+      "by_gold": {
+        "alarm_query": {
+          "n": 417,
+          "most_frequent": [
+            "alarm_remove",
+            "alarm_set",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.6314948041566746,
+          "effective_labels": 9.977496958404492,
+          "retention": 0.7050359712230216,
+          "independent_retention": 0.4867357912231367,
+          "tv": 0.16706634692246203
+        },
+        "alarm_remove": {
+          "n": 174,
+          "most_frequent": [
+            "alarm_query",
+            "alarm_set",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5747126436781609,
+          "effective_labels": 13.22219316832129,
+          "retention": 0.636015325670498,
+          "independent_retention": 0.4797089003391024,
+          "tv": 0.18582375478927204
+        },
+        "alarm_set": {
+          "n": 525,
+          "most_frequent": [
+            "alarm_remove",
+            "alarm_query",
+            "calendar_set"
+          ],
+          "top_k_mass": 0.5415873015873016,
+          "effective_labels": 14.203634519778333,
+          "retention": 0.6228571428571429,
+          "independent_retention": 0.4408767951625094,
+          "tv": 0.2742857142857143
+        },
+        "audio_volume_down": {
+          "n": 84,
+          "most_frequent": [
+            "audio_volume_mute",
+            "audio_volume_up",
+            "audio_volume_other"
+          ],
+          "top_k_mass": 0.38492063492063494,
+          "effective_labels": 20.003928772291506,
+          "retention": 0.4246031746031746,
+          "independent_retention": 0.2481103552532124,
+          "tv": 0.4126984126984127
+        },
+        "audio_volume_mute": {
+          "n": 277,
+          "most_frequent": [
+            "audio_volume_down",
+            "audio_volume_up",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.4693140794223827,
+          "effective_labels": 18.24676878734266,
+          "retention": 0.6233453670276775,
+          "independent_retention": 0.2910242541933298,
+          "tv": 0.19855595667870032
+        },
+        "audio_volume_other": {
+          "n": 8,
+          "most_frequent": [
+            "audio_volume_up",
+            "audio_volume_mute",
+            "music_settings"
+          ],
+          "top_k_mass": 0.75,
+          "effective_labels": 5.349381696725599,
+          "retention": 0.625,
+          "independent_retention": 0.5572916666666666,
+          "tv": 0.33333333333333337
+        },
+        "audio_volume_up": {
+          "n": 309,
+          "most_frequent": [
+            "audio_volume_down",
+            "audio_volume_other",
+            "audio_volume_mute"
+          ],
+          "top_k_mass": 0.3203883495145631,
+          "effective_labels": 30.54353357728977,
+          "retention": 0.41639697950377563,
+          "independent_retention": 0.2125134843581446,
+          "tv": 0.372168284789644
+        },
+        "calendar_query": {
+          "n": 916,
+          "most_frequent": [
+            "calendar_set",
+            "calendar_remove",
+            "recommendation_events"
+          ],
+          "top_k_mass": 0.6270014556040757,
+          "effective_labels": 10.223237033228333,
+          "retention": 0.6331877729257642,
+          "independent_retention": 0.3838921359241815,
+          "tv": 0.27401746724890835
+        },
+        "calendar_remove": {
+          "n": 514,
+          "most_frequent": [
+            "calendar_query",
+            "calendar_set",
+            "alarm_remove"
+          ],
+          "top_k_mass": 0.6776913099870299,
+          "effective_labels": 8.280848043791584,
+          "retention": 0.7775616083009079,
+          "independent_retention": 0.5690737179972446,
+          "tv": 0.07652399481193253
+        },
+        "calendar_set": {
+          "n": 1749,
+          "most_frequent": [
+            "calendar_remove",
+            "calendar_query",
+            "alarm_set"
+          ],
+          "top_k_mass": 0.5241090146750524,
+          "effective_labels": 16.05375788889583,
+          "retention": 0.6447493805984372,
+          "independent_retention": 0.34791249387191003,
+          "tv": 0.12540499332952165
+        },
+        "cooking_recipe": {
+          "n": 319,
+          "most_frequent": [
+            "general_quirky",
+            "cooking_query",
+            "takeaway_order"
+          ],
+          "top_k_mass": 0.6144200626959248,
+          "effective_labels": 12.097813134509979,
+          "retention": 0.6708463949843261,
+          "independent_retention": 0.45825021373610686,
+          "tv": 0.19017763845350055
+        },
+        "datetime_convert": {
+          "n": 75,
+          "most_frequent": [
+            "datetime_query",
+            "general_quirky",
+            "transport_query"
+          ],
+          "top_k_mass": 0.5511111111111111,
+          "effective_labels": 13.522553119304694,
+          "retention": 0.5733333333333334,
+          "independent_retention": 0.37291851851851854,
+          "tv": 0.2888888888888889
+        },
+        "datetime_query": {
+          "n": 751,
+          "most_frequent": [
+            "calendar_remove",
+            "calendar_query",
+            "datetime_convert"
+          ],
+          "top_k_mass": 0.41766533510874393,
+          "effective_labels": 16.639678663401078,
+          "retention": 0.47758544163337774,
+          "independent_retention": 0.20977740583202276,
+          "tv": 0.36617842876165113
+        },
+        "email_addcontact": {
+          "n": 62,
+          "most_frequent": [
+            "email_querycontact",
+            "email_sendemail",
+            "email_query"
+          ],
+          "top_k_mass": 0.6344086021505376,
+          "effective_labels": 9.495897169537432,
+          "retention": 0.6881720430107526,
+          "independent_retention": 0.507370794311481,
+          "tv": 0.16666666666666663
+        },
+        "email_query": {
+          "n": 983,
+          "most_frequent": [
+            "email_sendemail",
+            "email_querycontact",
+            "email_addcontact"
+          ],
+          "top_k_mass": 0.43845371312309256,
+          "effective_labels": 24.136268013616494,
+          "retention": 0.3936927772126144,
+          "independent_retention": 0.25420897198802156,
+          "tv": 0.420481519159037
+        },
+        "email_querycontact": {
+          "n": 200,
+          "most_frequent": [
+            "email_addcontact",
+            "general_quirky",
+            "calendar_set"
+          ],
+          "top_k_mass": 0.3416666666666667,
+          "effective_labels": 25.532347607099986,
+          "retention": 0.435,
+          "independent_retention": 0.20377499999999996,
+          "tv": 0.3516666666666667
+        },
+        "email_sendemail": {
+          "n": 706,
+          "most_frequent": [
+            "email_addcontact",
+            "email_query",
+            "email_querycontact"
+          ],
+          "top_k_mass": 0.3371104815864022,
+          "effective_labels": 27.46221767552607,
+          "retention": 0.44711992445703497,
+          "independent_retention": 0.1985905244939504,
+          "tv": 0.311614730878187
+        },
+        "general_greet": {
+          "n": 19,
+          "most_frequent": [
+            "general_quirky",
+            "audio_volume_up",
+            "iot_hue_lightoff"
+          ],
+          "top_k_mass": 0.7543859649122806,
+          "effective_labels": 6.162165007306215,
+          "retention": 0.543859649122807,
+          "independent_retention": 0.433056325023084,
+          "tv": 0.42105263157894735
+        },
+        "general_joke": {
+          "n": 128,
+          "most_frequent": [
+            "general_quirky",
+            "play_podcasts",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.40625,
+          "effective_labels": 21.863801739694747,
+          "retention": 0.4895833333333333,
+          "independent_retention": 0.29290771484375,
+          "tv": 0.35416666666666674
+        },
+        "general_quirky": {
+          "n": 682,
+          "most_frequent": [
+            "qa_factoid",
+            "calendar_query",
+            "cooking_recipe"
+          ],
+          "top_k_mass": 0.22678396871945258,
+          "effective_labels": 39.27695316775009,
+          "retention": 0.5224828934506354,
+          "independent_retention": 0.11918757148631336,
+          "tv": 0.20821114369501464
+        },
+        "iot_cleaning": {
+          "n": 209,
+          "most_frequent": [
+            "general_quirky",
+            "iot_wemo_on",
+            "lists_createoradd"
+          ],
+          "top_k_mass": 0.40988835725677836,
+          "effective_labels": 23.760925574237724,
+          "retention": 0.5279106858054227,
+          "independent_retention": 0.2412948421510497,
+          "tv": 0.2615629984051036
+        },
+        "iot_coffee": {
+          "n": 245,
+          "most_frequent": [
+            "general_quirky",
+            "lists_createoradd",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.35238095238095235,
+          "effective_labels": 25.261069848560247,
+          "retention": 0.473469387755102,
+          "independent_retention": 0.2261946411217548,
+          "tv": 0.37142857142857144
+        },
+        "iot_hue_lightchange": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lightup",
+            "iot_hue_lighton",
+            "iot_hue_lightdim"
+          ],
+          "top_k_mass": 0.6567164179104478,
+          "effective_labels": 9.01640260303374,
+          "retention": 0.777363184079602,
+          "independent_retention": 0.5271636221875696,
+          "tv": 0.09328358208955222
+        },
+        "iot_hue_lightdim": {
+          "n": 93,
+          "most_frequent": [
+            "iot_hue_lightup",
+            "iot_hue_lightoff",
+            "iot_hue_lighton"
+          ],
+          "top_k_mass": 0.4121863799283154,
+          "effective_labels": 21.231287402308414,
+          "retention": 0.4121863799283154,
+          "independent_retention": 0.2981076810421243,
+          "tv": 0.38709677419354843
+        },
+        "iot_hue_lightoff": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lightdim",
+            "iot_hue_lighton",
+            "iot_wemo_off"
+          ],
+          "top_k_mass": 0.40422885572139305,
+          "effective_labels": 22.05222112075258,
+          "retention": 0.48880597014925375,
+          "independent_retention": 0.323466622113314,
+          "tv": 0.2960199004975124
+        },
+        "iot_hue_lighton": {
+          "n": 2,
+          "most_frequent": [
+            "iot_hue_lightchange",
+            "iot_hue_lightdim",
+            "iot_hue_lightup"
+          ],
+          "top_k_mass": 1.0,
+          "effective_labels": 3.0000000000000004,
+          "retention": 0.16666666666666666,
+          "independent_retention": 0.16666666666666666,
+          "tv": 0.8333333333333333
+        },
+        "iot_hue_lightup": {
+          "n": 56,
+          "most_frequent": [
+            "iot_hue_lighton",
+            "iot_hue_lightdim",
+            "iot_hue_lightchange"
+          ],
+          "top_k_mass": 0.48214285714285715,
+          "effective_labels": 14.885350192453526,
+          "retention": 0.5178571428571429,
+          "independent_retention": 0.4039115646258503,
+          "tv": 0.36309523809523814
+        },
+        "iot_wemo_off": {
+          "n": 75,
+          "most_frequent": [
+            "iot_wemo_on",
+            "general_quirky",
+            "iot_hue_lightoff"
+          ],
+          "top_k_mass": 0.5244444444444445,
+          "effective_labels": 16.527353416917883,
+          "retention": 0.6044444444444445,
+          "independent_retention": 0.3527111111111111,
+          "tv": 0.24
+        },
+        "iot_wemo_on": {
+          "n": 37,
+          "most_frequent": [
+            "iot_wemo_off",
+            "iot_cleaning",
+            "iot_hue_lighton"
+          ],
+          "top_k_mass": 0.5225225225225225,
+          "effective_labels": 13.370428377196665,
+          "retention": 0.5765765765765766,
+          "independent_retention": 0.3099586072559046,
+          "tv": 0.2432432432432432
+        },
+        "lists_createoradd": {
+          "n": 372,
+          "most_frequent": [
+            "lists_remove",
+            "lists_query",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.44086021505376344,
+          "effective_labels": 18.46848167785575,
+          "retention": 0.5887096774193549,
+          "independent_retention": 0.28396346398427563,
+          "tv": 0.22670250896057342
+        },
+        "lists_query": {
+          "n": 370,
+          "most_frequent": [
+            "lists_createoradd",
+            "lists_remove",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.7414414414414415,
+          "effective_labels": 9.081865601776006,
+          "retention": 0.6630630630630631,
+          "independent_retention": 0.5012977842707573,
+          "tv": 0.22792792792792793
+        },
+        "lists_remove": {
+          "n": 285,
+          "most_frequent": [
+            "lists_createoradd",
+            "lists_query",
+            "calendar_remove"
+          ],
+          "top_k_mass": 0.5964912280701754,
+          "effective_labels": 13.508561093211856,
+          "retention": 0.6923976608187133,
+          "independent_retention": 0.47081153175336,
+          "tv": 0.1847953216374269
+        },
+        "music_dislikeness": {
+          "n": 11,
+          "most_frequent": [
+            "audio_volume_down",
+            "music_likeness",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.6666666666666666,
+          "effective_labels": 5.682625239812222,
+          "retention": 0.6363636363636364,
+          "independent_retention": 0.5537190082644629,
+          "tv": 0.33333333333333326
+        },
+        "music_likeness": {
+          "n": 132,
+          "most_frequent": [
+            "music_dislikeness",
+            "play_music",
+            "music_query"
+          ],
+          "top_k_mass": 0.5,
+          "effective_labels": 14.485427800277217,
+          "retention": 0.611111111111111,
+          "independent_retention": 0.39061065197428835,
+          "tv": 0.2676767676767677
+        },
+        "music_query": {
+          "n": 266,
+          "most_frequent": [
+            "play_music",
+            "music_likeness",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.4949874686716792,
+          "effective_labels": 13.585396197065112,
+          "retention": 0.5802005012531328,
+          "independent_retention": 0.37138428778713706,
+          "tv": 0.319548872180451
+        },
+        "music_settings": {
+          "n": 27,
+          "most_frequent": [
+            "play_music",
+            "music_likeness",
+            "music_dislikeness"
+          ],
+          "top_k_mass": 0.43209876543209874,
+          "effective_labels": 15.127542647602516,
+          "retention": 0.5061728395061729,
+          "independent_retention": 0.342021033379058,
+          "tv": 0.3950617283950617
+        },
+        "news_query": {
+          "n": 1039,
+          "most_frequent": [
+            "general_quirky",
+            "play_radio",
+            "email_query"
+          ],
+          "top_k_mass": 0.48764837985242215,
+          "effective_labels": 18.085157276949275,
+          "retention": 0.5739493102341996,
+          "independent_retention": 0.35318658306168504,
+          "tv": 0.31215912736605717
+        },
+        "play_audiobook": {
+          "n": 431,
+          "most_frequent": [
+            "general_quirky",
+            "music_settings",
+            "play_podcasts"
+          ],
+          "top_k_mass": 0.3580819798917247,
+          "effective_labels": 23.633837479874526,
+          "retention": 0.46635730858468677,
+          "independent_retention": 0.2480229972922196,
+          "tv": 0.3658159319412219
+        },
+        "play_game": {
+          "n": 157,
+          "most_frequent": [
+            "general_quirky",
+            "play_music",
+            "play_audiobook"
+          ],
+          "top_k_mass": 0.42038216560509556,
+          "effective_labels": 18.529035322100608,
+          "retention": 0.6029723991507431,
+          "independent_retention": 0.3128862563728076,
+          "tv": 0.2547770700636943
+        },
+        "play_music": {
+          "n": 1250,
+          "most_frequent": [
+            "play_radio",
+            "music_settings",
+            "music_likeness"
+          ],
+          "top_k_mass": 0.43119999999999997,
+          "effective_labels": 15.753963714075931,
+          "retention": 0.6173333333333334,
+          "independent_retention": 0.34558399999999995,
+          "tv": 0.21813333333333335
+        },
+        "play_podcasts": {
+          "n": 392,
+          "most_frequent": [
+            "play_radio",
+            "general_quirky",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.5816326530612245,
+          "effective_labels": 13.635465870478106,
+          "retention": 0.532312925170068,
+          "independent_retention": 0.38939287449673754,
+          "tv": 0.32908163265306123
+        },
+        "play_radio": {
+          "n": 462,
+          "most_frequent": [
+            "audio_volume_up",
+            "audio_volume_down",
+            "play_music"
+          ],
+          "top_k_mass": 0.35064935064935066,
+          "effective_labels": 24.24258128581158,
+          "retention": 0.45526695526695526,
+          "independent_retention": 0.15835535316054794,
+          "tv": 0.38167388167388167
+        },
+        "qa_currency": {
+          "n": 274,
+          "most_frequent": [
+            "general_quirky",
+            "qa_maths",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.572992700729927,
+          "effective_labels": 12.422396258237464,
+          "retention": 0.5985401459854015,
+          "independent_retention": 0.4493579839096383,
+          "tv": 0.31143552311435524
+        },
+        "qa_definition": {
+          "n": 380,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "lists_remove"
+          ],
+          "top_k_mass": 0.4666666666666666,
+          "effective_labels": 21.722881095999746,
+          "retention": 0.5552631578947368,
+          "independent_retention": 0.39168744228993524,
+          "tv": 0.32192982456140357
+        },
+        "qa_factoid": {
+          "n": 614,
+          "most_frequent": [
+            "general_quirky",
+            "email_querycontact",
+            "datetime_query"
+          ],
+          "top_k_mass": 0.5173724212812161,
+          "effective_labels": 15.288199895898435,
+          "retention": 0.6818675352877307,
+          "independent_retention": 0.3792374454901378,
+          "tv": 0.21064060803474488
+        },
+        "qa_maths": {
+          "n": 116,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "play_game"
+          ],
+          "top_k_mass": 0.6293103448275863,
+          "effective_labels": 11.26017221496182,
+          "retention": 0.6522988505747126,
+          "independent_retention": 0.46878715814506533,
+          "tv": 0.21551724137931041
+        },
+        "qa_stock": {
+          "n": 358,
+          "most_frequent": [
+            "general_quirky",
+            "calendar_query",
+            "news_query"
+          ],
+          "top_k_mass": 0.3836126629422719,
+          "effective_labels": 22.837291408679405,
+          "retention": 0.48789571694599626,
+          "independent_retention": 0.2806326269467245,
+          "tv": 0.35195530726256985
+        },
+        "recommendation_events": {
+          "n": 362,
+          "most_frequent": [
+            "calendar_query",
+            "calendar_set",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5534069981583793,
+          "effective_labels": 11.94577458907665,
+          "retention": 0.647329650092081,
+          "independent_retention": 0.3700461931361476,
+          "tv": 0.23941068139963165
+        },
+        "recommendation_locations": {
+          "n": 334,
+          "most_frequent": [
+            "general_quirky",
+            "takeaway_query",
+            "takeaway_order"
+          ],
+          "top_k_mass": 0.44510978043912175,
+          "effective_labels": 16.09915262736123,
+          "retention": 0.5998003992015968,
+          "independent_retention": 0.3076511647363954,
+          "tv": 0.250499001996008
+        },
+        "recommendation_movies": {
+          "n": 51,
+          "most_frequent": [
+            "general_quirky",
+            "recommendation_events",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.5098039215686274,
+          "effective_labels": 12.086294890664936,
+          "retention": 0.5947712418300654,
+          "independent_retention": 0.3942073561450724,
+          "tv": 0.3202614379084967
+        },
+        "social_post": {
+          "n": 576,
+          "most_frequent": [
+            "general_quirky",
+            "email_sendemail",
+            "social_query"
+          ],
+          "top_k_mass": 0.30729166666666663,
+          "effective_labels": 30.227246322210124,
+          "retention": 0.4670138888888889,
+          "independent_retention": 0.21031358506944445,
+          "tv": 0.27141203703703703
+        },
+        "social_query": {
+          "n": 152,
+          "most_frequent": [
+            "general_quirky",
+            "social_post",
+            "email_querycontact"
+          ],
+          "top_k_mass": 0.46929824561403505,
+          "effective_labels": 16.125452868959556,
+          "retention": 0.6206140350877193,
+          "independent_retention": 0.3583217913204063,
+          "tv": 0.2456140350877193
+        },
+        "takeaway_order": {
+          "n": 218,
+          "most_frequent": [
+            "takeaway_query",
+            "general_quirky",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.5122324159021407,
+          "effective_labels": 13.885358685447343,
+          "retention": 0.6513761467889908,
+          "independent_retention": 0.3693151530454788,
+          "tv": 0.18042813455657494
+        },
+        "takeaway_query": {
+          "n": 174,
+          "most_frequent": [
+            "takeaway_order",
+            "general_quirky",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.4961685823754789,
+          "effective_labels": 14.468925246672894,
+          "retention": 0.6340996168582376,
+          "independent_retention": 0.35429603206059807,
+          "tv": 0.17241379310344832
+        },
+        "transport_query": {
+          "n": 356,
+          "most_frequent": [
+            "transport_ticket",
+            "datetime_convert",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.4887640449438202,
+          "effective_labels": 16.911920037720282,
+          "retention": 0.5608614232209738,
+          "independent_retention": 0.3159323317762909,
+          "tv": 0.29307116104868913
+        },
+        "transport_taxi": {
+          "n": 194,
+          "most_frequent": [
+            "general_quirky",
+            "recommendation_locations",
+            "transport_query"
+          ],
+          "top_k_mass": 0.5618556701030928,
+          "effective_labels": 14.615043779103532,
+          "retention": 0.5549828178694158,
+          "independent_retention": 0.3191713607538881,
+          "tv": 0.2955326460481099
+        },
+        "transport_ticket": {
+          "n": 273,
+          "most_frequent": [
+            "transport_query",
+            "general_quirky",
+            "transport_taxi"
+          ],
+          "top_k_mass": 0.590964590964591,
+          "effective_labels": 12.305663716400412,
+          "retention": 0.6678876678876678,
+          "independent_retention": 0.4994655324325654,
+          "tv": 0.2380952380952381
+        },
+        "transport_traffic": {
+          "n": 260,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "transport_query"
+          ],
+          "top_k_mass": 0.36282051282051286,
+          "effective_labels": 24.645085507810577,
+          "retention": 0.4692307692307693,
+          "independent_retention": 0.2935996055226825,
+          "tv": 0.3807692307692307
+        },
+        "weather_query": {
+          "n": 1207,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "datetime_query"
+          ],
+          "top_k_mass": 0.44269538801436065,
+          "effective_labels": 21.270802742493533,
+          "retention": 0.5443247721623861,
+          "independent_retention": 0.33864502543960756,
+          "tv": 0.31262082297707816
+        }
+      },
+      "global_top_k_mass": 0.23644323102993786,
+      "macro_top_k_mass": 0.5050931053447786,
+      "macro_effective_labels": 16.666730802946873,
+      "boundary_ties": 0.07046695537563548,
+      "strongest_wrong_above_060": 0.07606853699868198,
+      "gap_below_margin": 0.06594803238561477,
+      "from_previous": {
+        "shared_counts": [
+          1594,
+          6317,
+          9861,
+          3472
+        ],
+        "retention": 0.5720046444486286,
+        "same_strongest": 0.5212295236302015,
+        "global_tv": 0.16894181886650347,
+        "macro_tv": 0.2884125600527402,
+        "macro_retention": 0.5662725001456556,
+        "independent_retention": 0.33361652063025377,
+        "by_anchor_gap": {
+          "previous_violation": {
+            "n": 3847,
+            "retention": 0.6626808768737544,
+            "identical": 0.23810761632440863,
+            "same_strongest": 0.6672731998960229
+          },
+          "both_violate": {
+            "n": 1232,
+            "retention": 0.6950757575757577,
+            "identical": 0.26542207792207795,
+            "same_strongest": 0.7646103896103896
+          },
+          "both_satisfy": {
+            "n": 17228,
+            "retention": 0.5508668059747698,
+            "identical": 0.14615741815648944,
+            "same_strongest": 0.4872881355932203
+          }
+        }
+      }
+    },
+    "epoch-4": {
+      "by_gold": {
+        "alarm_query": {
+          "n": 417,
+          "most_frequent": [
+            "alarm_remove",
+            "general_quirky",
+            "alarm_set"
+          ],
+          "top_k_mass": 0.4500399680255795,
+          "effective_labels": 20.976740419796073,
+          "retention": 0.5195843325339728,
+          "independent_retention": 0.32384068764173324,
+          "tv": 0.29096722621902477
+        },
+        "alarm_remove": {
+          "n": 174,
+          "most_frequent": [
+            "alarm_query",
+            "alarm_set",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5708812260536398,
+          "effective_labels": 13.748020462015242,
+          "retention": 0.6015325670498084,
+          "independent_retention": 0.41448672215616333,
+          "tv": 0.15708812260536398
+        },
+        "alarm_set": {
+          "n": 525,
+          "most_frequent": [
+            "alarm_remove",
+            "alarm_query",
+            "email_query"
+          ],
+          "top_k_mass": 0.44634920634920633,
+          "effective_labels": 20.549465416424667,
+          "retention": 0.5295238095238095,
+          "independent_retention": 0.3299229024943311,
+          "tv": 0.22476190476190475
+        },
+        "audio_volume_down": {
+          "n": 84,
+          "most_frequent": [
+            "audio_volume_up",
+            "audio_volume_other",
+            "audio_volume_mute"
+          ],
+          "top_k_mass": 0.49206349206349204,
+          "effective_labels": 13.889729623958612,
+          "retention": 0.4285714285714286,
+          "independent_retention": 0.22878873771730912,
+          "tv": 0.376984126984127
+        },
+        "audio_volume_mute": {
+          "n": 277,
+          "most_frequent": [
+            "audio_volume_up",
+            "audio_volume_down",
+            "audio_volume_other"
+          ],
+          "top_k_mass": 0.3983152827918171,
+          "effective_labels": 21.155756419389594,
+          "retention": 0.6028880866425993,
+          "independent_retention": 0.2512913413876544,
+          "tv": 0.17328519855595667
+        },
+        "audio_volume_other": {
+          "n": 8,
+          "most_frequent": [
+            "audio_volume_up",
+            "audio_volume_mute",
+            "lists_createoradd"
+          ],
+          "top_k_mass": 0.5833333333333334,
+          "effective_labels": 7.5870193114007565,
+          "retention": 0.5416666666666666,
+          "independent_retention": 0.421875,
+          "tv": 0.4166666666666667
+        },
+        "audio_volume_up": {
+          "n": 309,
+          "most_frequent": [
+            "audio_volume_down",
+            "audio_volume_other",
+            "music_query"
+          ],
+          "top_k_mass": 0.46170442286947144,
+          "effective_labels": 19.095022365391163,
+          "retention": 0.4617044228694714,
+          "independent_retention": 0.23625293688447616,
+          "tv": 0.26213592233009714
+        },
+        "calendar_query": {
+          "n": 916,
+          "most_frequent": [
+            "calendar_set",
+            "calendar_remove",
+            "recommendation_events"
+          ],
+          "top_k_mass": 0.4810771470160117,
+          "effective_labels": 18.243754938618935,
+          "retention": 0.5811499272197962,
+          "independent_retention": 0.3849945653210274,
+          "tv": 0.25909752547307136
+        },
+        "calendar_remove": {
+          "n": 514,
+          "most_frequent": [
+            "calendar_set",
+            "calendar_query",
+            "alarm_remove"
+          ],
+          "top_k_mass": 0.4961089494163424,
+          "effective_labels": 17.35233887697308,
+          "retention": 0.5901426718547341,
+          "independent_retention": 0.41280463494274444,
+          "tv": 0.22957198443579765
+        },
+        "calendar_set": {
+          "n": 1749,
+          "most_frequent": [
+            "calendar_remove",
+            "calendar_query",
+            "alarm_set"
+          ],
+          "top_k_mass": 0.32971221650466936,
+          "effective_labels": 30.342579602884776,
+          "retention": 0.4730322088812655,
+          "independent_retention": 0.2238012780425157,
+          "tv": 0.30017152658662094
+        },
+        "cooking_recipe": {
+          "n": 319,
+          "most_frequent": [
+            "cooking_query",
+            "general_quirky",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5067920585161965,
+          "effective_labels": 17.124964273893653,
+          "retention": 0.6509926854754441,
+          "independent_retention": 0.38369971469095887,
+          "tv": 0.15778474399164052
+        },
+        "datetime_convert": {
+          "n": 75,
+          "most_frequent": [
+            "datetime_query",
+            "qa_factoid",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5022222222222222,
+          "effective_labels": 19.253029094953543,
+          "retention": 0.5066666666666667,
+          "independent_retention": 0.2936296296296297,
+          "tv": 0.36
+        },
+        "datetime_query": {
+          "n": 751,
+          "most_frequent": [
+            "calendar_query",
+            "datetime_convert",
+            "play_podcasts"
+          ],
+          "top_k_mass": 0.24456280514869064,
+          "effective_labels": 28.90472215978731,
+          "retention": 0.42476697736351526,
+          "independent_retention": 0.1632432093796524,
+          "tv": 0.3608521970705725
+        },
+        "email_addcontact": {
+          "n": 62,
+          "most_frequent": [
+            "email_querycontact",
+            "email_sendemail",
+            "calendar_set"
+          ],
+          "top_k_mass": 0.5268817204301075,
+          "effective_labels": 12.870028335891275,
+          "retention": 0.6021505376344086,
+          "independent_retention": 0.4115504682622268,
+          "tv": 0.24731182795698922
+        },
+        "email_query": {
+          "n": 983,
+          "most_frequent": [
+            "email_sendemail",
+            "email_querycontact",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.28484231943031535,
+          "effective_labels": 32.543371805059316,
+          "retention": 0.3655476432689047,
+          "independent_retention": 0.16503206252649738,
+          "tv": 0.29230247541539506
+        },
+        "email_querycontact": {
+          "n": 200,
+          "most_frequent": [
+            "calendar_set",
+            "email_sendemail",
+            "calendar_query"
+          ],
+          "top_k_mass": 0.275,
+          "effective_labels": 30.174392973857355,
+          "retention": 0.42333333333333334,
+          "independent_retention": 0.14472500000000005,
+          "tv": 0.2616666666666667
+        },
+        "email_sendemail": {
+          "n": 706,
+          "most_frequent": [
+            "email_addcontact",
+            "calendar_set",
+            "email_query"
+          ],
+          "top_k_mass": 0.34891406987724266,
+          "effective_labels": 25.15962867352378,
+          "retention": 0.43720491029272895,
+          "independent_retention": 0.16762499765934508,
+          "tv": 0.21199244570349382
+        },
+        "general_greet": {
+          "n": 19,
+          "most_frequent": [
+            "audio_volume_up",
+            "iot_hue_lightoff",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.6666666666666666,
+          "effective_labels": 7.033930741499543,
+          "retention": 0.6842105263157895,
+          "independent_retention": 0.5050784856879039,
+          "tv": 0.3157894736842105
+        },
+        "general_joke": {
+          "n": 128,
+          "most_frequent": [
+            "general_quirky",
+            "play_podcasts",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.34375,
+          "effective_labels": 27.79850202352569,
+          "retention": 0.4583333333333333,
+          "independent_retention": 0.19755045572916663,
+          "tv": 0.23177083333333334
+        },
+        "general_quirky": {
+          "n": 682,
+          "most_frequent": [
+            "qa_factoid",
+            "news_query",
+            "calendar_query"
+          ],
+          "top_k_mass": 0.24486803519061584,
+          "effective_labels": 38.923519683386395,
+          "retention": 0.4995112414467253,
+          "independent_retention": 0.1105110321835324,
+          "tv": 0.16471163245356793
+        },
+        "iot_cleaning": {
+          "n": 209,
+          "most_frequent": [
+            "general_quirky",
+            "iot_wemo_on",
+            "iot_wemo_off"
+          ],
+          "top_k_mass": 0.28070175438596495,
+          "effective_labels": 32.54211004532487,
+          "retention": 0.4704944178628389,
+          "independent_retention": 0.1588562532909045,
+          "tv": 0.2727272727272727
+        },
+        "iot_coffee": {
+          "n": 245,
+          "most_frequent": [
+            "general_quirky",
+            "iot_wemo_on",
+            "iot_hue_lightoff"
+          ],
+          "top_k_mass": 0.30612244897959184,
+          "effective_labels": 27.048643088894586,
+          "retention": 0.46122448979591835,
+          "independent_retention": 0.15982784950714976,
+          "tv": 0.26938775510204077
+        },
+        "iot_hue_lightchange": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lighton",
+            "iot_hue_lightoff",
+            "iot_hue_lightdim"
+          ],
+          "top_k_mass": 0.6007462686567164,
+          "effective_labels": 9.227081962291377,
+          "retention": 0.677860696517413,
+          "independent_retention": 0.4694670305190465,
+          "tv": 0.1691542288557214
+        },
+        "iot_hue_lightdim": {
+          "n": 93,
+          "most_frequent": [
+            "iot_hue_lightup",
+            "iot_hue_lightoff",
+            "iot_hue_lightchange"
+          ],
+          "top_k_mass": 0.47670250896057353,
+          "effective_labels": 18.62111894192521,
+          "retention": 0.4695340501792115,
+          "independent_retention": 0.24338073765753268,
+          "tv": 0.28315412186379935
+        },
+        "iot_hue_lightoff": {
+          "n": 268,
+          "most_frequent": [
+            "iot_hue_lightdim",
+            "iot_hue_lightup",
+            "iot_hue_lighton"
+          ],
+          "top_k_mass": 0.5597014925373135,
+          "effective_labels": 11.631123973595148,
+          "retention": 0.5111940298507462,
+          "independent_retention": 0.29273873171456155,
+          "tv": 0.28606965174129345
+        },
+        "iot_hue_lighton": {
+          "n": 2,
+          "most_frequent": [
+            "iot_hue_lightchange",
+            "iot_hue_lightdim",
+            "iot_hue_lightup"
+          ],
+          "top_k_mass": 1.0,
+          "effective_labels": 3.0000000000000004,
+          "retention": 1.0,
+          "independent_retention": 1.0,
+          "tv": 0.0
+        },
+        "iot_hue_lightup": {
+          "n": 56,
+          "most_frequent": [
+            "iot_hue_lightdim",
+            "iot_hue_lighton",
+            "iot_hue_lightchange"
+          ],
+          "top_k_mass": 0.6369047619047619,
+          "effective_labels": 9.859167022245014,
+          "retention": 0.49404761904761907,
+          "independent_retention": 0.3555484693877551,
+          "tv": 0.30952380952380953
+        },
+        "iot_wemo_off": {
+          "n": 75,
+          "most_frequent": [
+            "iot_wemo_on",
+            "general_quirky",
+            "iot_hue_lightoff"
+          ],
+          "top_k_mass": 0.5466666666666666,
+          "effective_labels": 14.44219484473424,
+          "retention": 0.6577777777777778,
+          "independent_retention": 0.3224296296296296,
+          "tv": 0.13777777777777778
+        },
+        "iot_wemo_on": {
+          "n": 37,
+          "most_frequent": [
+            "iot_wemo_off",
+            "iot_hue_lighton",
+            "iot_cleaning"
+          ],
+          "top_k_mass": 0.5225225225225225,
+          "effective_labels": 12.0024506245498,
+          "retention": 0.6216216216216216,
+          "independent_retention": 0.3450206963720477,
+          "tv": 0.22522522522522523
+        },
+        "lists_createoradd": {
+          "n": 372,
+          "most_frequent": [
+            "lists_remove",
+            "lists_query",
+            "calendar_set"
+          ],
+          "top_k_mass": 0.4390681003584229,
+          "effective_labels": 21.301396499823053,
+          "retention": 0.5618279569892474,
+          "independent_retention": 0.2577296990018113,
+          "tv": 0.1550179211469534
+        },
+        "lists_query": {
+          "n": 370,
+          "most_frequent": [
+            "lists_createoradd",
+            "lists_remove",
+            "general_quirky"
+          ],
+          "top_k_mass": 0.5045045045045045,
+          "effective_labels": 15.99936131715868,
+          "retention": 0.5801801801801801,
+          "independent_retention": 0.41345994643291956,
+          "tv": 0.2837837837837838
+        },
+        "lists_remove": {
+          "n": 285,
+          "most_frequent": [
+            "lists_createoradd",
+            "lists_query",
+            "calendar_remove"
+          ],
+          "top_k_mass": 0.6058479532163743,
+          "effective_labels": 13.865187365248522,
+          "retention": 0.6409356725146199,
+          "independent_retention": 0.4046619472658253,
+          "tv": 0.10292397660818713
+        },
+        "music_dislikeness": {
+          "n": 11,
+          "most_frequent": [
+            "audio_volume_down",
+            "music_query",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.7272727272727273,
+          "effective_labels": 5.55562895328824,
+          "retention": 0.6060606060606061,
+          "independent_retention": 0.5261707988980717,
+          "tv": 0.2424242424242424
+        },
+        "music_likeness": {
+          "n": 132,
+          "most_frequent": [
+            "general_quirky",
+            "music_query",
+            "play_music"
+          ],
+          "top_k_mass": 0.452020202020202,
+          "effective_labels": 18.222591534548176,
+          "retention": 0.6035353535353535,
+          "independent_retention": 0.2800543311906948,
+          "tv": 0.20959595959595959
+        },
+        "music_query": {
+          "n": 266,
+          "most_frequent": [
+            "general_quirky",
+            "play_music",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.3671679197994987,
+          "effective_labels": 23.46052170236545,
+          "retention": 0.487468671679198,
+          "independent_retention": 0.22595021388056608,
+          "tv": 0.31578947368421045
+        },
+        "music_settings": {
+          "n": 27,
+          "most_frequent": [
+            "play_music",
+            "music_likeness",
+            "music_query"
+          ],
+          "top_k_mass": 0.41975308641975306,
+          "effective_labels": 18.499003074703815,
+          "retention": 0.45679012345679015,
+          "independent_retention": 0.22542295381801555,
+          "tv": 0.3209876543209877
+        },
+        "news_query": {
+          "n": 1039,
+          "most_frequent": [
+            "general_quirky",
+            "play_radio",
+            "email_query"
+          ],
+          "top_k_mass": 0.4058389477061277,
+          "effective_labels": 23.145150089253814,
+          "retention": 0.5129932627526468,
+          "independent_retention": 0.25213559223643334,
+          "tv": 0.2322746230349695
+        },
+        "play_audiobook": {
+          "n": 431,
+          "most_frequent": [
+            "general_quirky",
+            "music_settings",
+            "play_podcasts"
+          ],
+          "top_k_mass": 0.3704563031709203,
+          "effective_labels": 24.124695269519584,
+          "retention": 0.4980665119876257,
+          "independent_retention": 0.19269024893994613,
+          "tv": 0.14075792730085074
+        },
+        "play_game": {
+          "n": 157,
+          "most_frequent": [
+            "play_music",
+            "general_quirky",
+            "play_radio"
+          ],
+          "top_k_mass": 0.38004246284501064,
+          "effective_labels": 20.755030588926008,
+          "retention": 0.5435244161358811,
+          "independent_retention": 0.2251883105467429,
+          "tv": 0.2059447983014862
+        },
+        "play_music": {
+          "n": 1250,
+          "most_frequent": [
+            "play_radio",
+            "play_podcasts",
+            "music_settings"
+          ],
+          "top_k_mass": 0.4258666666666666,
+          "effective_labels": 16.377978866149295,
+          "retention": 0.5770666666666667,
+          "independent_retention": 0.26323839999999993,
+          "tv": 0.18800000000000003
+        },
+        "play_podcasts": {
+          "n": 392,
+          "most_frequent": [
+            "play_radio",
+            "general_quirky",
+            "audio_volume_up"
+          ],
+          "top_k_mass": 0.46343537414965985,
+          "effective_labels": 19.615478947972747,
+          "retention": 0.5705782312925171,
+          "independent_retention": 0.317048885880883,
+          "tv": 0.20578231292517002
+        },
+        "play_radio": {
+          "n": 462,
+          "most_frequent": [
+            "audio_volume_up",
+            "music_settings",
+            "audio_volume_down"
+          ],
+          "top_k_mass": 0.3823953823953824,
+          "effective_labels": 24.386845351973605,
+          "retention": 0.5108225108225108,
+          "independent_retention": 0.2053778352479651,
+          "tv": 0.170995670995671
+        },
+        "qa_currency": {
+          "n": 274,
+          "most_frequent": [
+            "qa_factoid",
+            "general_quirky",
+            "news_query"
+          ],
+          "top_k_mass": 0.46228710462287104,
+          "effective_labels": 18.424842482399406,
+          "retention": 0.4744525547445255,
+          "independent_retention": 0.2781092936935017,
+          "tv": 0.3795620437956205
+        },
+        "qa_definition": {
+          "n": 380,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "news_query"
+          ],
+          "top_k_mass": 0.4754385964912281,
+          "effective_labels": 20.28998411440717,
+          "retention": 0.5675438596491228,
+          "independent_retention": 0.2864312096029549,
+          "tv": 0.22017543859649127
+        },
+        "qa_factoid": {
+          "n": 614,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "email_querycontact"
+          ],
+          "top_k_mass": 0.45005428881650383,
+          "effective_labels": 19.077620707725547,
+          "retention": 0.5857763300760043,
+          "independent_retention": 0.3117053408170555,
+          "tv": 0.17969598262757874
+        },
+        "qa_maths": {
+          "n": 116,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "play_game"
+          ],
+          "top_k_mass": 0.6580459770114943,
+          "effective_labels": 11.15859331457058,
+          "retention": 0.7040229885057472,
+          "independent_retention": 0.4851862861672613,
+          "tv": 0.13793103448275862
+        },
+        "qa_stock": {
+          "n": 358,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.28864059590316576,
+          "effective_labels": 33.003873787625736,
+          "retention": 0.43202979515828677,
+          "independent_retention": 0.1636418963203396,
+          "tv": 0.3026070763500931
+        },
+        "recommendation_events": {
+          "n": 362,
+          "most_frequent": [
+            "calendar_query",
+            "general_quirky",
+            "calendar_set"
+          ],
+          "top_k_mass": 0.3839779005524862,
+          "effective_labels": 22.479895748773792,
+          "retention": 0.5285451197053407,
+          "independent_retention": 0.27381897174485925,
+          "tv": 0.2863720073664825
+        },
+        "recommendation_locations": {
+          "n": 334,
+          "most_frequent": [
+            "general_quirky",
+            "recommendation_events",
+            "transport_query"
+          ],
+          "top_k_mass": 0.4101796407185629,
+          "effective_labels": 20.43465758704969,
+          "retention": 0.5658682634730539,
+          "independent_retention": 0.26010852546404195,
+          "tv": 0.23552894211576847
+        },
+        "recommendation_movies": {
+          "n": 51,
+          "most_frequent": [
+            "recommendation_events",
+            "general_quirky",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.49673202614379086,
+          "effective_labels": 15.153594270839564,
+          "retention": 0.5098039215686274,
+          "independent_retention": 0.28271177752146603,
+          "tv": 0.3660130718954248
+        },
+        "social_post": {
+          "n": 576,
+          "most_frequent": [
+            "general_quirky",
+            "social_query",
+            "email_sendemail"
+          ],
+          "top_k_mass": 0.22627314814814814,
+          "effective_labels": 37.87479509815043,
+          "retention": 0.41203703703703703,
+          "independent_retention": 0.1321192611882716,
+          "tv": 0.21354166666666666
+        },
+        "social_query": {
+          "n": 152,
+          "most_frequent": [
+            "general_quirky",
+            "email_query",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.34210526315789475,
+          "effective_labels": 25.186667001864944,
+          "retention": 0.4890350877192982,
+          "independent_retention": 0.22395833333333331,
+          "tv": 0.2982456140350877
+        },
+        "takeaway_order": {
+          "n": 218,
+          "most_frequent": [
+            "general_quirky",
+            "recommendation_locations",
+            "takeaway_query"
+          ],
+          "top_k_mass": 0.4220183486238532,
+          "effective_labels": 19.54667560874875,
+          "retention": 0.5519877675840978,
+          "independent_retention": 0.26878349184973205,
+          "tv": 0.23853211009174313
+        },
+        "takeaway_query": {
+          "n": 174,
+          "most_frequent": [
+            "takeaway_order",
+            "general_quirky",
+            "recommendation_locations"
+          ],
+          "top_k_mass": 0.342911877394636,
+          "effective_labels": 23.844553289207195,
+          "retention": 0.5440613026819924,
+          "independent_retention": 0.2453868851015105,
+          "tv": 0.23946360153256702
+        },
+        "transport_query": {
+          "n": 356,
+          "most_frequent": [
+            "transport_ticket",
+            "qa_factoid",
+            "play_podcasts"
+          ],
+          "top_k_mass": 0.36329588014981273,
+          "effective_labels": 23.372660359870423,
+          "retention": 0.4737827715355805,
+          "independent_retention": 0.2205924125741699,
+          "tv": 0.3258426966292135
+        },
+        "transport_taxi": {
+          "n": 194,
+          "most_frequent": [
+            "general_quirky",
+            "recommendation_locations",
+            "transport_traffic"
+          ],
+          "top_k_mass": 0.32646048109965636,
+          "effective_labels": 26.605931874588066,
+          "retention": 0.4415807560137457,
+          "independent_retention": 0.2217026251461367,
+          "tv": 0.3470790378006873
+        },
+        "transport_ticket": {
+          "n": 273,
+          "most_frequent": [
+            "transport_query",
+            "general_quirky",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.5641025641025641,
+          "effective_labels": 14.42970027818857,
+          "retention": 0.5934065934065934,
+          "independent_retention": 0.40835111164781496,
+          "tv": 0.21367521367521364
+        },
+        "transport_traffic": {
+          "n": 260,
+          "most_frequent": [
+            "general_quirky",
+            "news_query",
+            "qa_factoid"
+          ],
+          "top_k_mass": 0.3025641025641026,
+          "effective_labels": 32.072265873311125,
+          "retention": 0.4256410256410256,
+          "independent_retention": 0.16870808678500984,
+          "tv": 0.25641025641025644
+        },
+        "weather_query": {
+          "n": 1207,
+          "most_frequent": [
+            "general_quirky",
+            "qa_factoid",
+            "news_query"
+          ],
+          "top_k_mass": 0.3537696768848384,
+          "effective_labels": 28.23543293061701,
+          "retention": 0.47583540458436896,
+          "independent_retention": 0.2231130336774778,
+          "tv": 0.20878210439105221
+        }
+      },
+      "global_top_k_mass": 0.19705956191552126,
+      "macro_top_k_mass": 0.4474013672784847,
+      "macro_effective_labels": 20.298322399909495,
+      "boundary_ties": 0.07202033515345509,
+      "strongest_wrong_above_060": 0.061758614196949724,
+      "gap_below_margin": 0.05239126341555263,
+      "from_previous": {
+        "shared_counts": [
+          2400,
+          7449,
+          8995,
+          2400
+        ],
+        "retention": 0.5121289148308542,
+        "same_strongest": 0.4686499717567313,
+        "global_tv": 0.12941693340864868,
+        "macro_tv": 0.24528251841180707,
+        "macro_retention": 0.5368055834365397,
+        "independent_retention": 0.2552868094145826,
+        "by_anchor_gap": {
+          "previous_violation": {
+            "n": 1401,
+            "retention": 0.6374018558172734,
+            "identical": 0.20770877944325483,
+            "same_strongest": 0.6937901498929336
+          },
+          "both_violate": {
+            "n": 684,
+            "retention": 0.6549707602339181,
+            "identical": 0.21198830409356725,
+            "same_strongest": 0.7587719298245614
+          },
+          "both_satisfy": {
+            "n": 19414,
+            "retention": 0.49998283025994983,
+            "identical": 0.10399711548367158,
+            "same_strongest": 0.44766663232718656
+          }
+        }
+      }
+    }
+  }
+}

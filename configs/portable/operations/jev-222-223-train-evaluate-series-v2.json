@@ -1,0 +1,43 @@
+{
+  "after": {
+    "training": {
+      "path": "${PREDECESSOR_TRAIN}",
+      "sha256": "${PREDECESSOR_TRAIN_SHA256}"
+    },
+    "series": "${PREDECESSOR_SERIES}"
+  },
+  "experiments": [
+    {
+      "id": "JEV-222",
+      "training": {
+        "path": "configs/portable/operations/jev-222-post-update-mean-hidden-v1.json",
+        "sha256": "6c2a9b16cf5c87fe609b837fd945c8969d454d73dbd1a9c05124548199785f5f"
+      },
+      "evaluation": {
+        "path": "configs/portable/operations/jev-222-post-update-mean-hidden-v1-evaluation.json",
+        "sha256": "f34da9f98f200cf9800b8f4c200459ebcc88834c0f3df98d5456a95ac49df303"
+      },
+      "bindings": {
+        "path": "${JEV_222_BINDINGS}",
+        "sha256": "${JEV_222_BINDINGS_SHA256}"
+      },
+      "prepare_sha256": "${JEV_222_PREPARE_SHA256}"
+    },
+    {
+      "id": "JEV-223",
+      "training": {
+        "path": "configs/portable/operations/jev-223-online-class-mean-v1.json",
+        "sha256": "a86813c8546c830224d5fb3d613ca28b59b7696806c51c025def7fc53cf03d4f"
+      },
+      "evaluation": {
+        "path": "configs/portable/operations/jev-223-online-class-mean-v1-evaluation.json",
+        "sha256": "6728a5d21880e39457a499d45cac4bc00354761882d8859b234a893bc7d978b8"
+      },
+      "bindings": {
+        "path": "${JEV_223_BINDINGS}",
+        "sha256": "${JEV_223_BINDINGS_SHA256}"
+      },
+      "prepare_sha256": "${JEV_223_PREPARE_SHA256}"
+    }
+  ]
+}
