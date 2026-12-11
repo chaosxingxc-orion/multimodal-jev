@@ -10,6 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
+| [单步统一评测](../datasets/SINGLE-STEP-TASK.md) | 在冻结的原始人口上读取同一份成员概率。全部 124,534 题评 Select，88,588 道原生 Choice 同题评 Top-1。 |
 | [规模连续决策与配对比较](../datasets/CONTINUOUS-SCALE.md) | 冻结 17,915 条测试录音、7,999 个文本键，并以固定 TEST 构建 20,877 条训练。按请求、类别与成对观察评价。 |
 | [Spoken JEV Decision 数据与评测协议](../datasets/README.md) | [v3 连续决策](../datasets/CONTINUOUS-V3.md)登记中英文配对状态、原生条件与派生规则、测试先锁及独立训练。[v2 平铺与出行试评](../datasets/CONTINUOUS.md)及 [STOP v1](../datasets/DAG-PROTOCOL.md)保留旧口径。 |
 | [JEV-216 预登记](216-linear-readout.md) | 移除 Transformer 判决头，两阶段共用线性 logit 读出和全部 Q/V LoRA，按真实长度验证扩批 |

@@ -58,11 +58,16 @@ def write_clean_slurp(source, dest):
 
 
 def verify(data, lock):
-    files = json.loads(lock.read_bytes())["content_sha256"]
+    receipt=json.loads(lock.read_bytes())
+    files=receipt["content_sha256"]
     for name, expected in files.items():
         if sha(data/name) != expected:
             raise ValueError("Single-step release differs: "+name)
-    print("Verified",len(files),"frozen single-step files.")
+    for name,expected in receipt["protocol_sha256_lf"].items():
+        content=(lock.parent/name).read_text(encoding="utf8").encode("utf8")
+        if hashlib.sha256(content).hexdigest()!=expected:
+            raise ValueError("Single-step protocol differs: "+name)
+    print("Verified",len(files),"data files and",len(receipt["protocol_sha256_lf"]),"protocol files.")
 
 
 def install(source, target):
@@ -73,7 +78,7 @@ def install(source, target):
         stage=Path(tmp)/"dataset"; stage.mkdir()
         copy_flat(source,stage/"data")
         engine=stage/"engine"; engine.mkdir()
-        for name in ("build.py","resources.py","evaluate.py","train.py","harness.py","tracks.py","branch.py"):
+        for name in ("build.py","resources.py","evaluate.py","unified.py","test_unified.py","train.py","harness.py","tracks.py","branch.py"):
             shutil.copyfile(ENGINE/name,engine/name)
         locks=engine/"locks"; locks.mkdir()
         split_specs=json.loads((ENGINE/"locks/splits.json").read_bytes())
@@ -84,7 +89,8 @@ def install(source, target):
         shutil.copyfile(HERE/"requirements.txt",stage/"requirements.txt")
         packaged=ENGINE!=HERE
         shutil.copyfile(HERE/("README.md" if packaged else "SINGLE-STEP-PACKAGE.md"),stage/"README.md")
-        shutil.copyfile(HERE/("receipt.json" if packaged else "locks/flat-v2-bundle.json"),stage/"receipt.json")
+        shutil.copyfile(HERE/("TASK.md" if packaged else "SINGLE-STEP-TASK.md"),stage/"TASK.md")
+        shutil.copyfile(HERE/("receipt.json" if packaged else "locks/flat-unified-v1.json"),stage/"receipt.json")
         verify(stage/"data",stage/"receipt.json")
         stage.rename(target)
 

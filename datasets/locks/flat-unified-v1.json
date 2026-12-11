@@ -1,0 +1,90 @@
+{
+  "protocol": "flat-unified-v1",
+  "train": 245543,
+  "dev": 56631,
+  "test": 124534,
+  "content_sha256": {
+    "dev.jsonl.gz": "9e1825f359e0dabc61e89803dc9539894367a6585e64e4ce8d98aa911c7e42fe",
+    "difficulty.jsonl.gz": "fcaa4c8bb86df7b39320bfb46637630442fd90b69d6dd76cdf1e4ba9ca732e34",
+    "menus.json": "a8a54ed32d6f9af952bfe9a14f8f1d669bd8fa1bb23ef2b7b932d1f0ee122cd4",
+    "mmsu_full_reference.jsonl.gz": "03dc5e23cfb4048d628fa27ddd83cc5ce64622c43135fea87a0c8c72e34550ed",
+    "mmsu_speech_tasks.jsonl.gz": "0260fef94342606b58ae898cbc2b894c38d0312141cfb225984bad1e5c5f69af",
+    "repair_choice.jsonl.gz": "a4196d0c13b0f47b9dda14a8aac7a0f0e29643723f28925dd42d7a3bda66380a",
+    "restricted.json": "fa7f2e3e5fd0f0b5d94015ae04edc1b4d609e48a531532f54480c5ffd5161f3d",
+    "test.jsonl.gz": "ae5e96cd3f6decac647c54d312da843c1e2ae9586eab254da116705ca251fb2f",
+    "train.jsonl.gz": "9d566eb3f02c15f42f085235c5b0203c74050084b0cbb9bff614bd8a2bb248fe",
+    "slurp_clean_test.jsonl.gz": "3aa20f99c13f403d7298870324992f287f2f93f17d831ab0cab545957cdd488b"
+  },
+  "paper_slurp_clean": 12991,
+  "data_protocol": "flat-v2",
+  "evidence": "candidate_membership",
+  "threshold": 0.5,
+  "threshold_comparison": ">=",
+  "top1_tie": "first candidate in published menu order",
+  "primary_population": {
+    "select_questions": 124534,
+    "choice_questions": 88588,
+    "candidate_judgments": 10249755,
+    "empty": 4800,
+    "singleton": 114865,
+    "multiple": 4869,
+    "positive_memberships": 126222
+  },
+  "primary_views": {
+    "slurp-choice": {
+      "select_questions": 13078,
+      "choice_questions": 13078,
+      "candidate_judgments": 902382
+    },
+    "stop-choice": {
+      "select_questions": 75510,
+      "choice_questions": 75510,
+      "candidate_judgments": 5134680
+    },
+    "a2t-select": {
+      "select_questions": 27518,
+      "choice_questions": 0,
+      "candidate_judgments": 4182736
+    },
+    "speechfc-select": {
+      "select_questions": 1252,
+      "choice_questions": 0,
+      "candidate_judgments": 8429
+    },
+    "entity-select": {
+      "select_questions": 7176,
+      "choice_questions": 0,
+      "candidate_judgments": 21528
+    }
+  },
+  "separate_views": {
+    "slurp-clean-choice": {
+      "select_questions": 12991,
+      "choice_questions": 12991,
+      "candidate_judgments": 896379
+    },
+    "mmsu_full_reference": {
+      "select_questions": 5000,
+      "choice_questions": 5000,
+      "candidate_judgments": 19094
+    },
+    "mmsu_speech_tasks": {
+      "select_questions": 698,
+      "choice_questions": 698,
+      "candidate_judgments": 2792
+    },
+    "repair_choice": {
+      "select_questions": 516,
+      "choice_questions": 516,
+      "candidate_judgments": 1032
+    }
+  },
+  "protocol_sha256_lf": {
+    "TASK.md": "6585af4c44a405b5521b4e0882589fe953bf37c8cb875e42b6113dc1decfb60d",
+    "engine/unified.py": "1bbfcb439830a5c665beb6897f04bac3044fded8ec75a4cead3d3b155a608789",
+    "engine/harness.py": "7fa14c8b18fd08a9a2aef7e6685ae13d3de6d5ac5e85f6e51f5eb324bab63557",
+    "engine/evaluate.py": "4bc2c2a490b28b21b6d72547190eda25ea21c58a761cfc7f45e33b0e70a3efaf",
+    "engine/resources.py": "203617376f3357a26a7d36e126821e48e4e8bbd622073ee2dac3eb4cfbfead80",
+    "engine/tracks.py": "4b675c5b5664630efd2ea7489a40f54f398fb8ad817f8ad7e7b5f9603449e0e7"
+  }
+}

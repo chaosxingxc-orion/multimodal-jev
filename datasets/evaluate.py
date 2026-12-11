@@ -6,11 +6,12 @@ from pathlib import Path
 from statistics import mean
 
 import harness
+import unified
 from resources import compact, load, records
 from tracks import CORE_VIEWS, VERSION, test_path
 
-EXTERNAL = ("mmsu_full_reference", "mmsu_speech_tasks", "repair_choice")
-VIEWS = ("slurp-choice", "stop-choice", "a2t-select", "speechfc-select", "entity-select", "slurp-menu", "stop-branch", *EXTERNAL)
+EXTERNAL = unified.EXTERNAL
+VIEWS = (*unified.VIEWS, "slurp-menu", "stop-branch")
 QUESTIONS = {"slurp": "Which scenario/action is the primary intent?",
              "stop": "Which intent is at the root of the semantic parse?",
              "a2t": "Which functions are required by the user's request?",
@@ -28,6 +29,9 @@ def unique(pairs):
 
 
 def read_view(root, view, track=None):
+    if track == unified.VERSION:
+        yield from unified.read_view(root, view, QUESTIONS)
+        return
     primary = test_path(root, track, view) if track is not None else None
     if view in EXTERNAL:
         for r in records(root/(view+".jsonl.gz")):
@@ -42,6 +46,11 @@ def read_view(root, view, track=None):
 
 
 def score(root, view, predictions, kind, track=None):
+    if track == unified.VERSION:
+        if kind != "membership":
+            raise ValueError("Unified evaluation requires candidate membership probabilities")
+        submissions = predictions.values() if isinstance(predictions, dict) else predictions
+        return unified.score(read_view(root, view, track), submissions, view, unified.train_speakers(root, view))
     closed = view.endswith("-choice") or view in EXTERNAL
     branching = view=="stop-branch"
     if not closed and not branching and kind != "membership":
@@ -188,14 +197,18 @@ def score(root, view, predictions, kind, track=None):
     return report
 
 
-def read_predictions(path):
-    pred = {}
+def prediction_records(path):
     with path.open(encoding="utf8") as f:
         for line in f:
-            item = json.loads(line, object_pairs_hook=unique)
-            if item["id"] in pred:
-                raise ValueError("Duplicate prediction ID")
-            pred[item["id"]] = item
+            yield json.loads(line, object_pairs_hook=unique)
+
+
+def read_predictions(path):
+    pred = {}
+    for item in prediction_records(path):
+        if item["id"] in pred:
+            raise ValueError("Duplicate prediction ID")
+        pred[item["id"]] = item
     return pred
 
 
@@ -204,12 +217,22 @@ if __name__=="__main__":
     p.add_argument("action",choices=["export","route","score"])
     p.add_argument("--data",type=Path,required=True)
     p.add_argument("--view",choices=VIEWS,required=True)
-    p.add_argument("--track", choices=CORE_VIEWS, help="Primary test population; omit for the original full view")
+    p.add_argument("--track", choices=(*CORE_VIEWS, unified.VERSION, "original"), help="Frozen scoring protocol")
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--predictions",type=Path)
     p.add_argument("--evidence",choices=["membership","menu"],default="membership")
     a=p.parse_args()
-    if a.track is not None and a.view not in CORE_VIEWS[a.track]:
+    if a.track=="original":
+        if a.view in ("all",unified.CLEAN):
+            p.error("This view belongs to the unified protocol")
+        a.track=None
+    elif a.track is None and a.view in unified.VIEWS and (a.evidence=="membership" or a.view in ("all",unified.CLEAN)):
+        a.track=unified.VERSION
+    if a.track==unified.VERSION:
+        if a.view not in unified.VIEWS or a.evidence!="membership" or a.action=="route":
+            p.error("Unified single-step evaluation requires a flat view, membership evidence and export or score")
+        unified.verify_view(a.data, a.view)
+    elif a.track is not None and a.view not in CORE_VIEWS[a.track]:
         p.error(f"{a.view} is not a primary view of {a.track}")
     if a.action=="export":
         with a.out.open("x",encoding="utf8") as f:
@@ -218,7 +241,7 @@ if __name__=="__main__":
     else:
         if not a.predictions:
             p.error("--predictions required")
-        pred=read_predictions(a.predictions)
+        pred=prediction_records(a.predictions) if a.track==unified.VERSION else read_predictions(a.predictions)
         if a.action=="route":
             if a.view!="stop-branch":
                 p.error("route is defined for stop-branch")
@@ -234,6 +257,8 @@ if __name__=="__main__":
             raise SystemExit(0)
         result=score(a.data,a.view,pred,a.evidence,a.track)
         with a.out.open("x",encoding="utf8") as f:
-            meta = dict(track=a.track, protocol="continuous-v2" if a.track == "flat-v2" else VERSION) if a.track else {}
-            json.dump(dict(**meta,view=a.view,evidence=a.evidence,threshold=harness.REFERENCE_THRESHOLD,results=result),
+            protocol = unified.VERSION if a.track==unified.VERSION else "continuous-v2" if a.track=="flat-v2" else VERSION
+            meta = dict(track=a.track, protocol=protocol) if a.track else {}
+            output = result if a.track==unified.VERSION else dict(results=result)
+            json.dump(dict(**meta,view=a.view,evidence=a.evidence,threshold=harness.REFERENCE_THRESHOLD,**output),
                       f,indent=2,ensure_ascii=False)
