@@ -1,0 +1,88 @@
+{
+  "version": "slurp-parallel-select-v1",
+  "files": {
+    "test.jsonl.gz": "1e35e2f448a2b1dcad3cbbf76c650067e16d4b04aba05319b846119b1430c0ef",
+    "devel.jsonl.gz": "4beffec0b9e67292567f55dbbf32752fede9fcc8a648295a11f61bbe92b70dba",
+    "train.jsonl.gz": "7c06b7dd48993b3c468526a80f4a7f4d85a385106ae82262b537c7dc5104b68d"
+  },
+  "counts": {
+    "test": {
+      "requests": 148,
+      "intents": {
+        "alarm/remove": 1,
+        "alarm/set": 14,
+        "calendar/remove": 18,
+        "calendar/set": 32,
+        "email/addcontact": 1,
+        "email/sendemail": 17,
+        "iot/cleaning": 12,
+        "iot/coffee": 6,
+        "iot/hue_lightchange": 4,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 11,
+        "iot/wemo_off": 1,
+        "iot/wemo_on": 4,
+        "lists/createoradd": 8,
+        "lists/remove": 7,
+        "takeaway/order": 5,
+        "transport/taxi": 6
+      },
+      "multi_binding": 58,
+      "distinct_types": 58,
+      "speakers": 18
+    },
+    "devel": {
+      "requests": 32,
+      "intents": {
+        "alarm/remove": 1,
+        "alarm/set": 4,
+        "calendar/remove": 5,
+        "calendar/set": 4,
+        "email/sendemail": 3,
+        "iot/cleaning": 3,
+        "iot/hue_lightchange": 2,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 1,
+        "lists/createoradd": 1,
+        "lists/remove": 1,
+        "takeaway/order": 2,
+        "transport/taxi": 4
+      },
+      "multi_binding": 10,
+      "distinct_types": 10,
+      "speakers": 9
+    },
+    "train": {
+      "requests": 1476,
+      "intents": {
+        "alarm/remove": 41,
+        "alarm/set": 123,
+        "calendar/remove": 113,
+        "calendar/set": 444,
+        "email/addcontact": 5,
+        "email/sendemail": 160,
+        "iot/cleaning": 69,
+        "iot/coffee": 27,
+        "iot/hue_lightchange": 76,
+        "iot/hue_lightdim": 21,
+        "iot/hue_lightoff": 81,
+        "iot/hue_lighton": 6,
+        "iot/hue_lightup": 19,
+        "iot/wemo_off": 14,
+        "iot/wemo_on": 20,
+        "lists/createoradd": 58,
+        "lists/remove": 59,
+        "takeaway/order": 70,
+        "transport/taxi": 70
+      },
+      "multi_binding": 643,
+      "distinct_types": 624,
+      "speakers": 108
+    }
+  },
+  "panels": {
+    "test-panels.jsonl.gz": "eeb773fec189f2b584e4c05edb4c11be5b9066055f4018f86ae8cf1ca8f950fb",
+    "devel-panels.jsonl.gz": "59d524bd33e2ced6cc6aaf95b459d9566cabc9ed0044a9e557fc0f0d04dfc3bb",
+    "train-panels.jsonl.gz": "f3f0720bf8cace5b7917e154f76c497aa74b8960f8231819e8c1336caa26a084"
+  }
+}

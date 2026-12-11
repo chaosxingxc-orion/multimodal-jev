@@ -10,6 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
+| [并行供给与组合 Select](../datasets/PARALLEL-SELECT.md) | SLURP 的同句意图与实体候选汇合，比较一次提案和分步决策，共用实际供给与终局分母。 |
 | [串行 Choice 决策链强化学习](../datasets/MULTISTEP.md) | [SpokenFC 同源协议](../datasets/SPOKENFC-CHAIN.md)以 3 段 Train-ID 和 9 段 Test-OOD 支撑训练与主评测。每句 2 个业务动作，按发言汇总回放结果。 |
 | [无查询多步动作试评](../datasets/ACTION-ONLY.md) | 前一个动作的结果改变下一动作。VoiceAgentBench 4 条英文评测原声，9 条受控回放路径。 |
 | [单步统一评测](../datasets/SINGLE-STEP-TASK.md) | 在冻结的原始人口上读取同一份成员概率。全部 124,534 题评 Select，88,588 道原生 Choice 同题评 Top-1。 |
