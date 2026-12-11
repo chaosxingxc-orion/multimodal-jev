@@ -19,6 +19,8 @@
 
 ## 实验队列
 
+[SLURP 逐步判决链](../datasets/SLURP-DECISION-CHAIN.md)从官方分区的既有发言重新构造 11,808／256／1,184 条训练、开发和测试链。每问校验一个给定意图或槽值对，末步同时核验完整解释与先前采纳的供给。四条正链、四条负链共用每句原声，奖励与评分器已实现，本次只核验数据和协议。STOP 受 Meta 独立数据协议约束，本链包仅使用 SLURP。
+
 [SLURP 并行供给与组合 Select](../datasets/PARALLEL-SELECT.md)已锁定 1,476／32／148 条训练来源、开发、测试发言。测试固定面板含 216 个真元素错配候选。一次提案与分步执行可用同一 harness 计分，尚无模型指标。
 
 [串行 Choice 决策链强化学习](../datasets/MULTISTEP.md)以 teacher forcing 配合策略 rollout 和终局奖励。[SpokenFC 同源训练与主测试](../datasets/SPOKENFC-CHAIN.md)锁定 3 段 Train-ID、9 段 Test-OOD 英语语音，每句有 2 项业务动作。分别支持 9、27 条受控回放。主指标以发言为单位，要求该句所有回放都正确。VoiceAgentBench 保留为外部试评，本次仅核验数据与评分规则。

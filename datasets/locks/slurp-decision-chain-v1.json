@@ -1,0 +1,223 @@
+{
+  "version": "slurp-decision-chain-v1",
+  "source_version": "slurp-parallel-select-v1",
+  "files": {
+    "train.jsonl.gz": "db3fab1f0fdbcc3e42be2f02a0dccc5b88bbea42a29b56f44e2e543e10b000cc",
+    "train-steps.jsonl.gz": "305b08a6e2adfffd4e6f3b3a8cc3536feff49377e793c0681ae5854a73d00e18",
+    "devel.jsonl.gz": "20752d518bf9c77a79ba463bf48324150dfdb0a0a039ab99a42e3e7ae136e734",
+    "devel-blind.jsonl.gz": "e24420e591b85b3d23937e66d559159eacc52323e46eaaa4d2ff0c63ec2b664a",
+    "test.jsonl.gz": "911f368581d33f23b1ea25cc8a316c94ab431698f334ebf786db6c4ab746c12e",
+    "test-blind.jsonl.gz": "b49571a7af5631e665bbd41865a1c029dfba634cc0d525230b24c725d1c809ba"
+  },
+  "counts": {
+    "train": {
+      "requests": 1476,
+      "chains": 11808,
+      "steps": 49328,
+      "decisions_per_chain": {
+        "3": 3332,
+        "4": 4828,
+        "5": 2252,
+        "6": 1052,
+        "7": 312,
+        "8": 24,
+        "9": 8
+      },
+      "labels": {
+        "intent": {
+          "1": 10332,
+          "0": 1476
+        },
+        "slot": {
+          "0": 9856,
+          "1": 15856
+        },
+        "final": {
+          "1": 5904,
+          "0": 5904
+        }
+      },
+      "slot_labels_by_position": {
+        "2": {
+          "0": 4369,
+          "1": 7439
+        },
+        "3": {
+          "1": 4730,
+          "0": 3746
+        },
+        "4": {
+          "1": 2391,
+          "0": 1257
+        },
+        "5": {
+          "1": 1017,
+          "0": 379
+        },
+        "6": {
+          "1": 250,
+          "0": 94
+        },
+        "7": {
+          "1": 24,
+          "0": 8
+        },
+        "8": {
+          "0": 3,
+          "1": 5
+        }
+      },
+      "requests_by_intent": {
+        "alarm/remove": 41,
+        "alarm/set": 123,
+        "calendar/remove": 113,
+        "calendar/set": 444,
+        "email/addcontact": 5,
+        "email/sendemail": 160,
+        "iot/cleaning": 69,
+        "iot/coffee": 27,
+        "iot/hue_lightchange": 76,
+        "iot/hue_lightdim": 21,
+        "iot/hue_lightoff": 81,
+        "iot/hue_lighton": 6,
+        "iot/hue_lightup": 19,
+        "iot/wemo_off": 14,
+        "iot/wemo_on": 20,
+        "lists/createoradd": 58,
+        "lists/remove": 59,
+        "takeaway/order": 70,
+        "transport/taxi": 70
+      }
+    },
+    "devel": {
+      "requests": 32,
+      "chains": 256,
+      "steps": 1040,
+      "decisions_per_chain": {
+        "3": 88,
+        "4": 104,
+        "5": 32,
+        "6": 24,
+        "7": 8
+      },
+      "labels": {
+        "intent": {
+          "1": 224,
+          "0": 32
+        },
+        "slot": {
+          "1": 318,
+          "0": 210
+        },
+        "final": {
+          "0": 128,
+          "1": 128
+        }
+      },
+      "slot_labels_by_position": {
+        "2": {
+          "1": 156,
+          "0": 100
+        },
+        "3": {
+          "0": 79,
+          "1": 89
+        },
+        "4": {
+          "1": 42,
+          "0": 22
+        },
+        "5": {
+          "1": 24,
+          "0": 8
+        },
+        "6": {
+          "1": 7,
+          "0": 1
+        }
+      },
+      "requests_by_intent": {
+        "alarm/remove": 1,
+        "alarm/set": 4,
+        "calendar/remove": 5,
+        "calendar/set": 4,
+        "email/sendemail": 3,
+        "iot/cleaning": 3,
+        "iot/hue_lightchange": 2,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 1,
+        "lists/createoradd": 1,
+        "lists/remove": 1,
+        "takeaway/order": 2,
+        "transport/taxi": 4
+      }
+    },
+    "test": {
+      "requests": 148,
+      "chains": 1184,
+      "steps": 4800,
+      "decisions_per_chain": {
+        "3": 360,
+        "4": 520,
+        "5": 208,
+        "6": 72,
+        "7": 24
+      },
+      "labels": {
+        "intent": {
+          "1": 1036,
+          "0": 148
+        },
+        "slot": {
+          "1": 1462,
+          "0": 970
+        },
+        "final": {
+          "1": 592,
+          "0": 592
+        }
+      },
+      "slot_labels_by_position": {
+        "2": {
+          "1": 735,
+          "0": 449
+        },
+        "3": {
+          "1": 441,
+          "0": 383
+        },
+        "4": {
+          "1": 210,
+          "0": 94
+        },
+        "5": {
+          "1": 60,
+          "0": 36
+        },
+        "6": {
+          "0": 8,
+          "1": 16
+        }
+      },
+      "requests_by_intent": {
+        "alarm/remove": 1,
+        "alarm/set": 14,
+        "calendar/remove": 18,
+        "calendar/set": 32,
+        "email/addcontact": 1,
+        "email/sendemail": 17,
+        "iot/cleaning": 12,
+        "iot/coffee": 6,
+        "iot/hue_lightchange": 4,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 11,
+        "iot/wemo_off": 1,
+        "iot/wemo_on": 4,
+        "lists/createoradd": 8,
+        "lists/remove": 7,
+        "takeaway/order": 5,
+        "transport/taxi": 6
+      }
+    }
+  }
+}
