@@ -6,10 +6,13 @@ import tempfile
 import unittest
 
 from branch import intents
+from dag import oracle_inputs, oracle_score, training_rows
 from decision_graph import decision_graph, root_from_submission
 from evaluate import score
 from harness import choose, collect_membership, evidence_for_menu, select
 from train import sample
+from resources import records, writer
+from tracks import VERSION, write_partitions
 
 
 class ProtocolTests(unittest.TestCase):
@@ -82,6 +85,38 @@ class ProtocolTests(unittest.TestCase):
         picks=list(sample(rows,12,3,{}))
         self.assertEqual(len({r["family"] for r in picks}),3)
         self.assertEqual(picks,list(sample(rows[::-1],12,3,{})))
+
+    def test_primary_partition_and_oracle_population(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / VERSION
+            folder.mkdir()
+            for name, obj in {"menus":{"stop":{"R":"root","S":"other"}},
+                              "branches":{"R":{"A":"first","B":"second"}}, "restricted":[]}.items():
+                (root/(name+".json")).write_text(json.dumps(obj), encoding="utf8")
+            base = dict(task="stop", menu="stop", language="en", context={}, speaker=None, family="f", audio={"url":"wave"})
+            for split in ("train", "dev", "test"):
+                with writer(root/(split+".jsonl.gz")) as emit:
+                    for name, tree, parent in (("flat","[IN:S ]","S"), ("empty","[IN:R ]","R"),
+                                               ("child","[IN:R [IN:A ] ]","R")):
+                        emit(dict(base, id=split+name, native_label=tree, positive=[parent]))
+            write_partitions(root, folder)
+            self.assertEqual([r["id"] for r in records(folder/"single-step-test.jsonl.gz")], ["testflat"])
+            self.assertEqual([r["id"] for r in training_rows(root)], ["trainempty","trainchild"])
+            self.assertEqual([r["id"] for r in oracle_inputs(root)], ["testempty","testchild"])
+            filtered = {"testflat":{"probabilities":{"R":0.2,"S":0.8}}}
+            single = score(root,"stop-choice",filtered,"membership","single-step")["overall"]
+            self.assertEqual(single["n"],1)
+            self.assertAlmostEqual(single["member_brier"],0.04)
+            main = {"testempty":{"probabilities":{"R":1,"S":0},"branch_root":"R","branch_probabilities":{"A":0,"B":0}},
+                    "testchild":{"probabilities":{"R":0,"S":1},"branch_root":"S","branch_probabilities":{}}}
+            actual = score(root,"stop-branch",main,"menu","dag")["overall"]
+            self.assertEqual((actual["n"],actual["parent_error_n"],actual["predicted_empty_menu_n"]),(2,1,1))
+            oracle = {r["id"]:dict(r, probabilities={"A":int(r["id"]=="testchild"),"B":0}) for r in oracle_inputs(root)}
+            with self.assertRaises(ValueError):
+                oracle_score(root, {"testempty":dict(oracle["testempty"],diagnostic="predicted-parent")})
+            diagnostic = oracle_score(root, oracle)
+            self.assertEqual((diagnostic["overall"]["correct"],diagnostic["nonempty"]["n"]), (2,1))
 
 
 if __name__=="__main__":

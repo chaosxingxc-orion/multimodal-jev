@@ -2,7 +2,7 @@
 import argparse
 import ast
 from collections import Counter, defaultdict
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
 import gzip
 import hashlib
 import json
@@ -14,8 +14,9 @@ import unicodedata
 
 import pyarrow.parquet as pq
 
-from resources import ROOT, compact, digest, load, locator, records
-from branch import intents, menus_from_train
+from resources import ROOT, compact, digest, load, locator, records, writer
+from branch import branch_projection, menus_from_train
+from tracks import build_tracks
 
 CHOICE_SUITES = {"mmsu_full_reference", "mmsu_speech_tasks", "repair_choice"}
 
@@ -30,12 +31,6 @@ def key(value):
 
 def normalized(text):
     return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold()))
-
-
-@contextmanager
-def writer(path):
-    with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as out:
-        yield lambda row: out.write(compact(row).encode("utf8") + b"\n")
 
 
 def readers(cache, name, task):
@@ -281,13 +276,9 @@ def build(cache, out):
             for r in records(out/"test.jsonl.gz"):
                 if r["task"] != "stop":
                     continue
-                parent, children = intents(r["native_label"])
-                if parent not in branches:
-                    branch_population["parent_without_two_train_options"] += 1
-                elif not set(children) <= branches[parent].keys():
-                    branch_population["child_outside_train_menu"] += 1
-                else:
-                    branch_population["eligible"] += 1
+                status, children = branch_projection(r, branches)
+                branch_population[status] += 1
+                if status == "eligible":
                     classify("stop-branch",r,"root_to_child","en",r["family"])
                     emit(dict(r,branch_gold=children))
     menus.pop("_minds_labels")
@@ -297,6 +288,7 @@ def build(cache, out):
                train_exclusions=dict(audit),branch_population=branch_population,
                train_pool_before_filter=sum(s["n"] for s in configs if s["split"]=="train"))
     (out/"counts.json").write_text(json.dumps(stats,indent=2),encoding="utf8")
+    build_tracks(out)
     return stats
 
 

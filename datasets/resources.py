@@ -11,6 +11,7 @@ import tempfile
 import time
 import urllib.request
 from collections import defaultdict
+from contextlib import contextmanager
 
 ROOT = Path(__file__).resolve().parent
 
@@ -21,6 +22,12 @@ def load(path):
 
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+@contextmanager
+def writer(path):
+    with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as out:
+        yield lambda row: out.write(compact(row).encode("utf8") + b"\n")
 
 
 def digest(path):

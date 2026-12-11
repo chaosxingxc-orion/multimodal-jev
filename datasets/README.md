@@ -2,7 +2,9 @@
 
 给定一次中／英文发言，语音模型对每条语义规约给出成立概率。Agent harness 选择要查询的规约，并据此决定选哪一项、接收哪些项，或进入哪个子任务。本目录发布构建代码、固定来源、逐题选取索引、训练导出器和评分器。原始语音按引用从发布方取得。
 
-**发布入口**　[五级难度、逐项构成和覆盖结论](EVALUATION.md) · [数据来源、划分与复现口径](DATA.md) · [机器可读验收收据](locks/receipt.json)
+**主评测现分两组。** [A 组单步 Choice 与 harness Select](TRACKS.md)包含 79,700 条。[B 组依赖 DAG](DAG-PROTOCOL.md)包含 44,834 条测试，有独立训练监督、盲路由和正确父节点诊断。两组测试题号互斥，MMSU 等论文同题对照单独保留。[两组收据](locks/tracks-v1.json)
+
+**数据与既有协议**　[五级难度与原视图](EVALUATION.md) · [数据来源及划分](DATA.md) · [基础包收据](locks/receipt.json)
 
 **如何解读成绩**　[评测方案的十轮审稿](REVIEW.md)给出三级菜单回放的指标恒等式、四级分支的有效分母，以及面向 agent harness 的概率和动作指标。
 
@@ -19,6 +21,7 @@ python -m pip install -r datasets/requirements.txt
 python datasets/resources.py metadata --cache .local/spoken-cache
 python datasets/build.py --cache .local/spoken-cache --out .local/spoken-v1
 python datasets/audit.py --data .local/spoken-v1
+python datasets/tracks.py --data .local/spoken-v1 --check
 python datasets/test_protocol.py
 ```
 
@@ -26,6 +29,7 @@ python datasets/test_protocol.py
 
 | 产物 | 用途 |
 |---|---|
+| `tracks-v1/{single-step-test,dag-test,dag-train,dag-dev}.jsonl.gz` | 两组互斥主测试分片，以及依赖任务成组的训练／开发监督 |
 | `train.jsonl.gz`、`dev.jsonl.gz`、`test.jsonl.gz` | 原生任务逐条记录，含音频定位、上游标注、任务真项及来源定位 |
 | `menus.json`、`restricted.json`、`branches.json` | 常规规约、缩减菜单、由训练树生成的父子菜单 |
 | `mmsu_full_reference.jsonl.gz`、`mmsu_speech_tasks.jsonl.gz`、`repair_choice.jsonl.gz` | 论文横向对照与语音专项，保留原候选或明确标记的项目投影 |

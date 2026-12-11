@@ -37,3 +37,12 @@ def menus_from_train(train):
     return {root:{c:"The request contains the immediate subordinate intent "+c.lower().replace("_"," ")+
                     " within the "+root.lower().replace("_"," ")+" task." for c in sorted(children)}
             for root,children in sorted(seen.items()) if len(children)>=2}
+
+
+def branch_projection(row, branches):
+    root, children = intents(row["native_label"])
+    if root not in branches:
+        return "parent_without_two_train_options", children
+    if not set(children) <= branches[root].keys():
+        return "child_outside_train_menu", children
+    return "eligible", children

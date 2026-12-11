@@ -7,6 +7,7 @@ from statistics import mean
 
 import harness
 from resources import compact, load, records
+from tracks import CORE_VIEWS, VERSION, test_path
 
 EXTERNAL = ("mmsu_full_reference", "mmsu_speech_tasks", "repair_choice")
 VIEWS = ("slurp-choice", "stop-choice", "a2t-select", "speechfc-select", "entity-select", "slurp-menu", "stop-branch", *EXTERNAL)
@@ -26,20 +27,21 @@ def unique(pairs):
     return obj
 
 
-def read_view(root, view):
+def read_view(root, view, track=None):
+    primary = test_path(root, track, view) if track is not None else None
     if view in EXTERNAL:
         for r in records(root/(view+".jsonl.gz")):
             yield r, r["choices"], r["question"], {}
     else:
         menus = load(root/"menus.json")
         task = view.split("-")[0]
-        path = root / ("stop-branch.jsonl.gz" if view=="stop-branch" else "test.jsonl.gz")
+        path = primary or root / ("stop-branch.jsonl.gz" if view=="stop-branch" else "test.jsonl.gz")
         for r in records(path):
             if r["task"] == task:
                 yield r, menus[r["menu"]], QUESTIONS[task], r["context"]
 
 
-def score(root, view, predictions, kind):
+def score(root, view, predictions, kind, track=None):
     closed = view.endswith("-choice") or view in EXTERNAL
     branching = view=="stop-branch"
     if not closed and not branching and kind != "membership":
@@ -56,7 +58,7 @@ def score(root, view, predictions, kind):
     repair_groups = defaultdict(lambda: defaultdict(list))
     voices = defaultdict(list)
     entity_types = defaultdict(Counter)
-    for r, menu, _, _ in read_view(root, view):
+    for r, menu, _, _ in read_view(root, view, track):
         ident = r["id"]
         if ident not in predictions:
             raise ValueError("Missing prediction: "+ident)
@@ -74,6 +76,8 @@ def score(root, view, predictions, kind):
             parent_ok = parent in r["positive"]
             child_ok = set(kids)==set(r["branch_gold"])
             result = Counter(n=1,correct=int(parent_ok and child_ok),parent_ok=int(parent_ok))
+            if track == "dag":
+                result["no_child_menu"] = int(not child_menu)
             result["root_squared_error"] = sum((p-int(k in r["positive"]))**2 for k,p in ev.items())
             result["root_denominator"] = 1 if kind=="menu" else len(ev)
             if parent_ok:
@@ -93,6 +97,9 @@ def score(root, view, predictions, kind):
                     by_text[menu[k]] += p
                 correct_text = {menu[k] for k in correct}
                 result["sum_brier"] = sum((p-int(k in correct_text))**2 for k,p in by_text.items())
+            elif track == "single-step":
+                result["sum_brier"] = sum((p-int(k in correct))**2 for k,p in ev.items())
+                result["pairs"] = len(ev)
             if view=="repair_choice":
                 repair_groups[r["menu_id"]][gold].append(result["correct"])
                 voices[r["query_idx"]].append(result["correct"])
@@ -117,6 +124,8 @@ def score(root, view, predictions, kind):
         tags = ["overall", "task/"+r.get("task",view), "language/"+r.get("language","unverified")]
         if view not in EXTERNAL:
             tags.append("truth_cardinality/"+str(len(r["branch_gold"] if branching else r["positive"])))
+            if track == "dag":
+                tags.append("child_truth/" + ("nonempty" if r["branch_gold"] else "empty"))
             if r.get("source"):
                 tags.append("source/"+r["source"])
             speaker = r.get("speaker")
@@ -141,15 +150,25 @@ def score(root, view, predictions, kind):
                      child_exact_given_correct_parent=c["correct"]/c["parent_ok"] if c["parent_ok"] else None)
             s["root_"+("categorical" if kind=="menu" else "member")+"_brier"]=c["root_squared_error"]/c["root_denominator"]
             s["child_member_brier_given_correct_parent"]=c["child_squared_error"]/c["child_pairs"] if c["child_pairs"] else None
+            if track == "dag":
+                s.update(parent_correct_n=c["parent_ok"], parent_error_n=c["n"]-c["parent_ok"],
+                         child_error_after_correct_parent_n=c["parent_ok"]-c["correct"],
+                         predicted_empty_menu_n=c["no_child_menu"])
             report[group]=s
             continue
         s["top1" if closed else "paired_set_exact" if view=="slurp-menu" else "set_exact"] = c["correct"]/c["n"]
         if "sum_brier" in c:
-            s["categorical_brier" if closed else "member_brier"] = c["sum_brier"]/(c["n"] if closed else c["pairs"])
+            categorical = closed and kind == "menu"
+            s["categorical_brier" if categorical else "member_brier"] = c["sum_brier"]/(c["n"] if categorical else c["pairs"])
         if not closed:
             den = 2*c["tp"]+c["fp"]+c["fn"]
             s.update(empty_n=c["empty"], any_accept_given_empty=c["empty_fp"]/c["empty"] if c["empty"] else None,
                      micro_f1=2*c["tp"]/den if den else None)
+            if track == "single-step":
+                negatives = c["pairs"] - c["positive"]
+                s.update(candidate_n=c["pairs"], positive_n=c["positive"], false_accept_n=c["fp"],
+                         miss_n=c["fn"], false_positive_rate=c["fp"]/negatives if negatives else None,
+                         false_negative_rate=c["fn"]/c["positive"] if c["positive"] else None)
         if view=="slurp-menu":
             s.update(removed_n=c["removed"], full_set_exact=c["full_exact"]/c["n"], reduced_set_exact=c["reduced_exact"]/c["n"],
                      false_accept_when_removed=c["reduced_false_accept"]/c["removed"] if c["removed"] else None)
@@ -169,35 +188,43 @@ def score(root, view, predictions, kind):
     return report
 
 
+def read_predictions(path):
+    pred = {}
+    with path.open(encoding="utf8") as f:
+        for line in f:
+            item = json.loads(line, object_pairs_hook=unique)
+            if item["id"] in pred:
+                raise ValueError("Duplicate prediction ID")
+            pred[item["id"]] = item
+    return pred
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("action",choices=["export","route","score"])
     p.add_argument("--data",type=Path,required=True)
     p.add_argument("--view",choices=VIEWS,required=True)
+    p.add_argument("--track", choices=CORE_VIEWS, help="Primary test population; omit for the original full view")
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--predictions",type=Path)
     p.add_argument("--evidence",choices=["membership","menu"],default="membership")
     a=p.parse_args()
+    if a.track is not None and a.view not in CORE_VIEWS[a.track]:
+        p.error(f"{a.view} is not a primary view of {a.track}")
     if a.action=="export":
         with a.out.open("x",encoding="utf8") as f:
-            for r,criteria,q,h in read_view(a.data,a.view):
+            for r,criteria,q,h in read_view(a.data,a.view,a.track):
                 print(compact(dict(id=r["id"],audio=r["audio"],question=q,context=h,criteria=criteria)),file=f)
     else:
         if not a.predictions:
             p.error("--predictions required")
-        pred={}
-        with a.predictions.open(encoding="utf8") as f:
-            for line in f:
-                item=json.loads(line,object_pairs_hook=unique)
-                if item["id"] in pred:
-                    raise ValueError("Duplicate prediction ID")
-                pred[item["id"]]=item
+        pred=read_predictions(a.predictions)
         if a.action=="route":
             if a.view!="stop-branch":
                 p.error("route is defined for stop-branch")
             branches=load(a.data/"branches.json")
             with a.out.open("x",encoding="utf8") as f:
-                for r,menu,_,_ in read_view(a.data,a.view):
+                for r,menu,_,_ in read_view(a.data,a.view,a.track):
                     ev=harness.evidence_for_menu(menu,pred.pop(r["id"])["probabilities"],a.evidence)
                     parent=harness.choose(ev)
                     print(compact(dict(id=r["id"],audio=r["audio"],branch_root=parent,criteria=branches.get(parent,{}),
@@ -205,7 +232,8 @@ if __name__=="__main__":
                 if pred:
                     raise ValueError("Unexpected prediction IDs")
             raise SystemExit(0)
-        result=score(a.data,a.view,pred,a.evidence)
+        result=score(a.data,a.view,pred,a.evidence,a.track)
         with a.out.open("x",encoding="utf8") as f:
-            json.dump(dict(view=a.view,evidence=a.evidence,threshold=harness.REFERENCE_THRESHOLD,results=result),
+            meta = dict(track=a.track, protocol=VERSION) if a.track else {}
+            json.dump(dict(**meta,view=a.view,evidence=a.evidence,threshold=harness.REFERENCE_THRESHOLD,results=result),
                       f,indent=2,ensure_ascii=False)
