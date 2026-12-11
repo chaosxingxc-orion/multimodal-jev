@@ -29,7 +29,14 @@ htmlcov/
 
 # External artifacts and runtime state
 /data/
-/datasets/
+/datasets/*
+!/datasets/*.py
+!/datasets/*.md
+!/datasets/requirements.txt
+!/datasets/locks/
+/datasets/locks/*
+!/datasets/locks/*.json
+!/datasets/locks/pick-*.json.gz
 /models/
 /checkpoints/
 /features/
