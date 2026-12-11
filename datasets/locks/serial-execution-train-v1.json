@@ -1,0 +1,236 @@
+{
+  "version": "serial-execution-train-v1",
+  "sources": {
+    "SpokenFC": {
+      "revision": "f0b370f3876d95bdc7bdc3186c6fec16011f6057",
+      "license": "CC-BY-NC-4.0",
+      "split": "Level 2 Train-ID"
+    },
+    "MAC-SLU": {
+      "revision": "a6ff836e735de975451dfccefa33237d9dd7f2b5",
+      "license": "Apache-2.0",
+      "split": "train_set"
+    }
+  },
+  "metadata": {
+    "sfc-raw.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_2/train_id.jsonl",
+      "sha256": "d103cb8be591243db1c15151de058e911b7c80b3cc9351911cbfcc047e5c5966"
+    },
+    "sfc-processed.json": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/processed/data_msswift/train_id.json",
+      "sha256": "9faa374d3028f501039d8723622c1edb4e2049678e05c7664b9d7e25a2d2d994"
+    },
+    "mac-train.jsonl": {
+      "url": "https://huggingface.co/datasets/Gatsby1984/MAC_SLU/resolve/a6ff836e735de975451dfccefa33237d9dd7f2b5/label/train_set.jsonl",
+      "sha256": "d1e9a63fa61ef2d5eec4ef543356fb53d653070916c5ceaf72962047f9aef681"
+    }
+  },
+  "picks": [
+    {
+      "id": "SpokenFC/level2-train-157",
+      "source": "SpokenFC",
+      "source_id": "157",
+      "language": "en",
+      "metadata_file": "sfc-raw.jsonl",
+      "line": 157,
+      "processed_index": 4954,
+      "wav_path": "audio/final_data_audio/level_2/train_id/id_157.wav",
+      "text": "Can you set an alarm for tomorrow morning at 7 AM called “Gym” and then change it to 8 AM?",
+      "audio": {
+        "url": "https://media.githubusercontent.com/media/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/audio/final_data_audio/level_2/train_id/id_157.wav",
+        "sha256": "8b026d3f43fb7ede788c1c02cda58c1b8f495b319a3bface402c4256e0aca7bd"
+      },
+      "stratum": "prerequisite",
+      "actions": [
+        "add_alarm",
+        "update_alarm_time"
+      ],
+      "scored_indices": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "SpokenFC/level2-train-237",
+      "source": "SpokenFC",
+      "source_id": "237",
+      "language": "en",
+      "metadata_file": "sfc-raw.jsonl",
+      "line": 237,
+      "processed_index": 2712,
+      "wav_path": "audio/final_data_audio/level_2/train_id/id_237.wav",
+      "text": "Please delete Sarah Ahmed’s email address sarah dot ahmed at example dot com and then add the same email address for Sarah Ahmed.",
+      "audio": {
+        "url": "https://media.githubusercontent.com/media/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/audio/final_data_audio/level_2/train_id/id_237.wav",
+        "sha256": "ab4b545240f90742ffe0b92503613ef030d35ad44238b6c8e7cb89beb4ce584a"
+      },
+      "stratum": "restore_in_order",
+      "actions": [
+        "delete_email_address_for_contact",
+        "add_email_address_for_contact"
+      ],
+      "scored_indices": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "SpokenFC/level2-train-316",
+      "source": "SpokenFC",
+      "source_id": "316",
+      "language": "en",
+      "metadata_file": "sfc-raw.jsonl",
+      "line": 316,
+      "processed_index": 465,
+      "wav_path": "audio/final_data_audio/level_2/train_id/id_316.wav",
+      "text": "I’d like to book a King suite at the Bosphorus View Hotel in Istanbul from April 10th to April 13th for one room, and then change the check‑in date to April 11th.",
+      "audio": {
+        "url": "https://media.githubusercontent.com/media/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/audio/final_data_audio/level_2/train_id/id_316.wav",
+        "sha256": "c1dcdcf4fa1f184f9bce604520a3b1a4151f1382aa8cbcb47d40bcad6c952cf6"
+      },
+      "stratum": "prerequisite",
+      "actions": [
+        "book_hotel",
+        "update_check_in_date_by_name"
+      ],
+      "scored_indices": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "MAC-SLU/train-18074",
+      "source": "MAC-SLU",
+      "source_id": "18074",
+      "language": "zh",
+      "metadata_file": "mac-train.jsonl",
+      "line": 16923,
+      "text": "打开车窗然后关闭车窗",
+      "audio": {
+        "archive": "https://huggingface.co/datasets/Gatsby1984/MAC_SLU/resolve/a6ff836e735de975451dfccefa33237d9dd7f2b5/audio_train.tar.gz",
+        "archive_bytes": 1663325539,
+        "archive_sha256": "c8355349555f4c3f2faf2f5024b1f0817b4e66f9766ea22769402c896a69f0da",
+        "member": "audio_train/id_18074.wav",
+        "sha256": "cef3d109f0bc329f9851afa799e80b958a3c4e04ccb49136f225b844bd3536d3"
+      },
+      "stratum": "restore_in_order",
+      "actions": [
+        "open_window",
+        "close_window"
+      ],
+      "scored_indices": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "MAC-SLU/train-18772",
+      "source": "MAC-SLU",
+      "source_id": "18772",
+      "language": "zh",
+      "metadata_file": "mac-train.jsonl",
+      "line": 17621,
+      "text": "打开车内摄像头然后开始录制",
+      "audio": {
+        "archive": "https://huggingface.co/datasets/Gatsby1984/MAC_SLU/resolve/a6ff836e735de975451dfccefa33237d9dd7f2b5/audio_train.tar.gz",
+        "archive_bytes": 1663325539,
+        "archive_sha256": "c8355349555f4c3f2faf2f5024b1f0817b4e66f9766ea22769402c896a69f0da",
+        "member": "audio_train/id_18772.wav",
+        "sha256": "ff77eb332062554573450668817a18870532797f632a2e3cad919198cb94ac69"
+      },
+      "stratum": "prerequisite",
+      "actions": [
+        "enable_cabin_camera",
+        "start_cabin_recording"
+      ],
+      "scored_indices": [
+        0,
+        1
+      ]
+    }
+  ],
+  "menus": {
+    "en": {
+      "add_alarm": "Create the specified alarm.",
+      "add_email_address_for_contact": "Add the address to the specified contact.",
+      "book_hotel": "Create the requested hotel reservation.",
+      "close_window": "Close the specified window.",
+      "delete_email_address_for_contact": "Remove the address from the specified contact.",
+      "enable_cabin_camera": "Switch on the cabin camera.",
+      "open_window": "Open the specified window.",
+      "start_cabin_recording": "Start recording with the cabin camera.",
+      "stop_and_report": "Stop the remaining changes and report the request incomplete.",
+      "update_alarm_time": "Change the time of the specified alarm.",
+      "update_check_in_date_by_name": "Change the check-in date of the reservation."
+    },
+    "zh": {
+      "add_alarm": "创建指定闹钟。",
+      "add_email_address_for_contact": "向指定联系人添加该邮箱地址。",
+      "book_hotel": "创建指定酒店预订。",
+      "close_window": "关闭指定车窗。",
+      "delete_email_address_for_contact": "删除指定联系人的该邮箱地址。",
+      "enable_cabin_camera": "打开车内摄像头。",
+      "open_window": "打开指定车窗。",
+      "start_cabin_recording": "开始用车内摄像头录像。",
+      "stop_and_report": "停止后续操作并告知请求未完成。",
+      "update_alarm_time": "修改指定闹钟的时间。",
+      "update_check_in_date_by_name": "修改该预订的入住日期。"
+    }
+  },
+  "protected_manifests": {
+    "action-only-v1/test.jsonl.gz": "b8b587885728a245224883f0cc78de0d21583150c0d489504420c8a593792e0a",
+    "dev.jsonl.gz": "9e1825f359e0dabc61e89803dc9539894367a6585e64e4ce8d98aa911c7e42fe",
+    "test.jsonl.gz": "ae5e96cd3f6decac647c54d312da843c1e2ae9586eab254da116705ca251fb2f",
+    "tracks-v1/dag-test.jsonl.gz": "57d735af238d21163ef0c769e62e826c9d3f47de20c7e62716aa7b4138024946",
+    "tracks-v1/single-step-test.jsonl.gz": "99ca4a303c884019f67b39585616b86038348d2b0f0e6a5e7b56c8df9f4c5976",
+    "continuous-v2/pilot-test.jsonl.gz": "4cc2dc2a369e3073ebb197c1ae6c383106cdcc06542ff334e1203d554a13535f",
+    "continuous-v3/test.jsonl.gz": "9f0dca7e6ed388d36ef3d5f1e0c0af36099f7ca299c9967581df1d527fa84d7c",
+    "continuous-scale-v1/test.jsonl.gz": "66774053a6bd50bc7a2687577df77544fb488faed7ca73cabdd9e4bb44f0a350",
+    "mmsu_full_reference.jsonl.gz": "03dc5e23cfb4048d628fa27ddd83cc5ce64622c43135fea87a0c8c72e34550ed",
+    "repair_choice.jsonl.gz": "a4196d0c13b0f47b9dda14a8aac7a0f0e29643723f28925dd42d7a3bda66380a"
+  },
+  "train_sha256": "b429cbb1b5b2782d488c7076235b75ba55523213c9ad52f652035bb07f18561c",
+  "source_holdouts": {
+    "spokenfc-level_1-test_id.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_1/test_id.jsonl",
+      "sha256": "6286c0e5f80d7da467d2e4778b0d5bec56b0d9be4fe81b1a921ab47b2a40f173"
+    },
+    "spokenfc-level_1-test_ood.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_1/test_ood.jsonl",
+      "sha256": "e6e6f1b98f27ab773c6e058dc5a56ceb113cba5b3d8442d0c1073fc824ad4cb9"
+    },
+    "spokenfc-level_2-test_id.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_2/test_id.jsonl",
+      "sha256": "558bf2db2ecbcddd8d90f8829bc91b34b655b50133fb644b08c0606bb559efec"
+    },
+    "spokenfc-level_2-test_ood.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_2/test_ood.jsonl",
+      "sha256": "38c5ad8e7df6f638ffe3a15e59b43bcc89be63c3baf24b0205338b07c267cc8f"
+    },
+    "spokenfc-level_3_1-test_id.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_3_1/test_id.jsonl",
+      "sha256": "6651aef0b20674bd628013460f2c68ecf3479af39596dad42f806b88e5957bc7"
+    },
+    "spokenfc-level_3_1-test_ood.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_3_1/test_ood.jsonl",
+      "sha256": "720cc1992175a5533474952d3c0193580231473f51900e8babe6bbac8803f0ab"
+    },
+    "spokenfc-level_3_2-test_id.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_3_2/test_id.jsonl",
+      "sha256": "ba923d4382ad9f9b12d285a275fe8d23a33f565daf7034511a86cf238e5e1b49"
+    },
+    "spokenfc-level_3_2-test_ood.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_3_2/test_ood.jsonl",
+      "sha256": "b6cd9dc188b5838d94e541031c3876da4dc62e20c03138cebf3d952c84e173ac"
+    },
+    "mac-dev.jsonl": {
+      "url": "https://huggingface.co/datasets/Gatsby1984/MAC_SLU/resolve/a6ff836e735de975451dfccefa33237d9dd7f2b5/label/dev_set.jsonl",
+      "sha256": "02ccb2bae0fa1923fb0e3bcdd5d0c13635ac93cfd2880d8a8affd0481157efb1"
+    },
+    "mac-test.jsonl": {
+      "url": "https://huggingface.co/datasets/Gatsby1984/MAC_SLU/resolve/a6ff836e735de975451dfccefa33237d9dd7f2b5/label/test_set.jsonl",
+      "sha256": "1b3e8243ea9a9bb544a18b571401c4a057f0246c07d26a3e2a638890d9300572"
+    }
+  }
+}

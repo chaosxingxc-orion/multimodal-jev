@@ -19,7 +19,7 @@
 
 ## 实验队列
 
-[串行 Choice 决策链强化学习](../datasets/MULTISTEP.md)以 teacher forcing 配合策略 rollout 和终局奖励，按请求等权评整链成功率。[逐条训练核查](../datasets/SERIAL-TRAIN-AUDIT.md)确认冻结 STOP TRAIN 有 12,583 条严格两节点英文路由，可由原树计算整链回报。带执行回执的业务串行任务仍有 0 条独立 TRAIN。已审计数据，尚无该协议的模型实验结论。
+[串行 Choice 决策链强化学习](../datasets/MULTISTEP.md)以 teacher forcing 配合策略 rollout 和终局奖励。[业务执行 TRAIN](../datasets/SERIAL-EXECUTION-TRAIN.md)已接入 3 段英语、2 段普通话及 15 条受控奖励路径，TEST 继续锁定。[STOP 两节点路由](../datasets/SERIAL-TRAIN-AUDIT.md)单列 12,583 条。本次核验数据及奖励接口，尚无模型实验成绩。
 
 [多步动作试评](../datasets/ACTION-ONLY.md)移除知识与状态查询。旧 26 条并行题含 22 段 SLURP 和 4 段 VoiceAgentBench；删去查询后旧规模集中可直接保留的多步路径为零。当前另取 4 条 VoiceAgentBench 官方录音投影出加购与结账的依赖，回执是受控回放。
 

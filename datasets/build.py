@@ -12,8 +12,6 @@ import tarfile
 import tempfile
 import unicodedata
 
-import pyarrow.parquet as pq
-
 from resources import ROOT, compact, digest, load, locator, records, writer
 from branch import branch_projection, menus_from_train
 from tracks import build_tracks
@@ -54,6 +52,7 @@ def readers(cache, name, task):
     if task == "entity":
         return dict(line.split(maxsplit=1) for line in path.read_text("utf8").splitlines() if line.strip())
     if task == "minds":
+        import pyarrow.parquet as pq
         return pq.read_table(path, columns=["intent_class", "transcription", "path"]).to_pylist()
     if task == "a2t":
         return load(path)
@@ -201,6 +200,7 @@ def build(cache, out):
             groups[(view, grade)] += 1
         with writer(out/"mmsu_full_reference.jsonl.gz") as full, writer(out/"mmsu_speech_tasks.jsonl.gz") as speech:
             hashes = {v: hashlib.sha256() for v in ("mmsu_full_reference","mmsu_speech_tasks")}
+            import pyarrow.parquet as pq
             for name in sorted(s for s in specs if s.startswith("mmsu/")):
                 n = 0
                 for batch in pq.ParquetFile(cache/name).iter_batches(batch_size=20):
