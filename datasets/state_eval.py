@@ -122,13 +122,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["export","score","train"])
     parser.add_argument("--data",required=True,type=Path)
-    parser.add_argument("--population",choices=["core","scale","scale-text"],default="core")
+    parser.add_argument("--population",choices=["action-only","core","scale","scale-text"],default="action-only")
     parser.add_argument("--predictions",nargs="*",type=Path,default=[])
     parser.add_argument("--out",required=True,type=Path)
     parser.add_argument("--units",type=Path,help="Optional per-recording paired-world correctness JSONL for model comparison")
     a = parser.parse_args()
     if a.units and (a.action!="score" or a.units==a.out or a.units.exists()):
         parser.error("--units requires score and a separate new output file")
+    if a.population=="action-only":
+        from action_only import evaluate
+        evaluate(a)
+        raise SystemExit(0)
     split="train" if a.action=="train" else "test"
     rules=core
     if a.population=="core":

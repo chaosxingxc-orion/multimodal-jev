@@ -4,7 +4,7 @@
 
 **A 组单步判决**的全部 124,534 题均评分 Select，其中 88,588 道原生 Choice 同时评分 Top-1。模型对同一候选菜单给一次成员概率，harness 用同一份概率完成两种读出。MMSU 保留独立的外部对照。[冻结任务定义](SINGLE-STEP-TASK.md) · [单步数据包及构建方式](SINGLE-STEP-PACKAGE.md)
 
-**B 组连续判决**的规模版先锁 17,915 条测试录音（7,999 个文本键），再构建 20,877 条独立训练录音。每段发言在两种环境结果下分别判定下一动作。规模版包含 v3 核心测试的全部 168 条；与之配套的两份训练清单按各自 TEST 隔离。[规模版、逐类分支及配对比较](CONTINUOUS-SCALE.md) · [核心集及证据分层](CONTINUOUS-V3.md) · [v2 出行试评](CONTINUOUS.md)
+**B 组连续判决**现只评分有前后依赖的动作。当前试评有 4 条官方英文原声、9 条配对或分支路径。旧规模集的 17,915 条测试在去除查询后均至多剩一次判决。历史材料可按其冻结版本复核。[当前定义、数据与构建](ACTION-ONLY.md) · [旧规模集](CONTINUOUS-SCALE.md) · [旧核心集](CONTINUOUS-V3.md)
 
 v1 的 79,700 条单步测试与 44,834 条 STOP 条件子菜单测试保留为历史协议，仍按原人口复算。[v1 冻结分组](TRACKS.md)
 
@@ -28,13 +28,8 @@ python datasets/resources.py metadata --cache .local/spoken-cache
 python datasets/build.py --cache .local/spoken-cache --out .local/spoken-v1
 python datasets/audit.py --data .local/spoken-v1
 python datasets/tracks.py --data .local/spoken-v1 --check
-python datasets/continuous.py build --data .local/spoken-v1 --cache .local/spoken-cache
-python datasets/state_data.py test --data .local/spoken-v1 --cache .local/spoken-cache
-python datasets/state_data.py train --data .local/spoken-v1 --cache .local/spoken-cache
-python datasets/state_data.py audit --data .local/spoken-v1 --cache .local/spoken-cache
-python datasets/scale_data.py test --data .local/spoken-v1 --cache .local/spoken-cache
-python datasets/scale_data.py train --data .local/spoken-v1 --cache .local/spoken-cache
-python datasets/scale_data.py audit --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/action_only.py build --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/test_action_only.py
 python datasets/test_protocol.py
 python datasets/test_continuous.py
 python datasets/test_state_v3.py
@@ -51,7 +46,8 @@ python .local/paper/dataset/single_step_bundle.py verify
 
 | 产物 | 用途 |
 |---|---|
-| `continuous-scale-v1/{test,train}.jsonl.gz` | 规模连续决策的测试、兼容训练和所在源分区。按 `--population scale` 评测全部录音；`scale-text` 对每个文本键取一条。 |
+| `action-only-v1/test.jsonl.gz` | 当前多步测试。模型候选只有动作，执行回执由 harness 给出。 |
+| `continuous-scale-v1/{test,train}.jsonl.gz` | 旧版查询回放的测试、兼容训练和所在源分区。按 `--population scale` 复算全部录音；`scale-text` 对每个文本键取一条。 |
 | `continuous-v3/{test,train}.jsonl.gz` | 独立的连续决策试题及训练请求，保留原标、音频引用和已公布规则的标识 |
 | `continuous-v2/{official-audit,pilot-test}.jsonl.gz` | 40 条 VoiceAgentBench 原始证据与逐条取舍，13 条出行试评题及其录音引用 |
 | `tracks-v1/{single-step-test,dag-test,dag-train,dag-dev}.jsonl.gz` | v1 两组测试分片与 STOP 结构路由训练／开发监督 |

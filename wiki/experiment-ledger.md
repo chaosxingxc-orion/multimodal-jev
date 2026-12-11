@@ -19,6 +19,8 @@
 
 ## 实验队列
 
+[多步动作试评](../datasets/ACTION-ONLY.md)移除知识与状态查询。旧 26 条并行题含 22 段 SLURP 和 4 段 VoiceAgentBench；删去查询后旧规模集中可直接保留的多步路径为零。当前另取 4 条 VoiceAgentBench 官方录音投影出加购与结账的依赖，回执是受控回放。
+
 [单步统一评测](../datasets/SINGLE-STEP-TASK.md)锁定候选成员概率、0.5 接收阈值和菜单顺序平局规则。全量 124,534 题评 Select，原生 Choice 88,588 题同题评 Top-1 与精确集合。两个分母分列，外部 Choice 各自复评。本次仅验收数据及评分工程。
 
 [Spoken JEV 连续决策规模版](../datasets/CONTINUOUS-SCALE.md)在 17,915 条原声请求、7,999 个规范化文本键上冻结两种状态，随后构建 20,877 条隔离训练。按录音、文本和策略分别报告，已用确定性概率回放全部参考路径。[单步投稿包](../datasets/SINGLE-STEP-PACKAGE.md)单列 124,534 条单步测试及复建步骤。

@@ -1,6 +1,6 @@
 # Spoken JEV · 连续决策 v3
 
-本页记录 168 条核心测试与 605 条配套训练。扩充后的 17,915 条录音已另行冻结，见[连续决策规模版](CONTINUOUS-SCALE.md)。另行取得 SLURP 官方完整语音归档后，对核心集中 47 条测试和 195 条训练的 FLAC 成员计算了哈希，已检查两组间音频字节无重合。
+本页记录旧查询回放的 168 条核心测试与 605 条配套训练。扩充后的 17,915 条录音已另行冻结，见[连续决策规模版](CONTINUOUS-SCALE.md)。另行取得 SLURP 官方完整语音归档后，对核心集中 47 条测试和 195 条训练的 FLAC 成员计算了哈希，已检查两组间音频字节无重合。
 
 同一条用户发言保持不变，harness 接到两个不同、完整的业务结果。若用户目标和公开规约要求不同的下一步动作，这条发言就可以构成连续决策题。每轮模型只返回候选动作的成员概率。harness 以 ≥0.5 接收动作、查询状态并负责绑定执行参数。查到零辆车或明确禁止录音都是完整的判决依据。模型选错要查的事项算决策错误。运行器漏掉已经选中的检查结果属于数据故障。
 
@@ -93,11 +93,11 @@ python datasets/state_data.py test --data .local/spoken-v1 --cache .local/spoken
 python datasets/state_data.py train --data .local/spoken-v1 --cache .local/spoken-cache
 python datasets/state_data.py audit --data .local/spoken-v1 --cache .local/spoken-cache
 python datasets/resources.py audio --cache .local/spoken-cache --manifest .local/spoken-v1/continuous-v3/test.jsonl.gz --out .local/continuous-test-audio
-python datasets/state_eval.py train --data .local/spoken-v1 --out .local/train-nodes.jsonl
-python datasets/state_eval.py export --data .local/spoken-v1 --out .local/r1.jsonl
-python datasets/state_eval.py export --data .local/spoken-v1 --predictions .local/p1.jsonl --out .local/r2.jsonl
-python datasets/state_eval.py export --data .local/spoken-v1 --predictions .local/p1.jsonl .local/p2.jsonl --out .local/r3.jsonl
-python datasets/state_eval.py score --data .local/spoken-v1 --predictions .local/p1.jsonl .local/p2.jsonl .local/p3.jsonl --out .local/score.json
+python datasets/state_eval.py train --population core --data .local/spoken-v1 --out .local/train-nodes.jsonl
+python datasets/state_eval.py export --population core --data .local/spoken-v1 --out .local/r1.jsonl
+python datasets/state_eval.py export --population core --data .local/spoken-v1 --predictions .local/p1.jsonl --out .local/r2.jsonl
+python datasets/state_eval.py export --population core --data .local/spoken-v1 --predictions .local/p1.jsonl .local/p2.jsonl --out .local/r3.jsonl
+python datasets/state_eval.py score --population core --data .local/spoken-v1 --predictions .local/p1.jsonl .local/p2.jsonl .local/p3.jsonl --out .local/score.json
 python datasets/test_state_v3.py
 ```
 
