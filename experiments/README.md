@@ -11,6 +11,7 @@
 | 入口 | 内容 |
 | --- | --- |
 | [SLURP 同句候选的判决与拒绝](../datasets/SLURP-GROUNDED-FRAMES.md) | 标准菜单 1 正、0 至 10 个有证据的负例。配对评测上游漏判及正确方案缺供，分别报告判决与交付。 |
+| [SLURP 扩充覆盖](../datasets/SLURP-COVERAGE.md) | v4 保留 148 段主测试，业务与辅助分面板出表；逐类核验正例、错配、漏配及训练采样权重。 |
 | [历史 SLURP 固定菜单纠错](../datasets/SLURP-PARALLEL-FRAMES.md) | 每条录音 1 正 10 负，按该版冻结菜单复算。 |
 | [历史 SLURP 逐步判决链](../datasets/SLURP-DECISION-CHAIN.md) | 意图、逐个槽值对及完整业务提议都有二元监督，测试比较参考与实际前缀。 |
 | [并行供给与组合 Select](../datasets/PARALLEL-SELECT.md) | SLURP 的同句意图与实体候选汇合，比较一次提案和分步决策，共用实际供给与终局分母。 |

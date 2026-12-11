@@ -53,14 +53,14 @@ def mentions(tokens, entities):
     return spans
 
 
-def intent_contrast(intent, tokens):
+def intent_contrast(intent, tokens, cues=INTENT_CUES):
     pieces = [source.norm(t) for t in tokens]
     text = " ".join(pieces)
     offsets, start = [], 0
     for token in pieces:
         offsets.append((start, start + len(token)))
         start += len(token) + 1
-    for parent, alternative, pattern in INTENT_CUES:
+    for parent, alternative, pattern in cues:
         if intent != parent:
             continue
         match = re.search(r"\b" + pattern, text)
@@ -70,7 +70,7 @@ def intent_contrast(intent, tokens):
     return None
 
 
-def make_row(row):
+def make_row(row, *, cues=INTENT_CUES, single_omission=SINGLE_OMISSION, linked_roles=()):
     tokens = row["native"]["tokens"]
     spans = mentions(tokens, row["native"]["entities"])
     pairs = set(spans)
@@ -87,12 +87,12 @@ def make_row(row):
             candidates[key] = dict(id=fingerprint(row["id"], f)[:24], frame=f, kind=kind, label=0,
                                    proof=dict(rule=rule, anchors=anchors))
 
-    cue = intent_contrast(intent, tokens)
+    cue = intent_contrast(intent, tokens, cues)
     if cue:
         add(cue[0], pairs, "intent", "mentioned_action_is_not_primary", [cue[1]])
     for p in sorted(pairs):
         t, value = p
-        if len(pairs) > 1 or (t in SINGLE_OMISSION and value not in REDUNDANT):
+        if len(pairs) > 1 or (t in single_omission and value not in REDUNDANT):
             add(intent, pairs - {p}, "missing_slot", "omits_annotated_constraint", [spans[p]])
         # Hour-only interpretation changes a time with explicitly nonzero minutes.
         if t == "time" and re.fullmatch(rf"{HOUR} {MINUTE}(?: (?:am|pm|a m|p m))?", value):
@@ -115,6 +115,19 @@ def make_row(row):
             anchors = [spans[a], spans[b]]
             add(intent, pairs - {a} | {wrong}, "misbound_slot", "assign_value_to_other_attested_temporal_role", anchors)
             add(intent, pairs | {wrong}, "extra_slot", "assign_attested_value_to_both_temporal_roles", anchors)
+    # A literal connector between two publisher spans makes the two roles auditable.
+    for left_type, connector, right_type in linked_roles:
+        for a in sorted(p for p in pairs if p[0] == left_type):
+            for b in sorted(p for p in pairs if p[0] == right_type):
+                lhs, rhs = spans[a]["token_indices"], spans[b]["token_indices"]
+                between = list(range(max(lhs) + 1, min(rhs)))
+                if not between or source.norm(" ".join(tokens[i] for i in between)) != connector:
+                    continue
+                swapped = {(a[0], b[1]), (b[0], a[1])}
+                if swapped & pairs:
+                    continue
+                anchors = [spans[a], evidence(tokens, between, "connector"), spans[b]]
+                add(intent, (pairs - {a, b}) | swapped, "misbound_slot", "swap_explicitly_linked_roles", anchors)
     if cue:
         bindings = [x for x in candidates.values() if x["kind"] == "misbound_slot"]
         if bindings:
@@ -148,18 +161,37 @@ def make_row(row):
     return result
 
 
+def assign_cases(rows, version):
+    assigned = Counter()
+    for r in sorted(rows, key=lambda x: fingerprint(version, x["id"])):
+        choices = [c for c in CONDITIONS[:-1] if supports_condition(r, c)]
+        c = min(choices, key=lambda k: (assigned[k], fingerprint(r["id"], k)))
+        assigned[c] += 1
+        _, scores = controlled_inputs(r, c)
+        r["upstream_case"] = dict(condition=c, branches=scores)
+    return assigned
+
+
+def write_panel(folder, panel, rows):
+    files = {}
+    for suffix in ("", "-blind", "-upstream"):
+        path = folder / (panel + suffix + ".jsonl.gz")
+        with writer(path) as emit:
+            for r in rows:
+                if suffix == "-upstream":
+                    emit(dict(id=r["id"], branches=r["upstream_case"]["branches"]))
+                else:
+                    emit(blind(r) if suffix else r)
+        files[path.name] = content_hash(path)
+    return files
+
+
 def derive(data, cache, folder):
     base = source.build(data, cache)
     counts, files = {}, {}
     for split in SPLITS:
         rows = [make_row(r) for r in records(base / (split + ".jsonl.gz")) if r["intent"] in INTENTS]
-        assigned = Counter()
-        for r in sorted(rows, key=lambda x: fingerprint(VERSION, x["id"])):
-            choices = [c for c in CONDITIONS[:-1] if supports_condition(r, c)]
-            c = min(choices, key=lambda k: (assigned[k], fingerprint(r["id"], k)))
-            assigned[c] += 1
-            _, scores = controlled_inputs(r, c)
-            r["upstream_case"] = dict(condition=c, branches=scores)
+        assigned = assign_cases(rows, VERSION)
         lengths = Counter(len(r["frames"])-1 for r in rows)
         kinds = Counter(x["kind"] for r in rows for x in r["frames"] if not x["label"])
         counts[split] = dict(recordings=len(rows), positives=len(rows), negatives=sum(kinds.values()),
@@ -167,15 +199,7 @@ def derive(data, cache, folder):
                              kinds=dict(sorted(kinds.items())), assigned=dict(sorted(assigned.items())),
                              applicable={c: sum(supports_condition(r, c) for r in rows) for c in CONDITIONS},
                              intents=dict(sorted(Counter(r["reference"]["intent"] for r in rows).items())))
-        for suffix in ("", "-blind", "-upstream"):
-            path = folder / (split + suffix + ".jsonl.gz")
-            with writer(path) as emit:
-                for r in rows:
-                    if suffix == "-upstream":
-                        emit(dict(id=r["id"], branches=r["upstream_case"]["branches"]))
-                    else:
-                        emit(blind(r) if suffix else r)
-            files[path.name] = content_hash(path)
+        files.update(write_panel(folder, split, rows))
     return dict(version=VERSION, source=source.VERSION, max_negatives=LIMIT, counts=counts, files=files)
 
 

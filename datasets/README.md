@@ -6,6 +6,8 @@
 
 **B 组的 SLURP 任务采用并行意图与槽值对判决。** 最终节点逐项校验给定的完整方案，harness 按概率采纳或拒绝。标准菜单每句有 1 个正确方案与 0 至 10 个可追溯到原句的错项。锁定测试集有 148 段英语录音，其中 107 段可成对测量上游漏判后采纳已有完整项、完整项缺供时正确全拒。判决正确率和完整方案交付率分别报告。[任务、构建和评分](SLURP-GROUNDED-FRAMES.md)
 
+**v4 扩充意图与槽位覆盖。** 业务训练含 2,503 段有槽位的发言，另有 5,585 段语义辅助训练，两者合计 60 种意图、53 种槽位类型。原 148 段主测试继续用于同题比较。另发 95 段业务补充及 551 段语义辅助测试，分别计分。[扩充数据与下载](SLURP-COVERAGE.md) · [逐类正例、错配与漏配数量](SLURP-COVERAGE-COUNTS.md)
+
 **串行业务执行**的训练与主评测均锁定 SpokenFC Level 2。Train-ID 有 3 段，Test-OOD 有 9 段，每句 2 个有依赖的业务动作，分别支持 9 和 27 条受控回放。VoiceAgentBench 作为外部试评单列。[同源分区、步数与整链奖励](SPOKENFC-CHAIN.md) · [外部执行回执试评](ACTION-ONLY.md) · [STOP 语义路由](SERIAL-TRAIN-AUDIT.md)
 
 v1 的 79,700 条单步测试与 44,834 条 STOP 条件子菜单测试保留为历史协议，仍按原人口复算。[v1 冻结分组](TRACKS.md)
@@ -48,7 +50,8 @@ python .local/paper/dataset/single_step_bundle.py verify
 
 | 产物 | 用途 |
 |---|---|
-| `slurp-grounded-frames-v3/` | 现行并行判决，含同句负例依据、盲清单、配对漏供条件与全拒评分。 |
+| `slurp-coverage-v4/` | 当前扩充包，含固定主测试、业务与语义辅助面板、采样权重、逐类及联合覆盖。 |
+| `slurp-grounded-frames-v3/` | 冻结的同句判决对照，含负例依据、盲清单、配对漏供条件与全拒评分。 |
 | `slurp-parallel-frames-v2/` | 历史固定 1 正 10 负菜单，用于复算该版结果。 |
 | `slurp-decision-chain-v1/` | 历史串行前缀版，仅用于复算该版协议。 |
 | `slurp-parallel-select-v1/` | 并行前置、组合采纳及单独的完整／缺供面板，按句等权评分。 |

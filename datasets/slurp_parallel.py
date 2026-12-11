@@ -29,7 +29,13 @@ def speaker_group(speaker):
     return speaker.rsplit("-", 1)[-1] if speaker and speaker.rsplit("-", 1)[-1].isdigit() else None
 
 
-def build_rows(cache):
+def correct_recording(rec, has_slots):
+    entity_error = rec.get("ent_wer")
+    return (rec.get("status") == "correct" and rec.get("wer") == 0
+            and (entity_error == 0 or (not has_slots and entity_error is None)))
+
+
+def build_rows(cache, *, intents=INTENTS, require_slots=True, priority_ids=()):
     source = load(ROOT / "locks/sources.json")["SLURP/train.jsonl"]["url"]
     meta = load(acquire(source.rsplit("/", 1)[0] + "/metadata.json", cache / "SLURP/metadata.json",
                         "be7943d576c0b79b34ae32796e5c9474bd3d4d123bb35e38f73497f4a429fb83"))
@@ -60,17 +66,21 @@ def build_rows(cache):
     held_words, held_ids = set(), set()
     for split in SPLITS:
         seen = set()
-        for r in raw[split]:
+        ordered = raw[split]
+        if priority_ids:
+            ordered = sorted(ordered, key=lambda r: (split, r["slurp_id"]) not in priority_ids)
+        for r in ordered:
             sid = r["slurp_id"]
             words = norm(r["sentence"])
             intent = r["scenario"] + "/" + r["action"]
-            if (intent not in INTENTS or not r["entities"] or (split, sid) in excluded
+            if ((intents is not None and intent not in intents) or (require_slots and not r["entities"])
+                    or (split, sid) in excluded
                     or words in held_words or sid in held_ids or words in seen):
                 continue
             details = meta[str(sid)]["recordings"]
             eligible = [rec["file"] for rec in r["recordings"]
-                        if rec.get("status") == "correct" and rec.get("wer") == 0
-                        and rec.get("ent_wer") == 0 and len(file_ids[rec["file"]]) == 1
+                        if correct_recording(rec, bool(r["entities"]))
+                        and len(file_ids[rec["file"]]) == 1
                         and owners.get(speaker_group(details[rec["file"]].get("usrid"))) == split]
             if not eligible:
                 continue
