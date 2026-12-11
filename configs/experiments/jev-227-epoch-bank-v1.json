@@ -1,0 +1,23 @@
+{
+  "schema": "jev-paired-ablations-v1",
+  "parents": {
+    "path": "configs/portable/operations/jev-222-223-train-evaluate-series-v4.json",
+    "sha256": "1914dca736f0063b2f14d8d72e5adaf2348583d564812d12375ea884195b55a2"
+  },
+  "families": {
+    "JEV-227": "JEV-222"
+  },
+  "arms": {
+    "epoch-bank-v1": {
+      "probability_margin": 0.3,
+      "top_k": 6,
+      "negative_audio_per_class": 1,
+      "epoch_rival_bank": {
+        "width": 10,
+        "fixed": 2,
+        "scan_recordings": 16,
+        "scan_row_cap": 128
+      }
+    }
+  }
+}

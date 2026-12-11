@@ -65,6 +65,7 @@
 | JEV-224 | 61 | 完成；Select 已复核 | [通信修复 v3](../experiments/224-225-supervised-v3.md) | 116 步及四点评测已核验。相对 222，E4 MINDS / SIB / SLURP Choice macro-F1 为 +2.78 / +5.07 / −1.75 个百分点，未达全面简化判据。先 224 后 222 E4，24 卡；SIB TRAIN 经参考推理打分。[Select 结果](reports/JEV-224-select.md)；[TRAIN 覆盖校准](../experiments/224-select-coverage.md)；[配对分析](reports/JEV-224-supervised-only.md) |
 | JEV-225 | 62 | 四点评测完成；Select 待校准 | [0.6B 完整目标 margin 0.3](../experiments/225-226-margin03.md) | [与 222 的同轮结果](reports/JEV-225-margin03.md)：SLURP 的 E4 间隔 ≥0.3 比例下降 9.05 个百分点，待核验 P90/P95；[最强错卡提名回放与扩容判据](../experiments/rival-sampling-scale-proposal.md)；[旧纯监督 225](../experiments/224-225-supervised-v3.md) 保持暂停。 |
 | JEV-226 | 63 | DP24 正式训练中 | [1.7B 完整目标 margin 0.3](../experiments/225-226-margin03.md) | 对照 223，与新 225 共享训练评测流程。 |
+| JEV-227 | 64 | 已派发，等待 226 评测及同批 Select 完成 | [0.6B 逐轮 Top-10 负标签库](../experiments/227-epoch-negative-bank.md) | 对照 225；1+3+6+6，四个 checkpoint 各评测一次。队列 f30e6107，CPU 已验，DP24 尚待验收。 |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
