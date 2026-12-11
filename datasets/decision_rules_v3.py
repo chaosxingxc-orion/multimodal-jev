@@ -1,4 +1,5 @@
 """Public bilingual service rules and gold paths. Every model output is a set of action scores."""
+from functools import lru_cache
 
 # label, normal observation, counterfactual observation (English / Mandarin)
 FACTS = {
@@ -72,6 +73,7 @@ def localized(label, lang):
     return label.split("|")[int(lang == "zh")]
 
 
+@lru_cache(maxsize=6)
 def menu(stage, lang):
     options = ({k: v[0] for k, v in FACTS.items() if k != "calculate_commute"} if stage == 0
                else dict(ACTIONS, calculate_commute=FACTS["calculate_commute"][0]) if stage == 1 else ACTIONS)
