@@ -19,7 +19,7 @@
 
 ## 实验队列
 
-[多步判决任务定义](../datasets/MULTISTEP.md)当前聚焦串行 Choice Top-1，按实际决定和回执推进。训练拟对照 teacher forcing、rollout 状态监督及链级奖励，主评按请求等权的整链成功率。已有执行回执试评按旧阈值计分，独立 TRAIN 和偏离参考路径的转移覆盖待建设。SLURP 并行语义汇合留作后续设计。
+[串行 Choice 决策链强化学习](../datasets/MULTISTEP.md)以 teacher forcing 配合策略 rollout 和终局奖励，按请求等权评整链成功率。[逐条训练核查](../datasets/SERIAL-TRAIN-AUDIT.md)确认冻结 STOP TRAIN 有 12,583 条严格两节点英文路由，可由原树计算整链回报。带执行回执的业务串行任务仍有 0 条独立 TRAIN。已审计数据，尚无该协议的模型实验结论。
 
 [多步动作试评](../datasets/ACTION-ONLY.md)移除知识与状态查询。旧 26 条并行题含 22 段 SLURP 和 4 段 VoiceAgentBench；删去查询后旧规模集中可直接保留的多步路径为零。当前另取 4 条 VoiceAgentBench 官方录音投影出加购与结账的依赖，回执是受控回放。
 

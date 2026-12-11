@@ -4,7 +4,7 @@
 
 **A 组单步判决**的全部 124,534 题均评分 Select，其中 88,588 道原生 Choice 同时评分 Top-1。模型对同一候选菜单给一次成员概率，harness 用同一份概率完成两种读出。MMSU 保留独立的外部对照。[冻结任务定义](SINGLE-STEP-TASK.md) · [单步数据包及构建方式](SINGLE-STEP-PACKAGE.md)
 
-**B 组当前聚焦串行 Choice 决策链。** 模型在各步给概率，harness 取 Top-1，并依据实际决定及回执形成下一问。主评整链处理是否成功。现有执行回执试评含 4 段英文测试原声、9 条受控路径，使用早期的阈值评分口径。串行训练尚缺独立 TRAIN，同句并行与汇合方案归档备查。[串行提案及历史设计](MULTISTEP.md) · [执行回执数据与构建](ACTION-ONLY.md) · [旧查询回放](CONTINUOUS-SCALE.md)
+**B 组当前聚焦串行 Choice 决策链的强化学习。** 模型给概率，评测 harness 按 Top-1 推进，主评整链成功率。冻结 STOP TRAIN 有 12,583 条可定义两步语义路由回报的英文录音。业务执行回执试评有 4 段英文 TEST、9 条受控路径，按旧阈值评分，该业务任务尚缺独立 TRAIN。[训练池与可计算奖励](SERIAL-TRAIN-AUDIT.md) · [串行提案](MULTISTEP.md) · [执行回执试评](ACTION-ONLY.md)
 
 v1 的 79,700 条单步测试与 44,834 条 STOP 条件子菜单测试保留为历史协议，仍按原人口复算。[v1 冻结分组](TRACKS.md)
 

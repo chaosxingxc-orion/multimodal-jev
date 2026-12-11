@@ -10,7 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [串行 Choice 决策链提案](../datasets/MULTISTEP.md) | 按实际动作推进，整链评价。拟对照参考历史上的逐步监督、rollout 所访状态上的监督和终局奖励。待独立 TRAIN 及分支验收。 |
+| [串行 Choice 决策链强化学习](../datasets/MULTISTEP.md) | 逐步监督与链级奖励联合训练，按实际动作整链评价。[训练核查](../datasets/SERIAL-TRAIN-AUDIT.md)确认英文 STOP 严格两节点路由 12,583 条，业务执行回执 TRAIN 为 0。 |
 | [无查询多步动作试评](../datasets/ACTION-ONLY.md) | 前一个动作的结果改变下一动作。VoiceAgentBench 4 条英文评测原声，9 条受控回放路径。 |
 | [单步统一评测](../datasets/SINGLE-STEP-TASK.md) | 在冻结的原始人口上读取同一份成员概率。全部 124,534 题评 Select，88,588 道原生 Choice 同题评 Top-1。 |
 | [规模连续决策与配对比较](../datasets/CONTINUOUS-SCALE.md) | 冻结 17,915 条测试录音、7,999 个文本键，并以固定 TEST 构建 20,877 条训练。按请求、类别与成对观察评价。 |
