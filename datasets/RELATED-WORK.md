@@ -1,5 +1,7 @@
 # Spoken JEV 的端点与文献对照
 
+VoiceAgentBench 来源的工具选择、结构和参数评测，以及本项目派生的状态条件动作试评，见 [v2 原标对照与准入](CONTINUOUS.md)。以下关于 STOP 的论证对应 v1。
+
 2026-12-11。直接对比对象为 AudioJev v1 与 Qwen-Audio-Jev v4。下文的“未报告”限于两篇论文公开的任务清单、评分单位、结果表和附录。外部综合题可能提到人名或要求多步推理，个别题的内容不足以建立一个独立报告的评测端点。[AudioJev 原文](https://arxiv.org/html/2610.01293v1) · [Qwen-Audio-Jev 原文](https://arxiv.org/html/2610.21614v4)
 
 ## 1. 两篇论文是否评测了实体类型存在性？

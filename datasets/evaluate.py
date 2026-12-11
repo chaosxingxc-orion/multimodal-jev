@@ -97,7 +97,7 @@ def score(root, view, predictions, kind, track=None):
                     by_text[menu[k]] += p
                 correct_text = {menu[k] for k in correct}
                 result["sum_brier"] = sum((p-int(k in correct_text))**2 for k,p in by_text.items())
-            elif track == "single-step":
+            elif track in ("single-step", "flat-v2"):
                 result["sum_brier"] = sum((p-int(k in correct))**2 for k,p in ev.items())
                 result["pairs"] = len(ev)
             if view=="repair_choice":
@@ -164,7 +164,7 @@ def score(root, view, predictions, kind, track=None):
             den = 2*c["tp"]+c["fp"]+c["fn"]
             s.update(empty_n=c["empty"], any_accept_given_empty=c["empty_fp"]/c["empty"] if c["empty"] else None,
                      micro_f1=2*c["tp"]/den if den else None)
-            if track == "single-step":
+            if track in ("single-step", "flat-v2"):
                 negatives = c["pairs"] - c["positive"]
                 s.update(candidate_n=c["pairs"], positive_n=c["positive"], false_accept_n=c["fp"],
                          miss_n=c["fn"], false_positive_rate=c["fp"]/negatives if negatives else None,
@@ -234,6 +234,6 @@ if __name__=="__main__":
             raise SystemExit(0)
         result=score(a.data,a.view,pred,a.evidence,a.track)
         with a.out.open("x",encoding="utf8") as f:
-            meta = dict(track=a.track, protocol=VERSION) if a.track else {}
+            meta = dict(track=a.track, protocol="continuous-v2" if a.track == "flat-v2" else VERSION) if a.track else {}
             json.dump(dict(**meta,view=a.view,evidence=a.evidence,threshold=harness.REFERENCE_THRESHOLD,results=result),
                       f,indent=2,ensure_ascii=False)

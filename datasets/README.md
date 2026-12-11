@@ -2,7 +2,9 @@
 
 给定一次中／英文发言，语音模型对每条语义规约给出成立概率。Agent harness 选择要查询的规约，并据此决定选哪一项、接收哪些项，或进入哪个子任务。本目录发布构建代码、固定来源、逐题选取索引、训练导出器和评分器。原始语音按引用从发布方取得。
 
-**主评测现分两组。** [A 组单步 Choice 与 harness Select](TRACKS.md)包含 79,700 条。[B 组依赖 DAG](DAG-PROTOCOL.md)包含 44,834 条测试，有独立训练监督、盲路由和正确父节点诊断。两组测试题号互斥，MMSU 等论文同题对照单独保留。[两组收据](locks/tracks-v1.json)
+**v2 分平铺判决与连续判决。** A 使用完整原生测试 124,534 条，包含一次选择 SLURP 合法意图配对、一次返回工具或实体类型集合。B 以 VoiceAgentBench 的 7 条状态敏感出行请求和 6 条同域对照作试评，harness 提供已核实的结果，模型每步只输出动作概率。MMSU 的外部论文对照保持原分母。[v2 任务、训练方案及复现命令](CONTINUOUS.md) · [数据收据](locks/continuous-v2.json)
+
+v1 的 79,700 条单步测试与 44,834 条 STOP 条件子菜单测试保留为历史协议，仍按原人口复算。[v1 冻结分组](TRACKS.md)
 
 **数据与既有协议**　[五级难度与原视图](EVALUATION.md) · [数据来源及划分](DATA.md) · [基础包收据](locks/receipt.json)
 
@@ -10,7 +12,7 @@
 
 **如何解读成绩**　[评测方案的十轮审稿](REVIEW.md)给出三级菜单回放的指标恒等式、四级分支的有效分母，以及面向 agent harness 的概率和动作指标。
 
-**多步决策**　[决策图和逐题导出方法](DECISION-GRAPHS.md)列出各视图的串行、并行与串并行依赖。可按题目 ID 查看完整策略图，也可从 STOP 的第一阶段概率复算实际激活的分支。
+**历史路由诊断**　[v1 决策图和逐题导出方法](DECISION-GRAPHS.md)列出各视图的串行、并行与串并行依赖。可按题目 ID 查看完整策略图，也可从 STOP 的第一阶段概率复算实际激活的分支。
 
 ## 从空目录构建
 
@@ -24,14 +26,17 @@ python datasets/resources.py metadata --cache .local/spoken-cache
 python datasets/build.py --cache .local/spoken-cache --out .local/spoken-v1
 python datasets/audit.py --data .local/spoken-v1
 python datasets/tracks.py --data .local/spoken-v1 --check
+python datasets/continuous.py build --data .local/spoken-v1 --cache .local/spoken-cache
 python datasets/test_protocol.py
+python datasets/test_continuous.py
 ```
 
 构建器核验发布方文件的 SHA-256，按冻结清单回到相应源记录，恢复原标、候选及音频引用，并检查每个分片的条数和内容摘要。输出目录必须是新目录。失败的构建不会成为可用版本。Google Drive 若暂时限流，可以手动将作者发布的 CATSLU 训练归档存到缓存的 `cats` 文件，原命令会核验同一哈希并继续。
 
 | 产物 | 用途 |
 |---|---|
-| `tracks-v1/{single-step-test,dag-test,dag-train,dag-dev}.jsonl.gz` | 两组互斥主测试分片，以及依赖任务成组的训练／开发监督 |
+| `continuous-v2/{official-audit,pilot-test}.jsonl.gz` | 40 条 VoiceAgentBench 原始证据与逐条取舍，13 条出行试评题及其录音引用 |
+| `tracks-v1/{single-step-test,dag-test,dag-train,dag-dev}.jsonl.gz` | v1 两组测试分片与 STOP 结构路由训练／开发监督 |
 | `train.jsonl.gz`、`dev.jsonl.gz`、`test.jsonl.gz` | 原生任务逐条记录，含音频定位、上游标注、任务真项及来源定位 |
 | `menus.json`、`restricted.json`、`branches.json` | 常规规约、缩减菜单、由训练树生成的父子菜单 |
 | `mmsu_full_reference.jsonl.gz`、`mmsu_speech_tasks.jsonl.gz`、`repair_choice.jsonl.gz` | 论文横向对照与语音专项，保留原候选或明确标记的项目投影 |

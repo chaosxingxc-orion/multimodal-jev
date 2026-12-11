@@ -10,7 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [Spoken JEV Decision 数据与评测协议](../datasets/README.md) | [单步 Choice／Select](../datasets/TRACKS.md) 与 [依赖 DAG 的评测和训练](../datasets/DAG-PROTOCOL.md)分别登记主分母和对照。[十轮审稿](../datasets/REVIEW.md)与[决策图 v1](../datasets/DECISION-GRAPHS.md)说明指标和依赖。 |
+| [Spoken JEV Decision 数据与评测协议](../datasets/README.md) | [v2 平铺与连续判决](../datasets/CONTINUOUS.md)登记同一发言在两种可见结果下的动作、主指标和训练方案。[STOP v1](../datasets/DAG-PROTOCOL.md)保留条件路由对照。 |
 | [JEV-216 预登记](216-linear-readout.md) | 移除 Transformer 判决头，两阶段共用线性 logit 读出和全部 Q/V LoRA，按真实长度验证扩批 |
 | [214 尾部验证](stage1-positive-select-214.md) | 冻结端点测试跨任务泛化；[路由基线](../wiki/reports/JEV-214-results.md#固定-95-接收预算的路由结论) |
 | [语义规约执行参数](card-execution-config.md) | 参数来源、操作配置覆盖、断点兼容性与自检 |

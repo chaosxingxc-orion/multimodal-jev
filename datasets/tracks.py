@@ -14,6 +14,7 @@ from resources import ROOT, compact, load, locator, records, writer
 VERSION = "tracks-v1"
 CORE_VIEWS = {
     "single-step": ("slurp-choice", "stop-choice", "a2t-select", "speechfc-select", "entity-select"),
+    "flat-v2": ("slurp-choice", "stop-choice", "a2t-select", "speechfc-select", "entity-select"),
     "dag": ("stop-branch",),
 }
 FILES = ("single-step-test", "dag-test", "dag-train", "dag-dev")
@@ -22,6 +23,8 @@ FILES = ("single-step-test", "dag-test", "dag-train", "dag-dev")
 def test_path(root, track, view):
     if view not in CORE_VIEWS[track]:
         raise ValueError(f"{view} is not a primary view of {track}")
+    if track == "flat-v2":
+        return root / "test.jsonl.gz"
     return root / VERSION / f"{track}-test.jsonl.gz"
 
 
