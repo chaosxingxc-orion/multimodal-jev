@@ -10,7 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [串行 Choice 决策链强化学习](../datasets/MULTISTEP.md) | 逐步监督与链级奖励联合训练，按实际动作整链评价。[业务执行 TRAIN](../datasets/SERIAL-EXECUTION-TRAIN.md)有 5 段、15 条受控轨迹，[STOP 路由](../datasets/SERIAL-TRAIN-AUDIT.md)另计。 |
+| [串行 Choice 决策链强化学习](../datasets/MULTISTEP.md) | [SpokenFC 同源协议](../datasets/SPOKENFC-CHAIN.md)以 3 段 Train-ID 和 9 段 Test-OOD 支撑训练与主评测。每句 2 个业务动作，按发言汇总回放结果。 |
 | [无查询多步动作试评](../datasets/ACTION-ONLY.md) | 前一个动作的结果改变下一动作。VoiceAgentBench 4 条英文评测原声，9 条受控回放路径。 |
 | [单步统一评测](../datasets/SINGLE-STEP-TASK.md) | 在冻结的原始人口上读取同一份成员概率。全部 124,534 题评 Select，88,588 道原生 Choice 同题评 Top-1。 |
 | [规模连续决策与配对比较](../datasets/CONTINUOUS-SCALE.md) | 冻结 17,915 条测试录音、7,999 个文本键，并以固定 TEST 构建 20,877 条训练。按请求、类别与成对观察评价。 |

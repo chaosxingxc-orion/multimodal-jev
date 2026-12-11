@@ -4,7 +4,7 @@
 
 **A 组单步判决**的全部 124,534 题均评分 Select，其中 88,588 道原生 Choice 同时评分 Top-1。模型对同一候选菜单给一次成员概率，harness 用同一份概率完成两种读出。MMSU 保留独立的外部对照。[冻结任务定义](SINGLE-STEP-TASK.md) · [单步数据包及构建方式](SINGLE-STEP-PACKAGE.md)
 
-**B 组当前聚焦串行 Choice 决策链的强化学习。** 新业务 TRAIN 从 SpokenFC、MAC-SLU 的独立训练分区收录 5 段英文／普通话原声（来源方合成），支持 15 条受控回放。已有业务 TEST 的 4 段英文、9 条路径仍按原协议计分。STOP 的 12,583 条两节点语义路由单列。[业务执行链 TRAIN 及奖励](SERIAL-EXECUTION-TRAIN.md) · [语义路由核查](SERIAL-TRAIN-AUDIT.md) · [执行回执试评](ACTION-ONLY.md)
+**B 组研究串行 Choice 决策链的强化学习。** 训练与主评测均锁定 SpokenFC Level 2。Train-ID 有 3 段，Test-OOD 有 9 段，每句 2 个有依赖的业务动作，分别支持 9 和 27 条受控回放。VoiceAgentBench 作为外部试评单列。[同源分区、步数与整链奖励](SPOKENFC-CHAIN.md) · [外部执行回执试评](ACTION-ONLY.md) · [STOP 语义路由](SERIAL-TRAIN-AUDIT.md)
 
 v1 的 79,700 条单步测试与 44,834 条 STOP 条件子菜单测试保留为历史协议，仍按原人口复算。[v1 冻结分组](TRACKS.md)
 
@@ -46,8 +46,9 @@ python .local/paper/dataset/single_step_bundle.py verify
 
 | 产物 | 用途 |
 |---|---|
-| `serial-execution-train-v1/train.jsonl.gz` | 单次发言业务执行链强化学习训练清单，另有音频下载与整条轨迹奖励接口。 |
-| `action-only-v1/test.jsonl.gz` | 当前多步测试。模型候选只有动作，执行回执由 harness 给出。 |
+| `spokenfc-chain-v1/{train,test}.jsonl.gz` | 当前串行执行链同源训练与主测试，含官方监督、语音引用及 Top-1 回放评分器。 |
+| `serial-execution-train-v1/train.jsonl.gz` | 历史双来源训练清单及其奖励接口。 |
+| `action-only-v1/test.jsonl.gz` | 冻结的 VoiceAgentBench 外部试评及其原评分口径。 |
 | `continuous-scale-v1/{test,train}.jsonl.gz` | 旧版查询回放的测试、兼容训练和所在源分区。按 `--population scale` 复算全部录音；`scale-text` 对每个文本键取一条。 |
 | `continuous-v3/{test,train}.jsonl.gz` | 独立的连续决策试题及训练请求，保留原标、音频引用和已公布规则的标识 |
 | `continuous-v2/{official-audit,pilot-test}.jsonl.gz` | 40 条 VoiceAgentBench 原始证据与逐条取舍，13 条出行试评题及其录音引用 |

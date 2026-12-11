@@ -1,0 +1,142 @@
+{
+  "version": "spokenfc-chain-v1",
+  "source": "SpokenFC",
+  "revision": "f0b370f3876d95bdc7bdc3186c6fec16011f6057",
+  "source_license": "CC-BY-NC-4.0",
+  "metadata": {
+    "raw--final_data_1228--level_2--train_id.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_2/train_id.jsonl",
+      "sha256": "d103cb8be591243db1c15151de058e911b7c80b3cc9351911cbfcc047e5c5966"
+    },
+    "processed--data_msswift--train_id.json": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/processed/data_msswift/train_id.json",
+      "sha256": "9faa374d3028f501039d8723622c1edb4e2049678e05c7664b9d7e25a2d2d994"
+    },
+    "raw--final_data_1228--level_2--test_ood.jsonl": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/raw/final_data_1228/level_2/test_ood.jsonl",
+      "sha256": "38c5ad8e7df6f638ffe3a15e59b43bcc89be63c3baf24b0205338b07c267cc8f"
+    },
+    "processed--data_msswift--test_ood.json": {
+      "url": "https://raw.githubusercontent.com/QwenAudio/FunResearch/f0b370f3876d95bdc7bdc3186c6fec16011f6057/SpokenFC/data/processed/data_msswift/test_ood.json",
+      "sha256": "e7b09de90c652684c7f89cce73ba361fad9dd0431a56180a8ad1cb86a11a48b1"
+    }
+  },
+  "picks": {
+    "train_id": [
+      {
+        "line": 157,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "create_alarm_then_retime",
+        "wav_sha256": "8b026d3f43fb7ede788c1c02cda58c1b8f495b319a3bface402c4256e0aca7bd"
+      },
+      {
+        "line": 237,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "remove_then_restore_address",
+        "wav_sha256": "ab4b545240f90742ffe0b92503613ef030d35ad44238b6c8e7cb89beb4ce584a"
+      },
+      {
+        "line": 316,
+        "scored_indices": [
+          1,
+          2
+        ],
+        "family": "book_then_change_checkin",
+        "wav_sha256": "c1dcdcf4fa1f184f9bce604520a3b1a4151f1382aa8cbcb47d40bcad6c952cf6"
+      }
+    ],
+    "test_ood": [
+      {
+        "line": 1,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "create_then_remove_todo",
+        "wav_sha256": "aa1d21f771b659005b2c2ef90a04d0c3ce9961fdf1a4aef66349ac4111146dc5"
+      },
+      {
+        "line": 7,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "create_then_change_frequency",
+        "wav_sha256": "bbb36a7ff40ace24e1e77fc90c2f88970524a56a35517ef7d64d2977cbcdccab"
+      },
+      {
+        "line": 8,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "create_then_change_frequency",
+        "wav_sha256": "6a2ced43465707ddadd5f7eeb484d28010679ea9af24844184e4b1022941b607"
+      },
+      {
+        "line": 33,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "create_then_change_content",
+        "wav_sha256": "7decb37a9bc86f2a08dd28664ff14633e074d5a87d5f37af98ccdf4fc7089067"
+      },
+      {
+        "line": 71,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "block_then_unblock_contact",
+        "wav_sha256": "8fe9783aaa5ce7db8f52c13fc768ac7e44a46ebfefc3e3bb120b5c1ae096df0b"
+      },
+      {
+        "line": 75,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "block_then_unblock_contact",
+        "wav_sha256": "3d2d9decf19b3160372a8ace07a1e66164489c5c669e4a555473b5b8176d2191"
+      },
+      {
+        "line": 76,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "block_then_unblock_contact",
+        "wav_sha256": "6721d4d5477ce55c1046066f6aa5bb4d7368f2ef58bc1b7129a98077c48400cd"
+      },
+      {
+        "line": 81,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "create_then_change_content",
+        "wav_sha256": "41e3f16411ef20f9dcf2d1c548a3abdf124dd9e138fa69156891c37928c9d13a"
+      },
+      {
+        "line": 82,
+        "scored_indices": [
+          0,
+          1
+        ],
+        "family": "change_frequency_then_change_content",
+        "wav_sha256": "4032cd69d509792965e3f4ebc349a9d1312ad8a1568725ab9d64cb7fac84517a"
+      }
+    ]
+  },
+  "files": {
+    "train.jsonl.gz": "9deb424aa1a0a67929d7e77de899ee8f0162ba89f234e66d02238a91592f592a",
+    "test.jsonl.gz": "7499d84e833055c6ac81843a23583ac94815d17e69ba959731c0b52056b427ed"
+  }
+}

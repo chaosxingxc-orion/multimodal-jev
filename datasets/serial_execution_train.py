@@ -127,7 +127,7 @@ def build(data, cache, *, verify_project_splits=False):
     return rows
 
 
-def rollout(row, policy, *, reject_at=None, menus=None):
+def rollout(row, policy, *, reject_at=None, menus=None, policy_text=None):
     """policy sees audio, common menu, public context and past actions/receipts only.
 
     reject_at is the zero-based index of an attempted prerequisite or final write.
@@ -141,7 +141,7 @@ def rollout(row, policy, *, reject_at=None, menus=None):
     history = []
     expected_actions = actions if reject_at is None else [*actions[:reject_at + 1], STOP]
     for i, expected in enumerate(expected_actions):
-        packet = dict(audio=row["audio"], context=row["context"], policy=POLICY[lang],
+        packet = dict(audio=row["audio"], context=row["context"], policy=policy_text or POLICY[lang],
                       candidates=dict(menu), history=[dict(h) for h in history])
         selected = policy(packet)
         if selected not in menu:
