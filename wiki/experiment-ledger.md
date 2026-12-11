@@ -64,8 +64,8 @@
 | JEV-223 | 60 | complete | [1.7B 更新后 mean hidden](../experiments/223-post-update-mean-hidden-1p7b.md) | 116 步及四轮三面板评分已核验。[与 220、222 配对复算](reports/JEV-223-post-update-mean-hidden.md)：E4 相对 220 的 SLURP / MINDS / SIB Choice macro-F1 为 −0.90 / +1.13 / +12.56 个百分点；训练步时缩短 36.6%，概率质量未满足全面替代判据。固定 TRAIN 三强召回待验证。 |
 | JEV-224 | 61 | 完成；Select 已复核 | [通信修复 v3](../experiments/224-225-supervised-v3.md) | 116 步及四点评测已核验。相对 222，E4 MINDS / SIB / SLURP Choice macro-F1 为 +2.78 / +5.07 / −1.75 个百分点，未达全面简化判据。先 224 后 222 E4，24 卡；SIB TRAIN 经参考推理打分。[Select 结果](reports/JEV-224-select.md)；[TRAIN 覆盖校准](../experiments/224-select-coverage.md)；[配对分析](reports/JEV-224-supervised-only.md) |
 | JEV-225 | 62 | 四点评测完成；Select 待校准 | [0.6B 完整目标 margin 0.3](../experiments/225-226-margin03.md) | [与 222 的同轮结果](reports/JEV-225-margin03.md)：SLURP 的 E4 间隔 ≥0.3 比例下降 9.05 个百分点，待核验 P90/P95；[最强错卡提名回放与扩容判据](../experiments/rival-sampling-scale-proposal.md)；[旧纯监督 225](../experiments/224-225-supervised-v3.md) 保持暂停。 |
-| JEV-226 | 63 | 训练完成，四点评测中（E1 已出） | [1.7B 完整目标 margin 0.3](../experiments/225-226-margin03.md) | [与 223 同步数对照](reports/JEV-226-margin03.md)；116/116 步，E4 Select 待校准。 |
-| JEV-227 | 64 | 已派发，等待 226 评测及同批 Select 完成 | [0.6B 逐轮 Top-10 负标签库](../experiments/227-epoch-negative-bank.md) | 对照 225；1+3+6+6，四个 checkpoint 各评测一次。队列 f30e6107，CPU 已验，DP24 尚待验收。 |
+| JEV-226 | 63 | 四点评测及 E4 Select 完成 | [1.7B 完整目标 margin 0.3](../experiments/225-226-margin03.md) | [与 223 配对结果](reports/JEV-226-margin03.md)：SLURP P95 有局部收益，MINDS 和 SIB 的 Choice 及 Select 均下降。 |
+| JEV-227 | 64 | 前序已完成，进入 DP24 有限验收 | [0.6B 逐轮 Top-10 负标签库](../experiments/227-epoch-negative-bank.md) | 对照 225；1+3+6+6，四个 checkpoint 各评测一次。队列 f30e6107，三机已接续，首轮正式建库在验收后执行。 |
 | JEV-210-CAL | 46 | complete | [210 Stage2 冻结校准与 8:2 回放](../experiments/stage2-calibrated-replay.md) | 全部登记步骤已审核。[执行报告](reports/JEV-210-CAL.md) |
 | JEV-201 | 10 | complete | [联合 TPO 协议](../experiments/tpo-joint-comparison.md) | 全部登记步骤已审核。[执行报告](reports/JEV-201.md) |
 | JEV-204 | 20 | in_progress | [全量单阶段 TPO 协议](../experiments/tpo-joint-comparison.md) | 训练和原生三点评测已审核；待补配对诊断、跨任务面板及全链路成本。[执行报告](reports/JEV-204.md) |
