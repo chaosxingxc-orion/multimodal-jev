@@ -10,7 +10,7 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [Spoken JEV Decision 数据与评测协议](../datasets/README.md) | 中英文单次发言、五级判分和固定 harness。[十轮审稿与下一版验收条件](../datasets/REVIEW.md)记录证据、比较分母和路由指标。 |
+| [Spoken JEV Decision 数据与评测协议](../datasets/README.md) | 中英文单次发言、五级判分和固定 harness。[十轮审稿](../datasets/REVIEW.md)列出指标的验收条件。[决策图 v1](../datasets/DECISION-GRAPHS.md)定义串并行依赖、条件路由树和激活子图。 |
 | [JEV-216 预登记](216-linear-readout.md) | 移除 Transformer 判决头，两阶段共用线性 logit 读出和全部 Q/V LoRA，按真实长度验证扩批 |
 | [214 尾部验证](stage1-positive-select-214.md) | 冻结端点测试跨任务泛化；[路由基线](../wiki/reports/JEV-214-results.md#固定-95-接收预算的路由结论) |
 | [语义规约执行参数](card-execution-config.md) | 参数来源、操作配置覆盖、断点兼容性与自检 |
