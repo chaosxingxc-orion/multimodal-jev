@@ -10,7 +10,8 @@
 
 | 入口 | 内容 |
 | --- | --- |
-| [SLURP 逐步判决链](../datasets/SLURP-DECISION-CHAIN.md) | 意图、逐个槽值对及完整业务提议都有二元监督，测试比较参考与实际前缀。 |
+| [SLURP 并行判决与最终纠错](../datasets/SLURP-PARALLEL-FRAMES.md) | 每条录音 1 正 10 负，真实与受控上游分别报告最终纠错、正确方案召回及错误抑制率。 |
+| [历史 SLURP 逐步判决链](../datasets/SLURP-DECISION-CHAIN.md) | 意图、逐个槽值对及完整业务提议都有二元监督，测试比较参考与实际前缀。 |
 | [并行供给与组合 Select](../datasets/PARALLEL-SELECT.md) | SLURP 的同句意图与实体候选汇合，比较一次提案和分步决策，共用实际供给与终局分母。 |
 | [串行 Choice 决策链强化学习](../datasets/MULTISTEP.md) | [SpokenFC 同源协议](../datasets/SPOKENFC-CHAIN.md)以 3 段 Train-ID 和 9 段 Test-OOD 支撑训练与主评测。每句 2 个业务动作，按发言汇总回放结果。 |
 | [无查询多步动作试评](../datasets/ACTION-ONLY.md) | 前一个动作的结果改变下一动作。VoiceAgentBench 4 条英文评测原声，9 条受控回放路径。 |

@@ -1,0 +1,196 @@
+{
+  "version": "slurp-parallel-frames-v2",
+  "source_version": "slurp-parallel-select-v1",
+  "per_recording": {
+    "correct": 1,
+    "intent": 2,
+    "misbound_slot": 3,
+    "extra_slot": 3,
+    "missing_slot": 1,
+    "intent_and_slot": 1
+  },
+  "intents": [
+    "alarm/remove",
+    "alarm/set",
+    "calendar/remove",
+    "calendar/set",
+    "email/addcontact",
+    "email/sendemail",
+    "iot/cleaning",
+    "iot/coffee",
+    "iot/hue_lightchange",
+    "iot/hue_lightdim",
+    "iot/hue_lightoff",
+    "iot/wemo_off",
+    "iot/wemo_on",
+    "lists/createoradd",
+    "lists/remove",
+    "takeaway/order",
+    "transport/taxi"
+  ],
+  "counts": {
+    "train": {
+      "recordings": 1451,
+      "frames": 15961,
+      "positive": 1451,
+      "negative": 14510,
+      "kinds": {
+        "correct": 1451,
+        "extra_slot": 4353,
+        "intent": 2902,
+        "intent_and_slot": 1451,
+        "misbound_slot": 4353,
+        "missing_slot": 1451
+      },
+      "requests_by_intent": {
+        "alarm/remove": 41,
+        "alarm/set": 123,
+        "calendar/remove": 113,
+        "calendar/set": 444,
+        "email/addcontact": 5,
+        "email/sendemail": 160,
+        "iot/cleaning": 69,
+        "iot/coffee": 27,
+        "iot/hue_lightchange": 76,
+        "iot/hue_lightdim": 21,
+        "iot/hue_lightoff": 81,
+        "iot/wemo_off": 14,
+        "iot/wemo_on": 20,
+        "lists/createoradd": 58,
+        "lists/remove": 59,
+        "takeaway/order": 70,
+        "transport/taxi": 70
+      },
+      "supplied_conditions": {
+        "both_wrong": 207,
+        "extra_binding": 207,
+        "extra_intent": 207,
+        "missed_binding": 207,
+        "reference": 208,
+        "wrong_binding": 207,
+        "wrong_intent": 208
+      },
+      "local_labels": {
+        "intent": {
+          "0": 2902,
+          "1": 1451
+        },
+        "slot": {
+          "0": 7255,
+          "1": 2451
+        }
+      }
+    },
+    "devel": {
+      "recordings": 32,
+      "frames": 352,
+      "positive": 32,
+      "negative": 320,
+      "kinds": {
+        "correct": 32,
+        "extra_slot": 96,
+        "intent": 64,
+        "intent_and_slot": 32,
+        "misbound_slot": 96,
+        "missing_slot": 32
+      },
+      "requests_by_intent": {
+        "alarm/remove": 1,
+        "alarm/set": 4,
+        "calendar/remove": 5,
+        "calendar/set": 4,
+        "email/sendemail": 3,
+        "iot/cleaning": 3,
+        "iot/hue_lightchange": 2,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 1,
+        "lists/createoradd": 1,
+        "lists/remove": 1,
+        "takeaway/order": 2,
+        "transport/taxi": 4
+      },
+      "supplied_conditions": {
+        "both_wrong": 4,
+        "extra_binding": 4,
+        "extra_intent": 5,
+        "missed_binding": 4,
+        "reference": 5,
+        "wrong_binding": 5,
+        "wrong_intent": 5
+      },
+      "local_labels": {
+        "intent": {
+          "0": 64,
+          "1": 32
+        },
+        "slot": {
+          "0": 160,
+          "1": 50
+        }
+      }
+    },
+    "test": {
+      "recordings": 148,
+      "frames": 1628,
+      "positive": 148,
+      "negative": 1480,
+      "kinds": {
+        "correct": 148,
+        "extra_slot": 444,
+        "intent": 296,
+        "intent_and_slot": 148,
+        "misbound_slot": 444,
+        "missing_slot": 148
+      },
+      "requests_by_intent": {
+        "alarm/remove": 1,
+        "alarm/set": 14,
+        "calendar/remove": 18,
+        "calendar/set": 32,
+        "email/addcontact": 1,
+        "email/sendemail": 17,
+        "iot/cleaning": 12,
+        "iot/coffee": 6,
+        "iot/hue_lightchange": 4,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 11,
+        "iot/wemo_off": 1,
+        "iot/wemo_on": 4,
+        "lists/createoradd": 8,
+        "lists/remove": 7,
+        "takeaway/order": 5,
+        "transport/taxi": 6
+      },
+      "supplied_conditions": {
+        "both_wrong": 21,
+        "extra_binding": 21,
+        "extra_intent": 21,
+        "missed_binding": 21,
+        "reference": 22,
+        "wrong_binding": 21,
+        "wrong_intent": 21
+      },
+      "local_labels": {
+        "intent": {
+          "0": 296,
+          "1": 148
+        },
+        "slot": {
+          "0": 740,
+          "1": 230
+        }
+      }
+    }
+  },
+  "files": {
+    "train.jsonl.gz": "7ef4ff77b78c7dee3973b170897d138d64cadd22f43692bb960902bb7214f4ef",
+    "train-blind.jsonl.gz": "a549575823279f00e8a891167cc06cf5779b77a992bdb4165da6c8c47084bf87",
+    "train-upstream.jsonl.gz": "34dea514dac76fb94e5f5bc5e0bd0b92e59cc14479d8ff642e7c1a7d11977d07",
+    "devel.jsonl.gz": "a13dd2883c986adc99023ecd23ce029c63eeeedf6a5582b2f1e709f75d3c908b",
+    "devel-blind.jsonl.gz": "7223b9086f33e0dd678aae798a07a9ba9800b13c2d5e782c444939c7337c7457",
+    "devel-upstream.jsonl.gz": "f05c94a55d7f6a283a3f65a7da43b2b1f21d17a0866f0eea4622a2510f0ef5cd",
+    "test.jsonl.gz": "46a073552bec88415f26a95150a60bfd0c89b3b27a5899e80bd2b9b064245a27",
+    "test-blind.jsonl.gz": "111621b45f6ac4e54c26310ad9ba42b487474b9e63eda8a74af3660de97315d3",
+    "test-upstream.jsonl.gz": "ac1a73333b87aa368d1a13b1545ba26ce116f198ac1e3b9c689e42cefc3fa69f"
+  }
+}

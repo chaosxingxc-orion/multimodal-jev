@@ -4,7 +4,7 @@
 
 **A 组单步判决**的全部 124,534 题均评分 Select，其中 88,588 道原生 Choice 同时评分 Top-1。模型对同一候选菜单给一次成员概率，harness 用同一份概率完成两种读出。MMSU 保留独立的外部对照。[冻结任务定义](SINGLE-STEP-TASK.md) · [单步数据包及构建方式](SINGLE-STEP-PACKAGE.md)
 
-**B 组的 SLURP 逐步判决链**先问意图，再逐一询问已绑定的（槽位，值），最后判断完整提议能否交付。基于固定的 1,476／32／148 条 Train／Devel／Test 发言重新构造 11,808／256／1,184 条链。每问均有二元参考，rollout 按实际前缀重算。[训练、评测、下载及 STOP 分发边界](SLURP-DECISION-CHAIN.md) · [历史并行组合评测](PARALLEL-SELECT.md)
+**B 组的 SLURP 任务采用并行意图与槽值对判决。** 两路各自听原声、评价给定候选，最终裁判结合实际供给逐项校验完整方案，可以推翻任一前置误判。训练和测试共用 17 种业务意图，每条录音固定 1 个正确方案、10 个不同错误方案，覆盖错配、多配、漏配及两路同时出错。[现行数据与纠错评测](SLURP-PARALLEL-FRAMES.md)
 
 **串行业务执行**的训练与主评测均锁定 SpokenFC Level 2。Train-ID 有 3 段，Test-OOD 有 9 段，每句 2 个有依赖的业务动作，分别支持 9 和 27 条受控回放。VoiceAgentBench 作为外部试评单列。[同源分区、步数与整链奖励](SPOKENFC-CHAIN.md) · [外部执行回执试评](ACTION-ONLY.md) · [STOP 语义路由](SERIAL-TRAIN-AUDIT.md)
 
@@ -48,7 +48,8 @@ python .local/paper/dataset/single_step_bundle.py verify
 
 | 产物 | 用途 |
 |---|---|
-| `slurp-decision-chain-v1/` | 当前意图、逐对槽值、最终业务解释的链监督，含独立盲测文件和动态评分器。 |
+| `slurp-parallel-frames-v2/` | 现行并行方案，含参考清单、盲清单、受控上游输入与纠错评测。 |
+| `slurp-decision-chain-v1/` | 历史串行前缀版，仅用于复算该版协议。 |
 | `slurp-parallel-select-v1/` | 并行前置、组合采纳及单独的完整／缺供面板，按句等权评分。 |
 | `spokenfc-chain-v1/{train,test}.jsonl.gz` | 当前串行执行链同源训练与主测试，含官方监督、语音引用及 Top-1 回放评分器。 |
 | `serial-execution-train-v1/train.jsonl.gz` | 历史双来源训练清单及其奖励接口。 |
