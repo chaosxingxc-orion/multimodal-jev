@@ -21,7 +21,7 @@
 
 ## A 组怎样验证 Select 的贡献
 
-AudioJev 已有菜单条件下的 Choice，Qwen-Audio-Jev 还明确评估二元 Noul 的阈值错误、区分度和概率误差。研究缺口限定在**这两项工作所报告的协议**：它们没有用这里的同一批单次发言联合评估“多条可同时成立的规约 → harness 接收集合 → 空集、漏接及误接的业务后果”。本文的贡献是把整组动作和产生动作的概率一起评估。多标签分类和单条二元判决均已有研究基础。[AudioJev](https://arxiv.org/html/2610.01293v1) · [Qwen-Audio-Jev](https://arxiv.org/html/2610.21614v4)
+AudioJev 报告菜单 Choice 与顺序稳定性，Qwen-Audio-Jev 还报告单个二元 Noul 的阈值和概率误差。在两文公开结果中，未见“同一发言逐类判 PER／LOC／ORG → harness 返回类型集合”的独立评分。本文将其列为新增 Select 端点，评估各项概率与集合动作，每类支持数、集合全对率和空集误接率均有明确分母。2INER 已在文本 NER 中用过句子级类型提取。原论文既有分和两模型在此端点的适配复测分分别列示。[两篇论文的证据与类型投影](RELATED-WORK.md) · [AudioJev](https://arxiv.org/html/2610.01293v1) · [Qwen-Audio-Jev](https://arxiv.org/html/2610.21614v4)
 
 | 比较条件 | 输入与概率 | 报告什么 |
 |---|---|---|
