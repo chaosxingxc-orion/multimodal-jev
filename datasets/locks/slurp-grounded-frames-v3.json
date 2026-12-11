@@ -1,0 +1,193 @@
+{
+  "version": "slurp-grounded-frames-v3",
+  "source": "slurp-parallel-select-v1",
+  "max_negatives": 10,
+  "counts": {
+    "train": {
+      "recordings": 1451,
+      "positives": 1451,
+      "negatives": 2793,
+      "negative_histogram": {
+        "0": 296,
+        "1": 503,
+        "2": 346,
+        "3": 136,
+        "4": 27,
+        "5": 2,
+        "6": 26,
+        "7": 50,
+        "8": 39,
+        "9": 6,
+        "10": 20
+      },
+      "kinds": {
+        "extra_slot": 312,
+        "intent": 6,
+        "intent_and_slot": 2,
+        "misbound_slot": 320,
+        "missing_slot": 2153
+      },
+      "assigned": {
+        "both_wrong": 1,
+        "extra_binding": 73,
+        "extra_intent": 2,
+        "missed_binding": 649,
+        "reference": 649,
+        "wrong_binding": 74,
+        "wrong_intent": 3
+      },
+      "applicable": {
+        "reference": 1451,
+        "wrong_intent": 6,
+        "extra_intent": 6,
+        "wrong_binding": 149,
+        "extra_binding": 149,
+        "missed_binding": 1155,
+        "both_wrong": 2,
+        "absent_binding": 1155
+      },
+      "intents": {
+        "alarm/remove": 41,
+        "alarm/set": 123,
+        "calendar/remove": 113,
+        "calendar/set": 444,
+        "email/addcontact": 5,
+        "email/sendemail": 160,
+        "iot/cleaning": 69,
+        "iot/coffee": 27,
+        "iot/hue_lightchange": 76,
+        "iot/hue_lightdim": 21,
+        "iot/hue_lightoff": 81,
+        "iot/wemo_off": 14,
+        "iot/wemo_on": 20,
+        "lists/createoradd": 58,
+        "lists/remove": 59,
+        "takeaway/order": 70,
+        "transport/taxi": 70
+      }
+    },
+    "devel": {
+      "recordings": 32,
+      "positives": 32,
+      "negatives": 65,
+      "negative_histogram": {
+        "0": 8,
+        "1": 13,
+        "2": 3,
+        "3": 2,
+        "4": 1,
+        "6": 2,
+        "7": 2,
+        "10": 1
+      },
+      "kinds": {
+        "extra_slot": 11,
+        "intent": 1,
+        "misbound_slot": 11,
+        "missing_slot": 42
+      },
+      "assigned": {
+        "extra_binding": 2,
+        "extra_intent": 1,
+        "missed_binding": 12,
+        "reference": 14,
+        "wrong_binding": 3
+      },
+      "applicable": {
+        "reference": 32,
+        "wrong_intent": 1,
+        "extra_intent": 1,
+        "wrong_binding": 5,
+        "extra_binding": 5,
+        "missed_binding": 24,
+        "both_wrong": 0,
+        "absent_binding": 24
+      },
+      "intents": {
+        "alarm/remove": 1,
+        "alarm/set": 4,
+        "calendar/remove": 5,
+        "calendar/set": 4,
+        "email/sendemail": 3,
+        "iot/cleaning": 3,
+        "iot/hue_lightchange": 2,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 1,
+        "lists/createoradd": 1,
+        "lists/remove": 1,
+        "takeaway/order": 2,
+        "transport/taxi": 4
+      }
+    },
+    "test": {
+      "recordings": 148,
+      "positives": 148,
+      "negatives": 253,
+      "negative_histogram": {
+        "0": 41,
+        "1": 48,
+        "2": 35,
+        "3": 9,
+        "4": 2,
+        "5": 1,
+        "6": 2,
+        "7": 3,
+        "8": 4,
+        "10": 3
+      },
+      "kinds": {
+        "extra_slot": 31,
+        "intent": 1,
+        "misbound_slot": 32,
+        "missing_slot": 189
+      },
+      "assigned": {
+        "extra_binding": 7,
+        "extra_intent": 1,
+        "missed_binding": 66,
+        "reference": 66,
+        "wrong_binding": 8
+      },
+      "applicable": {
+        "reference": 148,
+        "wrong_intent": 1,
+        "extra_intent": 1,
+        "wrong_binding": 15,
+        "extra_binding": 15,
+        "missed_binding": 107,
+        "both_wrong": 0,
+        "absent_binding": 107
+      },
+      "intents": {
+        "alarm/remove": 1,
+        "alarm/set": 14,
+        "calendar/remove": 18,
+        "calendar/set": 32,
+        "email/addcontact": 1,
+        "email/sendemail": 17,
+        "iot/cleaning": 12,
+        "iot/coffee": 6,
+        "iot/hue_lightchange": 4,
+        "iot/hue_lightdim": 1,
+        "iot/hue_lightoff": 11,
+        "iot/wemo_off": 1,
+        "iot/wemo_on": 4,
+        "lists/createoradd": 8,
+        "lists/remove": 7,
+        "takeaway/order": 5,
+        "transport/taxi": 6
+      }
+    }
+  },
+  "files": {
+    "train.jsonl.gz": "7225a5116b91c298f9fe0a92e9fa2193f08ae37e9e85e1c76068b0417ca5aff3",
+    "train-blind.jsonl.gz": "30763b5a96f4e99ad81a1dfd2a76402f91e019a67bd8f787eec0b53d5715b053",
+    "train-upstream.jsonl.gz": "3d1fa0d791e6324e03a18cb4e0948f68ee08720b81db96c87d9b768d157ebb15",
+    "devel.jsonl.gz": "f5a23006b9d1569eeccfca2453b7fcc873c5a2962422e5ab33557e00cac67d8b",
+    "devel-blind.jsonl.gz": "5b062a3a3e7cc10117dd0247f5de23c4fe806b7d52cc27cfcc4d42687195a9c8",
+    "devel-upstream.jsonl.gz": "03a1f1373c7334d2fa1047e1df6fa891359150ecab9ec3fe86238390b731a6b3",
+    "test.jsonl.gz": "3b532ce7e02f060b2775628408e88a1a0234642622db6d233749aa1134b2dc34",
+    "test-blind.jsonl.gz": "96abc5bf86eda5b8fc3d90d4e5f4357bcd09cf26a9ca05b69b7cf56a4a0e0b77",
+    "test-upstream.jsonl.gz": "4b419e5bc547d43f0e04845e6a1331f46c94dc4b3fa78527b0fce7a8e97be162"
+  }
+}

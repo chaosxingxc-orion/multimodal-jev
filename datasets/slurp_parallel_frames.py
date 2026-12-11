@@ -32,6 +32,15 @@ CONTRASTS = {
 CONDITIONS = ("reference", "wrong_intent", "extra_intent", "wrong_binding", "extra_binding",
               "missed_binding", "both_wrong", "absent_binding")
 BRANCHES = ("intent", "slot")
+CONDITION_KIND = {"wrong_intent": "intent", "extra_intent": "intent", "wrong_binding": "misbound_slot",
+                  "extra_binding": "extra_slot", "both_wrong": "intent_and_slot",
+                  "missed_binding": "missing_slot", "absent_binding": "missing_slot"}
+
+
+def supports_condition(row, condition):
+    if condition in ("reference", "predicted", "assigned"):
+        return True
+    return any(x["kind"] == CONDITION_KIND[condition] for x in row["frames"])
 
 
 def make_row(row, bank):
@@ -118,12 +127,14 @@ def controlled_inputs(row, condition):
     ref = row["reference"]
     intents = {ref["intent"]}
     slots = {tuple(s) for s in ref["slots"]}
-    category = {"wrong_intent": "intent", "extra_intent": "intent", "wrong_binding": "misbound_slot",
-                "extra_binding": "extra_slot", "both_wrong": "intent_and_slot",
-                "missed_binding": "missing_slot", "absent_binding": "missing_slot"}
-    if condition in category:
-        subset = [f for f in row["frames"] if f["kind"] == category[condition]]
-        proposal = min(subset, key=lambda f: fingerprint(condition, f["id"]))["frame"]
+    if condition in CONDITION_KIND:
+        subset = [f for f in row["frames"] if f["kind"] == CONDITION_KIND[condition]]
+        if not subset:
+            raise ValueError("No matching contrast for this request: " + condition)
+        if condition in ("missed_binding", "absent_binding") and "paired_omission_id" in row:
+            proposal, = [f["frame"] for f in subset if f["id"] == row["paired_omission_id"]]
+        else:
+            proposal = min(subset, key=lambda f: fingerprint(condition, f["id"]))["frame"]
         if condition == "extra_intent":
             intents.add(proposal["intent"])
         else:
