@@ -1,0 +1,37 @@
+import hashlib,json
+from pathlib import Path
+import numpy as np
+from tools.reports.paired_select_coverage import population,scores
+import argparse
+cli=argparse.ArgumentParser(description='Cross-fit rival nominations on frozen source TRAIN scores')
+cli.add_argument('scoring_root',type=Path)
+cli.add_argument('class_means',type=Path)
+args=cli.parse_args()
+root=args.scoring_root;name='SLURP_clean_TRAIN60'
+ids,targets=population(root,name);p,y=scores(root,name,ids,targets)
+d=np.load(args.class_means)
+idx=[list(d['labels']).index(k) for k in ids];mu=d['means'][idx].astype(float);mu/=np.linalg.norm(mu,axis=1,keepdims=True)
+sim=mu@mu.T;np.fill_diagonal(sim,-np.inf)
+gold=p[np.arange(len(y)),y].copy();p[np.arange(len(y)),y]=-np.inf;worst=p.max(1);ties=(p==worst[:,None]);votes=ties/ties.sum(1,keepdims=True)
+fold=np.array([int.from_bytes(hashlib.sha256(v['group'].encode()).digest()[:4],'big')%5 for v in targets]);stats={};rng=np.random.default_rng(21606)
+rng2=np.random.default_rng(817)
+for f in range(5):
+ train=fold!=f; test=np.flatnonzero(~train);mass=np.zeros_like(sim);np.add.at(mass,y[train],votes[train]);np.fill_diagonal(mass,-np.inf)
+ assert set(y[train])==set(range(len(ids)))
+ # Small, class-balanced pilot: at most eight references per gold class outside the audit fold.
+ small=np.zeros_like(sim)
+ for c in range(len(ids)):
+  eligible=np.flatnonzero(train & (y==c)); chosen=rng2.choice(eligible,min(8,len(eligible)),replace=False)
+  small[c]=votes[chosen].sum(0)
+ np.fill_diagonal(small,-np.inf)
+ for g in range(len(ids)):
+  rows=test[y[test]==g]
+  w=np.exp((sim[g]-sim[g].max())/0.1);w=.9*w/w.sum()+.1*(np.arange(len(ids))!=g)/(len(ids)-1)
+  # Gumbel top-k implements weighted sampling without replacement.
+  draw=rng.gumbel(size=(len(rows),len(ids)))+np.log(w,where=w>0,out=np.full_like(w,-np.inf))
+  for method,order in [('center_sample',np.argsort(-draw,axis=1)),('center_nearest',np.broadcast_to(np.argsort(-sim[g]),(len(rows),len(ids)))),('eight_refs',np.broadcast_to(np.lexsort((-sim[g],-small[g])),(len(rows),len(ids)))),('directed',np.broadcast_to(np.lexsort((-sim[g],-mass[g])),(len(rows),len(ids))))]:
+   for k in (3,9):
+    hits=np.take_along_axis(ties[rows],order[:,:k],axis=1).any(1);risk=worst[rows]>=gold[rows]-.3
+    acc=stats.setdefault((method,k),np.zeros(4,dtype=int));acc += [hits.sum(),len(rows),hits[risk].sum(),risk.sum()]
+for k,v in stats.items():print(k,v.tolist(),(100*v[0]/v[1]).round(2),(100*v[2]/v[3]).round(2))
+print('ties',np.mean(ties.sum(1)>1))
