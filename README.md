@@ -19,6 +19,8 @@
 
 **排序目标对源域 Select 有直接的业务收益。** 在 SLURP 的 12,991 条 TEST 录音上，先用各模型自己的 TRAIN 阈值覆盖 90% 或 95% 的真规约，再要求 TEST 中只有真规约通过。保留两项排序目标的 222，相比同时移除它们的 224，仅真规约通过率分别由 **65.98% 升至 74.61%**、由 **52.14% 升至 67.62%**。这是两个排序项合计的同任务对照。MINDS 和 SIB-FLEURS 未参与奖励训练，经各自 TRAIN 校准后，迁移结果一升一降。[逐库覆盖率、误收率与证据](wiki/reports/JEV-224-select.md)
 
+**最终保留类中心采样和 0.1 概率间隔。** 把训练间隔扩大到 0.3 后，两档模型的 MINDS E4 macro-F1 都下降（[0.6B](wiki/reports/JEV-225-margin03.md)、[1.7B](wiki/reports/JEV-226-margin03.md)）。在 0.6B 上，[逐轮负标签库方案](wiki/reports/JEV-227-epoch-bank-results.md)相对 222 的 E4 Choice Top-1 在 SLURP 提高 0.55 个百分点，但在 MINDS、SIB-FLEURS 分别下降 3.52、7.19 个百分点。这项对照同时改了负例配比，不能单独归因于建库，也不能外推到 1.7B。
+
 [算法、分桶配置、评测入口与适用边界](wiki/reports/class-mean-baseline.md) · [实验台账](wiki/experiment-ledger.md)
 
 ## 这套方法有什么用

@@ -4,6 +4,8 @@ Jev 直接听取录音，依据业务提供的[语义规约](reports/semantic-sp
 
 从[统一基线说明](reports/class-mean-baseline.md)进入两档配置、公式、复现入口及同尺寸对照。以 223 为例，类中心采样相对全扫节省训练时间并改善 SIB 排序，但未在 MINDS 上保持同等概率间隔。后续按任务分别验收 Choice 和 0.1 概率间隔。
 
+**最终选择依据。** 保留组间偏序、逐对概率间隔 0.1 和每步更新的类中心。源域校准 Select 支持保留排序项；[扩大间隔](reports/JEV-226-margin03.md)和[逐轮建库](reports/JEV-227-epoch-bank-results.md)都出现源域局部改善、迁移面板退化。后续改动以同尺寸基线的 E4 分库对照，分别检验排序、间隔及校准后的接收结果。
+
 | 要回答的问题 | 阅读入口 |
 | --- | --- |
 | 两种 logit 怎样计算？怎样利用难例、语音对齐和偏序奖励？ | [222/223 类中心、配对与损失](reports/class-mean-baseline.md) · [损失推导及历史参数](reports/anchor-partial-order.md) |
