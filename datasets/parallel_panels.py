@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 from tempfile import TemporaryDirectory
 
-from parallel_select import judge, merge, summarize, targets
+from parallel_select import judge, merge, sample, summarize, targets
 from resources import compact, records, writer
 from continuous import content_hash
 from slurp_parallel import LOCK, SPLITS, load
@@ -101,14 +101,36 @@ def build_panels(data):
 
 def evaluate_panels(rows, panels, score):
     """score(packet) receives one menu with no gold, condition name or paired panel."""
+    def score_menu(audio, draws):
+        menu = merge(draws)
+        packet = dict(audio=audio, draws=draws, candidates=menu)
+        return draws, score(packet) if menu else {}
+    return _evaluate(rows, panels, score_menu)
+
+
+def evaluate_supplied(rows, panels, score_probability, seed=0):
+    """Every model call returns one scalar for a candidate supplied by the harness."""
+    def score_menu(audio, panel_draws):
+        # The frozen panel supplies one input pool per condition. Sampling consumes
+        # only that pool and its scores; it cannot insert an absent slot value.
+        pool, = panel_draws
+        branches = {group: {item: score_probability(dict(audio=audio, stage=group, candidate=item))
+                            for item in pool[group]} for group in ("intents", "types", "values")}
+        draws = sample(branches, compact([seed, audio["member"]]))
+        probs = {key: score_probability(dict(audio=audio, stage="joint", draws=draws, candidate=triple))
+                 for key, triple in merge(draws).items()}
+        return draws, probs
+    return _evaluate(rows, panels, score_menu)
+
+
+def _evaluate(rows, panels, score_menu):
     results = defaultdict(list)
     for row, panel in zip(rows, panels, strict=True):
         if row["id"] != panel["id"]:
             raise ValueError("Panel and source request differ")
-        for condition, draws in panel["panels"].items():
-            menu = merge(draws)
-            packet = dict(audio=row["audio"], draws=draws, candidates=menu)
-            results[condition].append(judge(row, draws, score(packet) if menu else {}))
+        for condition, pools in panel["panels"].items():
+            draws, probs = score_menu(row["audio"], pools)
+            results[condition].append(judge(row, draws, probs))
     return {k: dict(summarize(v), offered_set_exact=sum(r["local_exact"] for r in v) / len(v))
             for k, v in results.items()}
 

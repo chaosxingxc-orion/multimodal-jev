@@ -109,9 +109,12 @@ def build(dest, cache):
                     emit(row)
             if content_hash(folder / name) != receipt["files"][name]:
                 raise ValueError("Build differs from receipt: " + name)
+        notice = folder / "SLURP-NOTICE.md"
+        notice.write_bytes((ROOT / notice.name).read_bytes())
         if final.exists():
             if any(content_hash(final / name) != sha for name, sha in receipt["files"].items()):
                 raise ValueError("Existing release differs from receipt")
+            notice.replace(final / notice.name)
         else:
             folder.rename(final)
     return final

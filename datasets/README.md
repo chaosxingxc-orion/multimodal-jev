@@ -4,7 +4,7 @@
 
 **A 组单步判决**的全部 124,534 题均评分 Select，其中 88,588 道原生 Choice 同时评分 Top-1。模型对同一候选菜单给一次成员概率，harness 用同一份概率完成两种读出。MMSU 保留独立的外部对照。[冻结任务定义](SINGLE-STEP-TASK.md) · [单步数据包及构建方式](SINGLE-STEP-PACKAGE.md)
 
-**B 组以候选概率统一单步、并行汇合和串行判决。** SLURP 并行任务由两个独立的前置节点提出意图与实体候选，最终 Select 逐项判断组合。按官方 Train／Devel／Test 收录 1,476／32／148 条英语发言。[并行评测、一次提案与训练监督](PARALLEL-SELECT.md)
+**B 组以候选概率统一单步、并行汇合和串行判决。** SLURP 并行任务由出题方提供意图、类型和值的候选，两个前置节点分别给概率，最终 Select 逐项判断组合。按官方 Train／Devel／Test 收录 1,476／32／148 条英语发言。[并行评测、一次提案与训练监督](PARALLEL-SELECT.md)
 
 **串行业务执行**的训练与主评测均锁定 SpokenFC Level 2。Train-ID 有 3 段，Test-OOD 有 9 段，每句 2 个有依赖的业务动作，分别支持 9 和 27 条受控回放。VoiceAgentBench 作为外部试评单列。[同源分区、步数与整链奖励](SPOKENFC-CHAIN.md) · [外部执行回执试评](ACTION-ONLY.md) · [STOP 语义路由](SERIAL-TRAIN-AUDIT.md)
 

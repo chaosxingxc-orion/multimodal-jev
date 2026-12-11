@@ -1,7 +1,7 @@
 import unittest
 
 from decision_plan import evaluate_once, history_key
-from parallel_panels import balanced_requests, node_targets
+from parallel_panels import balanced_requests, evaluate_supplied, node_targets
 from parallel_select import candidate, evaluate, gold, judge, merge, sample, score_file
 from resources import compact
 from serial_execution_train import STOP
@@ -35,6 +35,24 @@ class ParallelSelectTest(unittest.TestCase):
         self.assertEqual(sum(r["intent"] == "A" for r in picked), 10)
         with self.assertRaises(ValueError):
             list(balanced_requests([dict(split="test", intent="A")], 1, 0))
+
+    def test_supplied_candidate_scalar_only(self):
+        panel = {"id": self.row["id"], "panels": {"complete": [self.draw],
+                 "missing": [dict(self.draw, values=["six"])]}}
+        def score(packet):
+            self.assertEqual(packet["audio"], self.row["audio"])
+            if packet["stage"] == "joint":
+                self.assertEqual(set(packet), {"audio", "stage", "draws", "candidate"})
+                return float(candidate(*packet["candidate"]) in gold(self.row))
+            self.assertEqual(set(packet), {"audio", "stage", "candidate"})
+            self.assertIn(packet["candidate"], self.draw[packet["stage"]])
+            return 0.9
+        result = evaluate_supplied([self.row], [panel], score)
+        self.assertEqual(result["complete"]["exact"], 1)
+        self.assertEqual(result["missing"]["exact"], 0)
+        self.assertEqual(result["missing"]["offered_set_exact"], 1)
+        with self.assertRaises(ValueError):
+            evaluate_supplied([self.row], [panel], lambda _: {"new_slot": "tomorrow"})
 
     def test_sampling_and_one_pass_parity(self):
         branches = {k: {v: 0.8 for v in vs} for k, vs in self.draw.items()}
