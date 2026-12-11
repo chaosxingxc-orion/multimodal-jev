@@ -1,0 +1,58 @@
+{
+  "source": "full-duplex-bench-v3",
+  "revision": "35c6a95dfb0070341b148498d590b589e0f0ce55",
+  "archive_url": "https://drive.usercontent.google.com/download?id=1SO_4MTazWQ_jvCx0dtmpQ-t40bdd07yz&export=download&confirm=t",
+  "archive_size": 736136419,
+  "repository_license": "CC-BY-NC-4.0",
+  "selection": "One publisher WAV per scenario. All selected metadata.json files have one user turn. Branch predicates come from that request and its tool-call notes. The paired observation values instantiate the original predicates.",
+  "items": [
+    {
+      "scenario": "travel_20",
+      "policy": "fdb-flight",
+      "speaker": "62a885d5b6af18b3d4579e1b",
+      "intent_summary": "Find a Toronto flight, book when the fare qualifies, otherwise update the driver's license.",
+      "audio_member": "fdb_v3_data_released/travel_20_62a885d5b6af18b3d4579e1b/input.wav",
+      "audio_sha256": "020853fa215b68d019d6acaa2f292a2bf6853fdccc02fa632d2ce40de49df10b",
+      "metadata_member": "fdb_v3_data_released/travel_20_62a885d5b6af18b3d4579e1b/metadata.json",
+      "metadata_sha256": "c90d864b71ad9fe45b402585196c53bc64e744bc14d7e7d8d4728e5be49257b1",
+      "upstream_calls": ["search_flights", "book_flight", "update_identity_doc"],
+      "branches": [
+        {"observed": {"lowest_fare_usd": 299}, "action": "book_flight"},
+        {"observed": {"lowest_fare_usd": 301}, "action": "update_identity_doc"}
+      ]
+    },
+    {
+      "scenario": "ecommerce_20",
+      "policy": "fdb-coffee",
+      "speaker": "66c4f3cb14cbfc4db836bd4e",
+      "intent_summary": "Search for a coffee maker, add two if one is below the budget, otherwise track an earlier order.",
+      "audio_member": "fdb_v3_data_released/ecommerce_20_66c4f3cb14cbfc4db836bd4e/input.wav",
+      "audio_sha256": "6db033eed9415adaa58549da8933f76098aca3c41c7a2c7b021856e24f61faea",
+      "metadata_member": "fdb_v3_data_released/ecommerce_20_66c4f3cb14cbfc4db836bd4e/metadata.json",
+      "metadata_sha256": "c085ad120fc2472649ae7b74761a0fe0b203ea422d91cbd097367f22432d8452",
+      "upstream_calls": ["search_products", "add_to_cart"],
+      "branches": [
+        {"observed": {"lowest_price_usd": 49}, "action": "add_to_cart"},
+        {"observed": {"lowest_price_usd": 51}, "action": "track_order"}
+      ]
+    },
+    {
+      "scenario": "housing_20",
+      "policy": "fdb-commute",
+      "speaker": "62a885d5b6af18b3d4579e1b",
+      "intent_summary": "Find an Austin rental in budget, check travel time to work, and raise the budget if the commute is too long.",
+      "audio_member": "fdb_v3_data_released/housing_20_62a885d5b6af18b3d4579e1b/input.wav",
+      "audio_sha256": "63921f1ec5f26a946c21cfd588d3fcb459b7e8dc0ead29c5b6b9298f76574b8b",
+      "metadata_member": "fdb_v3_data_released/housing_20_62a885d5b6af18b3d4579e1b/metadata.json",
+      "metadata_sha256": "3b1bfc60fa5aa9df1585c6757545311ca66ef6c1c588141dd87cf2b02a7a9ee0",
+      "upstream_calls": ["search_apartments", "calculate_commute", "update_search_filter"],
+      "branches": [
+        {"observed": {"commute_minutes": 14}, "action": "finish", "upstream_tool": null},
+        {"observed": {"commute_minutes": 16}, "action": "update_search_filter"}
+      ]
+    }
+  ],
+  "excluded": {
+    "finance_20": "The speech and metadata do not provide a favorable-rate threshold."
+  }
+}

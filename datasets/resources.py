@@ -10,6 +10,7 @@ import tarfile
 import tempfile
 import time
 import urllib.request
+import zipfile
 from collections import defaultdict
 from contextlib import contextmanager
 
@@ -41,9 +42,10 @@ def records(path):
         yield from map(json.loads, f)
 
 
-def acquire(url, dest, expected=None):
+def acquire(url, dest, expected=None, expected_bytes=None):
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.is_file() and (digest(dest) == expected if expected else dest.stat().st_size > 0):
+    if (dest.is_file() and (expected_bytes is None or dest.stat().st_size == expected_bytes)
+            and (digest(dest) == expected if expected else dest.stat().st_size > 0)):
         return dest
     for attempt in range(3):
         with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as f:
@@ -56,6 +58,11 @@ def acquire(url, dest, expected=None):
             else:
                 with urllib.request.urlopen(url, timeout=90) as src, temp.open("wb") as out:
                     shutil.copyfileobj(src, out, 1024 * 1024)
+                    length = src.headers.get("Content-Length")
+                    if length is not None and out.tell() != int(length):
+                        raise OSError("Incomplete HTTP response: " + url)
+            if expected_bytes is not None and temp.stat().st_size != expected_bytes:
+                raise OSError("Incomplete source archive: " + url)
             if not temp.stat().st_size or (expected and digest(temp) != expected):
                 raise ValueError(f"Source hash or size mismatch for {url}")
             os.replace(temp, dest)
@@ -111,7 +118,8 @@ def materialize(manifest, cache, output):
                         idx.write(compact({"locator": ident, "path": name, "sha256": sha}) + "\n")
                     finally:
                         tmp.unlink(missing_ok=True)
-                blob = acquire(url, blob, first.get("sha256") if "url" in first else expected)
+                blob = acquire(url, blob, first.get("sha256") if "url" in first else first.get("archive_sha256", expected),
+                               first.get("archive_bytes"))
                 if "url" in first:
                     with blob.open("rb") as src:
                         publish(first, src)
@@ -128,6 +136,11 @@ def materialize(manifest, cache, output):
                         offset += batch.num_rows
                     if needed:
                         raise ValueError("Parquet audio row missing")
+                elif zipfile.is_zipfile(blob):
+                    with zipfile.ZipFile(blob) as archive:
+                        for a in refs.values():
+                            with archive.open(a["member"]) as stream:
+                                publish(a, stream)
                 else:
                     needed = {(a.get("member") or (a["root"] + "/" + a["relative_path"])): a for a in refs.values()}
                     with tarfile.open(blob, "r|*") as archive:

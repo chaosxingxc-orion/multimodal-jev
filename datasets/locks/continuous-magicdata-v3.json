@@ -1,0 +1,59 @@
+{
+  "source": {
+    "id": "magicdata-read",
+    "release": "MAGICDATA Mandarin Chinese Read Speech Corpus, 05/2019",
+    "publisher": "Magic Data Technology",
+    "url": "https://www.openslr.org/68/",
+    "license": "CC BY-NC-ND 4.0",
+    "test_archive": {
+      "url": "https://openslr.elda.org/resources/68/test_set.tar.gz",
+      "bytes": 2201936013,
+      "evidence": "Original publisher test tar members were read from the public mirror and verified individually by SHA-256 and WAV decoding. The entire archive was not fetched for this audit."
+    },
+    "train_pointer": {
+      "url": "https://openslr.elda.org/resources/68/train_set.tar.gz",
+      "purpose": "Publisher train archive pointer for later review. No training roster."
+    },
+    "transcript_index": {
+      "url": "https://huggingface.co/datasets/weege007/cosyvoice_magicdata-read/resolve/c3d017a1a917d0f09d5be57df993b8da381664f3/test/text",
+      "sha256": "49d45effc4ea64287734ef7b1ddcc7028405ea3d518533e2fc2c39fe1a04c982",
+      "utterances": 24279,
+      "evidence": "Third-party CosyVoice text index of the publisher test split; entries are joined by the official utterance basename and original test tar path."
+    }
+  },
+  "policy": "media.catalog_playback",
+  "selection": "Manually reviewed exact-title playback requests, including music, opera and a television episode. The audio contains one human reader. The voice corpus publishes transcripts, while full playback and preview-only rights are two predefined harness observations for the same quoted request.",
+  "test_speakers": ["38_5890"],
+  "rows": [
+    {
+      "member": "test/38_5890/38_5890_20170918125527.wav",
+      "text": "播放星星泪",
+      "requested_title": "星星泪",
+      "sha256": "a81df47439122ac876db3d2b8c2ffce3ba2b2a913424553dda24b4c18b508aee"
+    },
+    {
+      "member": "test/38_5890/38_5890_20170918130325.wav",
+      "text": "播放拜新年",
+      "requested_title": "拜新年",
+      "sha256": "bf814d5841c44636ed8b3108ab46b1f9cccd009324a341483f130ce5d7967816"
+    },
+    {
+      "member": "test/38_5890/38_5890_20170918131645.wav",
+      "text": "播放三娘教子",
+      "requested_title": "三娘教子",
+      "sha256": "514f824cf8944b2ab6b0fd2c02e1827d82e58e1c53c12e1d60ead4d400cdf3e0"
+    },
+    {
+      "member": "test/38_5890/38_5890_20170918132708.wav",
+      "text": "请播放一下刚好遇见你",
+      "requested_title": "刚好遇见你",
+      "sha256": "f288f785e03d41cadc676ba0c8c34b046c38409f63573d502f22cca13e88f9d8"
+    },
+    {
+      "member": "test/38_5890/38_5890_20170918132845.wav",
+      "text": "请给我播放康熙王朝第九集",
+      "requested_title": "康熙王朝第九集",
+      "sha256": "d01975038d9ae8b948ad5ed340de9697652d89e1c3e9a8c5c3509eaf802b1852"
+    }
+  ]
+}

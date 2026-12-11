@@ -1,0 +1,101 @@
+{
+  "source": {
+    "id": "contact-attendant-zhtw",
+    "url": "https://huggingface.co/datasets/Luigi/contact-attendant-zhtw",
+    "revision": "323f6d2524190004195a1b6a64b4ddd337be498e",
+    "license": "Apache-2.0",
+    "audio_provenance": "Synthetic office caller speech via edge-tts; the 8 kHz telephony audio is the publisher's a0 variant.",
+    "test": {
+      "path": "test.jsonl",
+      "sha256": "c299a4ea16e46e4cfd79e56f47f8dcadd1d55084f66fa749c58b8eea86cca763"
+    },
+    "train_pointer": {
+      "path": "dialogs_phase3_train.jsonl",
+      "sha256": "304e8f4d8608c3a8f58ed047060f2ec9e3ce702452b32e485e27707d7c165a34",
+      "purpose": "Read only first-utterance prompt keys to exclude test overlap. This lock contains no train roster."
+    },
+    "directory": {
+      "path": "directory.csv",
+      "sha256": "a24546370115f496deb59365a9a8d171758a2f77f0377f9bb13b05957078b12d"
+    },
+    "text_reconstruction": {
+      "scripts/generate_requests.py": "caf1d87c201d7f0d112ef91ad3c337934bdf0d61cf88f1afab046bf0441540af",
+      "scripts/synthesize_edge.py": "2a2b090155c10d0edc92855d20c04c71116b289843d879aa5242ac5e90fbd1c4",
+      "scripts/augment.py": "057acede222d26211a275cb732eae57a2f202dbc1f4f38b6ccf51fd5ff13cb55",
+      "method": "Regenerate prompts with the published directory and default generator settings. Match e followed by the first ten hex characters of the published text MD5 to the WAV stem before its first underscore. All official test rows matched."
+    }
+  },
+  "policy": "contact.directory_transfer",
+  "selection": "Use official test a0 rows with source resolve label, original request style, explicit full-name transfer wording and a unique original directory match. Exclude any identical prompt family in the entire official train file, and retain the first row in publisher order per wording template and distinct contact. Keep original Chinese and English languages. The second directory snapshot with same-name candidates in different departments is a harness counterfactual; source resolve is an identity annotation.",
+  "official_test_rows": 1500,
+  "official_test_prompt_families": 500,
+  "official_test_families_also_in_official_train": 450,
+  "language_counts": {"zh": 4, "en": 2},
+  "test_voices": ["en-US-AriaNeural", "zh-TW-HsiaoYuNeural"],
+  "rows": [
+    {
+      "row": 180,
+      "path": "clips/e3/e3316cbcfbf_zhtw_hsiaoyu_a0.wav",
+      "text": "喂你好，可以幫我接廖建良嗎",
+      "template": "zh_connect_question",
+      "sha256": "8701651412d1027cbb520513671b4f7abf297749a5188066df7c459fd72a387e"
+    },
+    {
+      "row": 261,
+      "path": "clips/e9/e97c919623b_zhtw_hsiaoyu_a0.wav",
+      "text": "麻煩幫我接徐建宏小姐",
+      "template": "zh_connect_honorific",
+      "sha256": "e21e51ba224108fae5a5f1b394a49dc94f24d2fe1df8760df16a2610ce6ac148"
+    },
+    {
+      "row": 615,
+      "path": "clips/e7/e7a79b64257_zhtw_hsiaoyu_a0.wav",
+      "text": "喂你好，請幫我轉接洪思妤",
+      "template": "zh_explicit_transfer",
+      "sha256": "6e833185bb6e7f6844d96cac496b01c9a662b4821a71c8a394a12635c61b7a1f"
+    },
+    {
+      "row": 1017,
+      "path": "clips/ee/ee03da46ef4_zhtw_hsiaoyu_a0.wav",
+      "text": "麻煩轉蘇淑芬",
+      "template": "zh_transfer_request",
+      "sha256": "0846674683cba5f719830cc8e65695284ff1cc12315cdbd036a2aecad13ca3ba"
+    },
+    {
+      "row": 1272,
+      "path": "clips/e3/e3828091f77_enus_aria_a0.wav",
+      "text": "transfer me to Kevin Lin.",
+      "template": "en_explicit_transfer",
+      "sha256": "87a57bd7737004878a3a79a2e2e4146601779fe4ae4c322360005190f6bffe0e"
+    },
+    {
+      "row": 1461,
+      "path": "clips/ec/ec865b762cc_enus_aria_a0.wav",
+      "text": "could you put me through to Fiona Liu?",
+      "template": "en_put_through",
+      "sha256": "f1726b5413df6e35889bd04e3212940b9a7f6e1623bc09540c7d146ae5b853a7"
+    }
+  ],
+  "considered_sources": {
+    "mu-bench": {
+      "url": "https://huggingface.co/datasets/sierra-research/mu-bench/tree/26fdee827025f987d025ecd266716f6fba1a54ed",
+      "status": "Publisher repository requires accepting access terms; anonymous metadata acquisition returned HTTP 401. The card documents a single benchmark split with verbatim transcripts and no annotated business actions."
+    },
+    "RealTalk-CN": {
+      "url": "https://huggingface.co/datasets/BAAI/RealTalk-CN/tree/6ff4e39e70f3ed0600e99619fdc3044eeac28822",
+      "status": "Publisher Hugging Face repository requires accepting access terms."
+    },
+    "MDSC-Eval": {
+      "url": "https://lrdwws.org/#Dataset",
+      "status": "Mandarin household commands and official Test-A labels are documented. The publisher requires signing a data user agreement and sends the download links to the registered email."
+    },
+    "ICSRC 2022": {
+      "url": "https://iscslp2022-icsrc.org/#Dataset",
+      "status": "Mandarin in-car speech covers navigation, music, phone calls and air conditioning. The dataset agreement restricts copying, modifying, redistributing and publishing outside the challenge."
+    },
+    "MobileCS": {
+      "url": "https://future-dial.github.io/SereTOD/Challenge.html",
+      "status": "Shared-task release describes dialogue transcripts and requires registration."
+    }
+  }
+}

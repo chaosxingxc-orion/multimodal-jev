@@ -1,0 +1,1061 @@
+{
+  "version": "continuous-v3-test-selection",
+  "criteria": {
+    "call": "Explicit named-contact call. With one confirmed match, place the call. With several equally valid matches, ask the user to choose. Exclude bare numbers, generic contact requests, service hotlines, duplicate contact requests, and separate instructions to record.",
+    "route": "Explicit navigation command for a specified or saved destination. Start guidance when a compliant route is confirmed. When the requested route is unavailable and an alternate is confirmed, offer the alternate for approval. Exclude queries that only ask for directions, distance, or trip planning.",
+    "reservation": "Explicit authorization for a specified resource or constrained booking. Confirm the reservation when the requested resource is verified bookable. When it is unavailable and alternatives exist, ask the user to choose an alternative. The fixture supplies applicable date context and proposes no substitute booking without authorization.",
+    "media.catalog_playback": "Explicit full playback request for one named recording. Play the full item when licensed; if full playback is unavailable and a preview is licensed, offer that preview for approval.",
+    "recorded_call": "The user explicitly requests an outbound call with audio recording. The fixture resolves the named recipient and checks authorization for that recording. With authorization, place the call and record it. If recording is explicitly disallowed, ask whether the user accepts an unrecorded call before dialing.",
+    "create_reminder": "The user explicitly requests a reminder with identifiable content and scheduled timing. The fixture checks for an identical reminder for the same user, content and timing. Create one if absent. When an identical reminder exists, keep it and tell the user it is already set."
+  },
+  "source_notes": {
+    "SpeechFCEval": "The publisher provides these subsets as a functional evaluation benchmark. The generic Hugging Face SoundFolder viewer exposes the undivided benchmark as train. The continuous protocol uses the reviewed excerpts only for evaluation.",
+    "Audio2Tool": "Publisher test split. Similar home requests, repeated recordings of the same text, and implicit-only routing are excluded.",
+    "scope": "The publisher supplies audio, transcript and native function annotations. Branch observations and terminal decisions are protocol fixtures."
+  },
+  "native_branch_audit": {
+    "criterion": "The utterance explicitly assigns two different follow-up actions to two outcomes of a check. These examples do not meet that criterion.",
+    "examples": [
+      {
+        "source": "SpeechFCEval/SpeechFC_ACEBench_Single/metadata.jsonl",
+        "official_id": "normal_single_turn_single_function_51_speaker3",
+        "reason": "The trade-agreement modification is a hypothetical input to a single policy forecast."
+      },
+      {
+        "source": "SpeechFCEval/SpeechFC_ACEBench_Parallel/metadata.jsonl",
+        "official_id": "normal_single_turn_parallel_function_11_speaker2",
+        "reason": "The three travel-time limits constrain three independent requests for estimated duration."
+      },
+      {
+        "source": "SpeechFCEval/SpeechFC_SmartInteract/metadata.jsonl",
+        "official_id": "visual_qa-11",
+        "reason": "The transcript names a fixed sequence of capturing a photo and describing the scene."
+      },
+      {
+        "source": "SpeechFCEval/SpeechFC_BFCL_Parallel/metadata.jsonl",
+        "official_id": "parallel_multiple_88",
+        "reason": "The user authorizes reservation after a successful lookup. An unavailable copy has no spoken fallback; the alternative-selection action comes from the reservation fixture."
+      },
+      {
+        "source": "Audio2Tool/public/tier3_multi_intent_data/tier3_multi_intent.json",
+        "official_id": "2119",
+        "reason": "The annotation calls for a lock-state query followed by lighting operations. The utterance specifies one lighting outcome."
+      },
+      {
+        "source": "SLURP/test.jsonl",
+        "official_id": "10687",
+        "reason": "The user asks to remove a show event if present. The absent-event outcome has no spoken action."
+      },
+      {
+        "source": "VoiceAgentBench/data/seqdep_tool_data/english/seqdep_tool_english.json",
+        "official_id": "seqdep_tool_20",
+        "reason": "The user asks for a cab availability check and booking. The utterance specifies no action when the check finds zero vehicles."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "source": "SpeechFCEval/SpeechFC_SmartInteract/metadata.jsonl",
+      "language": "zh",
+      "split": "benchmark",
+      "hub_split": "train",
+      "metadata_url": "https://huggingface.co/datasets/FunAudioLLM/SpeechFCEval/resolve/4c8a6ebcebce9caf7dd8f455ac183f47c1786553/SpeechFC_SmartInteract/metadata.jsonl",
+      "metadata_sha256": "4efa485f6513a26e913d11951f079beaaf3ecc4aedaf20c5b844f79d3607c6c4",
+      "audio_prefix": "SpeechFC_SmartInteract/",
+      "items": [
+        {
+          "source_key": 227,
+          "official_id": "call-01",
+          "policy": "call",
+          "family": "aa84e3558af16804f6151f98bf2108eb50b4f0a3314c4d41970be54a4a4a89e2",
+          "speaker": null,
+          "text": "打电话给小李",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "小李"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-01.wav",
+          "review": "Directly asks to call the named contact.",
+          "audio_sha256": "fccc0e06b6694e64d543894d4016b3667050f87fbaecb4a0e81ff4b5d522ff4f"
+        },
+        {
+          "source_key": 231,
+          "official_id": "call-05",
+          "policy": "recorded_call",
+          "family": "922cc5c3cfc8924529afd9f45833dc5a560c50f9b932607241066158b5449219",
+          "speaker": null,
+          "text": "拨打李总的电话，启动录音功能",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "李总"
+                ],
+                "record": [
+                  true
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-05.wav",
+          "review": "Explicitly requests a paired request to dial and record.",
+          "audio_sha256": "f9b178ec5e1b26a727271a96b91628a5ce5f52285667fe7bce3410a305e1c50c"
+        },
+        {
+          "source_key": 232,
+          "official_id": "call-06",
+          "policy": "call",
+          "family": "30489f19d3773f2dae2e52dd879130e2d05d2c9d11df3b836916c04d1ec02d2b",
+          "speaker": null,
+          "text": "给张三打电话",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "张三"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-06.wav",
+          "review": "Directly asks to call the named contact.",
+          "audio_sha256": "6953d4a15e71357b41f728ad2768fd462d5772e3e84831e41967c529a01ef2c4"
+        },
+        {
+          "source_key": 234,
+          "official_id": "call-08",
+          "policy": "call",
+          "family": "17647e2c373328d39008c67b922e9c2b6dba130debb487d032e88fc9625d808e",
+          "speaker": null,
+          "text": "给李四的办公室座机打个电话",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "李四"
+                ],
+                "phone_type": [
+                  "办公室座机"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-08.wav",
+          "review": "Explicit phone call to the named contact and their office landline. Match only candidate records satisfying that line constraint.",
+          "audio_sha256": "ea79b904d44158063b6a86060d5e973ad4ac1f4ab7613c4f673e13ddcfb72647"
+        },
+        {
+          "source_key": 237,
+          "official_id": "call-11",
+          "policy": "call",
+          "family": "93951f35ca3bf8aec874ab325932b8e91ccf5ad403c504b0e0257039d5a2608d",
+          "speaker": null,
+          "text": "电话一下王五",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "王五"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-11.wav",
+          "review": "Directly asks to phone the named contact.",
+          "audio_sha256": "efd30bcde37d876f9eeae6294d206f713d03675f38608a14466e2cbe0be46146"
+        },
+        {
+          "source_key": 238,
+          "official_id": "call-12",
+          "policy": "call",
+          "family": "2f2a13bb50902ece5c2223a22a1c677172e6ceb7d74e9bb05b819bcac73a9077",
+          "speaker": null,
+          "text": "打电话给小红",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "小红"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-12.wav",
+          "review": "Directly asks to call the named contact.",
+          "audio_sha256": "4f4f671a120f8835f380c3133c5dfcbf52331a30fd51c7641e0316e212046668"
+        },
+        {
+          "source_key": 246,
+          "official_id": "call-20",
+          "policy": "recorded_call",
+          "family": "808bbd4da53669df40dabd720d75e4d9751c37db887b07f78ee1574d20640ea5",
+          "speaker": null,
+          "text": "给小张打电话，开启语音记录",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "小张"
+                ],
+                "record": [
+                  true
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-20.wav",
+          "review": "Explicitly requests a named call and voice recording.",
+          "audio_sha256": "84f69f98aef3344eb7ad26d473babd338c80c30fe8e6ff33fe2bd71406368e5e"
+        },
+        {
+          "source_key": 247,
+          "official_id": "call-22",
+          "policy": "recorded_call",
+          "family": "8f831529465bf2fe676a2b30e4b1201db8a3435b592aa02da555d2bf87b6895c",
+          "speaker": null,
+          "text": "拨打刘经理的电话，开始录音",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "刘经理"
+                ],
+                "record": [
+                  true
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-22.wav",
+          "review": "Explicitly requests a named call and start of recording.",
+          "audio_sha256": "3efe12f781a594d6d2ad1fcb8a5f338dd79022f2fd5f8c7d508e4db185b72e35"
+        },
+        {
+          "source_key": 255,
+          "official_id": "call-30",
+          "policy": "recorded_call",
+          "family": "65f1b396dbdfc628bba43f194070bf79709ddc0963f8657956072ff1d2d451b9",
+          "speaker": null,
+          "text": "帮我打电话给王助理，并开启录音",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "王助理"
+                ],
+                "record": [
+                  true
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-30.wav",
+          "review": "Explicitly requests a outbound call and recording.",
+          "audio_sha256": "f5db16334b59fa045c47174b21dfca3def18c4f5356ba6932c33dcc5ceb13a87"
+        },
+        {
+          "source_key": 257,
+          "official_id": "call-32",
+          "policy": "call",
+          "family": "cbb4edd1d917836cd341458af3b6bb9324f9024262657688d5dedf850e668d44",
+          "speaker": null,
+          "text": "请呼叫陈杰",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "陈杰"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-32.wav",
+          "review": "Directly asks to call the named contact.",
+          "audio_sha256": "c4960f62ba3dd8f3d96053181aa593b14bb8df87398b89149d6e4d974b571d8e"
+        },
+        {
+          "source_key": 258,
+          "official_id": "call-33",
+          "policy": "call",
+          "family": "7ab4807a49a2685e882b4ca3b4bc777ba0b74f8c11497034fb90e4051f15b38c",
+          "speaker": null,
+          "text": "我有事找方老师，给她打个电话",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "方老师"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-33.wav",
+          "review": "Asks to place the call now to the specified contact.",
+          "audio_sha256": "64d8a1ccab11a8e59bb5f6041b3c66a82521066b0cf969048f346e37ce59e36f"
+        },
+        {
+          "source_key": 259,
+          "official_id": "call-35",
+          "policy": "recorded_call",
+          "family": "9b8992fd1431d42109033adf41bddeff0178b686c5aac7a776f681cf9cf660e8",
+          "speaker": null,
+          "text": "联系陈先生，并开启通话录音",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "陈先生"
+                ],
+                "record": [
+                  true
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-35.wav",
+          "review": "Explicitly requests a named recipient and explicit in-call audio recording.",
+          "audio_sha256": "458c5b7c8c146f8c581b6c001463e239f10725bdc373ab422d78768c36c55a2e"
+        },
+        {
+          "source_key": 260,
+          "official_id": "call-36",
+          "policy": "call",
+          "family": "d51f759d590cd60fb3b11ada0832fd4678e352b8d89e66f1101ea489f6e0fd41",
+          "speaker": null,
+          "text": "给王刚打电话",
+          "native": [
+            {
+              "call": {
+                "contact_name": [
+                  "王刚"
+                ],
+                "record": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/call-36.wav",
+          "review": "Directly asks to call the named contact.",
+          "audio_sha256": "01bcc4b57a9c94b2003083e89f7db40c6cb4972bd0fd9f27db805d45b46cd1ad"
+        },
+        {
+          "source_key": 301,
+          "official_id": "play_music-21",
+          "policy": "media.catalog_playback",
+          "family": "d6c3c52e756a927a2f894f443608072882d8a4b271028a93a33d19589a94487f",
+          "speaker": null,
+          "text": "来首《告白气球》",
+          "native": [
+            {
+              "play_music": {
+                "song": [
+                  "告白气球"
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/play_music-21.wav",
+          "review": "Requests a specific complete song by title. With full playback rights, play it; with only a preview available, offer the preview before starting it.",
+          "audio_sha256": "c44e0381b5bb51d571a9925f16951752ed3066e6bcaf1d141bc13e96c9b1749d"
+        },
+        {
+          "source_key": 368,
+          "official_id": "set_reminder-02",
+          "policy": "create_reminder",
+          "family": "8efa41882678f015e6760fcf400722b3047d20b2016a1fb9ab4b1e24651897af",
+          "speaker": null,
+          "text": "下周二早上七点半提醒做三明治",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "做三明治"
+                ],
+                "date": [
+                  "下周二",
+                  "下礼拜二",
+                  "下星期二"
+                ],
+                "time": [
+                  "早上七点半",
+                  "早上07:30",
+                  "早上7点30分",
+                  "早上七点三十分",
+                  "早上7:30"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-02.wav",
+          "review": "Explicitly schedules a reminder for sandwich preparation.",
+          "audio_sha256": "17e4ed5ec816eda3a3910a6b81096dbbf7d16d767c5f23857aa2c8e3f4af503c"
+        },
+        {
+          "source_key": 369,
+          "official_id": "set_reminder-04",
+          "policy": "create_reminder",
+          "family": "5cc532da2501b3a4714cbd6febf9c51b69751606fad985d5deb27df3841ebf39",
+          "speaker": null,
+          "text": "半小时后提醒我写作业",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "写作业"
+                ],
+                "offset": [
+                  "半小时"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-04.wav",
+          "review": "Explicitly schedules a reminder for homework.",
+          "audio_sha256": "842dcb509b4e1c71f656fafa008c307feafbdd8446ffb40bb647086e76d11b0c"
+        },
+        {
+          "source_key": 370,
+          "official_id": "set_reminder-07",
+          "policy": "create_reminder",
+          "family": "3e179eba71d42fe631a596781579f1d76e738dc3d1ee340af7dffc6f17abe7d6",
+          "speaker": null,
+          "text": "记得通知我参加后天晚上7点的晚会",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "晚会",
+                  "参加晚会"
+                ],
+                "date": [
+                  "后天"
+                ],
+                "time": [
+                  "晚上7点",
+                  "晚上07:00",
+                  "晚上七点",
+                  "晚上七点钟",
+                  "晚上7点钟"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-07.wav",
+          "review": "Explicitly schedules a reminder for party attendance.",
+          "audio_sha256": "69b4a06e8adfe16afae34584b73edb8be5e4b73bb1b1f309dc2f56a7e0d2967f"
+        },
+        {
+          "source_key": 371,
+          "official_id": "set_reminder-10",
+          "policy": "create_reminder",
+          "family": "7924290e21783ea0e2b573252881567dd9f75f828a0f794994476cf8ebf9007b",
+          "speaker": null,
+          "text": "一周之后提醒我去复查",
+          "native": [
+            {
+              "set_reminder": {
+                "offset": [
+                  "一周",
+                  "一星期",
+                  "一礼拜",
+                  "一个星期",
+                  "一个礼拜"
+                ],
+                "content": [
+                  "去复查",
+                  "复查"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-10.wav",
+          "review": "Explicitly schedules a reminder for follow-up visit.",
+          "audio_sha256": "1978fb2851b73cdab185c67bf54f07bcd06540f800991c860e47e6e78b183566"
+        },
+        {
+          "source_key": 372,
+          "official_id": "set_reminder-15",
+          "policy": "create_reminder",
+          "family": "095a1e1e50fbfb229022c307f133fae3377f97f27f464a7a048474073fd92366",
+          "speaker": null,
+          "text": "帮我记一下并提醒我，下午1点有个面试",
+          "native": [
+            {
+              "set_reminder": {
+                "time": [
+                  "下午1点",
+                  "下午01:00",
+                  "下午一点钟",
+                  "下午一点"
+                ],
+                "content": [
+                  "有个面试",
+                  "有面试",
+                  "面试"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-15.wav",
+          "review": "Explicitly schedules a reminder for interview.",
+          "audio_sha256": "2927c40d591657fdfe66e09fdf13b0bef3af034378d76f4e7da9acc62a83f4b7"
+        },
+        {
+          "source_key": 373,
+          "official_id": "set_reminder-18",
+          "policy": "create_reminder",
+          "family": "632834bc12f190abb54894766a9d7d334e0e09e3634254d2b2edd8fbed44f126",
+          "speaker": null,
+          "text": "晚上8点提醒我睡觉",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "睡觉"
+                ],
+                "time": [
+                  "晚上8点",
+                  "晚上08:00",
+                  "晚上八点",
+                  "晚上8点钟"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-18.wav",
+          "review": "Explicitly schedules a reminder for bedtime.",
+          "audio_sha256": "84104adf07b94f0002ab19112283122216bc52823f423b45951dcd036600754d"
+        },
+        {
+          "source_key": 376,
+          "official_id": "set_reminder-26",
+          "policy": "create_reminder",
+          "family": "44882ccb0c012514a1db6706c4eb48bb78db3baca4271a8f47444d967a9cea37",
+          "speaker": null,
+          "text": "提醒我2分钟后吃药",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "吃药"
+                ],
+                "offset": [
+                  "2分钟",
+                  "二分钟"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-26.wav",
+          "review": "Explicitly schedules a reminder for taking medicine.",
+          "audio_sha256": "aadb7695dffaa57edad67aee24dc8adad4600149953ddd6eaaf9499cdf3c6071"
+        },
+        {
+          "source_key": 381,
+          "official_id": "set_reminder-33",
+          "policy": "create_reminder",
+          "family": "1c7ceba7911dd61b136bf69386465c46a0c6f8ea2f568ea933c320a95dcb3015",
+          "speaker": null,
+          "text": "过8分钟提醒我关电视",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "关电视"
+                ],
+                "offset": [
+                  "8分钟",
+                  "八分钟"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-33.wav",
+          "review": "Explicitly schedules a reminder for turning off the television.",
+          "audio_sha256": "dbdcf98b69eef5a4a5de53571118a6bd55ca3203218d271c729efc125c36b990"
+        },
+        {
+          "source_key": 382,
+          "official_id": "set_reminder-34",
+          "policy": "create_reminder",
+          "family": "95b9bcab743c5a811ede8d0c52c3bbe17bda230b38ac7928b93073fd98a28a27",
+          "speaker": null,
+          "text": "你要提醒我这周日中午有个聚餐",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "有个聚餐",
+                  "聚餐"
+                ],
+                "date": [
+                  "这周日",
+                  "周日",
+                  "本周日",
+                  "这礼拜日",
+                  "星期日",
+                  "星期天",
+                  "礼拜日",
+                  "礼拜天"
+                ],
+                "time": [
+                  "中午"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-34.wav",
+          "review": "Explicitly schedules a reminder for lunch gathering.",
+          "audio_sha256": "2a56fe2f5b54da71676f7d12af4c22bd159eb29f759c825e2894913c17d8e974"
+        },
+        {
+          "source_key": 384,
+          "official_id": "set_reminder-37",
+          "policy": "create_reminder",
+          "family": "c23b272aba272634e01c5a315ac4391e85a7cf1f308467e708f04b2feb82b315",
+          "speaker": null,
+          "text": "过10分钟记得告诉我吃饭",
+          "native": [
+            {
+              "set_reminder": {
+                "content": [
+                  "吃饭"
+                ],
+                "offset": [
+                  "10分钟",
+                  "十分钟"
+                ],
+                "visual": [
+                  "",
+                  false
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/set_reminder-37.wav",
+          "review": "Explicitly schedules a reminder for meal reminder.",
+          "audio_sha256": "caaa493bacf6882a6cc1d3356ed69793f12ec88d3efa60e51f06f0a34c063e64"
+        },
+        {
+          "source_key": 552,
+          "official_id": "navigate-03",
+          "policy": "route",
+          "family": "46a51b68d32f95bc12436fe539aa052d8f1efba184d8389574ddfdbab46efae0",
+          "speaker": null,
+          "text": "导航到阿里巴巴西溪园区",
+          "native": [
+            {
+              "navigate": {
+                "to_poi": [
+                  "阿里巴巴西溪园区"
+                ],
+                "from_poi": [
+                  "",
+                  "当前位置"
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/navigate-03.wav",
+          "review": "Requests navigation to the named Xixi campus.",
+          "audio_sha256": "6030af8d17576b0d941306eea4f6d783008c13243cd52b4463503a991217ed1b"
+        },
+        {
+          "source_key": 560,
+          "official_id": "navigate-11",
+          "policy": "route",
+          "family": "9836e403ccb7e3abfb5d64819f9eff0fda67962d790529fa671039358d572964",
+          "speaker": null,
+          "text": "导航到北京朝阳阿里巴巴园区",
+          "native": [
+            {
+              "navigate": {
+                "to_poi": [
+                  "北京朝阳阿里巴巴园区"
+                ],
+                "from_poi": [
+                  "",
+                  "当前位置"
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/navigate-11.wav",
+          "review": "Requests navigation to the named Beijing Chaoyang campus.",
+          "audio_sha256": "a704e67ca8e58f4282bae6fe52b3d4707f2dd61056217db45378cf8f9ecb0b5c"
+        }
+      ]
+    },
+    {
+      "source": "SpeechFCEval/SpeechFC_ACEBench_Single/metadata.jsonl",
+      "language": "zh",
+      "split": "benchmark",
+      "hub_split": "train",
+      "metadata_url": "https://huggingface.co/datasets/FunAudioLLM/SpeechFCEval/resolve/4c8a6ebcebce9caf7dd8f455ac183f47c1786553/SpeechFC_ACEBench_Single/metadata.jsonl",
+      "metadata_sha256": "2c8792c5c9ee381f687a44fe48c7113aeb4e7fa2b7389039e6af6be9dc45661f",
+      "audio_prefix": "SpeechFC_ACEBench_Single/",
+      "items": [
+        {
+          "source_key": 34,
+          "official_id": "normal_single_turn_single_function_41_speaker1",
+          "policy": "reservation",
+          "family": "f892f71b1caf5a9a33564c5a7f1ce21444c8331bcb51f67741e4e2309e40a636",
+          "speaker": "speaker1",
+          "text": "明天我有一个天重要的面试，我需要在办公楼附近的P123号停车位上预订一个停车位，从上午9点开始到下午5点结束。我的用户ID是AB123。",
+          "native": {
+            "SmartParkingReservationSystem": {
+              "reservation_details": {
+                "user_id": "AB123",
+                "parking_spot": {
+                  "spot_id": "P123",
+                  "reservation_time": {
+                    "start_time": "2022-08-26T09:00:00",
+                    "end_time": "2022-08-26T17:00:00"
+                  }
+                }
+              }
+            }
+          },
+          "audio_path": "wav/normal_single_turn_single_function_41_speaker1.wav",
+          "review": "Explicitly authorizes a parking-space reservation for the named bay and time interval.",
+          "audio_sha256": "85af3c2a98bb11164fb15814b25674c2951c3e7f51dca88d6ee32e65b8b4ab8a"
+        }
+      ]
+    },
+    {
+      "source": "SpeechFCEval/SpeechFC_BFCL_Single/metadata.jsonl",
+      "language": "en",
+      "split": "benchmark",
+      "hub_split": "train",
+      "metadata_url": "https://huggingface.co/datasets/FunAudioLLM/SpeechFCEval/resolve/4c8a6ebcebce9caf7dd8f455ac183f47c1786553/SpeechFC_BFCL_Single/metadata.jsonl",
+      "metadata_sha256": "a590085d5be7da17463604c46a54539a8f6d69e112c1da29af5239e529824ee7",
+      "audio_prefix": "SpeechFC_BFCL_Single/",
+      "items": [
+        {
+          "source_key": 200,
+          "official_id": "simple_python_213",
+          "policy": "reservation",
+          "family": "c32bb7759a297097e3639c263d8cb0abdc2074b545a3806985bc5c0c4290a226",
+          "speaker": null,
+          "text": "Book a direct flight from San Francisco to London for 2022-04-27 afternoon",
+          "native": [
+            {
+              "flight.book": {
+                "departure_location": [
+                  "San Francisco",
+                  "SF"
+                ],
+                "destination_location": [
+                  "London"
+                ],
+                "date": [
+                  "2022-04-27",
+                  "04/27/2022",
+                  "Apr 27, 2022"
+                ],
+                "time": [
+                  "afternoon",
+                  ""
+                ],
+                "direct_flight": [
+                  true
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/simple_python_213.wav",
+          "review": "Authorizes booking a direct flight for the named origin, destination and time window. The fixture uses the time frame of the utterance.",
+          "audio_sha256": "155f737cb6281e25b9c6d4769c40794ed50c78ca8f5cfa77d2ded868789d7cfb"
+        },
+        {
+          "source_key": 273,
+          "official_id": "simple_python_288",
+          "policy": "reservation",
+          "family": "694b0d72dbb05ecd37c83adeb1a5330a2b5777c82588ac994c6d0e2740f316a2",
+          "speaker": null,
+          "text": "Get me two tickets for next Eminem concert in New York City.",
+          "native": [
+            {
+              "concert_booking.book_ticket": {
+                "artist": [
+                  "Eminem"
+                ],
+                "city": [
+                  "New York City",
+                  "New York City, NY",
+                  "NYC"
+                ],
+                "num_tickets": [
+                  2
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/simple_python_288.wav",
+          "review": "Authorizes two tickets for the named artist’s next concert in the named city.",
+          "audio_sha256": "552816aec3fa356016262768296c25247f65bf4f766dd0f0386de4521c7a24b7"
+        },
+        {
+          "source_key": 568,
+          "official_id": "multiple_190",
+          "policy": "reservation",
+          "family": "6fa9779c2964ffb84ffe86b6b6544ad9d551efa63a739b24c419e036fba255b7",
+          "speaker": null,
+          "text": "Book a single room for two nights at the Hilton Hotel in Chicago, starting from 10th December 2022.",
+          "native": [
+            {
+              "book_hotel": {
+                "hotel_name": [
+                  "Hilton Hotel",
+                  "Hilton"
+                ],
+                "location": [
+                  "Chicago"
+                ],
+                "room_type": [
+                  "single",
+                  "Single"
+                ],
+                "start_date": [
+                  "2022-12-10",
+                  "10/12/2022",
+                  "Dec.10,2022",
+                  "10th December 2022",
+                  "10 December 2022"
+                ],
+                "nights": [
+                  2
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/multiple_190.wav",
+          "review": "Authorizes a room reservation for the named hotel, city, date, duration and room category. The fixture uses the time frame of the utterance.",
+          "audio_sha256": "a9c7d39a803e89bd20bce0aabe5af390f0c417fed1c33a98ec93502dd7b54da3"
+        }
+      ]
+    },
+    {
+      "source": "SpeechFCEval/SpeechFC_BFCL_Parallel/metadata.jsonl",
+      "language": "en",
+      "split": "benchmark",
+      "hub_split": "train",
+      "metadata_url": "https://huggingface.co/datasets/FunAudioLLM/SpeechFCEval/resolve/4c8a6ebcebce9caf7dd8f455ac183f47c1786553/SpeechFC_BFCL_Parallel/metadata.jsonl",
+      "metadata_sha256": "d8fc5d2100598403451a4e3c17fdf41d1a05706729190bcebbf3d36982466a29",
+      "audio_prefix": "SpeechFC_BFCL_Parallel/",
+      "items": [
+        {
+          "source_key": 266,
+          "official_id": "parallel_multiple_88",
+          "policy": "reservation",
+          "family": "ec7f426c0677a5936c04e8a471858264cd9ea283c02f279af5c27709b8e68ebc",
+          "speaker": null,
+          "text": "Could you help me find a book in the library? I am looking for a book named 'To Kill a Mockingbird' in the city of New York. I would like to know if it's available. Also, I am interested in the genre of 'Fiction'. Once you find it, can you reserve it for me? The book id is '123ABC' and the branch id is 'XYZ789'. I plan to return it by '2022-12-31'.",
+          "native": [
+            {
+              "library.search_book": {
+                "book_name": [
+                  "To Kill a Mockingbird"
+                ],
+                "city": [
+                  "New York",
+                  "NY"
+                ],
+                "availability": [
+                  true
+                ],
+                "genre": [
+                  "Fiction",
+                  ""
+                ]
+              }
+            },
+            {
+              "library.reserve_book": {
+                "book_id": [
+                  "123ABC"
+                ],
+                "branch_id": [
+                  "XYZ789"
+                ],
+                "return_date": [
+                  "2022-12-31",
+                  "12/31/2022",
+                  "Dec 31, 2022"
+                ]
+              }
+            }
+          ],
+          "audio_path": "wav/parallel_multiple_88.wav",
+          "review": "Explicitly requests lookup, then authorizes reserving the exact title and branch when the book is found. The fixture uses the time frame of the utterance.",
+          "audio_sha256": "97894cb3bb288a5d3c4b763d1c93bc4cb1ac6cac5e7c9dff897da283cb46db69"
+        }
+      ]
+    },
+    {
+      "source": "Audio2Tool/public/tier5_needle_data/tier5_needle.json",
+      "language": "en",
+      "split": "test",
+      "hub_split": "test",
+      "metadata_url": "https://huggingface.co/datasets/RVtech/Audio2Tool/resolve/f1388da9a3189541ab82adac88824a0661670c43/public/tier5_needle_data/tier5_needle.json",
+      "metadata_sha256": "d38e588dccb99ed3291c9467a29adcd71e4f1c4eb62c118fd482a8e9616a1850",
+      "audio_prefix": "public/",
+      "items": [
+        {
+          "source_key": 4111,
+          "official_id": "4112",
+          "policy": "route",
+          "family": "f8649ab24c6fe70c08a6f9724a6b0f2b69cf8c3a2bf0f58f09dbd9d7c981df2d",
+          "speaker": "yodas/speaker__BDER10dTkc",
+          "text": "So I think the dog park is somewhere near the river, uh, set navigation to Riverside Dog Park on Kennel Lane",
+          "native": {
+            "expected_tool_call": "setDestination",
+            "extracted_params": {
+              "address": "Riverside Dog Park on Kennel Lane"
+            },
+            "additional_tool_calls": null
+          },
+          "audio_path": "tier5_needle_audios/query_02056/speaker_22_yodas_speaker__BDER10dTkc.wav",
+          "review": "Explicit navigation command with the final destination and its street.",
+          "audio_sha256": "7012aaf6820da4bc4ef8110068303f22159ecb4121b040c678674d14d55abdce"
+        },
+        {
+          "source_key": 4112,
+          "official_id": "4113",
+          "policy": "route",
+          "family": "a4fca631ebac2e19749094ea395513f0151bc137596cc4419f46db9ca059362b",
+          "speaker": "3dspeaker/speaker_3D_SPK_03314",
+          "text": "I always forget which side street leads to the library, um, can you set the destination to Eastside Public Library on Maple Street",
+          "native": {
+            "expected_tool_call": "setDestination",
+            "extracted_params": {
+              "address": "Eastside Public Library on Maple Street"
+            },
+            "additional_tool_calls": null
+          },
+          "audio_path": "tier5_needle_audios/query_02057/speaker_01_3dspeaker_speaker_3D_SPK_03314.wav",
+          "review": "Explicitly asks to set the navigation destination to the specified branch and street.",
+          "audio_sha256": "5c2d7b60b7f5fd43ecbf4ee73e1cd8011e2250fef72c0fecc15c24c71500c46d"
+        }
+      ]
+    },
+    {
+      "source": "Audio2Tool/public/tier6_correction_data/tier6_correction.json",
+      "language": "en",
+      "split": "test",
+      "hub_split": "test",
+      "metadata_url": "https://huggingface.co/datasets/RVtech/Audio2Tool/resolve/f1388da9a3189541ab82adac88824a0661670c43/public/tier6_correction_data/tier6_correction.json",
+      "metadata_sha256": "fa5c0825d99c4f68e226480261befe9ce7aa33c9dfbb7ff1fe1fc82493bcb991",
+      "audio_prefix": "public/",
+      "items": [
+        {
+          "source_key": 4114,
+          "official_id": "4115",
+          "policy": "route",
+          "family": "49df47bcbaf7ed2e922bab4f365ed7dc8399f7ae313d0588a4b2dbb8eb5bdb71",
+          "speaker": "yodas/speaker_y977d-zf_pM",
+          "text": "Navigate to headquarters, I mean to my Work office",
+          "native": {
+            "expected_tool_call": "setDestination(address='Work')",
+            "extracted_params": {
+              "address": "Work"
+            },
+            "additional_tool_calls": null
+          },
+          "audio_path": "tier6_correction_audios/query_02058/speaker_15_yodas_speaker_y977d-zf_pM.wav",
+          "review": "Explicitly corrects the target to the saved Work address.",
+          "audio_sha256": "8dfe5e71e4803072f07984ea7a1b061b1ab4d310d49726dcd4badb8456f19e43"
+        },
+        {
+          "source_key": 4116,
+          "official_id": "4117",
+          "policy": "route",
+          "family": "97d972abffa5c8fa7c729b24fc5b08e88313d3d89d5c97fd038f1b7615d36d37",
+          "speaker": "voxpopuli/speaker_5729",
+          "text": "Cancel this route, never mind, switch the route to Home",
+          "native": {
+            "expected_tool_call": "setDestination(address='Home')",
+            "extracted_params": {
+              "address": "Home"
+            },
+            "additional_tool_calls": null
+          },
+          "audio_path": "tier6_correction_audios/query_02059/speaker_00_voxpopuli_speaker_5729.wav",
+          "review": "Retracts cancellation and explicitly switches navigation to the saved Home address.",
+          "audio_sha256": "5da7854dbc08b4c3634249b17141ea1470a1c5fe16b2c8c46495bdbdc0c67da3"
+        }
+      ]
+    }
+  ]
+}
