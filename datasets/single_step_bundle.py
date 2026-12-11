@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 FILES = ("train.jsonl.gz","dev.jsonl.gz","test.jsonl.gz","menus.json","restricted.json",
          "mmsu_full_reference.jsonl.gz","mmsu_speech_tasks.jsonl.gz","repair_choice.jsonl.gz")
 HERE = Path(__file__).resolve().parent
+ENGINE = HERE/"engine" if (HERE/"engine").is_dir() else HERE
 
 
 def sha(path):
@@ -28,6 +29,32 @@ def copy_flat(source, out):
             for line in src:
                 if json.loads(line)["view"] != "stop-branch":
                     dst.write(line)
+    write_clean_slurp(source,out/"slurp_clean_test.jsonl.gz")
+
+
+def write_clean_slurp(source, dest):
+    reviewed=json.loads((ENGINE/"locks/slurp-clean-test-v7.json").read_bytes())["excluded_recordings"]
+    exclusions={(int(group),name) for group,names in reviewed.items() for name in names}
+    observed=set()
+    groups=set()
+    kept=0
+    with gzip.open(source/"test.jsonl.gz","rb") as src, gzip.open(dest,"xb") as output:
+        for line in src:
+            r=json.loads(line)
+            if r["task"]!="slurp":
+                continue
+            group=r["source_key"]
+            member=Path(r["audio"]["member"]).name
+            if str(group) in reviewed:
+                if (group,member) not in exclusions or (group,member) in observed:
+                    raise ValueError("Unexpected recording in excluded SLURP group")
+                observed.add((group,member))
+                continue
+            groups.add(group)
+            output.write(line)
+            kept+=1
+    if observed!=exclusions or len(observed)!=87 or len(groups)!=2947 or kept!=12991:
+        raise ValueError("SLURP clean TEST roster differs from the publication protocol")
 
 
 def verify(data, lock):
@@ -47,18 +74,17 @@ def install(source, target):
         copy_flat(source,stage/"data")
         engine=stage/"engine"; engine.mkdir()
         for name in ("build.py","resources.py","evaluate.py","train.py","harness.py","tracks.py","branch.py"):
-            shutil.copyfile(HERE/name,engine/name)
+            shutil.copyfile(ENGINE/name,engine/name)
         locks=engine/"locks"; locks.mkdir()
-        split_specs=json.loads((HERE/"locks/splits.json").read_bytes())
+        split_specs=json.loads((ENGINE/"locks/splits.json").read_bytes())
         parts={part for split in split_specs for part in split["parts"]}
-        for name in sorted(parts|{"sources.json","criteria.json","minds-labels.json","views.json","splits.json","tracks-v1.json"}):
-            shutil.copyfile(HERE/"locks"/name,locks/name)
+        for name in sorted(parts|{"sources.json","criteria.json","minds-labels.json","views.json","splits.json","tracks-v1.json","slurp-clean-test-v7.json"}):
+            shutil.copyfile(ENGINE/"locks"/name,locks/name)
         shutil.copyfile(__file__,stage/"single_step_bundle.py")
         shutil.copyfile(HERE/"requirements.txt",stage/"requirements.txt")
-        shutil.copyfile(HERE/"SINGLE-STEP-PACKAGE.md",stage/"README.md")
-        info=dict(protocol="flat-v2",train=245543,dev=56631,test=124534,
-                  content_sha256={p.name:sha(p) for p in sorted((stage/"data").iterdir())})
-        (stage/"receipt.json").write_text(json.dumps(info,indent=2)+"\n",encoding="utf8")
+        packaged=ENGINE!=HERE
+        shutil.copyfile(HERE/("README.md" if packaged else "SINGLE-STEP-PACKAGE.md"),stage/"README.md")
+        shutil.copyfile(HERE/("receipt.json" if packaged else "locks/flat-v2-bundle.json"),stage/"receipt.json")
         verify(stage/"data",stage/"receipt.json")
         stage.rename(target)
 

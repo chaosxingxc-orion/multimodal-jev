@@ -193,16 +193,22 @@ def text_key(text):
 
 def test_rows(data: Path, cache: Path):
     """Replay source indexing and gold checks without opening any training rows."""
-    path = data / "test.jsonl.gz"
+    yield from source_rows(data,cache,"test")
+
+
+def source_rows(data,cache,split):
+    if split not in {"test","train"}:
+        raise ValueError("Unknown STOP split")
+    path = data / (split+".jsonl.gz")
     receipt = load(ROOT / "locks/receipt.json")
     with gzip.open(path, "rb") as source:
-        if hashlib.file_digest(source, "sha256").hexdigest() != receipt["content_sha256"]["test"]:
-            raise ValueError("Original TEST manifest does not match the frozen receipt")
+        if hashlib.file_digest(source, "sha256").hexdigest() != receipt["content_sha256"][split]:
+            raise ValueError("Original manifest does not match the frozen receipt")
     spec = load(ROOT / "locks/sources.json")["stop"]
     source = acquire(spec["url"], cache / "stop", spec["sha256"])
     pairings = {}
     with tarfile.open(source) as archive:
-        for stem in STEMS:
+        for stem in (s.removesuffix("_test")+"_"+split for s in STEMS):
             def lines(suffix):
                 return archive.extractfile(stem + suffix).read().decode("utf8").splitlines()
             pairings[stem] = list(zip(lines(".ltr"), lines(".parse"), strict=True))
@@ -214,7 +220,7 @@ def test_rows(data: Path, cache: Path):
         stem, index = row["source_key"]
         key = (stem, index)
         if key in seen or stem not in pairings or not isinstance(index, int) or not 0 <= index < len(pairings[stem]):
-            raise ValueError(f"Invalid or repeated STOP TEST key: {key}")
+            raise ValueError(f"Invalid or repeated STOP {split} key: {key}")
         seen.add(key)
         letters, native = pairings[stem][index]
         if native != row["native_label"]:
@@ -230,8 +236,8 @@ def test_rows(data: Path, cache: Path):
             raise ValueError(f"Official STOP root differs at {key}")
         policy = project(root, text, slots)
         if policy:
-            yield dict(id=row["id"], source="STOP", source_id=f"{stem}#{index}", split="test",
+            yield dict(id=row["id"], source="STOP", source_id=f"{stem}#{index}", split=split,
                        language="en", family=row["family"], speaker=row["speaker"], text=text,
                        native=native, policy=policy, audio=dict(row["audio"], archive_bytes=ARCHIVE_BYTES))
-    if len(seen) != receipt["counts"]["test/stop"]:
-        raise ValueError(f"Unexpected STOP TEST coverage: {len(seen)}")
+    if len(seen) != receipt["counts"][split+"/stop"]:
+        raise ValueError(f"Unexpected STOP {split} coverage: {len(seen)}")

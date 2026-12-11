@@ -68,6 +68,20 @@ class Tests(unittest.TestCase):
             return dict(source="CATSLU",text="导航到"+name,native=[["inform","终点名称",name]])
         self.assertEqual(template(row("南京")),template(row("上海")))
 
+    def test_extended_rules_and_text_weighting(self):
+        import decision_rules_scale as rules
+        from scale_compare import summarize
+        from scale_data import representatives
+        rows=[dict(fixture(name),text=name) for name in rules.RULES]
+        pred=[{}, {}, {}]
+        for r in rows:
+            self.assertNotEqual(rules.target_path(r["policy"],0)[-1],rules.target_path(r["policy"],1)[-1])
+            for q in supervision(r,rules):
+                pred[len(q["history"])][q["id"]]=prob(q,q["positive"])
+        self.assertEqual(score(rows,pred,rules)["results"]["overall"]["both_correct_n"],len(rows))
+        self.assertEqual(len(representatives([rows[0],rows[0],dict(rows[0],language="zh")])),2)
+        self.assertEqual(summarize({"same request":[1,1,1],"another":[-1]})["difference_b_minus_a"],0)
+
 
 if __name__=="__main__":
     unittest.main()

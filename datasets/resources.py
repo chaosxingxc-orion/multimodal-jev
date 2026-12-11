@@ -118,6 +118,12 @@ def materialize(manifest, cache, output):
                         idx.write(compact({"locator": ident, "path": name, "sha256": sha}) + "\n")
                     finally:
                         tmp.unlink(missing_ok=True)
+                if "zip_range" in first:
+                    from scale_timers_train import open_member
+                    for a in refs.values():
+                        with open_member(a) as stream:
+                            publish(a, stream)
+                    continue
                 blob = acquire(url, blob, first.get("sha256") if "url" in first else first.get("archive_sha256", expected),
                                first.get("archive_bytes"))
                 if "url" in first:

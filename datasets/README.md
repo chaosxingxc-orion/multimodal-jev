@@ -2,7 +2,9 @@
 
 给定一次中／英文发言，语音模型对每条语义规约给出成立概率。Agent harness 选择要查询的规约，并据此决定选哪一项、接收哪些项，或进入哪个子任务。本目录发布构建代码、固定来源、逐题选取索引、训练导出器和评分器。原始语音按引用从发布方取得。
 
-**A 组平铺判决**使用完整原生测试 124,534 条，模型一次对 SLURP 合法意图配对、工具或实体类型打分。**B 组连续判决 v3** 已锁 168 条中英文测试，再由官方 TRAIN 构建 605 条独立训练。STOP 与 SLURP 均同时提供平铺原题和部分可重构的连续任务。MMSU 外部对照沿用原分母。[v3 逐类决策、数据和复评命令](CONTINUOUS-V3.md) · [A 组及 v2 出行试评](CONTINUOUS.md)
+**A 组单步判决**有 124,534 条主测试，涵盖意图 Choice、工具 Select 及实体类型存在性 Select。MMSU 保留独立的外部对照。[单步数据包及构建方式](SINGLE-STEP-PACKAGE.md)
+
+**B 组连续判决**的规模版先锁 17,915 条测试录音（7,999 个文本键），再构建 20,877 条独立训练录音。每段发言在两种环境结果下分别判定下一动作。规模版包含 v3 核心测试的全部 168 条；与之配套的两份训练清单按各自 TEST 隔离。[规模版、逐类分支及配对比较](CONTINUOUS-SCALE.md) · [核心集及证据分层](CONTINUOUS-V3.md) · [v2 出行试评](CONTINUOUS.md)
 
 v1 的 79,700 条单步测试与 44,834 条 STOP 条件子菜单测试保留为历史协议，仍按原人口复算。[v1 冻结分组](TRACKS.md)
 
@@ -30,15 +32,26 @@ python datasets/continuous.py build --data .local/spoken-v1 --cache .local/spoke
 python datasets/state_data.py test --data .local/spoken-v1 --cache .local/spoken-cache
 python datasets/state_data.py train --data .local/spoken-v1 --cache .local/spoken-cache
 python datasets/state_data.py audit --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/scale_data.py test --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/scale_data.py train --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/scale_data.py audit --data .local/spoken-v1 --cache .local/spoken-cache
 python datasets/test_protocol.py
 python datasets/test_continuous.py
 python datasets/test_state_v3.py
+```
+
+要将单步数据和构建工程交给论文作者，可在基础包生成后执行下列命令。新目录包含训练、开发、官方原生测试、SLURP clean 论文录音子集、外部对照及其独立校验收据。
+
+```shell
+python datasets/single_step_bundle.py install --base .local/spoken-v1 --out .local/paper/dataset
+python .local/paper/dataset/single_step_bundle.py verify
 ```
 
 构建器核验发布方文件的 SHA-256，按冻结清单回到相应源记录，恢复原标、候选及音频引用，并检查每个分片的条数和内容摘要。输出目录必须是新目录。失败的构建不会成为可用版本。Google Drive 若暂时限流，可以手动将作者发布的 CATSLU 训练归档存到缓存的 `cats` 文件，原命令会核验同一哈希并继续。
 
 | 产物 | 用途 |
 |---|---|
+| `continuous-scale-v1/{test,train}.jsonl.gz` | 规模连续决策的测试、兼容训练和所在源分区。按 `--population scale` 评测全部录音；`scale-text` 对每个文本键取一条。 |
 | `continuous-v3/{test,train}.jsonl.gz` | 独立的连续决策试题及训练请求，保留原标、音频引用和已公布规则的标识 |
 | `continuous-v2/{official-audit,pilot-test}.jsonl.gz` | 40 条 VoiceAgentBench 原始证据与逐条取舍，13 条出行试评题及其录音引用 |
 | `tracks-v1/{single-step-test,dag-test,dag-train,dag-dev}.jsonl.gz` | v1 两组测试分片与 STOP 结构路由训练／开发监督 |

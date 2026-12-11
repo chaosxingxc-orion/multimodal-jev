@@ -13,7 +13,7 @@ import scale_stop
 import scale_zh
 from continuous import content_hash
 from resources import ROOT, compact, load, locator, records, writer
-from state_data import norm, verified_rows as core_rows
+from state_data import norm, tokens, verified_rows as core_rows
 
 
 VERSION=rules.VERSION
@@ -78,6 +78,21 @@ def lock(split):
     return load(ROOT/"locks"/f"scale-{split}-v1.json")
 
 
+def split_audit(test,train):
+    def channels(rows):
+        keys=defaultdict(set)
+        for row in rows:
+            for channel,*value in tokens(row):
+                keys[channel].add(tuple(value))
+        return keys
+    a,b=channels(test),channels(train)
+    overlap={k:len(a[k] & b[k]) for k in sorted(a.keys() | b.keys())}
+    if any(overlap.values()):
+        raise ValueError(f"TRAIN overlaps the frozen TEST: {overlap}")
+    return dict(overlap=overlap,test_unknown_speaker=sum(not r["speaker"] for r in test),
+                train_unknown_speaker=sum(not r["speaker"] for r in train))
+
+
 def read(data,split):
     path=data/VERSION/(split+".jsonl.gz")
     expected=lock(split)
@@ -116,8 +131,14 @@ def build(data,cache,split):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("split",choices=["test","train"])
+    p.add_argument("split",choices=["test","train","audit"])
     p.add_argument("--data",type=Path,required=True)
     p.add_argument("--cache",type=Path,required=True)
     a=p.parse_args()
-    print(json.dumps(describe(build(a.data,a.cache,a.split)),indent=2))
+    if a.split=="audit":
+        result=split_audit(read(a.data,"test"),read(a.data,"train"))
+        if result!=lock("train")["split_audit"]:
+            raise ValueError("Split audit differs from the receipt")
+    else:
+        result=describe(build(a.data,a.cache,a.split))
+    print(json.dumps(result,indent=2))

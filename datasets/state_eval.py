@@ -89,7 +89,7 @@ def score(rows, predictions, rules=core, units=None):
         for name in ("overall", "language/"+r["language"], "policy/"+r["policy"], "source/"+r["source"],
                      "evidence/"+r["evidence"], "language_policy/"+r["language"]+"/"+r["policy"]):
             groups[name].append((all(flags),mean(flags),all(firsts)))
-        text_scores[norm(r.get("text", r["id"]))].append(all(flags))
+        text_scores[r["language"],norm(r.get("text", r["id"]))].append(all(flags))
         if units is not None:
             units.append(dict(id=r["id"],correct=int(all(flags))))
     report = {k:dict(requests=len(v), both_correct_n=sum(x[0] for x in v),

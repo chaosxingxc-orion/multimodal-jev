@@ -61,4 +61,6 @@ def menu(stage,lang):
 
 def target_path(policy,world):
     checks, variable, *targets=RULES[policy]
-    return [checks, *( [("calculate_commute",)] if variable=="calculate_commute" else []), targets[world]]
+    if variable=="calculate_commute":
+        return [checks, ("calculate_commute",), targets[world]]
+    return [checks, targets[world]]
