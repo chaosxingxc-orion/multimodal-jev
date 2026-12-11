@@ -1,6 +1,4 @@
 """Single-utterance projections of native SLURP, STOP, CATSLU and VoiceAgentBench labels."""
-import json
-import re
 import tarfile
 
 from resources import ROOT, acquire, digest, load, records
@@ -70,7 +68,7 @@ def cats_rows(cache, split):
         for doc in lock["documents"]:
             file = cache / doc["cache"]
             if not file.exists() or digest(file) != doc["sha256"]:
-                path = acquire(lock["url"], cache / "cats-test-v3")
+                path = acquire(lock["url"], cache / "cats-test-v3", lock["archive_sha256"])
                 with tarfile.open(path) as archive:
                     file.write_bytes(archive.extractfile(doc["member"]).read())
             if digest(file) != doc["sha256"]:
@@ -85,35 +83,7 @@ def cats_rows(cache, split):
                                audio=dict(archive=lock["url"], member=item["member"], sha256=item["sha256"]),
                                text=u["manual_transcript"], native=u["semantic"], policy=item["policy"])
         return
-    spec = load(ROOT / "locks/cats-test-v3.json") if split == "test" else load(ROOT / "locks/sources.json")["cats"]
-    path = acquire(spec["url"], cache / ("cats-test-v3" if split == "test" else "cats"), spec["sha256"])
-    with tarfile.open(path, "r|*") as archive:
-        for entry in archive:
-            if not entry.name.endswith(f"/{split}.json"):
-                continue
-            folder = entry.name.removeprefix("./").rsplit("/", 1)[0]
-            domain = folder.split("/")[-1]
-            if domain not in {"map", "music"}:
-                continue
-            for dialog in json.load(archive.extractfile(entry)):
-                u = dialog["utterances"][0]
-                facts = {tuple(x) for x in u["semantic"]}
-                text = u["manual_transcript"].strip()
-                if (domain == "map" and ("inform","操作","导航") in facts
-                        and any(x[:2] == ("inform","终点名称") for x in facts)
-                        and re.search("导航",text)):
-                    policy = "route"
-                elif (domain == "music" and any(len(x) == 3 and x[1] in {"歌曲名","歌名"} for x in facts)
-                      and re.search("播放|放一首|我想听|我要听",text)):
-                    policy = "media.catalog_playback"
-                else:
-                    continue
-                audio_id = u["wav_id"]
-                yield dict(id=f"CATSLU:{split}:{audio_id}", source="CATSLU", source_id=audio_id,
-                           split=split, language="zh", speaker=None, family=dialog["dlg_id"],
-                           audio=dict(archive=spec["url"], member=folder+"/audios/"+audio_id+".wav",
-                                      archive_sha256=spec["sha256"]),
-                           text=text, native=u["semantic"], policy=policy)
+    raise ValueError("This adapter loads only the frozen CATSLU test cohort")
 
 
 def test_rows(data, cache):

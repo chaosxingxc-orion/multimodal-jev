@@ -41,7 +41,7 @@ def advance(row, world, history, chosen):
     return history + [dict(selected=sorted(chosen), observations=observed)]
 
 
-def iterate(rows, predictions, oracle=False):
+def iterate(rows, predictions):
     inputs, used, traces, errors = [dict() for _ in range(3)], [set() for _ in range(3)], {}, defaultdict(list)
     for r in rows:
         for world in range(2):
@@ -54,17 +54,14 @@ def iterate(rows, predictions, oracle=False):
                 inputs[stage][ident] = q
                 if stage >= len(predictions):
                     break
-                if oracle and stage < len(gold)-1:
-                    chosen = set(gold[stage])
-                else:
-                    submission = predictions[stage].get(ident)
-                    if submission is None or set(submission) != {"id","probabilities"}:
-                        raise ValueError(f"Missing or malformed submission at stage {stage+1}: {ident}")
-                    used[stage].add(ident)
-                    scores = evidence_for_menu(q["criteria"], submission["probabilities"], "membership")
-                    chosen = set(select(scores))
-                    if stage < len(gold) and trace == list(map(set,gold[:stage])):
-                        errors[stage].append(mean((p - (k in gold[stage]))**2 for k,p in scores.items()))
+                submission = predictions[stage].get(ident)
+                if submission is None or set(submission) != {"id","probabilities"}:
+                    raise ValueError(f"Missing or malformed submission at stage {stage+1}: {ident}")
+                used[stage].add(ident)
+                scores = evidence_for_menu(q["criteria"], submission["probabilities"], "membership")
+                chosen = set(select(scores))
+                if stage < len(gold) and trace == list(map(set,gold[:stage])):
+                    errors[stage].append(mean((p - (k in gold[stage]))**2 for k,p in scores.items()))
                 trace.append(chosen)
                 history = advance(r, world, history, chosen)
             traces[r["id"],world] = trace
@@ -75,10 +72,12 @@ def iterate(rows, predictions, oracle=False):
 
 
 def score(rows, predictions):
+    from state_data import norm
     inputs, traces, errors = iterate(rows, predictions)
     if any(i >= len(predictions) and items for i,items in enumerate(inputs)):
         raise ValueError("An open decision still requires predictions")
     groups = defaultdict(list)
+    text_scores = defaultdict(list)
     for r in rows:
         flags, firsts = [], []
         for world in range(2):
@@ -89,16 +88,18 @@ def score(rows, predictions):
         for name in ("overall", "language/"+r["language"], "policy/"+r["policy"], "source/"+r["source"],
                      "evidence/"+r["evidence"], "language_policy/"+r["language"]+"/"+r["policy"]):
             groups[name].append((all(flags),mean(flags),all(firsts)))
+        text_scores[norm(r.get("text", r["id"]))].append(all(flags))
     report = {k:dict(requests=len(v), both_correct_n=sum(x[0] for x in v),
                      both_worlds_exact=mean(x[0] for x in v), path_exact=mean(x[1] for x in v),
                      first_exact=mean(x[2] for x in v)) for k,v in groups.items()}
     return dict(version="continuous-v3", results=report,
                 macro_policy_both_exact=mean(v["both_worlds_exact"] for k,v in report.items() if k.startswith("policy/")),
+                text_groups=len(text_scores),macro_text_both_exact=mean(mean(v) for v in text_scores.values()),
                 prefix_member_brier={str(i+1):dict(world_decisions=len(v),brier=mean(v)) for i,v in errors.items()})
 
 
 def supervision(r):
-    inputs, nodes = {}, []
+    inputs = {}
     for world in range(2):
         history = []
         for target in target_path(r["policy"],world):

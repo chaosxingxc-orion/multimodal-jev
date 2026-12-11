@@ -2,7 +2,7 @@
 
 给定一次中／英文发言，语音模型对每条语义规约给出成立概率。Agent harness 选择要查询的规约，并据此决定选哪一项、接收哪些项，或进入哪个子任务。本目录发布构建代码、固定来源、逐题选取索引、训练导出器和评分器。原始语音按引用从发布方取得。
 
-**v2 分平铺判决与连续判决。** A 使用完整原生测试 124,534 条，包含一次选择 SLURP 合法意图配对、一次返回工具或实体类型集合。B 以 VoiceAgentBench 的 7 条状态敏感出行请求和 6 条同域对照作试评，harness 提供已核实的结果，模型每步只输出动作概率。MMSU 的外部论文对照保持原分母。[v2 任务、训练方案及复现命令](CONTINUOUS.md) · [数据收据](locks/continuous-v2.json)
+**A 组平铺判决**使用完整原生测试 124,534 条，模型一次对 SLURP 合法意图配对、工具或实体类型打分。**B 组连续判决 v3** 已锁 168 条中英文测试，再由官方 TRAIN 构建 605 条独立训练。STOP 与 SLURP 均同时提供平铺原题和部分可重构的连续任务。MMSU 外部对照沿用原分母。[v3 逐类决策、数据和复评命令](CONTINUOUS-V3.md) · [A 组及 v2 出行试评](CONTINUOUS.md)
 
 v1 的 79,700 条单步测试与 44,834 条 STOP 条件子菜单测试保留为历史协议，仍按原人口复算。[v1 冻结分组](TRACKS.md)
 
@@ -27,14 +27,19 @@ python datasets/build.py --cache .local/spoken-cache --out .local/spoken-v1
 python datasets/audit.py --data .local/spoken-v1
 python datasets/tracks.py --data .local/spoken-v1 --check
 python datasets/continuous.py build --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/state_data.py test --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/state_data.py train --data .local/spoken-v1 --cache .local/spoken-cache
+python datasets/state_data.py audit --data .local/spoken-v1 --cache .local/spoken-cache
 python datasets/test_protocol.py
 python datasets/test_continuous.py
+python datasets/test_state_v3.py
 ```
 
 构建器核验发布方文件的 SHA-256，按冻结清单回到相应源记录，恢复原标、候选及音频引用，并检查每个分片的条数和内容摘要。输出目录必须是新目录。失败的构建不会成为可用版本。Google Drive 若暂时限流，可以手动将作者发布的 CATSLU 训练归档存到缓存的 `cats` 文件，原命令会核验同一哈希并继续。
 
 | 产物 | 用途 |
 |---|---|
+| `continuous-v3/{test,train}.jsonl.gz` | 独立的连续决策试题及训练请求，保留原标、音频引用和已公布规则的标识 |
 | `continuous-v2/{official-audit,pilot-test}.jsonl.gz` | 40 条 VoiceAgentBench 原始证据与逐条取舍，13 条出行试评题及其录音引用 |
 | `tracks-v1/{single-step-test,dag-test,dag-train,dag-dev}.jsonl.gz` | v1 两组测试分片与 STOP 结构路由训练／开发监督 |
 | `train.jsonl.gz`、`dev.jsonl.gz`、`test.jsonl.gz` | 原生任务逐条记录，含音频定位、上游标注、任务真项及来源定位 |

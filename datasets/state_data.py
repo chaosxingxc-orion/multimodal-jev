@@ -102,9 +102,22 @@ def verified_rows(data,split):
     if content_hash(path) != expected["content_sha256"]:
         raise ValueError(f"Local {split} differs from the public lock")
     rows=list(records(path))
-    if describe(rows)["public_rules_sha256"] != expected["public_rules_sha256"]:
-        raise ValueError("Public decision rules differ from the frozen version")
+    if any(expected[k] != v for k,v in describe(rows).items()) or expected["roster"] != [r["id"] for r in rows]:
+        raise ValueError("Population, roster or public decision rules differ from the frozen version")
     return rows
+
+
+def audit(data):
+    test, train = (verified_rows(data,split) for split in ("test","train"))
+    if receipt("train")["locked_test_sha256"] != receipt("test")["content_sha256"]:
+        raise ValueError("Incorrect parent test lock")
+    report = {}
+    for name in ("audio","sha","text","template","family","speaker"):
+        a,b=({t for r in rows for t in tokens(r) if t[0]==name} for rows in (test,train))
+        report[name] = dict(test_distinct=len(a),train_distinct=len(b),shared=len(a & b))
+    if any(v["shared"] for v in report.values()):
+        raise ValueError("Training/evaluation overlap found")
+    return report
 
 
 def build(data,cache,split):
@@ -140,8 +153,9 @@ def build(data,cache,split):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("split",choices=["test","train"])
+    parser.add_argument("split",choices=["test","train","audit"])
     parser.add_argument("--data",type=Path,required=True)
     parser.add_argument("--cache",type=Path,required=True)
     args=parser.parse_args()
-    print(json.dumps(describe(build(args.data,args.cache,args.split)),ensure_ascii=False,indent=2))
+    report = audit(args.data) if args.split=="audit" else describe(build(args.data,args.cache,args.split))
+    print(json.dumps(report,ensure_ascii=False,indent=2))
