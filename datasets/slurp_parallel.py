@@ -35,6 +35,17 @@ def correct_recording(rec, has_slots):
             and (entity_error == 0 or (not has_slots and entity_error is None)))
 
 
+def speaker_owners(speaker_roles):
+    owners = {}
+    weights = {"train": 70, "devel": 15, "test": 15}
+    for key, roles in speaker_roles.items():
+        if key is not None:
+            choices = [s for s in sorted(roles) for _ in range(weights[s])]
+            bucket = int(hashlib.sha256(("speaker-v1/" + key).encode()).hexdigest(), 16)
+            owners[key] = choices[bucket % len(choices)]
+    return owners
+
+
 def build_rows(cache, *, intents=INTENTS, require_slots=True, priority_ids=()):
     source = load(ROOT / "locks/sources.json")["SLURP/train.jsonl"]["url"]
     meta = load(acquire(source.rsplit("/", 1)[0] + "/metadata.json", cache / "SLURP/metadata.json",
@@ -55,14 +66,7 @@ def build_rows(cache, *, intents=INTENTS, require_slots=True, priority_ids=()):
                 speaker_roles[speaker_group(speaker)].add(split)
     # A speaker unique to an official partition stays there. Shared speakers have a
     # fixed owner; a recording is only retained in its own official partition.
-    owners = {}
-    for key, roles in speaker_roles.items():
-        if key is None:
-            continue
-        weights = {"train": 70, "devel": 15, "test": 15}
-        choices = [s for s in sorted(roles) for _ in range(weights[s])]
-        bucket = int(hashlib.sha256(("speaker-v1/" + key).encode()).hexdigest(), 16)
-        owners[key] = choices[bucket % len(choices)]
+    owners = speaker_owners(speaker_roles)
     held_words, held_ids = set(), set()
     for split in SPLITS:
         seen = set()
